@@ -1,5 +1,5 @@
-# Compares a local BM25 with what the Messages API's tool search returned, and prints the figures in docs/results.md
-# section "How the search splits and ranks, 2026-11-26". No model is called.
+# Compares a local BM25 with what the Messages API's tool search returned, and prints the figures in
+# docs/experiments/2026-11-26-search-splits-and-ranks.md. No model is called.
 # The local BM25 splits text on whitespace, strips punctuation at the ends of each word, lowercases, drops English stop
 # words and stems with Snowball. A tool's text is its name, its description, and every property name and string value in
 # its input schema, including $defs, enum values, titles and defaults. k1 1.2, b 0.75.

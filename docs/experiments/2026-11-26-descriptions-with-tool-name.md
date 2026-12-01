@@ -1,0 +1,36 @@
+# Descriptions that start with the tool's name, 2026-11-26
+
+[All experiments](../results.md) · [Terms](../terms.md)
+
+The [run on how the search splits and ranks](2026-11-26-search-splits-and-ranks.md) suggests some list tools are missed because their descriptions lack the words in their names. This tests one rule a server author could apply to every tool: start the description with the tool's name split into words at underscores and capitals. `emailSending_subdomains_list` gets "email sending subdomains list. " before its description.
+
+`scripts/search-rewrite.ts` sends the 185 distinct queries of the third Haiku run's search arm, 215 searches in 54 trials, to the API's search again. Each query is one request on Haiku 5.5, with the catalog as served and rewritten, at `limit` 5 and 10. That is 740 requests, with no errors. Haiku passed every query word for word, and sent one query twice in its request. The limit-5 rows were sent with no limit and each search returned five tools. The limit-10 rows asked for 10 and each returned ten. A required step counts when a tool that fits it is among the tools returned for its trial's queries. The model was not run on the tasks, so each trial keeps the queries it wrote against the served catalog.
+
+The search returns five tools unless the model passes `limit`. In one request on the traffic-monitoring task, Haiku passed `limit: 10` on both its searches and got ten tools back from each. The workflow runner recorded the query and not the limit. A search in the run is taken to have used limit 10 when all ten tools the served catalog returns at 10 are among the tools its trial loaded. That holds for 118 of the 215 searches. With those limits the served rows give exactly the tools each trial loaded, in 54 of 54 trials. The scorer now infers each search's count as in the next section, which gives the same counts in the table below.
+
+| Tools returned by | Required steps with a fitting tool returned |
+| :-- | --: |
+| The run, as recorded | 192 of 210 |
+| Served, limit 5 | 156 of 210 |
+| Served, limit 10 | 193 of 210 |
+| Rewritten, limit 5 | 168 of 210 |
+| Rewritten, limit 10 | 197 of 210 |
+| Served, the run's limits | 192 of 210 |
+| Rewritten, the run's limits | 192 of 210 |
+
+- At the run's limits the rewrite gained seven steps and lost seven. It gained the old sending subdomain in two trials and its DNS records in a third, the alert policy in one, and the container app, the namespace and the object count in one container trial. It lost four zone lookups, attaching the domain to a script, replacing a DNS record and adding a binding. Why each was lost was not traced.
+- Eleven of the 18 steps with no fitting tool in the run still had none under the rewrite. In one trial of the cache task the queries never mention Cache Reserve, the product of the three steps that trial missed.
+- The groups arm of that run had a fitting tool loaded for 210 of 210 steps. On this catalog and these queries, the rewrite does not narrow that gap.
+- A one-request check sent before the run, which showed the `limit`, is not kept. The promotional credit on the billing page fell from $152.31 to $149.29 over these requests. That includes the limit-10 batch on the rewritten catalog, which was sent twice because its first rows were overwritten. The kept rows hold 10.5 million input tokens. The fall is more than those tokens price at, and other use of the account in that time is not ruled out. The Cost page, as of 8:56 PM UTC, shows $1.62 of Haiku for 2026-11-26 UTC, which covers these requests and the run in the previous section.
+
+## Limits
+
+- The queries are the ones Haiku wrote against the served catalog. A model reading the rewritten catalog's results would write other queries, and might search more or less often. The workflow tasks were not run on the rewritten catalog.
+- One rule on one catalog, with one run's queries and one sample per request. Prose written by hand, or a rule applied to list tools only, was not tested.
+- The limit each search in the run used is inferred from the tools its trial loaded.
+
+The limits that apply to every run are in [the index](../results.md#limits).
+
+## Check
+
+No offline scorer. The scored output is in the `.txt` files beside the `.jsonl` in [`results/search/`](../results-files.md#resultssearch).
