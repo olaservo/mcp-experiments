@@ -1,6 +1,20 @@
 # Terms
 
-Shorthand used across the README, the experiment files and the results.
+General terms first, then the shorthand used across the README, the experiment files and the results.
+
+## Deferral, loading and search
+
+From Ola:
+
+> Deferral: a tool is declared and its schema is kept out of context, so its not loaded up front if not needed.
+>
+> Loading: a tool schema becomes visible to the model mid-conversation, placed after the existing context so the cached prefix still matches. a.k.a. cache-safe tool changes
+>
+> Search: something decides which tools to load, either the vendor's hosted search or the client (or the mcp server). (this one is the most clear to me)
+>
+> Groups needs deferral and loading and does not need search. The model names a group and the client already knows its tools. So for each API the question is whether the client can choose what loads.
+>
+> Loading is cache-safe in one direction only: OpenAI's and Meta's docs both say changing the loaded set later breaks the cache from that point.
 
 ## In brief
 
