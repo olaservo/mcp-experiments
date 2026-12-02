@@ -13,7 +13,7 @@
 // the sections the answer names. `--judge` grades each answer against tasks/bookshelf-references.json with Sonnet 5.5.
 // Answers are written to a .local.jsonl file next to the trials, kept out of git, since some quote the book at length.
 // Every paid request is added to results/bookshelf/spend.jsonl, and the run stops when the total reaches --cap.
-// Usage: tsx scripts/bookshelf-run.ts --arm flat|groups|search|fulltext|closed|given [--tasks tasks/<name>-tasks.json] [--split chars] [--stride N] [--thinking] [--list-in-tool] [--books handbook|all] [--models a,b] [--samples N] [--limit N] [--parallel N] [--max-requests N] [--cap 60] [--url ...] [--env <.env path>] [--label name]
+// Usage: tsx scripts/bookshelf-run.ts --arm flat|groups|search|fulltext|closed|given [--tasks tasks/<name>-tasks.json] [--split chars] [--stride N] [--first-sample N] [--thinking] [--list-in-tool] [--books handbook|all] [--models a,b] [--samples N] [--limit N] [--parallel N] [--max-requests N] [--cap 60] [--url ...] [--env <.env path>] [--label name]
 //        tsx scripts/bookshelf-run.ts --judge <trials.jsonl> [--grader claude-sonnet-5-5|gpt-6.2-sol] [--cap 60]
 //        tsx scripts/bookshelf-run.ts --replay <trials.jsonl> [...] [--grader ...]
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs'
@@ -293,7 +293,7 @@ if (replayAt >= 0) {
   const out = `results/bookshelf/${new Date().toISOString().slice(0, 10)}-${label}.jsonl`
   const answersOut = out.replace(/\.jsonl$/, '.answers.local.jsonl')
   writeFileSync(out, JSON.stringify({ arm: armName, books, url, units: catalog.units.length, groups: catalog.groups.length, tasks: chosen.length, samples, models, maxRequests, effort: 'low', systemWords: system.split(/\s+/).length }) + '\n')
-  const queue = models.flatMap((model) => chosen.flatMap((task) => Array.from({ length: samples }, (_, sample) => ({ model, sample: sample + 1, task }))))
+  const queue = models.flatMap((model) => chosen.flatMap((task) => Array.from({ length: samples }, (_, sample) => ({ model, sample: sample + 1 + Number(opt('first-sample', '1')) - 1, task }))))
   const trials: Trial[] = []
   await Promise.all(
     Array.from({ length: parallel }, async () => {

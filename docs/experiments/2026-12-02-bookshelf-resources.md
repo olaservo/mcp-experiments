@@ -161,9 +161,22 @@ Sonnet's grades: `given` minus `flat` 17 (7 to 29), `given` minus `groups` 10 (-
 | All | Haiku 5.5 | groups minus fa-chapters | 20 (9 to 33) | 13 (0 to 28) |
 | All | Haiku 5.5 | groups-thinking minus fa-chapters | 12 (2 to 23) | 8 (-2 to 21) |
 
+### Full-text search
+
+`fulltext` is `search` with BM25 over each section's title and text. On the first task set, 3 samples:
+
+| Arm | Read a key section | Correct, Sonnet | Correct, GPT-6.2 Sol | Median input tokens | Cost |
+| :-- | --: | --: | --: | --: | --: |
+| `flat` | 90 | 91 | 84 | 143,186 | $0.85 |
+| `groups` | 87 | 98 | 82 | 80,681 | $0.45 |
+| `search` | 28 | 59 | 47 | 16,167 | $0.21 |
+| `fulltext` | 91 | 96 | 83 | 14,849 | $0.23 |
+
+Sonnet's grades: `flat` minus `fulltext` -5 (-19 to 8), `groups` minus `fulltext` 2 (-15 to 18), `search` minus `fulltext` -37 (-56 to -20). GPT-6.2 Sol's grades: 1 (-16 to 17), -1 (-19 to 18), -36 (-53 to -22).
+
 ### A second task set
 
-[`scripts/bookshelf-tasks.ts`](../../scripts/bookshelf-tasks.ts) with `--model gpt-6.2-sol --free-wording --seed 2` wrote [`tasks/bookshelf-gpt-tasks.json`](../../tasks/bookshelf-gpt-tasks.json) and its references. `--free-wording` drops the rule against the section heading and its distinctive terms. The rule against quoting stays, and no question shares a six-word run with its section. GPT-6.2 Sol also found the alternates. 21 of the 39 key sections are keys in the first set too. A median of 5% of a question's terms appear in its section's title and description (6% in the first set), at most 26%. `fulltext` is `search` with BM25 over each section's title and text.
+[`scripts/bookshelf-tasks.ts`](../../scripts/bookshelf-tasks.ts) with `--model gpt-6.2-sol --free-wording --seed 2` wrote [`tasks/bookshelf-gpt-tasks.json`](../../tasks/bookshelf-gpt-tasks.json) and its references. `--free-wording` drops the rule against the section heading and its distinctive terms. The rule against quoting stays, and no question shares a six-word run with its section. GPT-6.2 Sol also found the alternates. 21 of the 39 key sections are keys in the first set too. A median of 5% of a question's terms appear in its section's title and description (6% in the first set), at most 26%.
 
 | Arm | Read a key section | Correct, Sonnet | Correct, GPT-6.2 Sol | Median input tokens | Cost |
 | :-- | --: | --: | --: | --: | --: |
@@ -176,24 +189,28 @@ Sonnet's grades: `flat` minus `groups` -1 (-13 to 12), `flat` minus `search` 32 
 
 ### Over 1,000 units
 
-`--split 4000` splits each section at its subheadings, then at paragraph breaks, into parts of at most 4,000 characters (`splitCatalog` in [`bookshelf-lib.ts`](../../scripts/bookshelf-lib.ts)). A part's description is its first paragraph, cut at 400 characters, and its text is served from the catalog. Reads and citations of a part count as its section, so the answer key is unchanged. The shelf becomes 1,677 units in the same 56 groups, and the flat listing 101,058 words. One sample per task, first task set.
+`--split 4000` splits each section at its subheadings, then at paragraph breaks, into parts of at most 4,000 characters (`splitCatalog` in [`bookshelf-lib.ts`](../../scripts/bookshelf-lib.ts)). A part's description is its first paragraph, cut at 400 characters, and its text is served from the catalog. Reads and citations of a part count as its section, so the answer key is unchanged. The shelf becomes 1,677 units in the same 56 groups, and the flat listing 101,058 words. First task set, 3 samples: sample 1 in the `-split4000` files and samples 2 and 3 in the `-split4000-s23` files, run with `--first-sample 2`.
 
 | Arm | Read a key section | Correct, Sonnet | Correct, GPT-6.2 Sol | Median input tokens | Cost |
 | :-- | --: | --: | --: | --: | --: |
-| `flat` | 31 | 30 | 27 | 492,955 | $1.07 |
-| `groups` | 29 | 28 | 29 | 85,615 | $0.13 |
-| `fulltext` | 34 | 31 | 27 | 7,595 | $0.04 |
+| `flat` | 99 | 93 | 81 | 492,889 | $3.84 |
+| `groups` | 87 | 91 | 79 | 84,390 | $0.37 |
+| `fulltext` | 93 | 91 | 82 | 7,480 | $0.10 |
 
-No pair of arms is separable with either grader (Sonnet: flat minus groups 2, -3 to 6; groups minus fulltext -3, -11 to 5). A flat request carried about 240k input tokens, every one past Haiku 5.5's 100k price step. Before the system-prompt cache breakpoint, a two-task pilot cost $0.17 per flat trial.
+Sonnet's grades: `flat` minus `groups` 2 (-5 to 9), `flat` minus `fulltext` 2 (-9 to 15), `groups` minus `fulltext` 0 (-16 to 16). GPT-6.2 Sol's grades: 2 (-10 to 14), -1 (-16 to 16), -3 (-20 to 14). A flat request carried about 240k input tokens, every one past Haiku 5.5's 100k price step. Before the system-prompt cache breakpoint, a two-task pilot cost $0.17 per flat trial.
 
 ### DeepSeek V4.1 Flash through fast-agent
 
-`fa-chapters` with `--model hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research` through the Hugging Face router, fast-agent at `d3adfa553`, 3 samples.
+`fa-flat` and `fa-chapters` with `--model hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research` through the Hugging Face router, fast-agent at `d3adfa553`, 3 samples.
 
-| Model | Read a key section | Reads per trial | Correct, Sonnet | Correct, GPT-6.2 Sol | Median input tokens | Cost |
-| :-- | --: | --: | --: | --: | --: | --: |
-| Haiku 5.5 | 86 | 2.4 | 78 | 69 | 72,052 | $0.29 |
-| DeepSeek V4.1 Flash | 98 | 3.6 | 97 | 86 | 47,784 | $0.36 |
+| Model | Arm | Read a key section | Reads per trial | Correct, Sonnet | Correct, GPT-6.2 Sol | Median input tokens | Cost |
+| :-- | :-- | --: | --: | --: | --: | --: | --: |
+| Haiku 5.5 | `fa-flat` | 83 | 2.5 | 86 | 72 | 141,162 | $0.34 |
+| Haiku 5.5 | `fa-chapters` | 86 | 2.4 | 78 | 69 | 72,052 | $0.29 |
+| DeepSeek V4.1 Flash | `fa-flat` | 100 | 3.5 | 99 | 88 | 91,612 | $0.69 |
+| DeepSeek V4.1 Flash | `fa-chapters` | 98 | 3.6 | 97 | 86 | 47,784 | $0.36 |
+
+`fa-flat` minus `fa-chapters` for DeepSeek: 2 (-6 to 10) with Sonnet's grades, 2 (-7 to 11) with GPT-6.2 Sol's. For Haiku: 8 (-2 to 21) and 3 (-7 to 14).
 
 DeepSeek's cost uses the router's listed $0.05 and $0.30 per million tokens with no cache discount. Its thinking setting is the provider default.
 
@@ -213,7 +230,7 @@ DeepSeek's cost uses the router's listed $0.05 and $0.30 per million tokens with
 - The model answers are not in the repository. 100 of the 966 repeat more than 12 words from a section, up to 28. They are in `.local.jsonl` files beside each trials file on the machine that ran them, so the grades of these runs can be checked by rerunning the trials and the grader, not by re-grading the stored answers.
 - Five-task pilots of each arm on both models are in the same folder, labelled `pilot`, and are not in the tables. So are two-task pilots of the split `flat` arm and a one-task DeepSeek pilot.
 - Two grader reasons on the second task set repeated a run of 14 and 15 words from a section. One word in each was changed before publishing (`ch03-h1_52` sample 2 in the GPT-graded `groups` cell, `ch09-h1_363` sample 2 in the Sonnet-graded `search` cell). The verdicts are unchanged.
-- The size test and the second task set ran one and three samples per task with Haiku only. The split is the eval's, served from the catalog, not a server feature.
+- The size test and the second task set ran three samples per task with Haiku only. The split is the eval's, served from the catalog, not a server feature.
 
 The limits that apply to every run are in [the index](../results.md#limits).
 
@@ -235,4 +252,4 @@ You need your own DRM-free copy of each book, the bookshelf at a pinned commit, 
 
 ## Check
 
-`npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/2026-12-02-{haiku,opus}-{handbook,all}-{flat,groups,search}.jsonl`, no model called. The fast-agent cells: `npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/2026-12-02-haiku-all-{flat,groups}.jsonl results/bookshelf/2026-12-02-fast-agent-haiku-all-{flat,groups,chapters,chapters-off}.jsonl results/bookshelf/2026-12-02-haiku-all-groups-thinking.jsonl`. The follow-ups: `results/bookshelf/2026-12-02-haiku-all-{closed,given,groups-thinking-toollist}.jsonl`, `results/bookshelf/2026-12-02-haiku-all-{flat,groups,fulltext}-split4000.jsonl`, `results/bookshelf/2026-12-02-fast-agent-{haiku-all-chapters-titles,deepseek-v4.1-flash-1017-all-chapters}.jsonl`, and with `--tasks tasks/bookshelf-gpt-tasks.json`, `results/bookshelf/2026-12-02-gpt-tasks-haiku-all-{flat,groups,search,fulltext}.jsonl`. It reads each trials file's `-judge.jsonl` for the grades, or `-judge-gpt-6.2-sol.jsonl` with `--grader gpt-6.2-sol`. Files in [`results/bookshelf/`](../results-files.md#resultsbookshelf).
+`npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/2026-12-02-{haiku,opus}-{handbook,all}-{flat,groups,search}.jsonl`, no model called. The fast-agent cells: `npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/2026-12-02-haiku-all-{flat,groups}.jsonl results/bookshelf/2026-12-02-fast-agent-haiku-all-{flat,groups,chapters,chapters-off}.jsonl results/bookshelf/2026-12-02-haiku-all-groups-thinking.jsonl`. The follow-ups: `results/bookshelf/2026-12-02-haiku-all-{closed,given,groups-thinking-toollist}.jsonl`, `results/bookshelf/2026-12-02-haiku-all-fulltext.jsonl`, `results/bookshelf/2026-12-02-haiku-all-{flat,groups,fulltext}-split4000{,-s23}.jsonl`, `results/bookshelf/2026-12-02-fast-agent-{haiku-all-chapters-titles,deepseek-v4.1-flash-1017-all-chapters,deepseek-v4.1-flash-1017-all-flat}.jsonl`, and with `--tasks tasks/bookshelf-gpt-tasks.json`, `results/bookshelf/2026-12-02-gpt-tasks-haiku-all-{flat,groups,search,fulltext}.jsonl`. It reads each trials file's `-judge.jsonl` for the grades, or `-judge-gpt-6.2-sol.jsonl` with `--grader gpt-6.2-sol`. Files in [`results/bookshelf/`](../results-files.md#resultsbookshelf).
