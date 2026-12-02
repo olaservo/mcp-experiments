@@ -49,6 +49,7 @@ PRICE = {"claude-haiku-5-5": (0.1, 0.5, 0.01, 0.125)}
 parser = argparse.ArgumentParser()
 parser.add_argument("--arm", choices=["fa-groups", "fa-chapters", "fa-flat"], required=True)
 parser.add_argument("--model", default="claude-haiku-5-5")
+parser.add_argument("--reasoning", default="low", help="fast-agent's reasoning setting; off turns thinking off. Trials record the arm as <arm>-<reasoning> unless low.")
 parser.add_argument("--samples", type=int, default=1)
 parser.add_argument("--limit", type=int, default=0)
 parser.add_argument("--parallel", type=int, default=4)
@@ -60,7 +61,8 @@ args = parser.parse_args()
 
 tasks = json.loads((ROOT / "tasks" / "bookshelf-tasks.json").read_text(encoding="utf8"))
 chosen = tasks[: args.limit] if args.limit else tasks
-label = args.label or f"fast-agent-haiku-all-{args.arm.removeprefix('fa-')}"
+arm_name = args.arm if args.reasoning == "low" else f"{args.arm}-{args.reasoning}"
+label = args.label or f"fast-agent-haiku-all-{arm_name.removeprefix('fa-')}"
 
 
 def spent() -> float:
@@ -113,7 +115,7 @@ def define_agents(instruction: str) -> None:
             name=f"reader{slot}",
             servers=["bookshelf"],
             tools={"bookshelf": []},
-            model=f"anthropic.{args.model}?reasoning=low",
+            model=f"anthropic.{args.model}?reasoning={args.reasoning}",
             function_tools=[reader_tool(slot)],
             instruction=instruction,
             request_params=RequestParams(max_iterations=args.max_iterations),
@@ -154,7 +156,7 @@ async def main() -> None:
     out = ROOT / "results" / "bookshelf" / f"{datetime.now(UTC).date().isoformat()}-{label}.jsonl"
     answers_out = out.with_name(out.stem + ".answers.local.jsonl")
     header = {
-        "arm": args.arm,
+        "arm": arm_name,
         "books": "all",
         "url": args.url,
         "units": units,
@@ -162,7 +164,7 @@ async def main() -> None:
         "samples": args.samples,
         "models": [args.model],
         "maxIterations": args.max_iterations,
-        "effort": "low",
+        "reasoning": args.reasoning,
         "harness": "fast-agent groups-extension",
         "systemWords": len(instruction.split()),
     }
@@ -187,7 +189,7 @@ async def main() -> None:
                 agent.clear()
                 reads[slot] = []
                 first = len(agent.usage_accumulator.turns) if agent.usage_accumulator else 0
-                trial = {"arm": args.arm, "books": "all", "model": args.model, "sample": sample, "id": task["id"], "finds": [], "shown": [], "reads": [], "cited": [], "stop": "", "requests": 0, "inputTokens": 0, "cacheRead": 0, "outputTokens": 0, "usd": 0.0, "ms": 0}
+                trial = {"arm": arm_name, "books": "all", "model": args.model, "sample": sample, "id": task["id"], "finds": [], "shown": [], "reads": [], "cited": [], "stop": "", "requests": 0, "inputTokens": 0, "cacheRead": 0, "outputTokens": 0, "usd": 0.0, "ms": 0}
                 started = time.monotonic()
                 said = ""
                 try:

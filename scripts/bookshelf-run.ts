@@ -154,6 +154,9 @@ if (replayAt >= 0) {
   summary(readRows<Trial>(judgeFile).slice(1), readRows<Verdict>(out))
 } else {
   const arm = opt('arm', 'flat')!
+  // --thinking sends adaptive thinking with a summarized display, as fast-agent does for Haiku 5.5. Trials record the arm as <arm>-thinking.
+  const thinking = args.includes('--thinking')
+  const armName = thinking ? `${arm}-thinking` : arm
   if (!['flat', 'groups', 'search'].includes(arm)) throw new Error('--arm is flat, groups or search')
   const books = opt('books', 'handbook')!
   const models = opt('models', 'claude-haiku-5-5')!.split(',')
@@ -193,7 +196,7 @@ if (replayAt >= 0) {
   const groups = new Map(catalog.groups.map((group) => [group.name, group]))
 
   async function run(model: string, sample: number, task: Task): Promise<{ trial: Trial; said: string }> {
-    const trial: Trial = { arm, books, model, sample, id: task.id, finds: [], shown: [], reads: [], cited: [], stop: '', requests: 0, inputTokens: 0, cacheRead: 0, outputTokens: 0, usd: 0, ms: 0 }
+    const trial: Trial = { arm: armName, books, model, sample, id: task.id, finds: [], shown: [], reads: [], cited: [], stop: '', requests: 0, inputTokens: 0, cacheRead: 0, outputTokens: 0, usd: 0, ms: 0 }
     const started = Date.now()
     const messages: Anthropic.MessageParam[] = [{ role: 'user', content: task.question }]
     let said = ''
@@ -201,7 +204,7 @@ if (replayAt >= 0) {
     try {
       while (trial.requests < maxRequests) {
         if (spent() >= cap) throw new Error(`spend cap of $${cap} reached`)
-        const response = await anthropic.messages.stream({ model, max_tokens: maxTokens, output_config: { effort: 'low' }, cache_control: { type: 'ephemeral' }, system, tools, messages } as Anthropic.MessageStreamParams).finalMessage()
+        const response = await anthropic.messages.stream({ model, max_tokens: maxTokens, output_config: { effort: 'low' }, ...(thinking ? { thinking: { type: 'adaptive', display: 'summarized' } } : {}), cache_control: { type: 'ephemeral' }, system, tools, messages } as Anthropic.MessageStreamParams).finalMessage()
         trial.requests++
         trial.inputTokens += response.usage.input_tokens + (response.usage.cache_read_input_tokens ?? 0) + (response.usage.cache_creation_input_tokens ?? 0)
         trial.cacheRead += response.usage.cache_read_input_tokens ?? 0
@@ -251,7 +254,7 @@ if (replayAt >= 0) {
   mkdirSync('results/bookshelf', { recursive: true })
   const out = `results/bookshelf/${new Date().toISOString().slice(0, 10)}-${label}.jsonl`
   const answersOut = out.replace(/\.jsonl$/, '.answers.local.jsonl')
-  writeFileSync(out, JSON.stringify({ arm, books, url, units: catalog.units.length, groups: catalog.groups.length, tasks: chosen.length, samples, models, maxRequests, effort: 'low', systemWords: system.split(/\s+/).length }) + '\n')
+  writeFileSync(out, JSON.stringify({ arm: armName, books, url, units: catalog.units.length, groups: catalog.groups.length, tasks: chosen.length, samples, models, maxRequests, effort: 'low', systemWords: system.split(/\s+/).length }) + '\n')
   const queue = models.flatMap((model) => chosen.flatMap((task) => Array.from({ length: samples }, (_, sample) => ({ model, sample: sample + 1, task }))))
   const trials: Trial[] = []
   await Promise.all(

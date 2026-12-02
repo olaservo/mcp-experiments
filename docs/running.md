@@ -195,7 +195,7 @@ Book sections served as MCP resources by a local [personal-bookshelf](https://gi
 ```bash
 PORT=3011 MEMORY_ROOT=/tmp/bookshelf-eval npx tsx main.ts    # in the personal-bookshelf checkout
 npx tsx scripts/bookshelf-tasks.ts --env path/to/.env    # writes tasks/bookshelf-tasks.json and tasks/bookshelf-references.json with Sonnet 5.5; already done, the files are fixed
-npx tsx scripts/bookshelf-run.ts --arm flat --samples 3 --env path/to/.env    # or --arm groups, --arm search; --books all; --models claude-haiku-5-5,claude-opus-5-5
+npx tsx scripts/bookshelf-run.ts --arm flat --samples 3 --env path/to/.env    # or --arm groups, --arm search; --books all; --models claude-haiku-5-5,claude-opus-5-5; --thinking sends adaptive thinking
 npx tsx scripts/bookshelf-run.ts --judge results/bookshelf/<file>.jsonl --env path/to/.env    # grades the answers with Sonnet 5.5 against tasks/bookshelf-references.json
 npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/<file>.jsonl ...    # prints the tables, with the grades when the -judge file is there
 ```
@@ -205,7 +205,7 @@ The fast-agent cells need a fast-agent checkout on branch `groups-extension` of 
 ```bash
 PORT=3012 MEMORY_ROOT=/tmp/bookshelf-eval npx tsx main.ts    # groups/list returns the books
 GROUPS_TOP=chapters PORT=3013 MEMORY_ROOT=/tmp/bookshelf-eval npx tsx main.ts    # groups/list returns the chapters
-PYTHONUTF8=1 uv run --project path/to/fast-agent python scripts/bookshelf_fast_agent.py --arm fa-groups --samples 3    # or --arm fa-flat; --arm fa-chapters --url http://127.0.0.1:3013/mcp
+PYTHONUTF8=1 uv run --project path/to/fast-agent python scripts/bookshelf_fast_agent.py --arm fa-groups --samples 3    # or --arm fa-flat; --arm fa-chapters --url http://127.0.0.1:3013/mcp; --reasoning off turns thinking off
 ```
 
 Every paid request in these scripts adds a line to `results/bookshelf/spend.jsonl`, and each script stops when that file's total reaches `--cap` dollars (default 60).
