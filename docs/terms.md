@@ -95,3 +95,19 @@ Rows 17 to 26. The commands are in [`running.md`](running.md).
 - Required step: a step the job cannot be done without. A stated step is one the task mentions. An unsaid step is one it does not, such as looking up a zone's ID.
 - Made-up result: these runs execute nothing on Cloudflare. A call gets a result written for the task, with the IDs a later step needs.
 - The toolbox: Google's [MCP Toolbox for Databases](https://github.com/googleapis/mcp-toolbox) v1.18.0, run locally on a Postgres 18 container. It serves groups through its own extension, `com.google.cloud/toolbox.v1`.
+
+## Bookshelf runs
+
+The book-section runs of 2026-12-02. Write-up: [Book sections as resources](experiments/2026-12-02-bookshelf-resources.md).
+
+- Unit: one MCP resource the model can read with `read_resource`, at a `book://` URI. On the unsplit shelf a unit is a chapter's opening or one of its top-level sections, as the bookshelf's contents resource lists them: 124 in the Handbook and 344 on the four-book shelf.
+- Section: used for a unit in prose. The key section of a task is a unit.
+- Part: a unit made by `--split`. Each section is cut at its subheadings and then at paragraph breaks into pieces of at most 4,000 characters, at the section's URI plus `~N`. The split shelf has 1,677 units, most of them parts. A read or citation of a part counts as its section.
+- Group: a chapter, or a piece of front matter with no chapter number. 15 in the Handbook and 56 on the four-book shelf. In the fast-agent runs a book is also a group, with its chapters inside it.
+- Description: a section's first paragraph, as the server gives it. A chapter opening's description, which is also its group's, is a chapter summary written by Claude.
+- Listing: what the model sees before it opens or reads anything. `flat` lists every unit, `groups` every group, `search` and `fulltext` only the book titles.
+- Key and alternates: the unit a task was written from, plus other units checked to answer it as well. "Read a key section" counts a trial that read either.
+- Shelf: the books the server holds. "Handbook" is the *MCP Engineering Handbook* alone and "all" adds three other books, which add units to the listing but no tasks.
+- Arms: `flat`, `groups`, `search` (BM25 over unit titles and descriptions), `fulltext` (BM25 over titles and text), `closed` (no tools or listing) and `given` (the key sections in the prompt). `fa-` arms run through fast-agent with the draft Groups extension.
+- Task sets: the first, 39 tasks written by Sonnet 5.5 with a rule against the section's wording, and the second, 39 written by GPT-6.2 Sol without that rule.
+- Graders: Sonnet 5.5 and GPT-6.2 Sol, each grading an answer correct, partial or wrong against the task's reference answer.
