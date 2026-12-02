@@ -81,6 +81,26 @@ Where the trials that read no key section missed:
 - Haiku `flat` trials on the four-book catalog averaged 67k to 86k input tokens per request. Haiku 5.5's price is five times its base rate on a request over 100k prompt tokens, and the cost column applies that rate where it was reached.
 - A trial that read a key section cited one in every row, so the runner's "Cited one" column repeats "Read a key section" and is left out here. 24 Haiku `search` trials cited units they had not read, taken from search results.
 
+## fast-agent with the draft Groups extension
+
+Run on 2026-12-02, Haiku 5.5 only, on the four-book shelf, 39 tasks with 3 samples each. The client is fast-agent from [olaservo/fast-agent](https://github.com/olaservo/fast-agent) branch `groups-extension`, which adds the extension's client side: it negotiates `io.modelcontextprotocol/groups`, and a `get_group` tool lists the server's top-level groups in its description and returns a fetched group's instructions, child groups, resources and tools. The server is personal-bookshelf branch `groups-extension`, whose `groups/list` returns the four books (each described by its skill's description), with chapters as nested groups and a chapter's sections as its resources. Started with `GROUPS_TOP=chapters`, it lists the 56 chapters at the top instead. [`scripts/bookshelf_fast_agent.py`](../../scripts/bookshelf_fast_agent.py) runs the trials. The instruction text, the `read_resource` tool and the 10-request limit match `bookshelf-run.ts`, and the bookshelf's own tools are filtered out. `fa-flat` does not negotiate groups and has the same 344-section listing as `flat`. The runs used fast-agent at `60981dd6f` (fork `main` at upstream `f36f1095` plus that commit) and the bookshelf at `d8e0f5f`.
+
+| Harness | Arm | Top-level listing | Read a key section | Correct, of 117 | Partial | Median input tokens | Cost |
+| :-- | :-- | :-- | --: | --: | --: | --: | --: |
+| `bookshelf-run.ts` | `flat` | 344 sections, system prompt | 90 | 91 | 25 | 143,186 | $0.85 |
+| `bookshelf-run.ts` | `groups` | 56 chapters, system prompt | 87 | 98 | 19 | 80,681 | $0.45 |
+| fast-agent | `fa-flat` | 344 sections, instruction | 83 | 86 | 29 | 141,162 | $0.34 |
+| fast-agent | `fa-groups` | 4 books, `get_group` description | 70 | 74 | 39 | 34,810 | $0.33 |
+| fast-agent | `fa-chapters` | 56 chapters, `get_group` description | 86 | 78 | 36 | 72,052 | $0.29 |
+
+Task-paired differences in correct answers, with 95% intervals as above: `flat` minus `fa-flat` 5 (-5 to 18), `groups` minus `fa-groups` 24 (9 to 40), `groups` minus `fa-chapters` 20 (9 to 33), `fa-groups` minus `fa-chapters` -4 (-15 to 7).
+
+- `fa-flat` is within the interval of `flat`, so the harness change alone does not show a difference on the flat listing.
+- In `fa-groups`, 27 of the 47 trials that read no key section never opened the Handbook's group. Haiku opened *AI Agents with MCP* in 54 trials and the Handbook in 90. The book descriptions are the only text the model chooses from at the first step.
+- With chapters at the top, `fa-chapters` read a key section about as often as `groups` (86 and 87 trials) but was graded correct less often. 18 of its trials read a key section and were graded partial or wrong, against 3 in `groups`. Three differences between the harnesses are untested: fast-agent sends adaptive thinking with effort low where `bookshelf-run.ts` sends effort low and no `thinking` field; fast-agent trials read fewer sections (2.4 per trial in `fa-chapters`, 2.8 in `groups`); and fast-agent caps a tool result at 33,000 bytes for Haiku 5.5, which cuts the key section of one task, `ch06-h1_163` (61,375 bytes).
+- Costs differ from `bookshelf-run.ts` at similar token counts because fast-agent places its own cache breakpoints.
+- The grader is the same Sonnet 5.5 grader, with the same reference answers.
+
 ## Limits
 
 - One task writer, Sonnet 5.5, which saw the section it wrote for. It was told to avoid the section's heading and first-paragraph wording, and the unit descriptions are those first paragraphs. That lowers the word overlap that `search` ranks on. `flat` and `groups` show the same descriptions to the model.
@@ -117,4 +137,4 @@ You need your own DRM-free copy of each book, the bookshelf at a pinned commit, 
 
 ## Check
 
-`npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/2026-12-02-{haiku,opus}-{handbook,all}-{flat,groups,search}.jsonl`, no model called. It reads each trials file's `-judge.jsonl` for the grades. Files in [`results/bookshelf/`](../results-files.md#resultsbookshelf).
+`npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/2026-12-02-{haiku,opus}-{handbook,all}-{flat,groups,search}.jsonl`, no model called. The fast-agent cells: `npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/2026-12-02-haiku-all-{flat,groups}.jsonl results/bookshelf/2026-12-02-fast-agent-haiku-all-{flat,groups,chapters}.jsonl`. It reads each trials file's `-judge.jsonl` for the grades. Files in [`results/bookshelf/`](../results-files.md#resultsbookshelf).

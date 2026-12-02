@@ -1,0 +1,233 @@
+"""The bookshelf tasks with fast-agent as the client, on the four-book shelf.
+
+Arms:
+  fa-groups  the server's draft Groups extension. fast-agent's get_group tool lists the books in its description;
+             a book's group lists its chapters, and a chapter's group lists its sections as resources.
+  fa-chapters  the same, against a server started with GROUPS_TOP=chapters, so groups/list returns the 56 chapters.
+  fa-flat    groups not negotiated. Every section's URI, title and description is in the instruction, as in
+             bookshelf-run.ts --arm flat.
+Both arms read sections with a read_resource function tool that returns the full text, as bookshelf-run.ts does.
+The bookshelf's own tools are filtered out. The instruction text matches bookshelf-run.ts.
+
+Needs a fast-agent checkout with the Groups client (olaservo/fast-agent, branch groups-extension) and a bookshelf
+server with data/groups.ts (olaservo/personal-bookshelf, branch groups-extension). Run from this repo:
+  PYTHONUTF8=1 uv run --project <fast-agent checkout> python scripts/bookshelf_fast_agent.py --arm fa-groups --samples 3
+Trials go to results/bookshelf/<date>-<label>.jsonl in bookshelf-run.ts's format, so its --judge and --replay
+work on them. Answers go to the .answers.local.jsonl file beside it, which git ignores.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import re
+import tempfile
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+from fast_agent import FastAgent
+from fast_agent.types import RequestParams
+
+ROOT = Path(__file__).resolve().parent.parent
+LEDGER = ROOT / "results" / "bookshelf" / "spend.jsonl"
+BOOKS = ["9781806025831", "9781098119065", "9798341639553", "9798341666931"]
+SYSTEM = " ".join(
+    [
+        "You answer engineering questions from the books on this shelf. Each book section is an MCP resource with a book:// URI.",
+        "Read the sections you need with read_resource and answer from what they say.",
+        'Answer in at most 120 words. End with a line that starts with "Sources:" and lists the URIs of the sections you used.',
+    ]
+)
+ENTRY = re.compile(r"^- (?:\[[^\]]+\] )?(.+?): `(book://[^`]+)`(?:\. (.*))?$")
+URI = re.compile(r"book://[^\s,;)\]`]+")
+# Dollars per million tokens: input, output, cache read, cache write. Haiku 5.5 costs five times as much on
+# requests past 100k prompt tokens.
+PRICE = {"claude-haiku-5-5": (0.1, 0.5, 0.01, 0.125)}
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--arm", choices=["fa-groups", "fa-chapters", "fa-flat"], required=True)
+parser.add_argument("--model", default="claude-haiku-5-5")
+parser.add_argument("--samples", type=int, default=1)
+parser.add_argument("--limit", type=int, default=0)
+parser.add_argument("--parallel", type=int, default=4)
+parser.add_argument("--max-iterations", type=int, default=10)
+parser.add_argument("--url", default="http://127.0.0.1:3012/mcp")
+parser.add_argument("--cap", type=float, default=60)
+parser.add_argument("--label")
+args = parser.parse_args()
+
+tasks = json.loads((ROOT / "tasks" / "bookshelf-tasks.json").read_text(encoding="utf8"))
+chosen = tasks[: args.limit] if args.limit else tasks
+label = args.label or f"fast-agent-haiku-all-{args.arm.removeprefix('fa-')}"
+
+
+def spent() -> float:
+    if not LEDGER.exists():
+        return 0.0
+    return sum(json.loads(line)["usd"] for line in LEDGER.read_text(encoding="utf8").splitlines() if line)
+
+
+def record(model: str, prompt_total: int, uncached: int, cache_read: int, cache_write: int, output: int) -> float:
+    price_in, price_out, price_read, price_write = PRICE[model]
+    scale = 5 if model == "claude-haiku-5-5" and prompt_total > 100_000 else 1
+    usd = scale * (uncached * price_in + output * price_out + cache_read * price_read + cache_write * price_write) / 1e6
+    with LEDGER.open("a", encoding="utf8") as ledger:
+        ledger.write(json.dumps({"at": datetime.now(UTC).isoformat(), "script": "bookshelf-fast-agent", "model": model, "usd": round(usd, 6)}) + "\n")
+    return usd
+
+
+config = Path(tempfile.mkdtemp()) / "fastagent.config.yaml"
+config.write_text(
+    "logger:\n  progress_display: false\n  show_chat: false\n  show_tools: false\n"
+    f"mcp:\n  servers:\n    bookshelf:\n      url: {args.url}\n      groups: {'false' if args.arm == 'fa-flat' else 'true'}\n",
+    encoding="utf8",
+)
+fast = FastAgent("bookshelf", parse_cli_args=False, quiet=True, config_path=str(config))
+reads: dict[int, list[str]] = {}
+agents: dict[int, object] = {}
+
+
+def reader_tool(slot: int):
+    async def read_resource(uri: str) -> str:
+        """Read a book section's text by its book:// URI."""
+        try:
+            result = await agents[slot].get_resource(uri.strip(), server_name="bookshelf")
+        except Exception:
+            return f"No section at {uri}."
+        reads[slot].append(uri.strip())
+        return "\n".join(getattr(item, "text", "") or "" for item in result.contents)
+
+    return read_resource
+
+
+async def _unused() -> None:
+    return None
+
+
+def define_agents(instruction: str) -> None:
+    for slot in range(args.parallel):
+        reads[slot] = []
+        fast.agent(
+            name=f"reader{slot}",
+            servers=["bookshelf"],
+            tools={"bookshelf": []},
+            model=f"anthropic.{args.model}?reasoning=low",
+            function_tools=[reader_tool(slot)],
+            instruction=instruction,
+            request_params=RequestParams(max_iterations=args.max_iterations),
+        )(_unused)
+
+
+async def flat_listing() -> tuple[str, int]:
+    """The flat arm's listing, built from the contents resources as bookshelf-lib.ts parses them."""
+    probe = FastAgent("probe", parse_cli_args=False, quiet=True, config_path=str(config))
+
+    @probe.agent(name="probe", servers=["bookshelf"], tools={"bookshelf": []}, model="passthrough")
+    async def _probe() -> None:
+        return None
+
+    blocks: list[str] = []
+    units = 0
+    async with probe.run() as app:
+        for isbn in BOOKS:
+            result = await app.probe.get_resource(f"book://{isbn}", server_name="bookshelf")
+            contents = "\n".join(getattr(item, "text", "") or "" for item in result.contents)
+            title = re.search(r"^# (.+)$", contents, re.M).group(1).strip()
+            lines = []
+            for line in contents.split("\n"):
+                match = ENTRY.match(line)
+                if match:
+                    lines.append(f"- {match.group(2)} | {match.group(1).strip()}: {(match.group(3) or '').strip()}")
+            units += len(lines)
+            blocks.append(f"\n# {title}\n" + "\n".join(lines))
+    return f"{SYSTEM}\n\nSections:\n" + "\n".join(blocks), units
+
+
+async def main() -> None:
+    if args.arm == "fa-flat":
+        instruction, units = await flat_listing()
+    else:
+        instruction, units = SYSTEM, 344
+    define_agents(instruction)
+    out = ROOT / "results" / "bookshelf" / f"{datetime.now(UTC).date().isoformat()}-{label}.jsonl"
+    answers_out = out.with_name(out.stem + ".answers.local.jsonl")
+    header = {
+        "arm": args.arm,
+        "books": "all",
+        "url": args.url,
+        "units": units,
+        "tasks": len(chosen),
+        "samples": args.samples,
+        "models": [args.model],
+        "maxIterations": args.max_iterations,
+        "effort": "low",
+        "harness": "fast-agent groups-extension",
+        "systemWords": len(instruction.split()),
+    }
+    out.write_text(json.dumps(header) + "\n", encoding="utf8")
+    answers_out.write_text("", encoding="utf8")
+    queue: asyncio.Queue[tuple[int, dict]] = asyncio.Queue()
+    for sample in range(args.samples):
+        for task in chosen:
+            queue.put_nowait((sample, task))
+
+    async with fast.run() as app:
+        for slot in range(args.parallel):
+            agents[slot] = getattr(app, f"reader{slot}")
+
+        async def worker(slot: int) -> None:
+            agent = agents[slot]
+            while not queue.empty():
+                sample, task = queue.get_nowait()
+                if spent() >= args.cap:
+                    print(f"spend cap of ${args.cap} reached")
+                    return
+                agent.clear()
+                reads[slot] = []
+                first = len(agent.usage_accumulator.turns) if agent.usage_accumulator else 0
+                trial = {"arm": args.arm, "books": "all", "model": args.model, "sample": sample, "id": task["id"], "finds": [], "shown": [], "reads": [], "cited": [], "stop": "", "requests": 0, "inputTokens": 0, "cacheRead": 0, "outputTokens": 0, "usd": 0.0, "ms": 0}
+                started = time.monotonic()
+                said = ""
+                try:
+                    await agent.send(task["question"])
+                    calls: dict[str, str] = {}
+                    for message in agent.message_history:
+                        for call_id, call in (message.tool_calls or {}).items():
+                            calls[call_id] = call.params.name
+                            if call.params.name == "get_group":
+                                trial["finds"].append(str((call.params.arguments or {}).get("name", "")))
+                        for call_id, result in (message.tool_results or {}).items():
+                            if calls.get(call_id) == "get_group" and not result.is_error:
+                                text = "\n".join(getattr(item, "text", "") or "" for item in result.content)
+                                trial["shown"].extend(URI.findall(text))
+                        if message.role == "assistant":
+                            said += message.all_text()
+                            if message.stop_reason is not None:
+                                trial["stop"] = str(message.stop_reason.value)
+                except Exception as error:  # noqa: BLE001 - recorded on the trial, as bookshelf-run.ts does
+                    trial["error"] = f"{type(error).__name__}: {error}"[:300]
+                for turn in agent.usage_accumulator.turns[first:] if agent.usage_accumulator else []:
+                    prompt_total = turn.prompt.total or 0
+                    trial["requests"] += 1
+                    trial["inputTokens"] += prompt_total
+                    trial["cacheRead"] += turn.prompt.cache_read or 0
+                    trial["outputTokens"] += turn.completion.total or 0
+                    trial["usd"] += record(args.model, prompt_total, turn.prompt.uncached or 0, turn.prompt.cache_read or 0, turn.prompt.cache_write or 0, turn.completion.total or 0)
+                trial["reads"] = list(reads[slot])
+                sources = re.search(r"Sources:(.*)$", said, re.I | re.S)
+                trial["cited"] = list(dict.fromkeys(URI.findall(sources.group(1)))) if sources else []
+                trial["ms"] = round((time.monotonic() - started) * 1000)
+                key = "\t".join([trial["arm"], trial["books"], trial["model"], str(sample), task["id"]])
+                with out.open("a", encoding="utf8") as handle:
+                    handle.write(json.dumps(trial) + "\n")
+                with answers_out.open("a", encoding="utf8") as handle:
+                    handle.write(json.dumps({"key": key, "said": said}) + "\n")
+                print(f"{task['id']} s{sample} reads={len(trial['reads'])} finds={len(trial['finds'])} requests={trial['requests']} ${trial['usd']:.4f}{' ERROR ' + trial['error'] if 'error' in trial else ''}", flush=True)
+
+        await asyncio.gather(*(worker(slot) for slot in range(args.parallel)))
+    print(f"wrote {out.relative_to(ROOT)}; ledger total ${spent():.2f}")
+
+
+asyncio.run(main())

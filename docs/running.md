@@ -200,6 +200,14 @@ npx tsx scripts/bookshelf-run.ts --judge results/bookshelf/<file>.jsonl --env pa
 npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/<file>.jsonl ...    # prints the tables, with the grades when the -judge file is there
 ```
 
+The fast-agent cells need a fast-agent checkout on branch `groups-extension` of olaservo/fast-agent and the bookshelf on its `groups-extension` branch. fast-agent keeps session histories, which hold book text, in `.fast-agent/`, which git ignores.
+
+```bash
+PORT=3012 MEMORY_ROOT=/tmp/bookshelf-eval npx tsx main.ts    # groups/list returns the books
+GROUPS_TOP=chapters PORT=3013 MEMORY_ROOT=/tmp/bookshelf-eval npx tsx main.ts    # groups/list returns the chapters
+PYTHONUTF8=1 uv run --project path/to/fast-agent python scripts/bookshelf_fast_agent.py --arm fa-groups --samples 3    # or --arm fa-flat; --arm fa-chapters --url http://127.0.0.1:3013/mcp
+```
+
 Every paid request in these scripts adds a line to `results/bookshelf/spend.jsonl`, and each script stops when that file's total reaches `--cap` dollars (default 60).
 
 ## Database runs

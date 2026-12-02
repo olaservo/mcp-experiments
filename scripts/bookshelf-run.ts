@@ -81,7 +81,7 @@ function summary(trials: Trial[], verdicts: Verdict[]): void {
   for (const cell of cells) {
     const [books, arm, model] = cell.split('\t')
     const misses = ok.filter((trial) => trial.books === books && trial.arm === arm && trial.model === model && !trial.reads.some((uri) => accepted(byId.get(trial.id)!).has(uri)))
-    const shownIn = (trial: Trial) => arm === 'flat' || trial.shown.some((uri) => accepted(byId.get(trial.id)!).has(uri))
+    const shownIn = (trial: Trial) => arm.endsWith('flat') || trial.shown.some((uri) => accepted(byId.get(trial.id)!).has(uri))
     console.log(`| ${books} | ${arm} | ${model} | ${misses.length} | ${misses.filter((t) => !shownIn(t)).length} | ${misses.filter(shownIn).length} |`)
   }
   // Arms compared task by task: correct answers per task in one arm minus the other, summed over tasks, with a 95%
