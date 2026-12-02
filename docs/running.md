@@ -188,6 +188,20 @@ npx tsx scripts/workflow-answers.ts    # checks the key against the catalog and 
 npx tsx scripts/workflow-run.ts --arm search --samples 3 --env path/to/.env --label haiku-search    # or --arm groups; --replay <jsonl> <jsonl> prints the tables
 ```
 
+## Bookshelf run
+
+Book sections served as MCP resources by a local [personal-bookshelf](https://github.com/olaservo/personal-bookshelf) server, with your own copy of each book in its `books/`. The tasks come from the *MCP Engineering Handbook* (Packt, ISBN 978-1-80602-583-1). `--books all` adds the other three books on the shelf as distractors. Start a second server with its own `MEMORY_ROOT`, so the runs stay out of your reading log. Book text is never written to disk. The model's answers, some of which quote the book at length, are written to `*.local.jsonl` files, which git ignores. Which copy of each book and which bookshelf commit the runs used is in the write-up's [Reproducing it](experiments/2026-12-02-bookshelf-resources.md#reproducing-it).
+
+```bash
+PORT=3011 MEMORY_ROOT=/tmp/bookshelf-eval npx tsx main.ts    # in the personal-bookshelf checkout
+npx tsx scripts/bookshelf-tasks.ts --env path/to/.env    # writes tasks/bookshelf-tasks.json and tasks/bookshelf-references.json with Sonnet 5.5; already done, the files are fixed
+npx tsx scripts/bookshelf-run.ts --arm flat --samples 3 --env path/to/.env    # or --arm groups, --arm search; --books all; --models claude-haiku-5-5,claude-opus-5-5
+npx tsx scripts/bookshelf-run.ts --judge results/bookshelf/<file>.jsonl --env path/to/.env    # grades the answers with Sonnet 5.5 against tasks/bookshelf-references.json
+npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/<file>.jsonl ...    # prints the tables, with the grades when the -judge file is there
+```
+
+Every paid request in these scripts adds a line to `results/bookshelf/spend.jsonl`, and each script stops when that file's total reaches `--cap` dollars (default 60).
+
 ## Database runs
 
 The database and same-name runs need Docker and the toolbox binary. The same-name run creates its three databases in the same container and starts its own toolbox servers on ports 5071 to 5073 from `--toolbox-bin`. `docker run -d --name pd-toolbox-pg -e POSTGRES_PASSWORD=pd_local_only -e POSTGRES_DB=shop -p 127.0.0.1:55432:5432 postgres:18` starts the database. `POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=55432 POSTGRES_DATABASE=shop POSTGRES_USER=postgres POSTGRES_PASSWORD=pd_local_only toolbox --prebuilt=postgres --port 5055` starts the toolbox, v1.18.0 from the project's release bucket.
