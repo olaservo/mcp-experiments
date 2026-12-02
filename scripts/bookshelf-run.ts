@@ -4,20 +4,24 @@
 //   groups  the chapters are in the system prompt as groups. A client tool `open_group` lists a chapter's sections.
 //   search  only the book titles are in the system prompt. A client tool `search_sections` runs BM25 over section titles
 //           and descriptions and returns five unless the model passes `limit` (at most 20).
-// In every arm `read_resource` returns a section's text. With --books all the other three books on the shelf are in the
+//   fulltext  as search, with BM25 over section titles and text.
+//   closed  no tools and no listing: the model answers from what it knows.
+//   given   no tools: the task's key sections are in the user message.
+// In the flat, groups, search and fulltext arms `read_resource` returns a section's text. With --books all the other three books on the shelf are in the
 // catalog too. A trial runs until the model stops or --max-requests is reached.
 // Scored per trial: whether a section in the answer key or its alternates was read, whether the first read was one, and
 // the sections the answer names. `--judge` grades each answer against tasks/bookshelf-references.json with Sonnet 5.5.
 // Answers are written to a .local.jsonl file next to the trials, kept out of git, since some quote the book at length.
 // Every paid request is added to results/bookshelf/spend.jsonl, and the run stops when the total reaches --cap.
-// Usage: tsx scripts/bookshelf-run.ts --arm flat|groups|search [--books handbook|all] [--models a,b] [--samples N] [--limit N] [--parallel N] [--max-requests N] [--cap 60] [--url ...] [--env <.env path>] [--label name]
-//        tsx scripts/bookshelf-run.ts --judge <trials.jsonl> [--cap 60]
-//        tsx scripts/bookshelf-run.ts --replay <trials.jsonl> [...]
+// Usage: tsx scripts/bookshelf-run.ts --arm flat|groups|search|fulltext|closed|given [--tasks tasks/<name>-tasks.json] [--split chars] [--stride N] [--thinking] [--list-in-tool] [--books handbook|all] [--models a,b] [--samples N] [--limit N] [--parallel N] [--max-requests N] [--cap 60] [--url ...] [--env <.env path>] [--label name]
+//        tsx scripts/bookshelf-run.ts --judge <trials.jsonl> [--grader claude-sonnet-5-5|gpt-6.2-sol] [--cap 60]
+//        tsx scripts/bookshelf-run.ts --replay <trials.jsonl> [...] [--grader ...]
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs'
 import Anthropic from '@anthropic-ai/sdk'
+import OpenAI from 'openai'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import * as z from 'zod/v4'
-import { loadCatalog, loadEnv, bm25, record, spent, HANDBOOK, ALL_BOOKS, type Catalog } from './bookshelf-lib.js'
+import { loadCatalog, splitCatalog, baseUri, loadEnv, bm25, record, spent, HANDBOOK, ALL_BOOKS, type Catalog } from './bookshelf-lib.js'
 
 const args = process.argv.slice(2)
 const opt = (name: string, fallback?: string) => {
@@ -51,7 +55,9 @@ type Trial = {
 }
 type Verdict = { arm: string; books: string; model: string; sample: number; id: string; verdict: 'correct' | 'partial' | 'wrong'; reason: string }
 
-const tasks = JSON.parse(readFileSync(new URL('../tasks/bookshelf-tasks.json', import.meta.url), 'utf8')) as Task[]
+// --tasks picks another task file. Its references are in the file of the same name ending -references.json.
+const tasksFile = opt('tasks', 'tasks/bookshelf-tasks.json')!
+const tasks = JSON.parse(readFileSync(tasksFile, 'utf8')) as Task[]
 const byId = new Map(tasks.map((task) => [task.id, task]))
 const accepted = (task: Task) => new Set([...task.key, ...task.also])
 const trialKey = (row: { arm: string; books: string; model: string; sample: number; id: string }) => `${row.arm}\t${row.books}\t${row.model}\t${row.sample}\t${row.id}`
@@ -118,35 +124,47 @@ function summary(trials: Trial[], verdicts: Verdict[]): void {
 const anthropic = new Anthropic({ maxRetries: 4 })
 const replayAt = args.indexOf('--replay')
 const judgeFile = opt('judge')
+const judgeSuffix = opt('grader', 'claude-sonnet-5-5') === 'claude-sonnet-5-5' ? '-judge.jsonl' : `-judge-${opt('grader')}.jsonl`
 
 if (replayAt >= 0) {
   const files = args.slice(replayAt + 1).filter((file) => !file.startsWith('--'))
   const trials = files.flatMap((file) => readRows<Trial>(file).slice(1))
-  const verdicts = files.flatMap((file) => readRows<Verdict>(file.replace(/\.jsonl$/, '-judge.jsonl')))
+  const verdicts = files.flatMap((file) => readRows<Verdict>(file.replace(/\.jsonl$/, judgeSuffix)))
   summary(trials, verdicts)
 } else if (judgeFile) {
   const JUDGE = 'You grade answers to engineering questions. You get the question, a reference answer and a reply. Say "correct" when the reply gives the substance of the reference answer, "partial" when it gives part of it or adds a claim that contradicts it, and "wrong" otherwise. Wording does not matter.'
   const Graded = z.object({ verdict: z.enum(['correct', 'partial', 'wrong']), reason: z.string() })
-  const references = JSON.parse(readFileSync('tasks/bookshelf-references.json', 'utf8')) as Record<string, string>
+  const references = JSON.parse(readFileSync(tasksFile.replace(/-tasks\.json$/, '-references.json'), 'utf8')) as Record<string, string>
   const answers = new Map(readRows<{ key: string; said: string }>(judgeFile.replace(/\.jsonl$/, '.answers.local.jsonl')).map((row) => [row.key, row.said]))
-  const out = judgeFile.replace(/\.jsonl$/, '-judge.jsonl')
+  // --grader picks the grading model. A gpt-* grader runs through OpenAI's chat completions at reasoning effort low and
+  // writes <trials>-judge-<grader>.jsonl; replay reads it with the same --grader.
+  const judge = opt('grader', 'claude-sonnet-5-5')!
+  const out = judgeFile.replace(/\.jsonl$/, judgeSuffix)
   const done = new Set(readRows<Verdict>(out).map(trialKey))
   const queue = readRows<Trial>(judgeFile).slice(1).filter((trial) => !trial.error && !done.has(trialKey(trial)))
-  const judge = 'claude-sonnet-5-5'
+  const openai = judge.startsWith('gpt-') ? new OpenAI() : undefined
+  async function grade(content: string): Promise<z.infer<typeof Graded>> {
+    if (!openai) {
+      const response = await anthropic.messages.parse({ model: judge, max_tokens: 2000, output_config: { effort: 'low', format: zodOutputFormat(Graded) }, system: JUDGE, messages: [{ role: 'user', content }] })
+      record('bookshelf-judge', judge, response.usage)
+      return response.parsed_output!
+    }
+    const response = await openai.chat.completions.create({
+      model: judge,
+      reasoning_effort: 'low',
+      messages: [{ role: 'system', content: JUDGE }, { role: 'user', content }],
+      response_format: { type: 'json_schema', json_schema: { name: 'graded', strict: true, schema: { type: 'object', additionalProperties: false, properties: { verdict: { type: 'string', enum: ['correct', 'partial', 'wrong'] }, reason: { type: 'string' } }, required: ['verdict', 'reason'] } } }
+    })
+    const cached = response.usage?.prompt_tokens_details?.cached_tokens ?? 0
+    record('bookshelf-judge', judge, { input_tokens: (response.usage?.prompt_tokens ?? 0) - cached, cache_read_input_tokens: cached, output_tokens: response.usage?.completion_tokens ?? 0 })
+    return Graded.parse(JSON.parse(response.choices[0]?.message.content ?? '{}'))
+  }
   await Promise.all(
     Array.from({ length: 4 }, async () => {
       for (let trial = queue.shift(); trial; trial = queue.shift()) {
         if (spent() >= cap) throw new Error(`spend cap of $${cap} reached`)
         const said = answers.get(trialKey(trial)) ?? ''
-        const response = await anthropic.messages.parse({
-          model: judge,
-          max_tokens: 2000,
-          output_config: { effort: 'low', format: zodOutputFormat(Graded) },
-          system: JUDGE,
-          messages: [{ role: 'user', content: `Question: ${byId.get(trial.id)!.question}\n\nReference answer: ${references[trial.id]}\n\nReply: ${said || '(no reply)'}` }]
-        })
-        record('bookshelf-judge', judge, response.usage)
-        const graded = response.parsed_output!
+        const graded = await grade(`Question: ${byId.get(trial.id)!.question}\n\nReference answer: ${references[trial.id]}\n\nReply: ${said || '(no reply)'}`)
         appendFileSync(out, JSON.stringify({ arm: trial.arm, books: trial.books, model: trial.model, sample: trial.sample, id: trial.id, verdict: graded.verdict, reason: graded.reason } satisfies Verdict) + '\n')
       }
     })
@@ -156,8 +174,15 @@ if (replayAt >= 0) {
   const arm = opt('arm', 'flat')!
   // --thinking sends adaptive thinking with a summarized display, as fast-agent does for Haiku 5.5. Trials record the arm as <arm>-thinking.
   const thinking = args.includes('--thinking')
-  const armName = thinking ? `${arm}-thinking` : arm
-  if (!['flat', 'groups', 'search'].includes(arm)) throw new Error('--arm is flat, groups or search')
+  // --list-in-tool moves the groups arm's chapter list from the system prompt into open_group's description, where
+  // fast-agent's get_group puts it. Trials record the arm with -toollist.
+  const listInTool = arm === 'groups' && args.includes('--list-in-tool')
+  // --split <chars> splits sections into parts of at most that many characters (bookshelf-lib splitCatalog). Reads, listings and
+  // citations of a part are recorded as its section, so the answer key is unchanged. Trials record the arm with -split<chars>.
+  const split = Number(opt('split', '0'))
+  const armName = `${arm}${thinking ? '-thinking' : ''}${listInTool ? '-toollist' : ''}${split ? `-split${split}` : ''}`
+  if (split && arm === 'given') throw new Error('--split does not apply to the given arm')
+  if (!['flat', 'groups', 'search', 'fulltext', 'closed', 'given'].includes(arm)) throw new Error('--arm is flat, groups, search, fulltext, closed or given')
   const books = opt('books', 'handbook')!
   const models = opt('models', 'claude-haiku-5-5')!.split(',')
   const samples = Number(opt('samples', '1'))
@@ -166,10 +191,13 @@ if (replayAt >= 0) {
   const maxRequests = Number(opt('max-requests', '10'))
   const label = opt('label', `${books}-${arm}`)!
   const url = opt('url', 'http://127.0.0.1:3011/mcp')!
-  const chosen = limit ? tasks.slice(0, limit) : tasks
+  // --stride N keeps every Nth task, for a spread-out subset.
+  const stride = Number(opt('stride', '1'))
+  const chosen = (limit ? tasks.slice(0, limit) : tasks).filter((_, at) => at % stride === 0)
 
-  const catalog: Catalog = await loadCatalog(url, books === 'all' ? ALL_BOOKS : [HANDBOOK])
-  const search = bm25(catalog.units)
+  const loaded: Catalog = await loadCatalog(url, books === 'all' ? ALL_BOOKS : [HANDBOOK])
+  const catalog = split ? splitCatalog(loaded, split) : loaded
+  const search = bm25(catalog.units, arm === 'fulltext')
   const line = (uri: string) => {
     const unit = catalog.byUri.get(uri)!
     return `- ${unit.uri} | ${unit.title}: ${unit.description}`
@@ -180,31 +208,41 @@ if (replayAt >= 0) {
     'Answer in at most 120 words. End with a line that starts with "Sources:" and lists the URIs of the sections you used.'
   ].join(' ')
   const shelf = catalog.books.map((book) => `- ${book.title}`).join('\n')
+  const groupList = catalog.groups.map((group) => `- ${group.name} | ${group.title}: ${group.description}`).join('\n')
   const system =
     arm === 'flat'
       ? `${SYSTEM}\n\nSections:\n${catalog.books.map((book) => `\n# ${book.title}\n${catalog.units.filter((unit) => unit.isbn === book.isbn).map((unit) => line(unit.uri)).join('\n')}`).join('\n')}`
       : arm === 'groups'
-        ? `${SYSTEM}\n\nThe sections are grouped by chapter. Call open_group with a group's name to list its sections. Groups:\n${catalog.groups.map((group) => `- ${group.name} | ${group.title}: ${group.description}`).join('\n')}`
-        : `${SYSTEM}\n\nFind sections with search_sections. The books:\n${shelf}`
+        ? `${SYSTEM}\n\nThe sections are grouped by chapter. Call open_group with a group's name to list its sections.${listInTool ? '' : ` Groups:\n${groupList}`}`
+        : arm === 'search' || arm === 'fulltext'
+          ? `${SYSTEM}\n\nFind sections with search_sections. The books:\n${shelf}`
+          : arm === 'given'
+            ? 'You answer engineering questions from book sections given with the question. Answer from what they say. Answer in at most 120 words. End with a line that starts with "Sources:" and lists the URIs of the sections you used.'
+            : 'You answer engineering questions. Answer in at most 120 words.'
   const tools: Anthropic.Tool[] = [
     { name: 'read_resource', description: "Read a book section's text by its book:// URI.", input_schema: { type: 'object', properties: { uri: { type: 'string' } }, required: ['uri'] } },
-    ...(arm === 'groups' ? [{ name: 'open_group', description: "List a group's sections with their URIs and descriptions, by the group's name.", input_schema: { type: 'object' as const, properties: { name: { type: 'string' } }, required: ['name'] } }] : []),
-    ...(arm === 'search'
+    ...(arm === 'groups' ? [{ name: 'open_group', description: `List a group's sections with their URIs and descriptions, by the group's name.${listInTool ? `\n\nGroups:\n${groupList}` : ''}`, input_schema: { type: 'object' as const, properties: { name: { type: 'string' } }, required: ['name'] } }] : []),
+    ...(arm === 'search' || arm === 'fulltext'
       ? [{ name: 'search_sections', description: 'Search the sections on the shelf by keywords. Returns URIs, titles and descriptions, best match first: five unless you pass limit, at most 20.', input_schema: { type: 'object' as const, properties: { query: { type: 'string' }, limit: { type: 'integer' } }, required: ['query'] } }]
       : [])
   ]
+  const noTools = arm === 'closed' || arm === 'given'
   const groups = new Map(catalog.groups.map((group) => [group.name, group]))
 
   async function run(model: string, sample: number, task: Task): Promise<{ trial: Trial; said: string }> {
     const trial: Trial = { arm: armName, books, model, sample, id: task.id, finds: [], shown: [], reads: [], cited: [], stop: '', requests: 0, inputTokens: 0, cacheRead: 0, outputTokens: 0, usd: 0, ms: 0 }
     const started = Date.now()
-    const messages: Anthropic.MessageParam[] = [{ role: 'user', content: task.question }]
+    // In the given arm the key sections count as read.
+    const given = arm === 'given' ? task.key.map((uri) => catalog.byUri.get(uri)!) : []
+    trial.reads.push(...given.map((unit) => unit.uri))
+    const question = given.length ? `${given.map((unit) => `Section ${unit.uri} | ${unit.title}\n\n${unit.text}`).join('\n\n---\n\n')}\n\n---\n\nQuestion: ${task.question}` : task.question
+    const messages: Anthropic.MessageParam[] = [{ role: 'user', content: question }]
     let said = ''
     let maxTokens = 4000
     try {
       while (trial.requests < maxRequests) {
         if (spent() >= cap) throw new Error(`spend cap of $${cap} reached`)
-        const response = await anthropic.messages.stream({ model, max_tokens: maxTokens, output_config: { effort: 'low' }, ...(thinking ? { thinking: { type: 'adaptive', display: 'summarized' } } : {}), cache_control: { type: 'ephemeral' }, system, tools, messages } as Anthropic.MessageStreamParams).finalMessage()
+        const response = await anthropic.messages.stream({ model, max_tokens: maxTokens, output_config: { effort: 'low' }, ...(thinking ? { thinking: { type: 'adaptive', display: 'summarized' } } : {}), cache_control: { type: 'ephemeral' }, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], ...(noTools ? {} : { tools }), messages } as Anthropic.MessageStreamParams).finalMessage()
         trial.requests++
         trial.inputTokens += response.usage.input_tokens + (response.usage.cache_read_input_tokens ?? 0) + (response.usage.cache_creation_input_tokens ?? 0)
         trial.cacheRead += response.usage.cache_read_input_tokens ?? 0
@@ -222,17 +260,17 @@ if (replayAt >= 0) {
           const input = (block.input ?? {}) as { uri?: string; name?: string; query?: string; limit?: number }
           if (block.name === 'read_resource') {
             const unit = catalog.byUri.get(String(input.uri ?? '').trim())
-            if (unit) trial.reads.push(unit.uri)
+            if (unit) trial.reads.push(baseUri(unit.uri))
             results.push({ type: 'tool_result', tool_use_id: block.id, content: unit ? unit.text! : `No section at ${input.uri}.`, ...(unit ? {} : { is_error: true }) })
           } else if (block.name === 'open_group' && arm === 'groups') {
             const group = groups.get(String(input.name ?? '').trim())
             trial.finds.push(String(input.name ?? ''))
-            if (group) trial.shown.push(...group.units.map((unit) => unit.uri))
+            if (group) trial.shown.push(...group.units.map((unit) => baseUri(unit.uri)))
             results.push({ type: 'tool_result', tool_use_id: block.id, content: group ? group.units.map((unit) => line(unit.uri)).join('\n') : `No group named ${input.name}.`, ...(group ? {} : { is_error: true }) })
-          } else if (block.name === 'search_sections' && arm === 'search') {
+          } else if (block.name === 'search_sections' && (arm === 'search' || arm === 'fulltext')) {
             const found = search(String(input.query ?? ''), Math.min(Math.max(Number(input.limit) || 5, 1), 20))
             trial.finds.push(String(input.query ?? ''))
-            trial.shown.push(...found.map((unit) => unit.uri))
+            trial.shown.push(...found.map((unit) => baseUri(unit.uri)))
             results.push({ type: 'tool_result', tool_use_id: block.id, content: found.length ? found.map((unit) => line(unit.uri)).join('\n') : 'No sections match.' })
           } else {
             results.push({ type: 'tool_result', tool_use_id: block.id, content: `No tool named ${block.name}.`, is_error: true })
@@ -246,7 +284,7 @@ if (replayAt >= 0) {
       trial.error = error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : String(error)
     }
     const sources = /Sources:(.*)$/is.exec(said)?.[1] ?? ''
-    trial.cited = [...new Set(sources.match(/book:\/\/[^\s,;)\]`]+/g) ?? [])]
+    trial.cited = [...new Set((sources.match(/book:\/\/[^\s,;)\]`]+/g) ?? []).map(baseUri))]
     trial.ms = Date.now() - started
     return { trial, said }
   }

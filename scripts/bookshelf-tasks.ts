@@ -5,9 +5,12 @@
 // shelf that might also answer it, reads each, and keeps the ones that do as alternates.
 // Out: tasks/bookshelf-tasks.json (question, answer key and alternates as URIs) and tasks/bookshelf-references.json
 // (reference answers, in the writer's words).
-// Usage: tsx scripts/bookshelf-tasks.ts [--url http://127.0.0.1:3011/mcp] [--per-chapter 3] [--seed 1] [--model claude-sonnet-5-5] [--cap 60] [--env <.env path>]
+// --model gpt-* writes through OpenAI's chat completions at reasoning effort low. --free-wording drops the rule against
+// the section heading and its distinctive terms; the rule against quoting stays. --out sets the file prefix.
+// Usage: tsx scripts/bookshelf-tasks.ts [--url http://127.0.0.1:3011/mcp] [--per-chapter 3] [--seed 1] [--model claude-sonnet-5-5] [--free-wording] [--out tasks/bookshelf] [--cap 60] [--env <.env path>]
 import { writeFileSync } from 'node:fs'
 import Anthropic from '@anthropic-ai/sdk'
+import OpenAI from 'openai'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import * as z from 'zod/v4'
 import { loadCatalog, loadEnv, HANDBOOK, ALL_BOOKS, record, spent, tokens, type Unit } from './bookshelf-lib.js'
@@ -23,6 +26,8 @@ const perChapter = Number(opt('per-chapter', '3'))
 const seed = Number(opt('seed', '1'))
 const model = opt('model', 'claude-sonnet-5-5')!
 const cap = Number(opt('cap', '60'))
+const freeWording = args.includes('--free-wording')
+const outPrefix = opt('out', 'tasks/bookshelf')!
 
 const catalog = await loadCatalog(url, ALL_BOOKS)
 const handbook = catalog.units.filter((unit) => unit.isbn === HANDBOOK)
@@ -42,8 +47,28 @@ for (const group of catalog.groups.filter((group) => group.isbn === HANDBOOK && 
 process.stderr.write(`${picks.length} sections sampled from ${handbook.length} units\n`)
 
 const anthropic = new Anthropic({ maxRetries: 4 })
+const openai = model.startsWith('gpt-') ? new OpenAI({ maxRetries: 4 }) : undefined
+// OpenAI strict structured outputs need additionalProperties false on every object.
+const strict = (node: unknown): unknown => {
+  if (Array.isArray(node)) return node.map(strict)
+  if (!node || typeof node !== 'object') return node
+  const out = Object.fromEntries(Object.entries(node).filter(([key]) => key !== '$schema').map(([key, value]) => [key, strict(value)]))
+  return out.type === 'object' ? { ...out, additionalProperties: false } : out
+}
 async function ask<T extends z.ZodType>(script: string, system: string, user: string, schema: T, cached?: string): Promise<z.infer<T>> {
   if (spent() >= cap) throw new Error(`spend cap of $${cap} reached`)
+  if (openai) {
+    // OpenAI caches a long shared prefix on its own, so the cached text goes first in the system message.
+    const response = await openai.chat.completions.create({
+      model,
+      reasoning_effort: 'low',
+      messages: [{ role: 'system', content: cached ? `${system}\n\n${cached}` : system }, { role: 'user', content: user }],
+      response_format: { type: 'json_schema', json_schema: { name: 'out', strict: true, schema: strict(z.toJSONSchema(schema)) as Record<string, unknown> } }
+    })
+    const read = response.usage?.prompt_tokens_details?.cached_tokens ?? 0
+    record(script, model, { input_tokens: (response.usage?.prompt_tokens ?? 0) - read, cache_read_input_tokens: read, output_tokens: response.usage?.completion_tokens ?? 0 })
+    return schema.parse(JSON.parse(response.choices[0]?.message.content ?? '{}')) as z.infer<T>
+  }
   const response = await anthropic.messages.parse({
     model,
     max_tokens: 4000,
@@ -60,7 +85,7 @@ const WRITER = [
   'You write evaluation questions for a retrieval test. A model will get the question and has to find the one book section that answers it.',
   'You get one section of the MCP Engineering Handbook. Write one question that an engineer building MCP servers or hosts might ask, whose answer is the specific advice, reasoning or detail this section gives.',
   'Rules:',
-  '- Phrase it as the engineer would, from their problem. Do not reuse the section heading, and avoid its distinctive terms where an everyday phrasing exists.',
+  freeWording ? '- Phrase it as the engineer would, from their problem.' : '- Phrase it as the engineer would, from their problem. Do not reuse the section heading, and avoid its distinctive terms where an everyday phrasing exists.',
   '- Do not quote the section. No run of five or more words may come from it.',
   '- Do not mention the book, the author, a chapter or a section.',
   '- Pick something general MCP knowledge would not settle the same way, so finding this section matters.',
@@ -109,6 +134,6 @@ for (const unit of picks) {
   references[id] = written.reference_answer
   process.stderr.write(`${id}: ${also.length} alternates, ${runs.length} shared runs, spent $${spent().toFixed(2)}\n`)
 }
-writeFileSync('tasks/bookshelf-tasks.json', JSON.stringify(tasks, null, 2) + '\n')
-writeFileSync('tasks/bookshelf-references.json', JSON.stringify(references, null, 2) + '\n')
+writeFileSync(`${outPrefix}-tasks.json`, JSON.stringify(tasks, null, 2) + '\n')
+writeFileSync(`${outPrefix}-references.json`, JSON.stringify(references, null, 2) + '\n')
 process.stderr.write(`${tasks.length} tasks written, spent $${spent().toFixed(2)} in all\n`)

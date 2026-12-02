@@ -45,6 +45,8 @@ URI = re.compile(r"book://[^\s,;)\]`]+")
 # Dollars per million tokens: input, output, cache read, cache write. Haiku 5.5 costs five times as much on
 # requests past 100k prompt tokens.
 PRICE = {"claude-haiku-5-5": (0.1, 0.5, 0.01, 0.125)}
+# Other models: input and output only, cached input billed as input.
+OTHER_PRICE = {"hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research": (0.05, 0.3)}
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--arm", choices=["fa-groups", "fa-chapters", "fa-flat"], required=True)
@@ -57,12 +59,19 @@ parser.add_argument("--max-iterations", type=int, default=10)
 parser.add_argument("--url", default="http://127.0.0.1:3012/mcp")
 parser.add_argument("--cap", type=float, default=60)
 parser.add_argument("--label")
+parser.add_argument("--tag", help="appended to the recorded arm name, to tell variants of one arm apart")
+parser.add_argument("--tasks", default="tasks/bookshelf-tasks.json")
 args = parser.parse_args()
 
-tasks = json.loads((ROOT / "tasks" / "bookshelf-tasks.json").read_text(encoding="utf8"))
+tasks = json.loads((ROOT / args.tasks).read_text(encoding="utf8"))
 chosen = tasks[: args.limit] if args.limit else tasks
 arm_name = args.arm if args.reasoning == "low" else f"{args.arm}-{args.reasoning}"
-label = args.label or f"fast-agent-haiku-all-{arm_name.removeprefix('fa-')}"
+if args.tag:
+    arm_name = f"{arm_name}-{args.tag}"
+short_model = "haiku" if args.model == "claude-haiku-5-5" else args.model.split("/")[-1].split(":")[0].lower()
+label = args.label or f"fast-agent-{short_model}-all-{arm_name.removeprefix('fa-')}"
+# fast-agent model string: Anthropic models go through the anthropic provider with an effort setting.
+model_spec = f"anthropic.{args.model}?reasoning={args.reasoning}" if args.model.startswith("claude") else args.model
 
 
 def spent() -> float:
@@ -72,7 +81,11 @@ def spent() -> float:
 
 
 def record(model: str, prompt_total: int, uncached: int, cache_read: int, cache_write: int, output: int) -> float:
-    price_in, price_out, price_read, price_write = PRICE[model]
+    if model in OTHER_PRICE:
+        price_in, price_out = OTHER_PRICE[model]
+        price_read, price_write = price_in, price_in
+    else:
+        price_in, price_out, price_read, price_write = PRICE[model]
     scale = 5 if model == "claude-haiku-5-5" and prompt_total > 100_000 else 1
     usd = scale * (uncached * price_in + output * price_out + cache_read * price_read + cache_write * price_write) / 1e6
     with LEDGER.open("a", encoding="utf8") as ledger:
@@ -115,7 +128,7 @@ def define_agents(instruction: str) -> None:
             name=f"reader{slot}",
             servers=["bookshelf"],
             tools={"bookshelf": []},
-            model=f"anthropic.{args.model}?reasoning={args.reasoning}",
+            model=model_spec,
             function_tools=[reader_tool(slot)],
             instruction=instruction,
             request_params=RequestParams(max_iterations=args.max_iterations),

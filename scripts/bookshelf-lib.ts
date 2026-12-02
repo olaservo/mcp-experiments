@@ -71,6 +71,63 @@ export async function loadCatalog(url: string, isbns: string[], withText = true)
   return catalog
 }
 
+/**
+ * Splits each unit at its subheadings, then at paragraph breaks until every part is at most `maxChars` (a single
+ * paragraph longer than that stays whole). A part's URI is the unit's with `~N` appended, its title is its heading or
+ * the unit's title with the part number, and its description is its first paragraph, as the server's are, cut at
+ * `maxDescription` characters. Units that stay whole keep their URI. Parts are served from the catalog's text.
+ */
+export function splitCatalog(catalog: Catalog, maxChars: number, maxDescription = 400): Catalog {
+  const out: Catalog = { books: catalog.books, groups: [], units: [], byUri: new Map() }
+  for (const group of catalog.groups) {
+    const units: Unit[] = []
+    for (const unit of group.units) {
+      const lines = (unit.text ?? '').split('\n')
+      const pieces: string[] = []
+      let current: string[] = []
+      for (const [at, line] of lines.entries()) {
+        if (at > 0 && /^#{1,6} /.test(line) && current.join('\n').trim()) {
+          pieces.push(current.join('\n'))
+          current = []
+        }
+        current.push(line)
+      }
+      pieces.push(current.join('\n'))
+      const parts: string[] = []
+      for (const piece of pieces) {
+        let chunk = ''
+        for (const paragraph of piece.split(/\n{2,}/)) {
+          if (chunk && chunk.length + paragraph.length + 2 > maxChars) {
+            parts.push(chunk)
+            chunk = ''
+          }
+          chunk = chunk ? `${chunk}\n\n${paragraph}` : paragraph
+        }
+        if (chunk.trim()) parts.push(chunk)
+      }
+      if (parts.length <= 1) {
+        units.push(unit)
+        continue
+      }
+      for (const [at, text] of parts.entries()) {
+        const heading = /^#{1,6} (.+)$/.exec(text.split('\n')[0] ?? '')?.[1]?.trim()
+        const first = text.split(/\n{2,}/).map((block) => block.trim()).find((block) => block && !/^#{1,6} /.test(block)) ?? ''
+        const description = first.length > maxDescription ? `${first.slice(0, maxDescription).replace(/\s+\S*$/, '')}…` : first
+        units.push({ uri: `${unit.uri}~${at + 1}`, isbn: unit.isbn, group: unit.group, title: heading && heading !== unit.title ? `${unit.title}: ${heading}` : `${unit.title} (part ${at + 1})`, description: description.replace(/\s+/g, ' '), text })
+      }
+    }
+    out.groups.push({ ...group, units })
+    for (const unit of units) {
+      out.units.push(unit)
+      out.byUri.set(unit.uri, unit)
+    }
+  }
+  return out
+}
+
+/** The URI of the unit a part was split from. */
+export const baseUri = (uri: string) => uri.replace(/~\d+$/, '')
+
 export const FINGERPRINT = 'tasks/bookshelf-catalog.json'
 type Fingerprint = { books: { isbn: string; title: string; source: string; units: Record<string, string> }[] }
 const unitHash = (unit: Unit) => createHash('sha256').update(`${unit.description}\n${unit.text ?? ''}`).digest('hex').slice(0, 16)
@@ -99,8 +156,9 @@ function compare(catalog: Catalog): void {
 const STOP = new Set('a an and are as at be by for from how i in is it of on or that the this to what when which with you your do does can should'.split(' '))
 export const tokens = (text: string) => (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((token) => !STOP.has(token))
 
-export function bm25(units: Unit[]) {
-  const docs = units.map((unit) => tokens(`${unit.title} ${unit.description}`))
+/** BM25 over each section's title and description, or with `fullText` over its title and text. */
+export function bm25(units: Unit[], fullText = false) {
+  const docs = units.map((unit) => tokens(fullText ? `${unit.title} ${unit.text}` : `${unit.title} ${unit.description}`))
   const avg = docs.reduce((sum, doc) => sum + doc.length, 0) / docs.length
   const df = new Map<string, number>()
   for (const doc of docs) for (const term of new Set(doc)) df.set(term, (df.get(term) ?? 0) + 1)
@@ -124,7 +182,8 @@ export function bm25(units: Unit[]) {
 const PRICE: Record<string, [number, number, number, number]> = {
   'claude-haiku-5-5': [0.1, 0.5, 0.01, 0.125],
   'claude-sonnet-5-5': [2, 10, 0.1, 2.5],
-  'claude-opus-5-5': [4, 20, 0.2, 5]
+  'claude-opus-5-5': [4, 20, 0.2, 5],
+  'gpt-6.2-sol': [2, 10, 0.1, 0]
 }
 type Usage = { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null }
 export function cost(model: string, usage: Usage): number {
