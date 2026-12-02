@@ -199,6 +199,12 @@ Sonnet's grades: `flat` minus `groups` -1 (-13 to 12), `flat` minus `search` 32 
 
 Sonnet's grades: `flat` minus `groups` 2 (-5 to 9), `flat` minus `fulltext` 2 (-9 to 15), `groups` minus `fulltext` 0 (-16 to 16). GPT-6.2 Sol's grades: 2 (-10 to 14), -1 (-16 to 16), -3 (-20 to 14). A flat request carried about 240k input tokens, every one past Haiku 5.5's 100k price step. Before the system-prompt cache breakpoint, a two-task pilot cost $0.17 per flat trial.
 
+- Median trial time was 5.5 seconds for `flat` (90th percentile 8.9), 6.8 for `groups` (10.3) and 5.1 for `fulltext` (6.9), from the runner's `ms` field. Cache reads were 98% of `flat`'s input tokens, 83% of `groups`' and 53% of `fulltext`'s.
+- At about 240k tokens for 1,677 units, a flat listing of about 7,000 units of this size would not fit a 1M-token context.
+- The parts are pieces of the same sections, so a part's neighbours often hold related text. Haiku 5.5 only, one split size.
+
+Why `fulltext` finds key sections that `search` does not: a median of 6% of a question's terms appear in its key section's title and description (5% in the second set), and 67% in its title and text (61%). Both task writers read the section while writing the question, which raises the overlap with its text. Questions from someone who has not read the section may share fewer of its words.
+
 ### DeepSeek V4.1 Flash through fast-agent
 
 `fa-flat` and `fa-chapters` with `--model hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research` through the Hugging Face router, fast-agent at `d3adfa553`, 3 samples.
