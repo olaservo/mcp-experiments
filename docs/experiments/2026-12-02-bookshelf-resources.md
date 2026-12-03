@@ -19,7 +19,7 @@ Arms, on the Messages API with client tools only:
 
 Every arm has `read_resource`, which returns a unit's text. The model is told to answer in at most 120 words and end with a "Sources:" line of URIs. Effort low, up to 10 requests per trial.
 
-Tasks: Sonnet 5.5 read 39 sections, 3 from each of the 13 chapters, drawn with seed 1 after leaving out chapter openings, sections under 300 words, and summary, requirements and reference sections. For each it wrote a question in an engineer's words and a reference answer of at most 60 words. It was told not to reuse the section's heading, to avoid its distinctive terms where an everyday phrasing exists, and not to repeat a run of five or more of its words. The script checked runs of six words, and no question shares one with its section. A median of 6% of a question's terms, and at most 17%, appear in the title and description of its section. A second pass with Sonnet 5.5 listed up to four other units on the whole shelf that might answer each question, then read each one and kept those that do. 13 tasks have one to three such alternates, all in the Handbook. The questions and the URIs of their key and alternates are in [`tasks/bookshelf-tasks.json`](../../tasks/bookshelf-tasks.json), and the reference answers in [`tasks/bookshelf-references.json`](../../tasks/bookshelf-references.json). Two reference answers each repeated a run of 13 or 14 words from their section, over the 12-word limit in the book's bundle policy. One word in each was changed before publishing (`ch01-h1_22`, `ch09-h1_347`), after grading. The meaning is unchanged. The grader's reasons for `ch01-h1_22` repeated the same run in five rows of the `-judge.jsonl` files, edited the same way.
+Tasks: Sonnet 5.5 read 39 sections, 3 from each of the 13 chapters, drawn with seed 1 after leaving out chapter openings, sections under 300 words, and summary, requirements and reference sections. For each it wrote a question in an engineer's words and a reference answer of at most 60 words. It was told not to reuse the section's heading, to avoid its distinctive terms where an everyday phrasing exists, and not to repeat a run of five or more of its words. The script checked runs of six words, and no question shares one with its section. A median of 6% of a question's terms, and at most 17%, appear in the title and description of its section. A second pass with Sonnet 5.5 listed up to four other units on the whole shelf that might answer each question, then read each one and kept those that do. 13 tasks have one to three such alternates, all in the Handbook. The questions and the URIs of their key and alternates are in [`tasks/bookshelf-tasks.json`](../../tasks/bookshelf-tasks.json), and the reference answers in [`tasks/bookshelf-references.json`](../../tasks/bookshelf-references.json).
 
 Scoring: "Read a key section" counts trials that read the key unit or an alternate. "Correct" and "Partial" are Sonnet 5.5's grade of the answer against the reference answer. "Cost" is the run's spend at list prices, from the request usage.
 
@@ -83,7 +83,11 @@ Where the trials that read no key section missed:
 
 ## fast-agent with the draft Groups extension
 
-Run on 2026-12-02, Haiku 5.5 only, on the four-book shelf, 39 tasks with 3 samples each. The client is fast-agent from [olaservo/fast-agent](https://github.com/olaservo/fast-agent) branch `groups-extension`, which adds the extension's client side: it negotiates `io.modelcontextprotocol/groups`, and a `get_group` tool lists the server's top-level groups in its description and returns a fetched group's instructions, child groups, resources and tools. The server is personal-bookshelf branch `groups-extension`, whose `groups/list` returns the four books (each described by its skill's description), with chapters as nested groups and a chapter's sections as its resources. Started with `GROUPS_TOP=chapters`, it lists the 56 chapters at the top instead. [`scripts/bookshelf_fast_agent.py`](../../scripts/bookshelf_fast_agent.py) runs the trials. The instruction text, the `read_resource` tool and the 10-request limit match `bookshelf-run.ts`, and the bookshelf's own tools are filtered out. `fa-flat` does not negotiate groups and has the same 344-section listing as `flat`. The runs used fast-agent at `60981dd6f` (the thinking-off cell at `f9f559f4d`, which only adds a setting `read_resource` does not use) (fork `main` at upstream `f36f1095` plus that commit) and the bookshelf at `d8e0f5f`.
+Haiku 5.5 on the four-book shelf, 39 tasks with 3 samples each.
+
+- Client: [olaservo/fast-agent](https://github.com/olaservo/fast-agent) branch `groups-extension` at `60981dd6f`, one commit on upstream `f36f1095`. It negotiates `io.modelcontextprotocol/groups`. A `get_group` tool lists the server's top-level groups in its description and returns a fetched group's instructions, child groups, resources and tools. The thinking-off cell ran at `f9f559f4d`, which adds a setting `read_resource` does not use.
+- Server: personal-bookshelf branch `groups-extension` at `d8e0f5f`. `groups/list` returns the four books, each described by its skill's description, with chapters as nested groups and a chapter's sections as its resources. With `GROUPS_TOP=chapters` it lists the 56 chapters at the top.
+- Runner: [`scripts/bookshelf_fast_agent.py`](../../scripts/bookshelf_fast_agent.py). The instruction text, the `read_resource` tool and the 10-request limit match `bookshelf-run.ts`. The bookshelf's own tools are filtered out. `fa-flat` does not negotiate groups and has the same 344-section listing as `flat`.
 
 | Harness | Arm | Top-level listing | Read a key section | Correct, of 117 | Partial | Median input tokens | Cost |
 | :-- | :-- | :-- | --: | --: | --: | --: | --: |
@@ -95,10 +99,10 @@ Run on 2026-12-02, Haiku 5.5 only, on the four-book shelf, 39 tasks with 3 sampl
 
 Task-paired differences in correct answers, with 95% intervals as above: `flat` minus `fa-flat` 5 (-5 to 18), `groups` minus `fa-groups` 24 (9 to 40), `groups` minus `fa-chapters` 20 (9 to 33), `fa-groups` minus `fa-chapters` -4 (-15 to 7).
 
-- `fa-flat` is within the interval of `flat`, so the harness change alone does not show a difference on the flat listing.
+- On the flat listing the two harnesses are not separable.
 - In `fa-groups`, 27 of the 47 trials that read no key section never opened the Handbook's group. Haiku opened *AI Agents with MCP* in 54 trials and the Handbook in 90. The book descriptions are the only text the model chooses from at the first step.
 - With chapters at the top, `fa-chapters` read a key section about as often as `groups` (86 and 87 trials) but was graded correct less often. 18 of its trials read a key section and were graded partial or wrong, against 3 in `groups`.
-- Thinking accounts for part of that. fast-agent sends `thinking: {type: "adaptive", display: "summarized"}` with effort low for Haiku 5.5, and `bookshelf-run.ts` sends effort low with no `thinking` field. Two more cells: `bookshelf-run.ts --thinking`, which sends the same thinking field, and fast-agent with `?reasoning=off`.
+- The harnesses send different thinking settings. fast-agent sends `thinking: {type: "adaptive", display: "summarized"}` with effort low for Haiku 5.5, and `bookshelf-run.ts` sends effort low with no `thinking` field. Two more cells match them: `bookshelf-run.ts --thinking`, and fast-agent with `?reasoning=off`.
 
 | Harness | Arm | Thinking | Read a key section | Correct, of 117 | Partial |
 | :-- | :-- | :-- | --: | --: | --: |
@@ -123,11 +127,10 @@ With Sonnet's grades, `groups-thinking-toollist` minus `fa-chapters` is 7 (-2 to
 - fast-agent sends the instruction unchanged, and the agent's only tools were `get_group` and `read_resource`, checked with fast-agent's passthrough model. No trial reached the 10-request limit in either harness.
 - fast-agent caps a tool result at 33,000 bytes for Haiku 5.5, which cuts the key section of one task, `ch06-h1_163` (61,375 bytes).
 - Costs differ from `bookshelf-run.ts` at similar token counts because fast-agent places its own cache breakpoints.
-- The grader is the same Sonnet 5.5 grader, with the same reference answers.
 
 ## Follow-ups
 
-Run on 2026-12-02 after the cells above, Haiku 5.5 on the four-book shelf unless noted. From the size test on, `bookshelf-run.ts` also sets a cache breakpoint on the system prompt, so trials share its cache. That changes cost, not what the model sees.
+Haiku 5.5 on the four-book shelf unless noted. From the size test on, `bookshelf-run.ts` also sets a cache breakpoint on the system prompt, so trials share its cache. That changes cost, not what the model sees.
 
 ### Floor and ceiling
 
@@ -200,10 +203,8 @@ Sonnet's grades: `flat` minus `groups` -1 (-13 to 12), `flat` minus `search` 32 
 Sonnet's grades: `flat` minus `groups` 2 (-5 to 9), `flat` minus `fulltext` 2 (-9 to 15), `groups` minus `fulltext` 0 (-16 to 16). GPT-6.2 Sol's grades: 2 (-10 to 14), -1 (-16 to 16), -3 (-20 to 14). A flat request carried about 240k input tokens, every one past Haiku 5.5's 100k price step. Before the system-prompt cache breakpoint, a two-task pilot cost $0.17 per flat trial.
 
 - Median trial time was 5.5 seconds for `flat` (90th percentile 8.9), 6.8 for `groups` (10.3) and 5.1 for `fulltext` (6.9), from the runner's `ms` field. Cache reads were 98% of `flat`'s input tokens, 83% of `groups`' and 53% of `fulltext`'s.
-- At about 240k tokens for 1,677 units, a flat listing of about 7,000 units of this size would not fit a 1M-token context.
-- The parts are pieces of the same sections, so a part's neighbours often hold related text. Haiku 5.5 only, one split size.
 
-Why `fulltext` finds key sections that `search` does not: a median of 6% of a question's terms appear in its key section's title and description (5% in the second set), and 67% in its title and text (61%). Both task writers read the section while writing the question, which raises the overlap with its text. Questions from someone who has not read the section may share fewer of its words.
+Median share of a question's terms found in its key section: 6% in the title and description and 67% in the title and text on the first task set, 5% and 61% on the second.
 
 ### DeepSeek V4.1 Flash through fast-agent
 
@@ -222,21 +223,20 @@ DeepSeek's cost uses the router's listed $0.05 and $0.30 per million tokens with
 
 ## Limits
 
-- The first task writer, Sonnet 5.5, was told to avoid the section's heading and first-paragraph wording, and the unit descriptions are those first paragraphs. That lowers the word overlap that `search` ranks on. The second set, from GPT-6.2 Sol without that rule, has about the same overlap, and `search` trails `flat` and `groups` by about the same margin. Both writers saw the section they wrote for.
-- The key is one section per task plus the alternates the second pass found. Answers graded correct came from trials that read no key section, in every cell. The grade and the read count measure different things.
-- Two graders, Sonnet 5.5 and GPT-6.2 Sol, with no human check of either. They saw the question, the reference answer and the reply, not the sections. A reply that adds a contradicting claim is graded partial. Each grader graded the task set its own family wrote as well as the other.
-- The `closed` arm shows how much a model answers from what it already knows: 68 of 117 correct by Sonnet's grades and 45 by GPT-6.2 Sol's. Answers graded correct came from trials that read no key section in every cell, 31 of the 89 such Haiku trials in four-book `search`.
-- Alternates were proposed from the listing's descriptions, then checked against the section text. They are not symmetric: two tasks are each other's alternates, and one section is an alternate for three tasks.
+- Both task writers read the section they wrote for, which favours `fulltext`. Sonnet 5.5 was also told to avoid the section's heading and first-paragraph wording, and the unit descriptions are those first paragraphs, which lowers the overlap `search` ranks on. GPT-6.2 Sol had no such rule. Its questions had about the same overlap with descriptions, and `search` trailed by about the same margin.
+- Every cell has answers graded correct from trials that read no key section, 31 of the 89 such trials in four-book Haiku `search`. With no book (`closed`), 68 of 117 were graded correct by Sonnet and 45 by GPT-6.2 Sol. The grade and the read count measure different things.
+- The key is one section per task plus alternates. Alternates were proposed from the listing's descriptions, then checked against the section text. They are not symmetric: two tasks are each other's alternates, and one section is an alternate for three tasks.
+- Two graders, Sonnet 5.5 and GPT-6.2 Sol, with no human check of either. They saw the question, the reference answer and the reply, not the sections. A reply that adds a contradicting claim is graded partial. Each grader graded both task sets.
 - Every task comes from the Handbook. The other three books add units to the listing, not tasks.
-- Three Opus `search` trials on the four-book catalog reached the 10-request limit. Two of them ended on a tool call with no answer and are graded wrong. One Haiku `search` trial on each catalog reached the limit.
-- The runner sets automatic prompt caching on each request. A trial reused another trial's cached prefix only when the cache was warm, which depended on the order the parallel trials ran in. 50% to 75% of input tokens in each cell were cache reads, so the cost column reflects caching as it happened and not a controlled setting.
-- Groups are the book's chapters. No other grouping was tried. Group descriptions are Claude-written chapter summaries and unit descriptions are the book's first paragraphs. No arm with generated section descriptions was run.
-- Opus ran one sample per task, against three for Haiku, to stay within the run's budget.
-- `search` is a local BM25 over titles and descriptions, not a vendor's tool search. The Messages API's tool search indexes only deferred tools.
-- The model answers are not in the repository. 100 of the 966 repeat more than 12 words from a section, up to 28. They are in `.local.jsonl` files beside each trials file on the machine that ran them, so the grades of these runs can be checked by rerunning the trials and the grader, not by re-grading the stored answers.
-- Five-task pilots of each arm on both models are in the same folder, labelled `pilot`, and are not in the tables. So are two-task pilots of the split `flat` arm and a one-task DeepSeek pilot.
-- Two grader reasons on the second task set repeated a run of 14 and 15 words from a section. One word in each was changed before publishing (`ch03-h1_52` sample 2 in the GPT-graded `groups` cell, `ch09-h1_363` sample 2 in the Sonnet-graded `search` cell). The verdicts are unchanged.
-- The size test and the second task set ran three samples per task with Haiku only. The split is the eval's, served from the catalog, not a server feature.
+- Groups are the book's chapters. No other grouping was tried. Group descriptions are Claude-written chapter summaries and unit descriptions are the book's first paragraphs.
+- `search` and `fulltext` are a local BM25, not a vendor's tool search. The Messages API's tool search indexes only deferred tools.
+- Opus ran one sample per task. Everything after the first table ran Haiku 5.5 only, apart from the two DeepSeek cells.
+- The split is the eval's, served from the catalog, not a server feature. One split size. The parts are pieces of the same sections, so a part's neighbours often hold related text.
+- Three Opus `search` trials on the four-book catalog reached the 10-request limit, and two of them ended with no answer and are graded wrong. One Haiku `search` trial on each catalog reached the limit.
+- Cache reads depended on the order the parallel trials ran in, so the cost column reflects caching as it happened. 50% to 75% of input tokens in each first-round cell were cache reads.
+- The model answers are not in the repository. In the first round, 100 of 966 repeat more than 12 words from a section, up to 28. They are in `.local.jsonl` files on the machine that ran them, so the grades can be checked by rerunning the trials and the grader.
+- Four published texts repeated a run of 13 to 15 words from a section, over the bundle policy's 12-word limit: the reference answers for `ch01-h1_22` and `ch09-h1_347`, and grader reasons for `ch03-h1_52` sample 2 (GPT-graded `groups`, second task set) and `ch09-h1_363` sample 2 (Sonnet-graded `search`, second task set). One word in each was changed after grading, and five Sonnet reasons for `ch01-h1_22` were edited the same way. Meanings and verdicts are unchanged.
+- Pilots are in the same folder, labelled `pilot`, and are not in the tables.
 
 The limits that apply to every run are in [the index](../results.md#limits).
 
@@ -258,4 +258,14 @@ You need your own DRM-free copy of each book, the bookshelf at a pinned commit, 
 
 ## Check
 
-`npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/2026-12-02-{haiku,opus}-{handbook,all}-{flat,groups,search}.jsonl`, no model called. The fast-agent cells: `npx tsx scripts/bookshelf-run.ts --replay results/bookshelf/2026-12-02-haiku-all-{flat,groups}.jsonl results/bookshelf/2026-12-02-fast-agent-haiku-all-{flat,groups,chapters,chapters-off}.jsonl results/bookshelf/2026-12-02-haiku-all-groups-thinking.jsonl`. The follow-ups: `results/bookshelf/2026-12-02-haiku-all-{closed,given,groups-thinking-toollist}.jsonl`, `results/bookshelf/2026-12-02-haiku-all-fulltext.jsonl`, `results/bookshelf/2026-12-02-haiku-all-{flat,groups,fulltext}-split4000{,-s23}.jsonl`, `results/bookshelf/2026-12-02-fast-agent-{haiku-all-chapters-titles,deepseek-v4.1-flash-1017-all-chapters,deepseek-v4.1-flash-1017-all-flat}.jsonl`, and with `--tasks tasks/bookshelf-gpt-tasks.json`, `results/bookshelf/2026-12-02-gpt-tasks-haiku-all-{flat,groups,search,fulltext}.jsonl`. It reads each trials file's `-judge.jsonl` for the grades, or `-judge-gpt-6.2-sol.jsonl` with `--grader gpt-6.2-sol`. Files in [`results/bookshelf/`](../results-files.md#resultsbookshelf).
+No model is called. Each command reads a trials file's `-judge.jsonl` for the grades, or `-judge-gpt-6.2-sol.jsonl` with `--grader gpt-6.2-sol`. Files are in [`results/bookshelf/`](../results-files.md#resultsbookshelf).
+
+```bash
+R=results/bookshelf/2026-12-02
+npx tsx scripts/bookshelf-run.ts --replay $R-{haiku,opus}-{handbook,all}-{flat,groups,search}.jsonl
+npx tsx scripts/bookshelf-run.ts --replay $R-haiku-all-{flat,groups,groups-thinking,groups-thinking-toollist,closed,given,fulltext}.jsonl
+npx tsx scripts/bookshelf-run.ts --replay $R-fast-agent-haiku-all-{flat,groups,chapters,chapters-off,chapters-titles}.jsonl
+npx tsx scripts/bookshelf-run.ts --replay $R-fast-agent-deepseek-v4.1-flash-1017-all-{flat,chapters}.jsonl
+npx tsx scripts/bookshelf-run.ts --replay $R-haiku-all-{flat,groups,fulltext}-split4000{,-s23}.jsonl
+npx tsx scripts/bookshelf-run.ts --tasks tasks/bookshelf-gpt-tasks.json --replay $R-gpt-tasks-haiku-all-{flat,groups,search,fulltext}.jsonl
+```
