@@ -13,6 +13,11 @@ The bookshelf's own tools are filtered out. The instruction text matches bookshe
 get_resource and slash_command, with get_resource at its default 4,000-character limit. Nothing is listed in the
 instruction. It is the task text plus {{serverInstructions}}, which carries the server's instructions as fast-agent
 shows them by default. Trials record the arm as <arm>-stock.
+--resource-max-chars sets fast-agent's harness_tools.resource_max_chars (0 returns whole resources). --shell turns on
+fast-agent's shell and file tools in an empty folder, so results past the model's tool output limit are kept in a
+file the model can page through. Run the script from an empty folder too: fast-agent's file tools resolve paths
+against the process folder, and this repo holds the answer key. Calls other than get_group and get_resource are kept
+in each trial's "calls".
 
 Needs a fast-agent checkout with the Groups client (olaservo/fast-agent, branch groups-extension) and a bookshelf
 server with data/groups.ts (olaservo/personal-bookshelf, branch groups-extension). Run from this repo:
@@ -74,7 +79,11 @@ parser.add_argument("--label")
 parser.add_argument("--tag", help="appended to the recorded arm name, to tell variants of one arm apart")
 parser.add_argument("--tasks", default="tasks/bookshelf-tasks.json")
 parser.add_argument("--stock", action="store_true", help="only fast-agent's own tools; see the docstring")
+parser.add_argument("--resource-max-chars", type=int, help="fast-agent's harness_tools.resource_max_chars")
+parser.add_argument("--shell", action="store_true", help="fast-agent's shell and file tools, in an empty folder")
 args = parser.parse_args()
+if args.shell and Path.cwd().resolve() == ROOT:
+    parser.error("--shell: run from an empty folder, not the repo (fast-agent's file tools use the process folder)")
 
 tasks = json.loads((ROOT / args.tasks).read_text(encoding="utf8"))
 chosen = tasks[: args.limit] if args.limit else tasks
@@ -111,9 +120,11 @@ def record(model: str, prompt_total: int, uncached: int, cache_read: int, cache_
 config = Path(tempfile.mkdtemp()) / "fastagent.config.yaml"
 config.write_text(
     "logger:\n  progress_display: false\n  show_chat: false\n  show_tools: false\n"
-    f"mcp:\n  servers:\n    bookshelf:\n      url: {args.url}\n      groups: {'false' if args.arm == 'fa-flat' else 'true'}\n",
+    f"mcp:\n  servers:\n    bookshelf:\n      url: {args.url}\n      groups: {'false' if args.arm == 'fa-flat' else 'true'}\n"
+    + (f"harness_tools:\n  resource_max_chars: {args.resource_max_chars}\n" if args.resource_max_chars is not None else ""),
     encoding="utf8",
 )
+workdir = Path(tempfile.mkdtemp(prefix="bookshelf-work-")) if args.shell else None
 fast = FastAgent("bookshelf", parse_cli_args=False, quiet=True, config_path=str(config))
 reads: dict[int, list[str]] = {}
 agents: dict[int, object] = {}
@@ -146,6 +157,8 @@ def define_agents(instruction: str) -> None:
             model=model_spec,
             function_tools=[] if args.stock else [reader_tool(slot)],
             harness_tools=args.stock,
+            shell=args.shell,
+            cwd=workdir,
             instruction=instruction,
             request_params=RequestParams(max_iterations=args.max_iterations),
         )(_unused)
@@ -196,7 +209,8 @@ async def main() -> None:
         "models": [args.model],
         "maxIterations": args.max_iterations,
         "reasoning": args.reasoning,
-        "harness": "fast-agent groups-extension" + (" stock tools" if args.stock else ""),
+        "harness": "fast-agent groups-extension" + (" stock tools" if args.stock else "") + (" with shell" if args.shell else ""),
+        "resourceMaxChars": args.resource_max_chars,
         "systemWords": len(instruction.split()),
     }
     out.write_text(json.dumps(header) + "\n", encoding="utf8")
@@ -235,6 +249,8 @@ async def main() -> None:
                                 trial.setdefault("tools", []).append(call.params.name)
                                 if call.params.name == "get_resource":
                                     reads[slot].append(str((call.params.arguments or {}).get("uri", "")).strip())
+                                elif call.params.name != "get_group":
+                                    trial.setdefault("calls", []).append([call.params.name, json.dumps(call.params.arguments or {})[:300]])
                         for call_id, result in (message.tool_results or {}).items():
                             if calls.get(call_id) == "get_group" and not result.is_error:
                                 text = "\n".join(getattr(item, "text", "") or "" for item in result.content)
