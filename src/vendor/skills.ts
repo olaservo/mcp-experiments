@@ -3,8 +3,8 @@ export const SOURCE = {
   "forge": {
     "repository": "https://github.com/cloudflare/mcp",
     "commit": "4938f2f30a8fc80df21557add48b3089e4a15623",
-    "products": 10,
-    "full": false
+    "products": 136,
+    "full": true
   },
   "skills": {
     "repository": "https://github.com/cloudflare/skills",

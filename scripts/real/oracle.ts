@@ -247,12 +247,12 @@ export async function solveTurn(cf: Cf, id: string, refs: Refs, turn: number, me
     case 'stripe-consumer-retry-tuning#0': {
       memo.q = await q('stripe-webhooks')
       memo.c = ((await go('GET', `${A}/queues/${memo.q}/consumers`)) as any[])[0]
-      reply = `${memo.c.script_name} consumes it; failures go to ${memo.c.dead_letter_queue}.`
+      reply = `${memo.c.script_name ?? memo.c.script} consumes it; failures go to ${memo.c.dead_letter_queue}.`
       break
     }
     case 'stripe-consumer-retry-tuning#1': {
       const c = memo.c
-      await go('PUT', `${A}/queues/${memo.q}/consumers/${c.consumer_id}`, { type: 'worker', script_name: c.script_name, dead_letter_queue: c.dead_letter_queue, settings: { ...c.settings, max_retries: 8, retry_delay: 45 } })
+      await go('PUT', `${A}/queues/${memo.q}/consumers/${c.consumer_id}`, { type: 'worker', script_name: c.script_name ?? c.script, dead_letter_queue: c.dead_letter_queue, settings: { ...c.settings, max_retries: 8, retry_delay: 45 } })
       break
     }
     case 'stripe-consumer-retry-tuning#2': {
