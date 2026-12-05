@@ -1,6 +1,6 @@
 import { McpServer, ProtocolError, ResourceTemplate, type CallToolResult, type Resource } from '@modelcontextprotocol/server'
 import { memorySkillFiles, SkillsExtension, type SkillCatalog } from '@modelcontextprotocol/server/ext/skills'
-import { buildRequest } from './vendor/forge/_/tool.js'
+import { buildRequest, type Tool as ForgeTool } from './vendor/forge/_/tool.js'
 import { SOURCE, skillFiles } from './vendor/skills.js'
 import { describeGroup } from './group-descriptions.js'
 import { attachGroups, clientNegotiated, GROUPS_NAMING, type Group, type Naming, type ServedGroup } from './groups.js'
@@ -161,7 +161,10 @@ function groupsFor(variant: Variant): ServedGroup[] | undefined {
   return groupsByVariant.get(variant)
 }
 
-export async function createServer(variant: Variant): Promise<McpServer> {
+/** Sends a tool call. Without one, calls are dry runs. scripts/real-server.ts passes one that calls the Cloudflare API. */
+export type Execute = (tool: ForgeTool, args: Record<string, unknown>) => Promise<CallToolResult>
+
+export async function createServer(variant: Variant, execute?: Execute): Promise<McpServer> {
   const mcp = new McpServer({ name: `cloudflare-groups-demo-${variant}`, version: '0.2.0' }, { instructions: `${VARIANTS[variant]} ${ABOUT}` })
   const groups = groupsFor(variant)
   const naming = variant === 'opt3' ? OPT3_NAMING : GROUPS_NAMING
@@ -187,7 +190,12 @@ export async function createServer(variant: Variant): Promise<McpServer> {
     const scoped = groups !== undefined && clientNegotiated(ctx, naming.extensionId)
     return { tools: scoped ? [] : allForgeTools(), ...(groups ? HOUR_PRIVATE : HOUR) }
   })
-  mcp.server.setRequestHandler('tools/call', async (request) => callTool(request.params.name, request.params.arguments ?? {}))
+  mcp.server.setRequestHandler('tools/call', async (request) => {
+    const { name, arguments: args = {} } = request.params
+    const tool = forgeToolsByName.get(name)
+    if (execute && tool) return execute(tool, args)
+    return callTool(name, args)
+  })
   return mcp
 }
 

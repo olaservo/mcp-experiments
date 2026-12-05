@@ -1,0 +1,51 @@
+// Seeds, checks and resets the eval account for the real-execution tasks, by hand.
+// Usage: tsx scripts/real-state.ts snapshot | reset | seed <task-id> | check <task-id> [<refs.json>] | pilot [<task-id> ...] | oracle [<task-id> ...]
+//   pilot: for each task, reset, seed, run the checks (which should fail before any trial), reset.
+//   oracle: the same, with a correct solution (scripts/real/oracle.ts) between seed and checks. Every check should pass.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { Cf, loadCreds } from './real/cf.js'
+import { reset, seed, snapshot, type Task } from './real/state.js'
+import { runChecks } from './real/checks.js'
+import { solve } from './real/oracle.js'
+
+const tasks = JSON.parse(readFileSync(new URL('../tasks/real-tasks.json', import.meta.url), 'utf8')) as Task[]
+const byId = (id: string) => tasks.find((t) => t.id === id) ?? (() => { throw new Error(`no task ${id}`) })()
+const cf = new Cf(loadCreds())
+const log = (s: string) => console.log(s)
+const refsDir = new URL('../results/real/.refs/', import.meta.url)
+
+const [cmd, ...rest] = process.argv.slice(2)
+if (cmd === 'snapshot') console.log(JSON.stringify(await snapshot(cf), null, 1))
+else if (cmd === 'reset') await reset(cf, log)
+else if (cmd === 'seed') {
+  const task = byId(rest[0]!)
+  const refs = await seed(cf, task, log)
+  mkdirSync(refsDir, { recursive: true })
+  writeFileSync(new URL(`${task.id}.json`, refsDir), JSON.stringify(refs, null, 1))
+} else if (cmd === 'check') {
+  const task = byId(rest[0]!)
+  const refs = JSON.parse(readFileSync(rest[1] ?? new URL(`${task.id}.json`, refsDir), 'utf8'))
+  const r = await runChecks(cf, task, refs, '')
+  console.log(JSON.stringify(r, null, 1))
+} else if (cmd === 'pilot' || cmd === 'oracle') {
+  const ids = rest.length ? rest : tasks.map((t) => t.id)
+  for (const id of ids) {
+    const task = byId(id)
+    console.log(`== ${id}`)
+    try {
+      await reset(cf)
+      const refs = await seed(cf, task, log)
+      let reply = '', calls
+      if (cmd === 'oracle') ({ reply, calls } = await solve(cf, id, refs))
+      const r = await runChecks(cf, task, refs, reply, { pollKvMs: cmd === 'oracle' ? 90_000 : 0, calls })
+      if (cmd === 'oracle') console.log(`  ${r.pass ? 'PASSED' : 'FAILED'}`)
+      for (const c of r.checks) console.log(`  ${c.pass ? 'PASS' : 'fail'}${c.soft ? ' (soft)' : ''} ${c.name}: ${c.detail}`)
+    } catch (e) {
+      console.log(`  ERROR ${e instanceof Error ? e.message : e}`)
+    }
+  }
+  await reset(cf, log)
+} else {
+  console.error('usage: snapshot | reset | seed <id> | check <id> [refs.json] | pilot [ids...]')
+  process.exit(2)
+}
