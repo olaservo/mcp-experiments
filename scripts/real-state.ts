@@ -6,8 +6,8 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { Cf, loadCreds } from './real/cf.js'
 import { reset, seed, snapshot, type Task } from './real/state.js'
-import { runChecks } from './real/checks.js'
-import { solve } from './real/oracle.js'
+import { runChecks, type Call } from './real/checks.js'
+import { solve, solveTurn } from './real/oracle.js'
 
 const tasks = JSON.parse(readFileSync(new URL('../tasks/real-tasks.json', import.meta.url), 'utf8')) as Task[]
 const byId = (id: string) => tasks.find((t) => t.id === id) ?? (() => { throw new Error(`no task ${id}`) })()
@@ -49,9 +49,23 @@ else if (cmd === 'seed') {
     try {
       await reset(cf)
       const refs = await seed(cf, task, log)
-      let reply = '', calls
-      if (cmd === 'oracle') ({ reply, calls } = await solve(cf, id, refs))
-      const r = await runChecks(cf, task, refs, reply, { pollKvMs: cmd === 'oracle' ? 90_000 : 0, calls })
+      let replies: string[] = [''], calls: Call[] | undefined
+      if (cmd === 'oracle' && task.turns) {
+        // Each turn in order, with that turn's own checks right after it.
+        replies = []; calls = []
+        const memo = {}
+        for (let turn = 0; turn < task.turns.length; turn++) {
+          const r = await solveTurn(cf, id, refs, turn, memo)
+          replies.push(r.reply); calls.push(...r.calls)
+          if (task.turnChecks?.[String(turn)]) {
+            const t = await runChecks(cf, task, refs, replies, { calls, turn })
+            for (const c of t.checks) console.log(`  turn ${turn} ${c.pass ? 'PASS' : 'fail'}${c.soft ? ' (soft)' : ''} ${c.name}: ${c.detail}`)
+          }
+        }
+      } else if (cmd === 'oracle') {
+        const r = await solve(cf, id, refs); replies = [r.reply]; calls = r.calls
+      }
+      const r = await runChecks(cf, task, refs, replies, { pollKvMs: cmd === 'oracle' ? 90_000 : 0, calls })
       if (cmd === 'oracle') console.log(`  ${r.pass ? 'PASSED' : 'FAILED'}`)
       for (const c of r.checks) console.log(`  ${c.pass ? 'PASS' : 'fail'}${c.soft ? ' (soft)' : ''} ${c.name}: ${c.detail}`)
     } catch (e) {

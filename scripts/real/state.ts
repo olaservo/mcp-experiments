@@ -7,11 +7,18 @@ import type { Cf } from './cf.js'
 export interface SeedCall { method: string; path: string; body?: unknown; multipart?: boolean; as?: string; note?: string }
 export interface Step { does: string; method: string; path: string; stated: boolean; multipart?: boolean; alternatives?: { method: string; path: string }[] }
 export interface Check { method: string; path: string; body?: unknown; expect: string; soft?: boolean }
+export interface Turn { user: string; steps: Step[]; answer: string[] | null }
+/** A task is one user message (`task`, `steps`, `answer`) or, for kind 'multi', a conversation (`turns`). */
 export interface Task {
-  id: string; products: string[]; kind: 'single' | 'cross'; task: string
-  seed: SeedCall[]; steps: Step[]; checks: Check[]; answer: string[] | null
-  cost: Record<string, number>; docs: string[]
+  id: string; products: string[]; kind: 'single' | 'cross' | 'multi'; task?: string
+  seed: SeedCall[]; steps?: Step[]; turns?: Turn[]; checks: Check[]; turnChecks?: Record<string, Check[]>
+  answer?: string[] | null; cost: Record<string, number>; docs: string[]
 }
+
+/** The user messages of a task, in order. */
+export const messagesOf = (task: Task): string[] => task.turns ? task.turns.map((t) => t.user) : [task.task!]
+/** Every needed step of a task, in order across its turns. */
+export const stepsOf = (task: Task): Step[] => task.turns ? task.turns.flatMap((t) => t.steps) : task.steps!
 
 export type Refs = Record<string, any>
 

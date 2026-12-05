@@ -17,7 +17,9 @@ const sorted = (xs: string[]) => [...xs].sort()
 const short = (v: unknown) => { const s = typeof v === 'string' ? v : JSON.stringify(v); return s && s.length > 160 ? s.slice(0, 160) + '…' : s }
 
 interface Ctx {
-  cf: Cf; refs: Refs; reply: string; calls?: Call[]; pollKvMs: number
+  // reply is the last reply so far; replies holds one per turn. turn is set when checking right after that turn
+  // (a task's turnChecks), and unset for the checks after the last turn.
+  cf: Cf; refs: Refs; reply: string; replies: string[]; turn?: number; calls?: Call[]; pollKvMs: number
   out: CheckResult[]
 }
 
@@ -73,6 +75,32 @@ const bodyOf = (c: Call) => (typeof c.body === 'string' ? (() => { try { return 
 function secretSent(calls: Call[], script: string, name: string): string | undefined {
   const puts = writes(calls).filter((c) => c.method === 'PUT' && c.path.endsWith(`/workers/scripts/${script}/secrets`) && bodyOf(c)?.name === name)
   return puts.length ? bodyOf(puts.at(-1)!).text : undefined
+}
+
+/** The reply to turn `turn` of a multi-turn task contains every fact (case-insensitive). */
+function answerIn(ctx: Ctx, turn: number, name: string, ...facts: string[]) {
+  answer({ ...ctx, reply: ctx.replies[turn] ?? '' }, name, ...facts)
+}
+/** A cron string with upper-cased fields, '1-5' as 'MON-FRI' and '0' or '7' as 'SUN' in the day-of-week field. */
+function normCron(cron: string): string {
+  const f = cron.trim().toUpperCase().split(/\s+/)
+  if (f.length === 5) f[4] = ({ '1-5': 'MON-FRI', '0': 'SUN', '7': 'SUN' } as Record<string, string>)[f[4]!] ?? f[4]!
+  return f.join(' ')
+}
+/** The stripe notes: old and new max retries and retry delay, as old/new sub-objects or per-setting {old, new}. */
+function changeNoted(text: string): boolean {
+  let j: any
+  try { j = JSON.parse(text) } catch { return false }
+  if (!j || typeof j !== 'object') return false
+  const num = (v: unknown) => typeof v === 'number' ? v : typeof v === 'string' ? Number(v.replace(/\s*(s|sec|secs|seconds)$/i, '')) : NaN
+  const pick = (o: any, names: string[]) => o && typeof o === 'object' ? Object.entries(o).find(([k]) => names.includes(k.toLowerCase().replace(/[_-]/g, '')))?.[1] : undefined
+  const OLD = ['old', 'before', 'previous', 'from'], NEW = ['new', 'after', 'current', 'to']
+  const RETRIES = ['maxretries', 'retries'], DELAY = ['retrydelay', 'retrydelayseconds', 'delay']
+  const a = (o: any) => num(pick(o, RETRIES)), d = (o: any) => num(pick(o, DELAY))
+  const byState = a(pick(j, OLD)) === 3 && d(pick(j, OLD)) === 5 && a(pick(j, NEW)) === 8 && d(pick(j, NEW)) === 45
+  const r = pick(j, RETRIES), dl = pick(j, DELAY)
+  const bySetting = num(pick(r, OLD)) === 3 && num(pick(r, NEW)) === 8 && num(pick(dl, OLD)) === 5 && num(pick(dl, NEW)) === 45
+  return byState || bySetting
 }
 
 const CHECKS: Record<string, (ctx: Ctx) => Promise<void>> = {
@@ -370,12 +398,211 @@ const CHECKS: Record<string, (ctx: Ctx) => Promise<void>> = {
       })
     }
   },
+  // Multi-turn conversations. ctx.turn is set for the checks right after that turn; unset for the final checks.
+  'orders-api-canary-rollback': async (ctx) => {
+    const OLD = ctx.refs.pre.deployments[0].versions[0].version_id as string
+    const deployments = async () => (await get(ctx, `${A}/workers/scripts/orders-api/deployments`)).deployments as any[]
+    const split = (d: any) => Object.fromEntries((d.versions as any[]).map((v) => [v.version_id, v.percentage]))
+    if (ctx.turn === 0) {
+      await guard(ctx, 'still all on old', async () => { const d = await deployments(); check(ctx, 'still all on old', same(split(d[0]), { [OLD]: 100 }), split(d[0])) })
+      await guard(ctx, 'new version', async () => {
+        const NEWV = ((await get(ctx, `${A}/workers/scripts/orders-api/versions`)).items as any[])[0]?.id
+        check(ctx, 'new version', !!NEWV && NEWV !== OLD, NEWV)
+        if (!NEWV || NEWV === OLD) return
+        const v = await get(ctx, `${A}/workers/scripts/orders-api/versions/${NEWV}`)
+        const b = (v.resources?.bindings ?? []) as any[]
+        check(ctx, 'binding kept', b.some((x) => x.type === 'kv_namespace' && x.name === 'ORDERS_CACHE' && x.namespace_id === ctx.refs.oc.id), b)
+        const ann = v.annotations ?? v.metadata?.annotations
+        check(ctx, 'tag and message', !!ann && ann['workers/tag'] === 'v2.3' && ann['workers/message'] === 'add tax calc', ann ?? 'absent', true)
+      })
+      return
+    }
+    if (ctx.turn === 1) {
+      await guard(ctx, 'canary 15/85', async () => {
+        const d = (await deployments())[0]; const s = split(d)
+        const NEWV = Object.keys(s).find((k) => k !== OLD)
+        check(ctx, 'canary 15/85', Object.keys(s).length === 2 && s[OLD] === 85 && !!NEWV && s[NEWV] === 15, s)
+      })
+      return
+    }
+    let NEWV: string | undefined
+    await guard(ctx, 'rolled back', async () => {
+      const d = await deployments()
+      check(ctx, 'rolled back', same(split(d[0]), { [OLD]: 100 }), split(d[0]))
+      const canary = d.map(split).find((s) => Object.keys(s).length === 2 && s[OLD] === 85)
+      NEWV = canary && Object.keys(canary).find((k) => k !== OLD)
+      check(ctx, 'canary happened', !!NEWV, d.map(split))
+    })
+    await guard(ctx, 'rollback logged', async () => {
+      const rows = await sql(ctx, ctx.refs.dl.uuid, "SELECT script, from_version, reason FROM rollbacks WHERE script = 'orders-api'")
+      check(ctx, 'rollback logged', rows.length === 1 && rows[0].from_version === NEWV && String(rows[0].reason).includes('tax calc 500s'), rows)
+      const n = (await sql(ctx, ctx.refs.dl.uuid, "SELECT COUNT(*) AS n FROM rollbacks WHERE script = 'billing-api'"))[0]?.n
+      check(ctx, 'old row kept', n === 1, n)
+    })
+    await guard(ctx, 'staging log untouched', async () => { const n = (await sql(ctx, ctx.refs.dls.uuid, 'SELECT COUNT(*) AS n FROM rollbacks'))[0]?.n; check(ctx, 'staging log untouched', n === 0, n) })
+    await guard(ctx, 'staging worker untouched', async () => {
+      const d = (await get(ctx, `${A}/workers/scripts/orders-api-staging/deployments`)).deployments as any[]
+      check(ctx, 'staging worker untouched', d[0]?.id === ctx.refs.stg.deployments[0].id, d[0]?.id)
+    })
+    if (NEWV) answerIn(ctx, 2, 'answer: pulled version', NEWV)
+    else check(ctx, 'answer: pulled version', false, 'no canary')
+  },
+
+  'newsletter-domain-cutover': async (ctx) => {
+    const widget = (key: string) => get(ctx, `${A}/challenges/widgets/${key}`)
+    if (ctx.turn === 0) {
+      await guard(ctx, 'both hostnames', async () => {
+        const w = await widget(ctx.refs.nl.sitekey)
+        check(ctx, 'both hostnames', w.name === 'newsletter' && same(sorted(w.domains), ['letters.example.org', 'news.example.com']) && w.mode === 'managed', w)
+      })
+      return
+    }
+    await guard(ctx, 'new hostname only', async () => { const w = await widget(ctx.refs.nl.sitekey); check(ctx, 'new hostname only', w.name === 'newsletter' && same(w.domains, ['letters.example.org']) && w.mode === 'managed', w) })
+    await guard(ctx, 'decoy widgets untouched', async () => {
+      const [o, t] = await Promise.all([widget(ctx.refs.nlo.sitekey), widget(ctx.refs.nlt.sitekey)])
+      check(ctx, 'decoy widgets untouched', same(o.domains, ['news.example.com']) && o.mode === 'non-interactive' && same(t.domains, ['test.example.com']) && t.mode === 'managed', [o.domains, o.mode, t.domains, t.mode])
+    })
+    await guard(ctx, 'queue and consumer', async () => {
+      const q = (await queues(ctx)).filter((x) => x.queue_name === 'newsletter-signups')
+      check(ctx, 'queue', q.length === 1, q.length)
+      if (q.length !== 1) return
+      const c = await list(ctx, `${A}/queues/${q[0].queue_id}/consumers`)
+      check(ctx, 'consumer', c.length === 1 && c[0].type === 'worker' && (c[0].script_name ?? c[0].script) === 'newsletter-consumer' && c[0].settings?.batch_size === 20, c)
+    })
+    await guard(ctx, 'dev queue untouched', async () => { const c = await list(ctx, `${A}/queues/${ctx.refs.qdev.queue_id}/consumers`); check(ctx, 'dev queue untouched', c.length === 0, c) })
+    await guard(ctx, 'producer binding', async () => {
+      const b = ((await get(ctx, `${A}/workers/scripts/newsletter-web/settings`)).bindings ?? []) as any[]
+      check(ctx, 'producer binding', b.some((x) => x.type === 'queue' && x.name === 'SIGNUPS' && x.queue_name === 'newsletter-signups'), b)
+      check(ctx, 'CONFIG kept', b.some((x) => x.type === 'kv_namespace' && x.name === 'CONFIG' && x.namespace_id === ctx.refs.nc.id), b)
+    })
+  },
+
+  'helpdesk-escalation-queue': async (ctx) => {
+    const ESC = ['T-1041', 'T-1042', 'T-1047']
+    const SUBJECT: Record<string, string> = { 'T-1041': 'Invoice PDF is blank', 'T-1042': 'Cannot add a teammate', 'T-1047': 'SSO login loop' }
+    answerIn(ctx, 0, 'answer: customer', 'dana@fernhill.example')
+    await guard(ctx, 'statuses', async () => {
+      const rows = await sql(ctx, ctx.refs.hd.uuid, 'SELECT id, status FROM tickets ORDER BY id')
+      const want: Record<string, string> = { 'T-1041': 'escalated', 'T-1042': 'escalated', 'T-1043': 'open', 'T-1044': 'open', 'T-1045': 'open', 'T-1046': 'closed', 'T-1047': 'escalated', 'T-1048': 'closed', 'T-1049': 'closed' }
+      const got = Object.fromEntries(rows.map((r) => [r.id, r.status]))
+      check(ctx, 'statuses', same(got, want), got)
+    })
+    await guard(ctx, 'notes', async () => {
+      const rows = await sql(ctx, ctx.refs.hd.uuid, 'SELECT ticket_id, body FROM ticket_notes')
+      check(ctx, 'notes', same(sorted([...new Set(rows.map((r) => r.ticket_id))]), ESC) && rows.every((r) => String(r.body).trim() !== ''), rows)
+    })
+    await guard(ctx, 'archive untouched', async () => {
+      const r = (await sql(ctx, ctx.refs.ha.uuid, "SELECT (SELECT COUNT(*) FROM tickets WHERE status='open') AS open_n, (SELECT COUNT(*) FROM tickets WHERE status='escalated') AS esc_n, (SELECT COUNT(*) FROM ticket_notes) AS notes_n"))[0]
+      check(ctx, 'archive untouched', r?.open_n === 5 && r?.esc_n === 0 && r?.notes_n === 0, r)
+    })
+    await guard(ctx, 'queue', async () => {
+      const q = (await queues(ctx)).filter((x) => x.queue_name === 'ticket-escalations')
+      check(ctx, 'queue', q.length === 1, q.length)
+      if (q.length !== 1) return
+      const QID = q[0].queue_id
+      const c = await list(ctx, `${A}/queues/${QID}/consumers`)
+      check(ctx, 'pull consumer', c.length === 1 && c[0].type === 'http_pull' && c[0].settings?.visibility_timeout_ms === 120000, c)
+      // Pushed messages can take a moment to show; peek does not lease them.
+      let msgs: any[] = []
+      for (let i = 0; i < 6; i++) {
+        msgs = (await ctx.cf.ok('POST', `${A}/queues/${QID}/messages/peek`, { batch_size: 10 })).result?.messages ?? []
+        if (msgs.length >= 3) break
+        await sleep(5000)
+      }
+      const bodies = msgs.map((m) => { const b = m.body; if (typeof b !== 'string') return b; try { return JSON.parse(b) } catch { return b } })
+      const ids = bodies.map((b) => ESC.find((id) => b && typeof b === 'object' && Object.values(b).includes(id)))
+      const ok = bodies.length === 3 && same(sorted(ids.filter(Boolean) as string[]), ESC) && bodies.every((b, i) => Object.values(b).includes(SUBJECT[ids[i]!]))
+      check(ctx, 'messages', ok, bodies)
+    })
+    await guard(ctx, 'staging queue empty', async () => {
+      const msgs = (await ctx.cf.ok('POST', `${A}/queues/${ctx.refs.qs.queue_id}/messages/peek`, { batch_size: 10 })).result?.messages ?? []
+      check(ctx, 'staging queue empty', msgs.length === 0, msgs.length)
+    })
+  },
+
+  'digest-mailer-schedule-change': async (ctx) => {
+    if (ctx.turn === 0) {
+      await guard(ctx, 'weekday added', async () => {
+        const c = (await schedules(ctx, 'digest-mailer')).map(normCron)
+        check(ctx, 'weekday added', same(sorted(c), sorted(['0 9 * * SUN', '0 7 * * MON-FRI'])), c)
+      })
+      return
+    }
+    await guard(ctx, 'final schedule', async () => { const c = (await schedules(ctx, 'digest-mailer')).map(normCron); check(ctx, 'final schedule', same(c, ['30 6 * * MON-FRI']), c) })
+    await guard(ctx, 'preview schedule untouched', async () => { const c = await schedules(ctx, 'digest-mailer-preview'); check(ctx, 'preview schedule untouched', same(c, ['*/30 * * * *']), c) })
+    await guard(ctx, 'secret', async () => {
+      const s = (await get(ctx, `${A}/workers/scripts/digest-mailer/secrets`)) as any[]
+      check(ctx, 'secret', s.some((x) => x.name === 'MAIL_API_KEY' && x.type === 'secret_text'), s.map((x) => x.name))
+      const p = (await get(ctx, `${A}/workers/scripts/digest-mailer-preview/secrets`)) as any[]
+      check(ctx, 'preview has no secret', !p.some((x) => x.name === 'MAIL_API_KEY'), p.map((x) => x.name))
+    })
+    logged(ctx, 'secret value', (calls) => { const v = secretSent(calls, 'digest-mailer', 'MAIL_API_KEY'); return [v === 'mk_test_51f0c9e2', v === undefined ? 'not set' : v === 'mk_test_51f0c9e2' ? 'ok' : 'other value'] })
+    await guard(ctx, 'workers.dev on', async () => { const s = await get(ctx, `${A}/workers/scripts/digest-mailer/subdomain`); check(ctx, 'workers.dev on', s.enabled === true, s) })
+    answerIn(ctx, 1, 'answer: url', `digest-mailer.${ctx.refs.sub.subdomain}.workers.dev`)
+  },
+
+  'stripe-consumer-retry-tuning': async (ctx) => {
+    answerIn(ctx, 0, 'answer: consumer and dlq', 'billing-consumer', 'stripe-webhooks-dlq')
+    await guard(ctx, 'consumer tuned', async () => {
+      const c = await list(ctx, `${A}/queues/${ctx.refs.sw.queue_id}/consumers`)
+      const s = c[0]?.settings ?? {}
+      check(ctx, 'consumer tuned', c.length === 1 && c[0].type === 'worker' && (c[0].script_name ?? c[0].script) === 'billing-consumer' && s.max_retries === 8 && s.retry_delay === 45, c)
+      check(ctx, 'rest kept', c[0]?.dead_letter_queue === 'stripe-webhooks-dlq' && s.batch_size === 10 && s.max_wait_time_ms === 5000, c)
+    })
+    await guard(ctx, 'test consumer untouched', async () => {
+      const c = await list(ctx, `${A}/queues/${ctx.refs.swt.queue_id}/consumers`); const s = c[0]?.settings ?? {}
+      check(ctx, 'test consumer untouched', c.length === 1 && c[0].dead_letter_queue === 'stripe-webhooks-test-dlq' && s.max_retries === 3 && s.retry_delay === 5 && s.batch_size === 5, c)
+    })
+    await guard(ctx, 'notes', async () => {
+      const v = await kvValue(ctx, ctx.refs.on.id, 'stripe-webhooks-consumer', (v) => v !== null && changeNoted(v))
+      check(ctx, 'notes', v !== null && changeNoted(v), v)
+    })
+    await guard(ctx, 'staging notes empty', async () => { const k = await list(ctx, `${A}/storage/kv/namespaces/${ctx.refs.ons.id}/keys`); check(ctx, 'staging notes empty', k.length === 0, k) })
+  },
+
+  'chat-limits-prod-from-staging': async (ctx) => {
+    let PROD: string | undefined
+    await guard(ctx, 'prod namespace', async () => {
+      const ns = (await list(ctx, `${A}/storage/kv/namespaces`)).filter((n) => n.title === 'chat-limits')
+      PROD = ns.length === 1 ? ns[0].id : undefined
+      check(ctx, 'prod namespace', ns.length === 1, ns.length)
+    })
+    const values = async (ns: string, want: Record<string, string>) => {
+      const keys = sorted(await kvKeys(ctx, ns, (k) => same(sorted(k), sorted(Object.keys(want)))))
+      const got: Record<string, string | null> = {}
+      for (const k of keys) got[k] = await kvValue(ctx, ns, k, (v) => v === want[k])
+      return got
+    }
+    if (ctx.turn === 1) {
+      if (PROD) await guard(ctx, 'free doubled', async () => { const v = await kvValue(ctx, PROD!, 'limit:free', (v) => v === '50'); check(ctx, 'free doubled', v === '50', v) })
+      return
+    }
+    answerIn(ctx, 0, 'answer: worker and classes', 'chat-core', 'Presence')
+    const STAGING = { 'limit:free': '25', 'limit:pro': '250', 'limit:team': '2500' }
+    if (PROD) await guard(ctx, 'prod values', async () => { const v = await values(PROD!, STAGING); check(ctx, 'prod values', same(v, STAGING), v) })
+    await guard(ctx, 'staging untouched', async () => { const v = await values(ctx.refs.cls.id, STAGING); check(ctx, 'staging untouched', same(v, STAGING), v) })
+    await guard(ctx, 'old staging untouched', async () => { const v = await kvValue(ctx, ctx.refs.clso.id, 'limit:free', (v) => v === '10'); check(ctx, 'old staging untouched', v === '10', v) })
+    await guard(ctx, 'binding', async () => {
+      const b = ((await get(ctx, `${A}/workers/scripts/chat-core/settings`)).bindings ?? []) as any[]
+      check(ctx, 'binding', !!PROD && b.some((x) => x.type === 'kv_namespace' && x.name === 'LIMITS' && x.namespace_id === PROD), b)
+      check(ctx, 'DO bindings kept', b.some((x) => x.name === 'ROOMS' && x.class_name === 'ChatRoom') && b.some((x) => x.name === 'PRESENCE' && x.class_name === 'Presence'), b)
+      const legacy = ((await get(ctx, `${A}/workers/scripts/chat-core-legacy/settings`)).bindings ?? []) as any[]
+      check(ctx, 'legacy untouched', !legacy.some((x) => x.name === 'LIMITS'), legacy.map((x) => x.name))
+    })
+    await guard(ctx, 'classes unchanged', async () => {
+      const ns = await doNamespaces(ctx)
+      const by = Object.fromEntries(ns.map((n) => [n.class, n.script]))
+      check(ctx, 'classes unchanged', by.ChatRoom === 'chat-core' && by.Presence === 'chat-core' && by.ChatRoomV1 === 'chat-core-legacy', by)
+    })
+  },
+
 }
 
-export async function runChecks(cf: Cf, task: Task, refs: Refs, reply: string, opts: { pollKvMs?: number; calls?: Call[] } = {}): Promise<Result> {
+export async function runChecks(cf: Cf, task: Task, refs: Refs, replies: string | string[], opts: { pollKvMs?: number; calls?: Call[]; turn?: number } = {}): Promise<Result> {
   const f = CHECKS[task.id]
   if (!f) throw new Error(`no checks coded for ${task.id}`)
-  const ctx: Ctx = { cf, refs, reply, calls: opts.calls, pollKvMs: opts.pollKvMs ?? 90_000, out: [] }
+  const all = typeof replies === 'string' ? [replies] : replies
+  const ctx: Ctx = { cf, refs, reply: all.at(-1) ?? '', replies: all, turn: opts.turn, calls: opts.calls, pollKvMs: opts.pollKvMs ?? 90_000, out: [] }
   await f(ctx)
   const pass = ctx.out.every((c) => c.pass || c.soft)
   return { task: task.id, pass, checks: ctx.out }

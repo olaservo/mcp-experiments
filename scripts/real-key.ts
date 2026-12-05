@@ -3,7 +3,7 @@
 // Usage: tsx scripts/real-key.ts
 import { readFileSync, writeFileSync } from 'node:fs'
 import { forgeToolsByName } from '../src/catalog.js'
-import type { Task } from './real/state.js'
+import { stepsOf, type Task } from './real/state.js'
 
 const tasks = JSON.parse(readFileSync(new URL('../tasks/real-tasks.json', import.meta.url), 'utf8')) as Task[]
 const tools = [...forgeToolsByName.values()]
@@ -30,7 +30,7 @@ const EQUIVALENT: Record<string, string[]> = {
   workers_legacy_scripts_versions_list: ['workers_versions_list'],
 }
 
-const key = Object.fromEntries(tasks.map((task) => [task.id, task.steps.map((step) => {
+const key = Object.fromEntries(tasks.map((task) => [task.id, stepsOf(task).map((step) => {
   const calls = [{ method: step.method, path: step.path }, ...(step.alternatives ?? [])]
   const direct = calls.flatMap((c) => toolsFor(c.method, c.path))
   const names = [...new Set([...direct, ...direct.flatMap((n) => EQUIVALENT[n] ?? [])])]

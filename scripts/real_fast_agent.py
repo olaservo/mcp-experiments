@@ -150,23 +150,39 @@ async def main() -> None:
                 first = len(agent.usage_accumulator.turns) if agent.usage_accumulator else 0
                 trial = {"arm": args.arm, "model": args.model, "sample": sample, "id": task["id"], "trial": trial_id, "pass": False, "steps": [], "groups": [], "searches": 0, "tools": [], "stop": "", "requests": 0, "inputTokens": 0, "cacheRead": 0, "outputTokens": 0, "usd": 0.0, "ms": 0}
                 started = time.monotonic()
-                said = ""
+                # A multi-turn task sends its user messages in order. Each turn's reply is kept, and a turn with its own
+                # checks is scored right after it, before a later turn can change the evidence.
+                messages = [turn["user"] for turn in task["turns"]] if task.get("turns") else [task["task"]]
+                replies: list[str] = []
+                trial["perTurn"], trial["turnChecks"] = [], []
                 try:
-                    await agent.send(f"My Cloudflare account ID is {ACCOUNT_ID}. {task['task']}")
-                    for message in agent.message_history:
-                        for call in (message.tool_calls or {}).values():
-                            arguments = call.params.arguments or {}
-                            if call.params.name == "get_group":
-                                trial["groups"].append(str(arguments.get("name", "")))
-                            elif call.params.name == "exec_sandbox":
-                                # In the PTC arms get_group and search_tools are called from code.
-                                code = str(arguments.get("code", ""))
-                                trial["groups"] += GET_GROUP_IN_CODE.findall(code)
-                                trial["searches"] += len(SEARCH_IN_CODE.findall(code))
-                        if message.role == "assistant":
-                            said = message.all_text() or said
-                            if message.stop_reason is not None:
-                                trial["stop"] = str(message.stop_reason.value)
+                    for index, text in enumerate(messages):
+                        start = len(agent.message_history)
+                        before = len(agent.usage_accumulator.turns) if agent.usage_accumulator else 0
+                        await agent.send(f"My Cloudflare account ID is {ACCOUNT_ID}. {text}" if index == 0 else text)
+                        said, groups, searches = "", [], 0
+                        for message in agent.message_history[start:]:
+                            for call in (message.tool_calls or {}).values():
+                                arguments = call.params.arguments or {}
+                                if call.params.name == "get_group":
+                                    groups.append(str(arguments.get("name", "")))
+                                elif call.params.name == "exec_sandbox":
+                                    # In the PTC arms get_group and search_tools are called from code.
+                                    code = str(arguments.get("code", ""))
+                                    groups += GET_GROUP_IN_CODE.findall(code)
+                                    searches += len(SEARCH_IN_CODE.findall(code))
+                            if message.role == "assistant":
+                                said = message.all_text() or said
+                                if message.stop_reason is not None:
+                                    trial["stop"] = str(message.stop_reason.value)
+                        replies.append(said)
+                        trial["groups"] += groups
+                        trial["searches"] += searches
+                        after = len(agent.usage_accumulator.turns) if agent.usage_accumulator else 0
+                        trial["perTurn"].append({"groups": groups, "searches": searches, "requests": after - before})
+                        if str(index) in task.get("turnChecks", {}):
+                            checked = server("/score", {"trial": trial_id, "replies": replies, "turn": index})
+                            trial["turnChecks"].append({"turn": index, "pass": checked["pass"], "checks": [{k: c[k] for k in ("name", "pass") if k in c} for c in checked["checks"]]})
                 except Exception as error:  # noqa: BLE001 - recorded on the trial
                     trial["error"] = f"{type(error).__name__}: {error}"[:300]
                 trial["ms"] = round((time.monotonic() - started) * 1000)
@@ -181,8 +197,8 @@ async def main() -> None:
                     ledger.write(json.dumps({"at": datetime.now(UTC).isoformat(), "script": "real-fast-agent", "model": args.model, "usd": round(trial["usd"], 6)}) + "\n")
 
                 calls = server(f"/calls?trial={trial_id}")
-                result = server("/score", {"trial": trial_id, "reply": said})
-                trial["pass"] = result["pass"]
+                result = server("/score", {"trial": trial_id, "replies": replies})
+                trial["pass"] = result["pass"] and all(t["pass"] for t in trial["turnChecks"])
                 trial["checks"] = [{k: c[k] for k in ("name", "pass") if k in c} | ({"soft": True} if c.get("soft") else {}) | ({"skipped": True} if c.get("skipped") else {}) for c in result["checks"]]
                 trial["steps"] = steps_done(task["id"], calls)
                 trial["tools"] = [{"tool": c["tool"], "status": c["status"]} for c in calls]
@@ -191,7 +207,7 @@ async def main() -> None:
                 trial["retries429"] = sum(c.get("retries", 0) for c in calls)
                 with out.open("a", encoding="utf8") as handle:
                     handle.write(json.dumps(trial) + "\n")
-                (local / f"{trial_id}.json").write_text(json.dumps({"reply": said, "calls": calls, "checks": result["checks"], "history": [m.model_dump(mode="json") for m in agent.message_history]}, default=str), encoding="utf8")
+                (local / f"{trial_id}.json").write_text(json.dumps({"replies": replies, "calls": calls, "checks": result["checks"], "history": [m.model_dump(mode="json") for m in agent.message_history]}, default=str), encoding="utf8")
                 print(f"{task['id']} s{sample} {'PASS' if trial['pass'] else 'fail'} steps={sum(trial['steps'])}/{len(trial['steps'])} groups={len(trial['groups'])} searches={trial['searches']} calls={len(calls)} requests={trial['requests']} ${trial['usd']:.4f}{' ERROR ' + trial['error'] if 'error' in trial else ''}", flush=True)
     print(f"wrote {out.relative_to(ROOT)}; ledger total ${spent():.2f}")
 

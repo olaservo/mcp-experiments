@@ -4,7 +4,8 @@
 //   POST /trial {"id": "..."}   labels the calls that follow, for the runner
 //   GET  /calls?trial=<id>      the requests sent for that trial: tool, method, path, body, status, retries
 //   POST /prepare {"task", "trial"}  resets the account, seeds the task, and labels the calls that follow
-//   POST /score {"trial", "reply"}    checks the end state and the trial's calls; returns the result
+//   POST /score {"trial", "replies", "turn"?}  checks the end state and the trial's calls; returns the result. With turn,
+//                                    runs the checks a multi-turn task makes right after that turn.
 //   /<variant>/mcp              MCP, as src/index.ts serves it
 // Every call's path.account_id is set to the eval account, whatever the model sent.
 // Usage: tsx scripts/real-server.ts [--port 3020] [--log results/real/.calls/<name>.jsonl]
@@ -96,11 +97,11 @@ http.createServer(async (req, res) => {
       return send(200, JSON.stringify({ trial }))
     }
     if (url.pathname === '/score' && req.method === 'POST') {
-      const { trial: label, reply } = JSON.parse((await readBody(req)).toString())
+      const { trial: label, reply, replies, turn } = JSON.parse((await readBody(req)).toString())
       const prepared = refsByTrial.get(label)
       if (!prepared) return send(404, JSON.stringify({ error: `trial ${label} was not prepared` }))
       const logged = (calls.get(label) ?? []) as unknown as Call[]
-      return send(200, JSON.stringify(await runChecks(cf, prepared.task, prepared.refs, reply, { calls: logged })))
+      return send(200, JSON.stringify(await runChecks(cf, prepared.task, prepared.refs, replies ?? reply, { calls: logged, turn })))
     }
     if (url.pathname === '/calls') return send(200, JSON.stringify(calls.get(url.searchParams.get('trial') ?? trial) ?? []))
     const match = /^\/([a-z0-9-]+)\/mcp$/.exec(url.pathname)

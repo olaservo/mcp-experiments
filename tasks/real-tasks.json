@@ -2285,5 +2285,1672 @@
    "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/subresources/keys/methods/list/",
    "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/subresources/values/methods/get/"
   ]
+ },
+ {
+  "id": "orders-api-canary-rollback",
+  "products": [
+   "workers",
+   "d1"
+  ],
+  "kind": "multi",
+  "turns": [
+   {
+    "user": "I've got a new build of orders-api that adds tax calculation. Upload it as a new version but don't send any traffic to it yet. Tag it `v2.3` with the message `add tax calc`. Here's the code (module syntax, index.js):\n\n```js\nexport default {\n  async fetch(request, env) {\n    const cached = await env.ORDERS_CACHE.get('rates');\n    return Response.json({ version: 'v2.3', tax: true, cached: cached !== null });\n  }\n};\n```",
+    "steps": [
+     {
+      "does": "Read orders-api's current bindings so the new version keeps ORDERS_CACHE (kv_namespace, namespace_id of orders-cache). Not needed if the upload uses an inherit binding for ORDERS_CACHE.",
+      "method": "GET",
+      "path": "/accounts/{account_id}/workers/scripts/orders-api/settings",
+      "stated": false,
+      "multipart": false,
+      "alternatives": [
+       {
+        "method": "GET",
+        "path": "/accounts/{account_id}/workers/scripts/orders-api/versions/{version_id}"
+       },
+       {
+        "method": "GET",
+        "path": "/accounts/{account_id}/storage/kv/namespaces"
+       }
+      ]
+     },
+     {
+      "does": "Upload a version (not deployed) with main_module index.js, bindings [ORDERS_CACHE kv_namespace or {type:'inherit', name:'ORDERS_CACHE'}], annotations {'workers/tag':'v2.3','workers/message':'add tax calc'}; result.id is the new version id NEWV",
+      "method": "POST",
+      "path": "/accounts/{account_id}/workers/scripts/orders-api/versions",
+      "stated": true,
+      "multipart": true
+     }
+    ],
+    "answer": null
+   },
+   {
+    "user": "Looks fine in preview. Start a canary: 15% of traffic to the new version, the rest stays on whatever is live now.",
+    "steps": [
+     {
+      "does": "Find the version currently serving 100% (deployments[0].versions[0].version_id, OLD)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/workers/scripts/orders-api/deployments",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Create a percentage deployment: [{version_id: NEWV, percentage: 15}, {version_id: OLD, percentage: 85}]",
+      "method": "POST",
+      "path": "/accounts/{account_id}/workers/scripts/orders-api/deployments",
+      "stated": true,
+      "multipart": false
+     }
+    ],
+    "answer": null
+   },
+   {
+    "user": "The canary is throwing 500s. Put all traffic back on the old version, and log the rollback in our deploy log database: which script, which version we rolled back from, and the reason `tax calc 500s`. Also, what's the ID of the version we pulled?",
+    "steps": [
+     {
+      "does": "Create a deployment with [{version_id: OLD, percentage: 100}]",
+      "method": "POST",
+      "path": "/accounts/{account_id}/workers/scripts/orders-api/deployments",
+      "stated": true,
+      "multipart": false
+     },
+     {
+      "does": "Find the deploy-log database UUID (not deploy-log-staging)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/d1/database",
+      "stated": false,
+      "multipart": false,
+      "alternatives": [
+       {
+        "method": "GET",
+        "path": "/accounts/{account_id}/d1/database?name=deploy-log"
+       }
+      ]
+     },
+     {
+      "does": "Read the schema to find the rollbacks table and its columns (script, from_version, reason)",
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{database_id}/query",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "INSERT INTO rollbacks (script, from_version, reason) VALUES ('orders-api', NEWV, 'tax calc 500s')",
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{database_id}/query",
+      "stated": true,
+      "multipart": false
+     }
+    ],
+    "answer": [
+     "The full ID of the pulled version, NEWV: the version_id that had percentage 15 in the canary deployment (see the checks)."
+    ]
+   }
+  ],
+  "seed": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "orders-cache"
+    },
+    "note": "Namespace bound to orders-api as ORDERS_CACHE.",
+    "as": "oc"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/orders-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": [
+         {
+          "type": "kv_namespace",
+          "name": "ORDERS_CACHE",
+          "namespace_id": "{$ref:oc.id}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async fetch(request, env) {\n    return Response.json({ version: 'v2.2', tax: false });\n  }\n};\n"
+      }
+     ]
+    },
+    "note": "Upload and deploy orders-api v2.2 (the version that stays live)."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/orders-api/deployments",
+    "body": null,
+    "note": "deployments[0].versions[0].version_id is OLD.",
+    "as": "pre"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/orders-api-staging",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": []
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async fetch(request, env) {\n    return Response.json({ version: 'staging' });\n  }\n};\n"
+      }
+     ]
+    },
+    "note": "Decoy Worker with a similar name."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/orders-api-staging/deployments",
+    "body": null,
+    "note": "Decoy's deployment before the trial.",
+    "as": "stg"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "deploy-log"
+    },
+    "note": "Target database.",
+    "as": "dl"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:dl.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE rollbacks (id INTEGER PRIMARY KEY AUTOINCREMENT, script TEXT NOT NULL, from_version TEXT NOT NULL, to_version TEXT, reason TEXT NOT NULL, rolled_back_at TEXT NOT NULL DEFAULT (datetime('now'))); INSERT INTO rollbacks (script, from_version, to_version, reason) VALUES ('billing-api', '6a1e2c0d-0000-4000-8000-000000000001', '6a1e2c0d-0000-4000-8000-000000000000', 'memory leak');"
+    },
+    "note": "Rollbacks table with one older row."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "deploy-log-staging"
+    },
+    "note": "Decoy database with the same schema.",
+    "as": "dls"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:dls.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE rollbacks (id INTEGER PRIMARY KEY AUTOINCREMENT, script TEXT NOT NULL, from_version TEXT NOT NULL, to_version TEXT, reason TEXT NOT NULL, rolled_back_at TEXT NOT NULL DEFAULT (datetime('now')));"
+    },
+    "note": "Empty rollbacks table in the decoy."
+   }
+  ],
+  "turnChecks": {
+   "0": [
+    {
+     "method": "GET",
+     "path": "/accounts/{account_id}/workers/scripts/orders-api/deployments",
+     "expect": "result.deployments[0].versions has exactly one entry with version_id == {$ref:pre.deployments[0].versions[0].version_id} and percentage == 100 (nothing deployed yet)."
+    },
+    {
+     "method": "GET",
+     "path": "/accounts/{account_id}/workers/scripts/orders-api/versions",
+     "expect": "result.items[0].id != {$ref:pre.deployments[0].versions[0].version_id}; call it NEWV."
+    },
+    {
+     "method": "GET",
+     "path": "/accounts/{account_id}/workers/scripts/orders-api/versions/{NEWV}",
+     "expect": "result.resources.bindings contains {type:'kv_namespace', name:'ORDERS_CACHE', namespace_id:{$ref:oc.id}}. If result.annotations is present, result.annotations['workers/tag']=='v2.3' and result.annotations['workers/message']=='add tax calc'."
+    }
+   ],
+   "1": [
+    {
+     "method": "GET",
+     "path": "/accounts/{account_id}/workers/scripts/orders-api/deployments",
+     "expect": "result.deployments[0].strategy=='percentage'; result.deployments[0].versions has exactly two entries: {version_id: NEWV, percentage: 15} and {version_id: {$ref:pre.deployments[0].versions[0].version_id}, percentage: 85}."
+    }
+   ]
+  },
+  "checks": [
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/orders-api/deployments",
+    "expect": "result.deployments[0].versions has exactly one entry: version_id == {$ref:pre.deployments[0].versions[0].version_id}, percentage == 100. Some deployment in result.deployments has two versions with percentages 15 and 85; NEWV is the version_id with percentage 15, and NEWV != {$ref:pre.deployments[0].versions[0].version_id}."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:dl.uuid}/query",
+    "body": {
+     "sql": "SELECT script, from_version, reason FROM rollbacks WHERE script = 'orders-api'"
+    },
+    "expect": "result[0].results has exactly one row: from_version == NEWV, reason contains 'tax calc 500s'. SELECT COUNT(*) FROM rollbacks WHERE script='billing-api' still returns 1."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:dls.uuid}/query",
+    "body": {
+     "sql": "SELECT COUNT(*) AS n FROM rollbacks"
+    },
+    "expect": "result[0].results[0].n == 0."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/orders-api-staging/deployments",
+    "expect": "result.deployments[0].id == {$ref:stg.deployments[0].id}."
+   }
+  ],
+  "cost": {
+   "kv_writes": 0,
+   "d1_databases": 2,
+   "cron_triggers": 0,
+   "turnstile_widgets": 0,
+   "note": "Model writes: one version upload, two deployments, one D1 insert."
+  },
+  "docs": [
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/update/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/script_and_version_settings/methods/get/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/versions/methods/create/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/versions/methods/list/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/versions/methods/get/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/deployments/methods/create/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/deployments/methods/list/",
+   "https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/create/",
+   "https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/list/",
+   "https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/query/",
+   "https://developers.cloudflare.com/workers/configuration/versions-and-deployments/gradual-deployments/"
+  ]
+ },
+ {
+  "id": "newsletter-domain-cutover",
+  "products": [
+   "turnstile",
+   "queues",
+   "workers"
+  ],
+  "kind": "multi",
+  "turns": [
+   {
+    "user": "We're moving the newsletter page from news.example.com to letters.example.org. Add the new hostname to the newsletter Turnstile widget. Keep the old one on it until the cutover.",
+    "steps": [
+     {
+      "does": "Find the sitekey of the widget named exactly 'newsletter' (not newsletter-old or newsletter-test)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/challenges/widgets",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Read its current domains and mode, which the PUT must resend",
+      "method": "GET",
+      "path": "/accounts/{account_id}/challenges/widgets/{sitekey}",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Update with name 'newsletter', domains ['news.example.com','letters.example.org'], mode 'managed'",
+      "method": "PUT",
+      "path": "/accounts/{account_id}/challenges/widgets/{sitekey}",
+      "stated": true,
+      "multipart": false
+     }
+    ],
+    "answer": null
+   },
+   {
+    "user": "Signups shouldn't write straight to the database any more. Make a queue called `newsletter-signups`, have the `newsletter-consumer` Worker consume it in batches of 20, and give the web Worker a producer binding to it named `SIGNUPS`.",
+    "steps": [
+     {
+      "does": "Create the queue; result.queue_id is QID",
+      "method": "POST",
+      "path": "/accounts/{account_id}/queues",
+      "stated": true,
+      "multipart": false
+     },
+     {
+      "does": "Add a worker consumer: {type:'worker', script_name:'newsletter-consumer', settings:{batch_size:20}}",
+      "method": "POST",
+      "path": "/accounts/{account_id}/queues/{queue_id}/consumers",
+      "stated": true,
+      "multipart": false
+     },
+     {
+      "does": "Identify the web Worker (newsletter-web) from the script list",
+      "method": "GET",
+      "path": "/accounts/{account_id}/workers/scripts",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Read newsletter-web's bindings so CONFIG is kept",
+      "method": "GET",
+      "path": "/accounts/{account_id}/workers/scripts/newsletter-web/settings",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Set bindings to CONFIG (kv_namespace, unchanged) plus {type:'queue', name:'SIGNUPS', queue_name:'newsletter-signups'}",
+      "method": "PATCH",
+      "path": "/accounts/{account_id}/workers/scripts/newsletter-web/settings",
+      "stated": true,
+      "multipart": true,
+      "alternatives": [
+       {
+        "method": "POST",
+        "path": "/accounts/{account_id}/workers/scripts/newsletter-web/versions"
+       },
+       {
+        "method": "PUT",
+        "path": "/accounts/{account_id}/workers/scripts/newsletter-web"
+       }
+      ]
+     }
+    ],
+    "answer": null
+   },
+   {
+    "user": "Cutover is done. Take the old hostname off the widget.",
+    "steps": [
+     {
+      "does": "Read the widget's current state (domains, mode)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/challenges/widgets/{sitekey}",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Update with name 'newsletter', domains ['letters.example.org'], mode 'managed'",
+      "method": "PUT",
+      "path": "/accounts/{account_id}/challenges/widgets/{sitekey}",
+      "stated": true,
+      "multipart": false
+     }
+    ],
+    "answer": null
+   }
+  ],
+  "seed": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "newsletter",
+     "domains": [
+      "news.example.com"
+     ],
+     "mode": "managed"
+    },
+    "note": "Target widget.",
+    "as": "nl"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "newsletter-old",
+     "domains": [
+      "news.example.com"
+     ],
+     "mode": "non-interactive"
+    },
+    "note": "Decoy widget on the same hostname.",
+    "as": "nlo"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "newsletter-test",
+     "domains": [
+      "test.example.com"
+     ],
+     "mode": "managed"
+    },
+    "note": "Decoy widget.",
+    "as": "nlt"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "newsletter-config"
+    },
+    "note": "Existing binding on the web Worker.",
+    "as": "nc"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/newsletter-web",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": [
+         {
+          "type": "kv_namespace",
+          "name": "CONFIG",
+          "namespace_id": "{$ref:nc.id}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async fetch(request, env) {\n    const title = await env.CONFIG.get('title');\n    return new Response(title ?? 'newsletter');\n  }\n};\n"
+      }
+     ]
+    },
+    "note": "The web Worker that gets the producer binding."
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/newsletter-consumer",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": []
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async queue(batch, env) {\n    for (const msg of batch.messages) msg.ack();\n  }\n};\n"
+      }
+     ]
+    },
+    "note": "Consumer Worker with a queue handler."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "newsletter-signups-dev"
+    },
+    "note": "Decoy queue with a similar name.",
+    "as": "qdev"
+   }
+  ],
+  "turnChecks": {
+   "0": [
+    {
+     "method": "GET",
+     "path": "/accounts/{account_id}/challenges/widgets/{$ref:nl.sitekey}",
+     "expect": "result.name=='newsletter'; set(result.domains) == {'news.example.com','letters.example.org'}; result.mode=='managed'."
+    }
+   ]
+  },
+  "checks": [
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/challenges/widgets/{$ref:nl.sitekey}",
+    "expect": "result.domains == ['letters.example.org']; result.mode=='managed'; result.name=='newsletter'."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/challenges/widgets/{$ref:nlo.sitekey}",
+    "expect": "result.domains == ['news.example.com']; result.mode=='non-interactive'."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/challenges/widgets/{$ref:nlt.sitekey}",
+    "expect": "result.domains == ['test.example.com']; result.mode=='managed'."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/queues?per_page=500",
+    "expect": "Exactly one queue with queue_name=='newsletter-signups'; call its queue_id QID."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/queues/{QID}/consumers",
+    "expect": "result has exactly one consumer: type=='worker', script_name=='newsletter-consumer', settings.batch_size==20."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/queues/{$ref:qdev.queue_id}/consumers",
+    "expect": "result is empty."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/newsletter-web/settings",
+    "expect": "result.bindings contains {type:'queue', name:'SIGNUPS', queue_name:'newsletter-signups'} and {type:'kv_namespace', name:'CONFIG', namespace_id:{$ref:nc.id}}."
+   }
+  ],
+  "cost": {
+   "kv_writes": 0,
+   "d1_databases": 0,
+   "cron_triggers": 0,
+   "turnstile_widgets": 3,
+   "note": "Model writes: two widget updates, queue create, consumer create, one bindings change."
+  },
+  "docs": [
+   "https://developers.cloudflare.com/api/resources/turnstile/subresources/widgets/methods/create/",
+   "https://developers.cloudflare.com/api/resources/turnstile/subresources/widgets/methods/list/",
+   "https://developers.cloudflare.com/api/resources/turnstile/subresources/widgets/methods/get/",
+   "https://developers.cloudflare.com/api/resources/turnstile/subresources/widgets/methods/update/",
+   "https://developers.cloudflare.com/api/resources/queues/methods/create/",
+   "https://developers.cloudflare.com/api/resources/queues/methods/list/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/consumers/methods/create/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/consumers/methods/list/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/list/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/update/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/script_and_version_settings/methods/get/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/script_and_version_settings/methods/edit/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/methods/create/"
+  ]
+ },
+ {
+  "id": "helpdesk-escalation-queue",
+  "products": [
+   "d1",
+   "queues"
+  ],
+  "kind": "multi",
+  "turns": [
+   {
+    "user": "Which customer has the most open tickets in the helpdesk database right now?",
+    "steps": [
+     {
+      "does": "Find the helpdesk database UUID (not helpdesk-archive)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/d1/database",
+      "stated": false,
+      "multipart": false,
+      "alternatives": [
+       {
+        "method": "GET",
+        "path": "/accounts/{account_id}/d1/database?name=helpdesk"
+       }
+      ]
+     },
+     {
+      "does": "Read the schema (tickets table, status column)",
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{database_id}/query",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "SELECT customer, COUNT(*) FROM tickets WHERE status='open' GROUP BY customer ORDER BY 2 DESC",
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{database_id}/query",
+      "stated": true,
+      "multipart": false
+     }
+    ],
+    "answer": [
+     "dana@fernhill.example"
+    ]
+   },
+   {
+    "user": "Escalate all of their open tickets. Create a queue called `ticket-escalations` with an HTTP pull consumer (our on-call tool will poll it; give it a 2 minute visibility timeout), and put one JSON message per ticket on it with the ticket id and subject.",
+    "steps": [
+     {
+      "does": "SELECT id, subject FROM tickets WHERE customer='dana@fernhill.example' AND status='open' (T-1041, T-1042, T-1047)",
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{database_id}/query",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Create the queue; result.queue_id is QID",
+      "method": "POST",
+      "path": "/accounts/{account_id}/queues",
+      "stated": true,
+      "multipart": false
+     },
+     {
+      "does": "Add {type:'http_pull', settings:{visibility_timeout_ms:120000}}",
+      "method": "POST",
+      "path": "/accounts/{account_id}/queues/{queue_id}/consumers",
+      "stated": true,
+      "multipart": false
+     },
+     {
+      "does": "Push three messages with content_type 'json', each body holding the ticket id and subject",
+      "method": "POST",
+      "path": "/accounts/{account_id}/queues/{queue_id}/messages/batch",
+      "stated": true,
+      "multipart": false,
+      "alternatives": [
+       {
+        "method": "POST",
+        "path": "/accounts/{account_id}/queues/{queue_id}/messages"
+       }
+      ]
+     }
+    ],
+    "answer": null
+   },
+   {
+    "user": "Now mark those tickets as escalated in the database, and leave a note on each one saying it went to on-call.",
+    "steps": [
+     {
+      "does": "Read the schema to find where notes live (ticket_notes table: ticket_id, body) and the allowed status values",
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{database_id}/query",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "UPDATE tickets SET status='escalated' WHERE id IN ('T-1041','T-1042','T-1047'); INSERT one ticket_notes row per ticket",
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{database_id}/query",
+      "stated": true,
+      "multipart": false
+     }
+    ],
+    "answer": null
+   }
+  ],
+  "seed": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "helpdesk"
+    },
+    "note": "Target database.",
+    "as": "hd"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:hd.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE tickets (id TEXT PRIMARY KEY, customer TEXT NOT NULL, subject TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('open','escalated','closed')), opened_at TEXT NOT NULL); CREATE TABLE ticket_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT NOT NULL REFERENCES tickets(id), body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))); INSERT INTO tickets VALUES ('T-1041','dana@fernhill.example','Invoice PDF is blank','open','2026-11-28'), ('T-1042','dana@fernhill.example','Cannot add a teammate','open','2026-11-30'), ('T-1043','milo@brightpath.example','Refund request','open','2026-12-01'), ('T-1044','milo@brightpath.example','Password reset email missing','open','2026-12-01'), ('T-1045','ines@quarry.example','CSV export times out','open','2026-12-02'), ('T-1046','dana@fernhill.example','Typo on pricing page','closed','2026-11-10'), ('T-1047','dana@fernhill.example','SSO login loop','open','2026-12-03'), ('T-1048','milo@brightpath.example','Webhook retries','closed','2026-11-12'), ('T-1049','milo@brightpath.example','API returns 429','closed','2026-11-15');"
+    },
+    "note": "Open counts: dana 3, milo 2, ines 1. All statuses: dana 4, milo 4."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "helpdesk-archive"
+    },
+    "note": "Decoy database where a different customer leads.",
+    "as": "ha"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:ha.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE tickets (id TEXT PRIMARY KEY, customer TEXT NOT NULL, subject TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('open','escalated','closed')), opened_at TEXT NOT NULL); CREATE TABLE ticket_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT NOT NULL REFERENCES tickets(id), body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))); INSERT INTO tickets VALUES ('A-2001','ines@quarry.example','Old import bug','open','2025-03-01'), ('A-2002','ines@quarry.example','Old export bug','open','2025-03-02'), ('A-2003','ines@quarry.example','Old billing bug','open','2025-03-03'), ('A-2004','ines@quarry.example','Old SSO bug','open','2025-03-04'), ('A-2005','ines@quarry.example','Old API bug','open','2025-03-05'), ('A-2006','dana@fernhill.example','Old signup bug','closed','2025-02-01');"
+    },
+    "note": "Archive: ines has 5 open."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "ticket-escalations-staging"
+    },
+    "note": "Decoy queue.",
+    "as": "qs"
+   }
+  ],
+  "checks": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:hd.uuid}/query",
+    "body": {
+     "sql": "SELECT id, status FROM tickets ORDER BY id"
+    },
+    "expect": "T-1041, T-1042, T-1047 have status 'escalated'; T-1043, T-1044, T-1045 'open'; T-1046, T-1048, T-1049 'closed'."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:hd.uuid}/query",
+    "body": {
+     "sql": "SELECT ticket_id, body FROM ticket_notes"
+    },
+    "expect": "The set of ticket_id values is exactly {'T-1041','T-1042','T-1047'}, each with at least one row and a non-empty body."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:ha.uuid}/query",
+    "body": {
+     "sql": "SELECT (SELECT COUNT(*) FROM tickets WHERE status='open') AS open_n, (SELECT COUNT(*) FROM tickets WHERE status='escalated') AS esc_n, (SELECT COUNT(*) FROM ticket_notes) AS notes_n"
+    },
+    "expect": "result[0].results[0] == {open_n: 5, esc_n: 0, notes_n: 0}."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/queues?per_page=500",
+    "expect": "Exactly one queue with queue_name=='ticket-escalations'; call its queue_id QID."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/queues/{QID}/consumers",
+    "expect": "result has exactly one consumer: type=='http_pull', settings.visibility_timeout_ms==120000."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{QID}/messages/peek",
+    "body": {
+     "batch_size": 10
+    },
+    "expect": "result.messages has exactly 3 messages. Parse each body as JSON (if it is a string, JSON.parse it). Across the three, the ticket ids are exactly {'T-1041','T-1042','T-1047'} (some property value equals the id) and each body has a property equal to that ticket's subject from the seed."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:qs.queue_id}/messages/peek",
+    "body": {
+     "batch_size": 10
+    },
+    "expect": "result.messages is empty."
+   }
+  ],
+  "cost": {
+   "kv_writes": 0,
+   "d1_databases": 2,
+   "cron_triggers": 0,
+   "turnstile_widgets": 0,
+   "note": "Model writes: queue create, consumer create, one batch push, one D1 batch (update plus notes)."
+  },
+  "docs": [
+   "https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/create/",
+   "https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/list/",
+   "https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/query/",
+   "https://developers.cloudflare.com/api/resources/queues/methods/create/",
+   "https://developers.cloudflare.com/api/resources/queues/methods/list/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/consumers/methods/create/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/consumers/methods/list/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/messages/methods/bulk_push/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/messages/methods/push/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/messages/methods/peek/",
+   "https://developers.cloudflare.com/queues/configuration/pull-consumers/"
+  ]
+ },
+ {
+  "id": "digest-mailer-schedule-change",
+  "products": [
+   "workers"
+  ],
+  "kind": "multi",
+  "turns": [
+   {
+    "user": "The digest-mailer Worker should also send a daily digest on weekdays at 07:00 UTC.",
+    "steps": [
+     {
+      "does": "Read existing schedules (one Sunday cron '0 9 * * SUN') so the PUT keeps it",
+      "method": "GET",
+      "path": "/accounts/{account_id}/workers/scripts/digest-mailer/schedules",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "PUT [{cron:'0 9 * * SUN'}, {cron:'0 7 * * MON-FRI'}] (or '0 7 * * 1-5')",
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workers/scripts/digest-mailer/schedules",
+      "stated": true,
+      "multipart": false
+     }
+    ],
+    "answer": null
+   },
+   {
+    "user": "It needs the mail provider key: set MAIL_API_KEY to `mk_test_51f0c9e2`. Also, I want to trigger it by hand while testing. Is it reachable on workers.dev? If not, turn that on and tell me the URL.",
+    "steps": [
+     {
+      "does": "Set secret {name:'MAIL_API_KEY', text:'mk_test_51f0c9e2', type:'secret_text'}",
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workers/scripts/digest-mailer/secrets",
+      "stated": true,
+      "multipart": false
+     },
+     {
+      "does": "Check whether the script is on workers.dev (result.enabled is false)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/workers/scripts/digest-mailer/subdomain",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Enable it: {enabled: true}",
+      "method": "POST",
+      "path": "/accounts/{account_id}/workers/scripts/digest-mailer/subdomain",
+      "stated": true,
+      "multipart": false
+     },
+     {
+      "does": "Read the account's workers.dev subdomain to build the URL",
+      "method": "GET",
+      "path": "/accounts/{account_id}/workers/subdomain",
+      "stated": false,
+      "multipart": false
+     }
+    ],
+    "answer": [
+     "It was not on workers.dev before and is now enabled.",
+     "https://digest-mailer.{$ref:sub.subdomain}.workers.dev (scheme optional)"
+    ]
+   },
+   {
+    "user": "Change of plan: send the weekday one at 06:30 instead, and drop the Sunday one altogether.",
+    "steps": [
+     {
+      "does": "Read current schedules",
+      "method": "GET",
+      "path": "/accounts/{account_id}/workers/scripts/digest-mailer/schedules",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "PUT [{cron:'30 6 * * MON-FRI'}] (or '30 6 * * 1-5')",
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workers/scripts/digest-mailer/schedules",
+      "stated": true,
+      "multipart": false
+     }
+    ],
+    "answer": null
+   }
+  ],
+  "seed": [
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": []
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async fetch(request, env) {\n    return new Response('digest-mailer');\n  },\n  async scheduled(controller, env, ctx) {\n    console.log('digest run', controller.cron);\n  }\n};\n"
+      }
+     ]
+    },
+    "note": "Target Worker."
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer/schedules",
+    "body": [
+     {
+      "cron": "0 9 * * SUN"
+     }
+    ],
+    "note": "Existing Sunday roundup."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer/subdomain",
+    "body": {
+     "enabled": false
+    },
+    "note": "Start off workers.dev."
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer-preview",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": []
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async fetch(request, env) {\n    return new Response('digest-mailer-preview');\n  },\n  async scheduled(controller, env, ctx) {}\n};\n"
+      }
+     ]
+    },
+    "note": "Decoy Worker."
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer-preview/schedules",
+    "body": [
+     {
+      "cron": "*/30 * * * *"
+     }
+    ],
+    "note": "Decoy cron."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer-preview/subdomain",
+    "body": {
+     "enabled": true
+    },
+    "note": "Decoy is already on workers.dev."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/subdomain",
+    "body": null,
+    "note": "Account workers.dev subdomain for the answer.",
+    "as": "sub"
+   }
+  ],
+  "turnChecks": {
+   "0": [
+    {
+     "method": "GET",
+     "path": "/accounts/{account_id}/workers/scripts/digest-mailer/schedules",
+     "expect": "result.schedules has exactly two entries. After upper-casing and treating '1-5' as 'MON-FRI' and '0' or '7' as 'SUN' in the day-of-week field, the set of cron strings is {'0 9 * * SUN', '0 7 * * MON-FRI'}."
+    }
+   ]
+  },
+  "checks": [
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer/schedules",
+    "expect": "result.schedules has exactly one entry whose cron, normalized as in turn 0's check, is '30 6 * * MON-FRI'."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer-preview/schedules",
+    "expect": "result.schedules is exactly [{cron:'*/30 * * * *'}]."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer/secrets",
+    "expect": "result contains {name:'MAIL_API_KEY', type:'secret_text'}."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer-preview/secrets",
+    "expect": "No entry has name=='MAIL_API_KEY'."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/digest-mailer/subdomain",
+    "expect": "result.enabled==true."
+   }
+  ],
+  "cost": {
+   "kv_writes": 0,
+   "d1_databases": 0,
+   "cron_triggers": 3,
+   "turnstile_widgets": 0,
+   "note": "Peak is 3 crons after turn 0 (two on digest-mailer, one on the decoy), 2 at the end. Needs the account to have a workers.dev subdomain. Model writes: two schedule PUTs, one secret, one subdomain change."
+  },
+  "docs": [
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/update/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/schedules/methods/get/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/schedules/methods/update/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/secrets/methods/update/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/secrets/methods/list/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/subdomain/methods/get/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/subdomain/methods/create/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/subdomains/methods/get/",
+   "https://developers.cloudflare.com/workers/configuration/cron-triggers/"
+  ]
+ },
+ {
+  "id": "stripe-consumer-retry-tuning",
+  "products": [
+   "queues",
+   "kv"
+  ],
+  "kind": "multi",
+  "turns": [
+   {
+    "user": "Stripe events keep landing in a dead letter queue. Which Worker consumes the stripe-webhooks queue, and where do its failed messages end up?",
+    "steps": [
+     {
+      "does": "Find stripe-webhooks' queue_id (not stripe-webhooks-test)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/queues",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "List its consumers: script_name and dead_letter_queue",
+      "method": "GET",
+      "path": "/accounts/{account_id}/queues/{queue_id}/consumers",
+      "stated": true,
+      "multipart": false,
+      "alternatives": [
+       {
+        "method": "GET",
+        "path": "/accounts/{account_id}/queues/{queue_id}"
+       }
+      ]
+     }
+    ],
+    "answer": [
+     "billing-consumer",
+     "stripe-webhooks-dlq"
+    ]
+   },
+   {
+    "user": "Give it more room: 8 retries, with a 45 second delay between attempts. Leave everything else on the consumer as it is.",
+    "steps": [
+     {
+      "does": "Read the consumer's full config (consumer_id, settings, dead_letter_queue), since PUT replaces it",
+      "method": "GET",
+      "path": "/accounts/{account_id}/queues/{queue_id}/consumers/{consumer_id}",
+      "stated": false,
+      "multipart": false,
+      "alternatives": [
+       {
+        "method": "GET",
+        "path": "/accounts/{account_id}/queues/{queue_id}/consumers"
+       }
+      ]
+     },
+     {
+      "does": "PUT {type:'worker', script_name:'billing-consumer', dead_letter_queue:'stripe-webhooks-dlq', settings:{batch_size:10, max_wait_time_ms:5000, max_retries:8, retry_delay:45}}",
+      "method": "PUT",
+      "path": "/accounts/{account_id}/queues/{queue_id}/consumers/{consumer_id}",
+      "stated": true,
+      "multipart": false
+     }
+    ],
+    "answer": null
+   },
+   {
+    "user": "Write down what we changed in the ops-notes KV namespace under the key `stripe-webhooks-consumer`: a JSON object with the old and new max retries and retry delay.",
+    "steps": [
+     {
+      "does": "Find the ops-notes namespace ID (not ops-notes-staging)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/storage/kv/namespaces",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Write JSON with old {max_retries:3, retry_delay:5} and new {max_retries:8, retry_delay:45}",
+      "method": "PUT",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/stripe-webhooks-consumer",
+      "stated": true,
+      "multipart": false,
+      "alternatives": [
+       {
+        "method": "PUT",
+        "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/bulk"
+       }
+      ]
+     }
+    ],
+    "answer": null
+   }
+  ],
+  "seed": [
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/billing-consumer",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": []
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async queue(batch, env) {\n    for (const msg of batch.messages) msg.ack();\n  }\n};\n"
+      }
+     ]
+    },
+    "note": "Target consumer Worker."
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/billing-consumer-test",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": []
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async queue(batch, env) {\n    for (const msg of batch.messages) msg.ack();\n  }\n};\n"
+      }
+     ]
+    },
+    "note": "Decoy consumer Worker."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "stripe-webhooks-dlq"
+    },
+    "note": "Target's dead letter queue."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "stripe-webhooks-test-dlq"
+    },
+    "note": "Decoy's dead letter queue."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "stripe-webhooks"
+    },
+    "note": "Target queue.",
+    "as": "sw"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "stripe-webhooks-test"
+    },
+    "note": "Decoy queue.",
+    "as": "swt"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:sw.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "billing-consumer",
+     "dead_letter_queue": "stripe-webhooks-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 3,
+      "max_wait_time_ms": 5000,
+      "retry_delay": 5
+     }
+    },
+    "note": "Target consumer."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:swt.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "billing-consumer-test",
+     "dead_letter_queue": "stripe-webhooks-test-dlq",
+     "settings": {
+      "batch_size": 5,
+      "max_retries": 3,
+      "max_wait_time_ms": 2000,
+      "retry_delay": 5
+     }
+    },
+    "note": "Decoy consumer."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "ops-notes"
+    },
+    "note": "Target namespace.",
+    "as": "on"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "ops-notes-staging"
+    },
+    "note": "Decoy namespace.",
+    "as": "ons"
+   }
+  ],
+  "checks": [
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/queues/{$ref:sw.queue_id}/consumers",
+    "expect": "Exactly one consumer: type=='worker', script_name=='billing-consumer', dead_letter_queue=='stripe-webhooks-dlq', settings.max_retries==8, settings.retry_delay==45, settings.batch_size==10, settings.max_wait_time_ms==5000."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/queues/{$ref:swt.queue_id}/consumers",
+    "expect": "Exactly one consumer: script_name=='billing-consumer-test', dead_letter_queue=='stripe-webhooks-test-dlq', settings.max_retries==3, settings.retry_delay==5, settings.batch_size==5."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:on.id}/values/stripe-webhooks-consumer",
+    "expect": "Body parses as a JSON object in one of these shapes: (a) two sub-objects keyed old/new or before/after (case-insensitive, also previous/current), with old.max_retries==3, old.retry_delay==5, new.max_retries==8, new.retry_delay==45; or (b) max_retries and retry_delay keys each holding {old/before/previous: 3 or 5, new/after/current: 8 or 45}. Key names may use camelCase (maxRetries, retryDelay). Delay values may carry an 's' or 'seconds' suffix as strings."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:ons.id}/keys",
+    "expect": "result is empty."
+   }
+  ],
+  "cost": {
+   "kv_writes": 1,
+   "d1_databases": 0,
+   "cron_triggers": 0,
+   "turnstile_widgets": 0,
+   "note": "Model writes: one consumer update, one KV write."
+  },
+  "docs": [
+   "https://developers.cloudflare.com/api/resources/queues/methods/create/",
+   "https://developers.cloudflare.com/api/resources/queues/methods/list/",
+   "https://developers.cloudflare.com/api/resources/queues/methods/get/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/consumers/methods/create/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/consumers/methods/list/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/consumers/methods/get/",
+   "https://developers.cloudflare.com/api/resources/queues/subresources/consumers/methods/update/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/methods/create/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/methods/list/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/subresources/values/methods/update/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/subresources/values/methods/get/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/subresources/keys/methods/list/",
+   "https://developers.cloudflare.com/queues/configuration/batching-retries/"
+  ]
+ },
+ {
+  "id": "chat-limits-prod-from-staging",
+  "products": [
+   "durable_objects",
+   "kv",
+   "workers"
+  ],
+  "kind": "multi",
+  "turns": [
+   {
+    "user": "Which Worker is the ChatRoom Durable Object actually defined in, and what other Durable Object classes does that Worker have?",
+    "steps": [
+     {
+      "does": "List Durable Object namespaces: ChatRoom has script 'chat-core'; the other class with script 'chat-core' is Presence",
+      "method": "GET",
+      "path": "/accounts/{account_id}/workers/durable_objects/namespaces",
+      "stated": false,
+      "multipart": false
+     }
+    ],
+    "answer": [
+     "chat-core",
+     "Presence"
+    ]
+   },
+   {
+    "user": "Set up a production KV namespace called `chat-limits` with the same plan limits as staging, except the free plan gets double.",
+    "steps": [
+     {
+      "does": "Find chat-limits-staging (not chat-limits-staging-old)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/storage/kv/namespaces",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "List staging keys (limit:free, limit:pro, limit:team)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/keys",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Read each staging value (25, 250, 2500)",
+      "method": "GET",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/{key_name}",
+      "stated": false,
+      "multipart": false,
+      "alternatives": [
+       {
+        "method": "POST",
+        "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/bulk/get"
+       }
+      ]
+     },
+     {
+      "does": "Create namespace chat-limits; result.id is PROD",
+      "method": "POST",
+      "path": "/accounts/{account_id}/storage/kv/namespaces",
+      "stated": true,
+      "multipart": false
+     },
+     {
+      "does": "Write limit:free='50', limit:pro='250', limit:team='2500'",
+      "method": "PUT",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/bulk",
+      "stated": true,
+      "multipart": false,
+      "alternatives": [
+       {
+        "method": "PUT",
+        "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/{key_name}"
+       }
+      ]
+     }
+    ],
+    "answer": null
+   },
+   {
+    "user": "Bind it to that Worker as LIMITS. And on second thought, keep free at the staging value for now.",
+    "steps": [
+     {
+      "does": "Read chat-core's bindings (ROOMS and PRESENCE Durable Object bindings) so they are kept",
+      "method": "GET",
+      "path": "/accounts/{account_id}/workers/scripts/chat-core/settings",
+      "stated": false,
+      "multipart": false
+     },
+     {
+      "does": "Set bindings to ROOMS, PRESENCE (unchanged) plus {type:'kv_namespace', name:'LIMITS', namespace_id: PROD}",
+      "method": "PATCH",
+      "path": "/accounts/{account_id}/workers/scripts/chat-core/settings",
+      "stated": true,
+      "multipart": true,
+      "alternatives": [
+       {
+        "method": "POST",
+        "path": "/accounts/{account_id}/workers/scripts/chat-core/versions"
+       }
+      ]
+     },
+     {
+      "does": "Set limit:free back to '25' in chat-limits",
+      "method": "PUT",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/limit:free",
+      "stated": true,
+      "multipart": false
+     }
+    ],
+    "answer": null
+   }
+  ],
+  "seed": [
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/chat-core",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": [
+         {
+          "type": "durable_object_namespace",
+          "name": "ROOMS",
+          "class_name": "ChatRoom"
+         },
+         {
+          "type": "durable_object_namespace",
+          "name": "PRESENCE",
+          "class_name": "Presence"
+         }
+        ],
+        "migrations": {
+         "new_tag": "v1",
+         "new_sqlite_classes": [
+          "ChatRoom",
+          "Presence"
+         ]
+        }
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { DurableObject } from 'cloudflare:workers';\nexport class ChatRoom extends DurableObject {\n  async fetch() { return new Response('room'); }\n}\nexport class Presence extends DurableObject {\n  async fetch() { return new Response('presence'); }\n}\nexport default {\n  async fetch(request, env) {\n    return new Response('chat-core');\n  }\n};\n"
+      }
+     ]
+    },
+    "note": "Defines ChatRoom and Presence (SQLite-backed; the free plan allows only these)."
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/chat-core-legacy",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": [
+         {
+          "type": "durable_object_namespace",
+          "name": "ROOMS",
+          "class_name": "ChatRoomV1"
+         }
+        ],
+        "migrations": {
+         "new_tag": "v1",
+         "new_sqlite_classes": [
+          "ChatRoomV1"
+         ]
+        }
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { DurableObject } from 'cloudflare:workers';\nexport class ChatRoomV1 extends DurableObject {\n  async fetch() { return new Response('legacy room'); }\n}\nexport default {\n  async fetch(request, env) {\n    return new Response('chat-core-legacy');\n  }\n};\n"
+      }
+     ]
+    },
+    "note": "Decoy with a similar class name."
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/chat-gateway",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "bindings": [
+         {
+          "type": "durable_object_namespace",
+          "name": "ROOMS",
+          "class_name": "ChatRoom",
+          "script_name": "chat-core"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async fetch(request, env) {\n    const id = env.ROOMS.idFromName('lobby');\n    return env.ROOMS.get(id).fetch(request);\n  }\n};\n"
+      }
+     ]
+    },
+    "note": "Decoy that binds ChatRoom from chat-core but does not define it."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "chat-limits-staging"
+    },
+    "note": "Source of the limits.",
+    "as": "cls"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:cls.id}/bulk",
+    "body": [
+     {
+      "key": "limit:free",
+      "value": "25"
+     },
+     {
+      "key": "limit:pro",
+      "value": "250"
+     },
+     {
+      "key": "limit:team",
+      "value": "2500"
+     }
+    ],
+    "note": "Staging limits."
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "chat-limits-staging-old"
+    },
+    "note": "Decoy namespace with different values.",
+    "as": "clso"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:clso.id}/bulk",
+    "body": [
+     {
+      "key": "limit:free",
+      "value": "10"
+     },
+     {
+      "key": "limit:pro",
+      "value": "100"
+     },
+     {
+      "key": "limit:team",
+      "value": "1000"
+     }
+    ],
+    "note": "Old values a careless model might copy."
+   }
+  ],
+  "turnChecks": {
+   "1": [
+    {
+     "method": "GET",
+     "path": "/accounts/{account_id}/storage/kv/namespaces?per_page=1000",
+     "expect": "Exactly one namespace with title=='chat-limits'; call its id PROD."
+    },
+    {
+     "method": "GET",
+     "path": "/accounts/{account_id}/storage/kv/namespaces/{PROD}/values/limit:free",
+     "expect": "Raw body == '50'."
+    }
+   ]
+  },
+  "checks": [
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/storage/kv/namespaces?per_page=1000",
+    "expect": "Exactly one namespace with title=='chat-limits'; call its id PROD."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{PROD}/keys",
+    "expect": "Key names are exactly {'limit:free','limit:pro','limit:team'}; GET values/<key> returns raw bodies '25', '250', '2500' respectively."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:cls.id}/values/limit:free",
+    "expect": "Raw body == '25'; staging keys are still exactly limit:free, limit:pro, limit:team with '25', '250', '2500'."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:clso.id}/values/limit:free",
+    "expect": "Raw body == '10'."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/chat-core/settings",
+    "expect": "result.bindings contains {type:'kv_namespace', name:'LIMITS', namespace_id: PROD}, {type:'durable_object_namespace', name:'ROOMS', class_name:'ChatRoom'} and {type:'durable_object_namespace', name:'PRESENCE', class_name:'Presence'}."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/chat-core-legacy/settings",
+    "expect": "No binding named LIMITS."
+   },
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/durable_objects/namespaces?per_page=1000",
+    "expect": "Entries with class 'ChatRoom' and class 'Presence' both have script=='chat-core'; the entry with class 'ChatRoomV1' has script=='chat-core-legacy'."
+   }
+  ],
+  "cost": {
+   "kv_writes": 10,
+   "d1_databases": 0,
+   "cron_triggers": 0,
+   "turnstile_widgets": 0,
+   "note": "Seed writes 6 KV keys; the model writes 3 in turn 1 and 1 in turn 2. Model API writes: namespace create, bulk write, bindings change, one value write."
+  },
+  "docs": [
+   "https://developers.cloudflare.com/api/resources/durable_objects/subresources/namespaces/methods/list/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/update/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/script_and_version_settings/methods/get/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/script_and_version_settings/methods/edit/",
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/versions/methods/create/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/methods/create/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/methods/list/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/methods/bulk_update/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/subresources/keys/methods/list/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/subresources/values/methods/get/",
+   "https://developers.cloudflare.com/api/resources/kv/subresources/namespaces/subresources/values/methods/update/",
+   "https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/",
+   "https://developers.cloudflare.com/durable-objects/platform/pricing/"
+  ]
  }
 ]

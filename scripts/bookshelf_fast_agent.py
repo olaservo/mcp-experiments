@@ -9,6 +9,11 @@ Arms:
 Both arms read sections with a read_resource function tool that returns the full text, as bookshelf-run.ts does.
 The bookshelf's own tools are filtered out. The instruction text matches bookshelf-run.ts.
 
+--stock gives the model only fast-agent's own tools: get_group (fa-groups, fa-chapters) and the harness tools
+get_resource and slash_command, with get_resource at its default 4,000-character limit. Nothing is listed in the
+instruction. It is the task text plus {{serverInstructions}}, which carries the server's instructions as fast-agent
+shows them by default. Trials record the arm as <arm>-stock.
+
 Needs a fast-agent checkout with the Groups client (olaservo/fast-agent, branch groups-extension) and a bookshelf
 server with data/groups.ts (olaservo/personal-bookshelf, branch groups-extension). Run from this repo:
   PYTHONUTF8=1 uv run --project <fast-agent checkout> python scripts/bookshelf_fast_agent.py --arm fa-groups --samples 3
@@ -40,6 +45,13 @@ SYSTEM = " ".join(
         'Answer in at most 120 words. End with a line that starts with "Sources:" and lists the URIs of the sections you used.',
     ]
 )
+STOCK_SYSTEM = " ".join(
+    [
+        "You answer engineering questions from the books on this shelf. Each book section is an MCP resource with a book:// URI.",
+        "Read the sections you need and answer from what they say.",
+        'Answer in at most 120 words. End with a line that starts with "Sources:" and lists the URIs of the sections you used.',
+    ]
+)
 ENTRY = re.compile(r"^- (?:\[[^\]]+\] )?(.+?): `(book://[^`]+)`(?:\. (.*))?$")
 URI = re.compile(r"book://[^\s,;)\]`]+")
 # Dollars per million tokens: input, output, cache read, cache write. Haiku 5.5 costs five times as much on
@@ -61,11 +73,14 @@ parser.add_argument("--cap", type=float, default=60)
 parser.add_argument("--label")
 parser.add_argument("--tag", help="appended to the recorded arm name, to tell variants of one arm apart")
 parser.add_argument("--tasks", default="tasks/bookshelf-tasks.json")
+parser.add_argument("--stock", action="store_true", help="only fast-agent's own tools; see the docstring")
 args = parser.parse_args()
 
 tasks = json.loads((ROOT / args.tasks).read_text(encoding="utf8"))
 chosen = tasks[: args.limit] if args.limit else tasks
 arm_name = args.arm if args.reasoning == "low" else f"{args.arm}-{args.reasoning}"
+if args.stock:
+    arm_name = f"{arm_name}-stock"
 if args.tag:
     arm_name = f"{arm_name}-{args.tag}"
 short_model = "haiku" if args.model == "claude-haiku-5-5" else args.model.split("/")[-1].split(":")[0].lower()
@@ -129,7 +144,8 @@ def define_agents(instruction: str) -> None:
             servers=["bookshelf"],
             tools={"bookshelf": []},
             model=model_spec,
-            function_tools=[reader_tool(slot)],
+            function_tools=[] if args.stock else [reader_tool(slot)],
+            harness_tools=args.stock,
             instruction=instruction,
             request_params=RequestParams(max_iterations=args.max_iterations),
         )(_unused)
@@ -161,7 +177,9 @@ async def flat_listing() -> tuple[str, int]:
 
 
 async def main() -> None:
-    if args.arm == "fa-flat":
+    if args.stock:
+        instruction, units = STOCK_SYSTEM + "\n\n{{serverInstructions}}", 344
+    elif args.arm == "fa-flat":
         instruction, units = await flat_listing()
     else:
         instruction, units = SYSTEM, 344
@@ -178,7 +196,7 @@ async def main() -> None:
         "models": [args.model],
         "maxIterations": args.max_iterations,
         "reasoning": args.reasoning,
-        "harness": "fast-agent groups-extension",
+        "harness": "fast-agent groups-extension" + (" stock tools" if args.stock else ""),
         "systemWords": len(instruction.split()),
     }
     out.write_text(json.dumps(header) + "\n", encoding="utf8")
@@ -213,6 +231,10 @@ async def main() -> None:
                             calls[call_id] = call.params.name
                             if call.params.name == "get_group":
                                 trial["finds"].append(str((call.params.arguments or {}).get("name", "")))
+                            if args.stock:
+                                trial.setdefault("tools", []).append(call.params.name)
+                                if call.params.name == "get_resource":
+                                    reads[slot].append(str((call.params.arguments or {}).get("uri", "")).strip())
                         for call_id, result in (message.tool_results or {}).items():
                             if calls.get(call_id) == "get_group" and not result.is_error:
                                 text = "\n".join(getattr(item, "text", "") or "" for item in result.content)
