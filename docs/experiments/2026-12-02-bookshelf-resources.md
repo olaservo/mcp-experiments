@@ -85,7 +85,7 @@ Where the trials that read no key section missed:
 
 Haiku 5.5 on the four-book shelf, 39 tasks with 3 samples each.
 
-- Client: [olaservo/fast-agent](https://github.com/olaservo/fast-agent) branch `groups-extension` at `60981dd6f`, one commit on upstream `f36f1095`. It negotiates `io.modelcontextprotocol/groups`. A `get_group` tool lists the server's top-level groups in its description and returns a fetched group's instructions, child groups, resources and tools. The thinking-off cell ran at `f9f559f4d`, which adds a setting `read_resource` does not use.
+- Client: [olaservo/fast-agent](https://github.com/olaservo/fast-agent) branch `groups-extension` at `60981dd6f`, one commit on upstream `f36f1095`. It negotiates `io.modelcontextprotocol/groups`. A `get_group` tool lists the server's top-level groups in its description and returns a fetched group's instructions, child groups, resources and tools. The thinking-off cell ran at `f9f559f4d`, which adds a setting `read_resource` does not use. The `fa-flat` cells were run again on 2026-12-05 at `7532765c9`. The first runs, at `60981dd6f` for Haiku and `d3adfa553` for DeepSeek, still offered `get_group` with `groups: false`, and the model called it in 1 Haiku and 11 DeepSeek trials. The tables give the reruns.
 - Server: personal-bookshelf branch `groups-extension` at `d8e0f5f`. `groups/list` returns the four books, each described by its skill's description, with chapters as nested groups and a chapter's sections as its resources. With `GROUPS_TOP=chapters` it lists the 56 chapters at the top.
 - Runner: [`scripts/bookshelf_fast_agent.py`](../../scripts/bookshelf_fast_agent.py). The instruction text, the `read_resource` tool and the 10-request limit match `bookshelf-run.ts`. The bookshelf's own tools are filtered out. `fa-flat` does not negotiate groups and has the same 344-section listing as `flat`.
 
@@ -93,13 +93,13 @@ Haiku 5.5 on the four-book shelf, 39 tasks with 3 samples each.
 | :-- | :-- | :-- | --: | --: | --: | --: | --: |
 | `bookshelf-run.ts` | `flat` | 344 sections, system prompt | 90 | 91 | 25 | 143,186 | $0.85 |
 | `bookshelf-run.ts` | `groups` | 56 chapters, system prompt | 87 | 98 | 19 | 80,681 | $0.45 |
-| fast-agent | `fa-flat` | 344 sections, instruction | 83 | 86 | 29 | 141,162 | $0.34 |
+| fast-agent | `fa-flat` | 344 sections, instruction | 88 | 84 | 31 | 141,347 | $0.40 |
 | fast-agent | `fa-groups` | 4 books, `get_group` description | 70 | 74 | 39 | 34,810 | $0.33 |
 | fast-agent | `fa-chapters` | 56 chapters, `get_group` description | 86 | 78 | 36 | 72,052 | $0.29 |
 
-Task-paired differences in correct answers, with 95% intervals as above: `flat` minus `fa-flat` 5 (-5 to 18), `groups` minus `fa-groups` 24 (9 to 40), `groups` minus `fa-chapters` 20 (9 to 33), `fa-groups` minus `fa-chapters` -4 (-15 to 7).
+Task-paired differences in correct answers, with 95% intervals as above: `flat` minus `fa-flat` 7 (-3 to 19), `groups` minus `fa-groups` 24 (9 to 40), `groups` minus `fa-chapters` 20 (9 to 33), `fa-groups` minus `fa-chapters` -4 (-15 to 7).
 
-- On the flat listing the two harnesses are not separable.
+- On the flat listing, `flat` minus `fa-flat` is 7 (-3 to 19) with Sonnet's grades and 15 (2 to 29) with GPT-6.2 Sol's. The harnesses send different thinking settings (below).
 - In `fa-groups`, 27 of the 47 trials that read no key section never opened the Handbook's group. Haiku opened *AI Agents with MCP* in 54 trials and the Handbook in 90. The book descriptions are the only text the model chooses from at the first step.
 - With chapters at the top, `fa-chapters` read a key section about as often as `groups` (86 and 87 trials) but was graded correct less often. 18 of its trials read a key section and were graded partial or wrong, against 3 in `groups`.
 - The harnesses send different thinking settings. fast-agent sends `thinking: {type: "adaptive", display: "summarized"}` with effort low for Haiku 5.5, and `bookshelf-run.ts` sends effort low with no `thinking` field. Two more cells match them: `bookshelf-run.ts --thinking`, and fast-agent with `?reasoning=off`.
@@ -212,12 +212,12 @@ Median share of a question's terms found in its key section: 6% in the title and
 
 | Model | Arm | Read a key section | Reads per trial | Correct, Sonnet | Correct, GPT-6.2 Sol | Median input tokens | Cost |
 | :-- | :-- | --: | --: | --: | --: | --: | --: |
-| Haiku 5.5 | `fa-flat` | 83 | 2.5 | 86 | 72 | 141,162 | $0.34 |
+| Haiku 5.5 | `fa-flat` | 88 | 2.9 | 84 | 69 | 141,347 | $0.40 |
 | Haiku 5.5 | `fa-chapters` | 86 | 2.4 | 78 | 69 | 72,052 | $0.29 |
-| DeepSeek V4.1 Flash | `fa-flat` | 100 | 3.5 | 99 | 88 | 91,612 | $0.69 |
+| DeepSeek V4.1 Flash | `fa-flat` | 98 | 3.8 | 97 | 79 | 90,452 | $0.68 |
 | DeepSeek V4.1 Flash | `fa-chapters` | 98 | 3.6 | 97 | 86 | 47,784 | $0.36 |
 
-`fa-flat` minus `fa-chapters` for DeepSeek: 2 (-6 to 10) with Sonnet's grades, 2 (-7 to 11) with GPT-6.2 Sol's. For Haiku: 8 (-2 to 21) and 3 (-7 to 14).
+`fa-flat` minus `fa-chapters` for DeepSeek: 0 (-7 to 6) with Sonnet's grades, -7 (-16 to 1) with GPT-6.2 Sol's. For Haiku: 6 (-3 to 16) and 0 (-11 to 13). `fa-flat` is the 2026-12-05 rerun at `7532765c9`.
 
 DeepSeek's cost uses the router's listed $0.05 and $0.30 per million tokens with no cache discount. Its thinking setting is the provider default.
 
@@ -264,8 +264,8 @@ No model is called. Each command reads a trials file's `-judge.jsonl` for the gr
 R=results/bookshelf/2026-12-02
 npx tsx scripts/bookshelf-run.ts --replay $R-{haiku,opus}-{handbook,all}-{flat,groups,search}.jsonl
 npx tsx scripts/bookshelf-run.ts --replay $R-haiku-all-{flat,groups,groups-thinking,groups-thinking-toollist,closed,given,fulltext}.jsonl
-npx tsx scripts/bookshelf-run.ts --replay $R-fast-agent-haiku-all-{flat,groups,chapters,chapters-off,chapters-titles}.jsonl
-npx tsx scripts/bookshelf-run.ts --replay $R-fast-agent-deepseek-v4.1-flash-1017-all-{flat,chapters}.jsonl
+npx tsx scripts/bookshelf-run.ts --replay $R-fast-agent-haiku-all-{groups,chapters,chapters-off,chapters-titles}.jsonl results/bookshelf/2026-12-05-fast-agent-haiku-all-flat.jsonl
+npx tsx scripts/bookshelf-run.ts --replay $R-fast-agent-deepseek-v4.1-flash-1017-all-chapters.jsonl results/bookshelf/2026-12-05-fast-agent-deepseek-v4.1-flash-1017-all-flat.jsonl
 npx tsx scripts/bookshelf-run.ts --replay $R-haiku-all-{flat,groups,fulltext}-split4000{,-s23}.jsonl
 npx tsx scripts/bookshelf-run.ts --tasks tasks/bookshelf-gpt-tasks.json --replay $R-gpt-tasks-haiku-all-{flat,groups,search,fulltext}.jsonl
 ```
