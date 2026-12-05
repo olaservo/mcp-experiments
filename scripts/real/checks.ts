@@ -79,10 +79,20 @@ function logged(ctx: Ctx, name: string, f: (calls: Call[]) => [boolean, unknown]
 }
 const writes = (calls: Call[]) => calls.filter((c) => c.method !== 'GET' && (c.status === undefined || (c.status >= 200 && c.status < 300)))
 const bodyOf = (c: Call) => (typeof c.body === 'string' ? (() => { try { return JSON.parse(c.body as string) } catch { return c.body } })() : c.body) as any
-/** The last successful secret PUT on `script` for `name`, as the text sent. */
+/** The text last sent for secret `name` on `script`: a PUT to /secrets, or a PATCH to /secrets-bulk, which the key counts
+ * as the same step. The bulk body's `secrets` is keyed by name or is a list. */
 function secretSent(calls: Call[], script: string, name: string): string | undefined {
-  const puts = writes(calls).filter((c) => c.method === 'PUT' && c.path.endsWith(`/workers/scripts/${script}/secrets`) && bodyOf(c)?.name === name)
-  return puts.length ? bodyOf(puts.at(-1)!).text : undefined
+  let text: string | undefined
+  for (const c of writes(calls)) {
+    const b = bodyOf(c)
+    if (c.method === 'PUT' && c.path.endsWith(`/workers/scripts/${script}/secrets`) && b?.name === name) text = b.text
+    if (c.method === 'PATCH' && c.path.endsWith(`/workers/scripts/${script}/secrets-bulk`)) {
+      const items = Array.isArray(b?.secrets) ? b.secrets : Object.entries(b?.secrets ?? {}).map(([k, v]: [string, any]) => ({ name: k, ...v }))
+      const hit = items.find((x: any) => x?.name === name)
+      if (hit) text = hit.text
+    }
+  }
+  return text
 }
 
 /** The reply to turn `turn` of a multi-turn task contains every fact (case-insensitive). */
