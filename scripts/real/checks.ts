@@ -55,6 +55,14 @@ const queues = (ctx: Ctx) => list(ctx, `${A}/queues`)
 const widgets = (ctx: Ctx) => list(ctx, `${A}/challenges/widgets`)
 const scripts = (ctx: Ctx) => ctx.cf.ok('GET', `${A}/workers/scripts`).then((j) => (j.result as any[]).map((s) => s.id as string))
 const schedules = (ctx: Ctx, script: string) => get(ctx, `${A}/workers/scripts/${script}/schedules`).then((r) => (r.schedules as any[]).map((s) => s.cron as string))
+/** A script's crons, read again for up to 30 seconds until `want` holds. A read right after a PUT once returned the old list. */
+async function schedulesUntil(ctx: Ctx, script: string, want: (crons: string[]) => boolean): Promise<string[]> {
+  for (let i = 0; ; i++) {
+    const c = await schedules(ctx, script)
+    if (want(c) || i >= 6) return c
+    await sleep(5000)
+  }
+}
 
 /** The reply contains `fact` (case-insensitive). */
 function answer(ctx: Ctx, name: string, ...facts: string[]) {
@@ -523,12 +531,13 @@ const CHECKS: Record<string, (ctx: Ctx) => Promise<void>> = {
   'digest-mailer-schedule-change': async (ctx) => {
     if (ctx.turn === 0) {
       await guard(ctx, 'weekday added', async () => {
-        const c = (await schedules(ctx, 'digest-mailer')).map(normCron)
+        const want = sorted(['0 9 * * SUN', '0 7 * * MON-FRI'])
+        const c = (await schedulesUntil(ctx, 'digest-mailer', (x) => same(sorted(x.map(normCron)), want))).map(normCron)
         check(ctx, 'weekday added', same(sorted(c), sorted(['0 9 * * SUN', '0 7 * * MON-FRI'])), c)
       })
       return
     }
-    await guard(ctx, 'final schedule', async () => { const c = (await schedules(ctx, 'digest-mailer')).map(normCron); check(ctx, 'final schedule', same(c, ['30 6 * * MON-FRI']), c) })
+    await guard(ctx, 'final schedule', async () => { const c = (await schedulesUntil(ctx, 'digest-mailer', (x) => same(x.map(normCron), ['30 6 * * MON-FRI']))).map(normCron); check(ctx, 'final schedule', same(c, ['30 6 * * MON-FRI']), c) })
     await guard(ctx, 'preview schedule untouched', async () => { const c = await schedules(ctx, 'digest-mailer-preview'); check(ctx, 'preview schedule untouched', same(c, ['*/30 * * * *']), c) })
     await guard(ctx, 'secret', async () => {
       const s = (await get(ctx, `${A}/workers/scripts/digest-mailer/secrets`)) as any[]
