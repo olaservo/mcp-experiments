@@ -109,6 +109,7 @@ export const isEmpty = (s: Snapshot) => !s.scripts.length && !s.kv.length && !s.
 
 /** Deletes every resource of the six products. Queue consumers go first, then scripts (with their Durable Object namespaces). */
 export async function reset(cf: Cf, log: (s: string) => void = () => {}): Promise<Snapshot> {
+  await cf.verifyEvalAccount()
   const before = await snapshot(cf)
   for (const q of before.queues) {
     const consumers = await cf.list(`${A}/queues/${q.queue_id}/consumers`).catch(() => [])

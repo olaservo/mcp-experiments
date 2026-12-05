@@ -7,6 +7,12 @@ export const DEFAULT_ENV = 'C:/Users/johnn/OneDrive/Documents/GitHub/_research/r
 
 export interface Creds { token: string; accountId: string }
 
+/**
+ * The only account these scripts may touch. A reset deletes every resource the token can reach, so the account is fixed
+ * here and checked twice: the env file must name it, and the token must see exactly this account and no other.
+ */
+export const EVAL_ACCOUNT = { id: '39b7bc8567d33c870d4de81c0fc66a04', name: "Ola@dandeliongold.com's Account" }
+
 export function loadCreds(envPath = process.env.REAL_ENV ?? DEFAULT_ENV): Creds {
   const env = Object.fromEntries(
     readFileSync(envPath, 'utf8').split(/\r?\n/).filter((l) => l.includes('=') && !l.startsWith('#')).map((l) => {
@@ -16,6 +22,7 @@ export function loadCreds(envPath = process.env.REAL_ENV ?? DEFAULT_ENV): Creds 
   )
   const token = env.CLOUDFLARE_EVAL_API_TOKEN, accountId = env.CLOUDFLARE_EVAL_ACCOUNT_ID
   if (!token || !accountId) throw new Error(`CLOUDFLARE_EVAL_API_TOKEN and CLOUDFLARE_EVAL_ACCOUNT_ID must be set in ${envPath}`)
+  if (accountId !== EVAL_ACCOUNT.id) throw new Error(`CLOUDFLARE_EVAL_ACCOUNT_ID is not the eval account (${EVAL_ACCOUNT.id})`)
   return { token, accountId }
 }
 
@@ -28,10 +35,24 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 export class Cf {
   constructor(readonly creds: Creds) {}
 
+  private verified = false
+  /** Throws unless the token sees exactly the eval account. Checked once per process, before the first change. */
+  async verifyEvalAccount(): Promise<void> {
+    if (this.verified) return
+    const r = await fetch(API_BASE + '/accounts', { headers: { authorization: `Bearer ${this.creds.token}` } })
+    const accounts = ((await r.json()) as { result?: { id: string; name: string }[] }).result ?? []
+    if (accounts.length !== 1 || accounts[0]!.id !== EVAL_ACCOUNT.id || accounts[0]!.name !== EVAL_ACCOUNT.name)
+      throw new Error(`refusing: the token sees ${accounts.length} account(s), not only the eval account`)
+    this.verified = true
+  }
+
   /** `path` may start with /accounts/{account_id}; the placeholder is filled in. */
   url(path: string) { return API_BASE + path.replaceAll('{account_id}', this.creds.accountId) }
 
   async call(method: string, path: string, body?: unknown, opts: { multipart?: boolean } = {}): Promise<Response> {
+    if (method !== 'GET') await this.verifyEvalAccount()
+    const named = /^\/accounts\/([^/?]+)/.exec(path)?.[1]
+    if (named && named !== '{account_id}' && named !== this.creds.accountId) throw new Error(`refusing: ${path} names another account`)
     const headers: Record<string, string> = { authorization: `Bearer ${this.creds.token}` }
     let payload: BodyInit | undefined
     if (opts.multipart) {

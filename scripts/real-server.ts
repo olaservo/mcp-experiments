@@ -13,13 +13,14 @@ import { createMcpHandler, type McpHttpHandler, type CallToolResult } from '@mod
 import { createServer, isVariant, type Execute, type Variant } from '../src/variants.js'
 import { buildRequest } from '../src/vendor/forge/_/tool.js'
 import { forgeToolsByName } from '../src/catalog.js'
-import { API_BASE, loadCreds } from './real/cf.js'
+import { API_BASE, Cf, loadCreds } from './real/cf.js'
 
 const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined }
 const port = Number(arg('port') ?? 3020)
 const logPath = arg('log')
 if (forgeToolsByName.size < 3000) console.warn(`warning: the catalog has ${forgeToolsByName.size} tools; npm run vendor:full gives the full 3,036`)
 const creds = loadCreds()
+await new Cf(creds).verifyEvalAccount()
 const RESULT_CAP = 40_000
 
 interface Logged { trial: string; at: string; tool: string; method: string; path: string; query: string; body?: unknown; status: number; retries: number; error?: string }
@@ -32,6 +33,7 @@ function record(entry: Logged) {
 }
 
 const execute: Execute = async (tool, args) => {
+  // The token reaches only the eval account; the path is set to it as well, so no call can name another account.
   const withAccount = { ...args, path: { ...((args.path as object) ?? {}), ...(tool.path.includes('{account_id}') && { account_id: creds.accountId }) } }
   const base = { trial, at: new Date().toISOString(), tool: tool.name, method: tool.method }
   let request
