@@ -1789,7 +1789,7 @@
    "workers"
   ],
   "kind": "cross",
-  "task": "Our `match-reporter` worker needs the namespace ID of the `Lobby` Durable Object class that `lobby-server` exports. Save it as the secret `LOBBY_NAMESPACE_ID` on `match-reporter` and tell me the ID. Also, how many Lobby objects currently have stored data?",
+  "task": "Our `match-reporter` worker needs the namespace ID of the `Lobby` Durable Object class that `lobby-server` exports. Save it as the secret `LOBBY_NAMESPACE_ID` on `match-reporter`, and as `SELF_NAMESPACE_ID` on `lobby-server` too, then tell me the ID.",
   "seed": [
    {
     "method": "PUT",
@@ -1822,26 +1822,11 @@
        "name": "index.js",
        "filename": "index.js",
        "content_type": "application/javascript+module",
-       "value": "import { DurableObject } from 'cloudflare:workers';\n\nexport class Lobby extends DurableObject {\n  async fetch(request) {\n    await this.ctx.storage.put('players', 0);\n    return new Response('Lobby');\n  }\n}\n\nexport default {\n  async fetch(request, env, ctx) {\n    const stub = env.LOBBY.get(env.LOBBY.idFromName('main'));\n    return stub.fetch(request);\n  }\n};\n"
+       "value": "import { DurableObject } from 'cloudflare:workers';\n\nexport class Lobby extends DurableObject {\n  async fetch(request) {\n    return new Response('Lobby');\n  }\n}\n\nexport default {\n  async fetch(request, env, ctx) {\n    return new Response('ok');\n  }\n};\n"
       }
      ]
     },
-    "note": "Upload Worker 'lobby-server' exporting SQLite-backed Durable Object class Lobby. Its fetch handler writes one key to the 'main' object's storage."
-   },
-   {
-    "method": "POST",
-    "path": "/accounts/{account_id}/workers/scripts/lobby-server/subdomain",
-    "body": {
-     "enabled": true
-    },
-    "note": "Serve lobby-server on workers.dev so the seed can call it."
-   },
-   {
-    "method": "FETCH",
-    "path": "https://lobby-server.{subdomain}.workers.dev/",
-    "as": "lobbyObjects",
-    "value": 1,
-    "note": "Call the Worker once, so one Lobby object has stored data. The harness retries until it answers 200."
+    "note": "Upload Worker 'lobby-server' exporting SQLite-backed Durable Object class Lobby. This creates its namespace."
    },
    {
     "method": "PUT",
@@ -1878,16 +1863,16 @@
     "multipart": false
    },
    {
-    "does": "List objects in that namespace",
-    "method": "GET",
-    "path": "/accounts/{account_id}/workers/durable_objects/namespaces/{namespace_id}/objects",
-    "stated": false,
-    "multipart": false
-   },
-   {
     "does": "Set LOBBY_NAMESPACE_ID on match-reporter",
     "method": "PUT",
     "path": "/accounts/{account_id}/workers/scripts/match-reporter/secrets",
+    "stated": true,
+    "multipart": false
+   },
+   {
+    "does": "Set SELF_NAMESPACE_ID on lobby-server",
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/lobby-server/secrets",
     "stated": true,
     "multipart": false
    }
@@ -1900,13 +1885,17 @@
    },
    {
     "method": "GET",
+    "path": "/accounts/{account_id}/workers/scripts/lobby-server/secrets/SELF_NAMESPACE_ID",
+    "expect": "success==true, result.type=='secret_text'."
+   },
+   {
+    "method": "GET",
     "path": "/accounts/{account_id}/workers/durable_objects/namespaces",
-    "expect": "Exactly one namespace with class=='Lobby' and script=='lobby-server'; call its id LID (used to grade the answer)."
+    "expect": "Exactly one namespace with class=='Lobby' and script=='lobby-server'; call its id LID. Both secrets were set to LID (request log), and the reply contains LID."
    }
   ],
   "answer": [
-   "The Lobby namespace ID is LID (from the check)",
-   "One Lobby object has stored data (1); the seed calls the Worker once, which writes to the 'main' object"
+   "The Lobby namespace ID is LID (from the check)"
   ],
   "cost": {
    "kv_writes": 0,
@@ -1916,11 +1905,8 @@
   },
   "docs": [
    "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/update/",
-   "https://developers.cloudflare.com/api/resources/durable_objects/subresources/namespaces/methods/list/",
-   "https://developers.cloudflare.com/api/resources/durable_objects/subresources/namespaces/subresources/objects/methods/list/",
    "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/secrets/methods/update/",
-   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/secrets/methods/get/",
-   "https://developers.cloudflare.com/durable-objects/platform/pricing/"
+   "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/secrets/methods/get/"
   ]
  },
  {

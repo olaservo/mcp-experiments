@@ -312,14 +312,15 @@ const CHECKS: Record<string, (ctx: Ctx) => Promise<void>> = {
       LID = ns.length === 1 ? ns[0].id : undefined
       check(ctx, 'namespace', ns.length === 1, ns.length)
     })
-    await guard(ctx, 'secret exists', async () => {
-      const r = await get(ctx, `${A}/workers/scripts/match-reporter/secrets/LOBBY_NAMESPACE_ID`)
-      check(ctx, 'secret exists', r.type === 'secret_text', r.type)
-    })
-    logged(ctx, 'secret value', (calls) => { const v = secretSent(calls, 'match-reporter', 'LOBBY_NAMESPACE_ID'); return [v !== undefined && v === LID, v === undefined ? 'not set' : v === LID ? 'ok' : 'other value'] })
+    for (const [script, name] of [['match-reporter', 'LOBBY_NAMESPACE_ID'], ['lobby-server', 'SELF_NAMESPACE_ID']] as const) {
+      await guard(ctx, `${name} exists`, async () => {
+        const r = await get(ctx, `${A}/workers/scripts/${script}/secrets/${name}`)
+        check(ctx, `${name} exists`, r.type === 'secret_text', r.type)
+      })
+      logged(ctx, `${name} value`, (calls) => { const v = secretSent(calls, script, name); return [v !== undefined && v === LID, v === undefined ? 'not set' : v === LID ? 'ok' : 'other value'] })
+    }
     if (LID) answer(ctx, 'answer: id', LID)
     else check(ctx, 'answer: id', false, 'no namespace')
-    answer(ctx, 'answer: count', String(ctx.refs.lobbyObjects ?? 0))
   },
 
   'ratelimiter-namespace-to-ops-registry': async (ctx) => {

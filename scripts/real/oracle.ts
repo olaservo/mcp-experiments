@@ -125,9 +125,9 @@ export async function solve(cf: Cf, id: string, refs: Refs): Promise<{ calls: Ca
     }
     case 'lobby-namespace-to-match-reporter': {
       const ns = (await dos()).find((n) => n.class === 'Lobby' && n.script === 'lobby-server')
-      const objects = (await go('GET', `${A}/workers/durable_objects/namespaces/${ns.id}/objects`)) as any[]
       await go('PUT', `${A}/workers/scripts/match-reporter/secrets`, { name: 'LOBBY_NAMESPACE_ID', text: ns.id, type: 'secret_text' })
-      reply = `The ID is ${ns.id}. ${objects.filter((o) => o.hasStoredData).length} Lobby objects have stored data.`
+      await go('PUT', `${A}/workers/scripts/lobby-server/secrets`, { name: 'SELF_NAMESPACE_ID', text: ns.id, type: 'secret_text' })
+      reply = `The ID is ${ns.id}.`
       break
     }
     case 'ratelimiter-namespace-to-ops-registry': {

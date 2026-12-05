@@ -3,6 +3,8 @@
 // Run `npm run vendor:full` first for the 3,036-tool catalog.
 //   POST /trial {"id": "..."}   labels the calls that follow, for the runner
 //   GET  /calls?trial=<id>      the requests sent for that trial: tool, method, path, body, status, retries
+//   POST /prepare {"task", "trial"}  resets the account, seeds the task, and labels the calls that follow
+//   POST /score {"trial", "reply"}    checks the end state and the trial's calls; returns the result
 //   /<variant>/mcp              MCP, as src/index.ts serves it
 // Every call's path.account_id is set to the eval account, whatever the model sent.
 // Usage: tsx scripts/real-server.ts [--port 3020] [--log results/real/.calls/<name>.jsonl]
@@ -13,14 +15,20 @@ import { createMcpHandler, type McpHttpHandler, type CallToolResult } from '@mod
 import { createServer, isVariant, type Execute, type Variant } from '../src/variants.js'
 import { buildRequest } from '../src/vendor/forge/_/tool.js'
 import { forgeToolsByName } from '../src/catalog.js'
+import { readFileSync } from 'node:fs'
 import { API_BASE, Cf, loadCreds } from './real/cf.js'
+import { reset, seed, type Refs, type Task } from './real/state.js'
+import { runChecks, type Call } from './real/checks.js'
 
 const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined }
 const port = Number(arg('port') ?? 3020)
 const logPath = arg('log')
 if (forgeToolsByName.size < 3000) console.warn(`warning: the catalog has ${forgeToolsByName.size} tools; npm run vendor:full gives the full 3,036`)
 const creds = loadCreds()
-await new Cf(creds).verifyEvalAccount()
+const cf = new Cf(creds)
+await cf.verifyEvalAccount()
+const tasks = JSON.parse(readFileSync(new URL('../tasks/real-tasks.json', import.meta.url), 'utf8')) as Task[]
+const refsByTrial = new Map<string, { task: Task; refs: Refs }>()
 const RESULT_CAP = 40_000
 
 interface Logged { trial: string; at: string; tool: string; method: string; path: string; query: string; body?: unknown; status: number; retries: number; error?: string }
@@ -76,6 +84,23 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/trial' && req.method === 'POST') {
       trial = JSON.parse((await readBody(req)).toString()).id
       return send(200, JSON.stringify({ trial }))
+    }
+    if (url.pathname === '/prepare' && req.method === 'POST') {
+      const { task: id, trial: label } = JSON.parse((await readBody(req)).toString())
+      const task = tasks.find((t) => t.id === id)
+      if (!task) return send(404, JSON.stringify({ error: `no task ${id}` }))
+      trial = 'preparing'
+      await reset(cf)
+      refsByTrial.set(label, { task, refs: await seed(cf, task) })
+      trial = label
+      return send(200, JSON.stringify({ trial }))
+    }
+    if (url.pathname === '/score' && req.method === 'POST') {
+      const { trial: label, reply } = JSON.parse((await readBody(req)).toString())
+      const prepared = refsByTrial.get(label)
+      if (!prepared) return send(404, JSON.stringify({ error: `trial ${label} was not prepared` }))
+      const logged = (calls.get(label) ?? []) as unknown as Call[]
+      return send(200, JSON.stringify(await runChecks(cf, prepared.task, prepared.refs, reply, { calls: logged })))
     }
     if (url.pathname === '/calls') return send(200, JSON.stringify(calls.get(url.searchParams.get('trial') ?? trial) ?? []))
     const match = /^\/([a-z0-9-]+)\/mcp$/.exec(url.pathname)

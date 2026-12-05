@@ -1,5 +1,6 @@
 // Seeds, checks and resets the eval account for the real-execution tasks, by hand.
 // Usage: tsx scripts/real-state.ts snapshot | reset | seed <task-id> | check <task-id> [<refs.json>] | pilot [<task-id> ...] | oracle [<task-id> ...]
+//        | prepare <task-id> <refs-out> | score <task-id> <refs.json> <calls.json> <reply.txt>   (for scripts/real_fast_agent.py)
 //   pilot: for each task, reset, seed, run the checks (which should fail before any trial), reset.
 //   oracle: the same, with a correct solution (scripts/real/oracle.ts) between seed and checks. Every check should pass.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -27,6 +28,19 @@ else if (cmd === 'seed') {
   const refs = JSON.parse(readFileSync(rest[1] ?? new URL(`${task.id}.json`, refsDir), 'utf8'))
   const r = await runChecks(cf, task, refs, '')
   console.log(JSON.stringify(r, null, 1))
+} else if (cmd === 'prepare') {
+  // For the trial runner: reset, seed, and write the refs to <out>.
+  const task = byId(rest[0]!)
+  await reset(cf)
+  const refs = await seed(cf, task)
+  writeFileSync(rest[1]!, JSON.stringify(refs))
+  console.log(JSON.stringify({ ok: true }))
+} else if (cmd === 'score') {
+  // For the trial runner: score <task> <refs.json> <calls.json> <reply.txt>, printing the result as JSON.
+  const task = byId(rest[0]!)
+  const [refs, calls] = [rest[1]!, rest[2]!].map((f) => JSON.parse(readFileSync(f, 'utf8')))
+  const reply = readFileSync(rest[3]!, 'utf8')
+  console.log(JSON.stringify(await runChecks(cf, task, refs, reply, { calls })))
 } else if (cmd === 'pilot' || cmd === 'oracle') {
   const ids = rest.length ? rest : tasks.map((t) => t.id)
   for (const id of ids) {
