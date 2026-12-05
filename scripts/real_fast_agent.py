@@ -6,6 +6,8 @@ Arms:
   ptc-search     programmatic tool calling on the flat listing: one code tool, and the tools as functions found
                  with fast-agent's client-side search_tools.
   ptc-all        programmatic tool calling with every function stub listed upfront.
+  ptc-groups     programmatic tool calling on the Groups variant: get_group is a sandbox function, and a group's
+                 tools become functions in the sandbox. search_tools is off, so groups are the only way to find them.
 
 Trials run one at a time, since they share one account. Before each trial the server resets the account and creates
 the task's seed (POST /prepare); after it, the server checks the end state together with its request log (POST /score).
@@ -25,6 +27,7 @@ import json
 import tempfile
 import time
 import os
+import re
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -47,8 +50,10 @@ PRICE = {"claude-haiku-5-5": (0.1, 0.5, 0.01, 0.125)}
 OTHER_PRICE = {"hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research": (0.05, 0.3)}
 # The server variant each arm connects to, and its PTC setting: None for direct tool calls, else whether search_tools
 # defers the function stubs (ptc-search) or every stub is listed upfront (ptc-all).
-VARIANT = {"direct-groups": "opt2-rec", "ptc-search": "flat", "ptc-all": "flat"}
-PTC_SEARCH = {"direct-groups": None, "ptc-search": True, "ptc-all": False}
+VARIANT = {"direct-groups": "opt2-rec", "ptc-groups": "opt2-rec", "ptc-search": "flat", "ptc-all": "flat"}
+PTC_SEARCH = {"direct-groups": None, "ptc-groups": False, "ptc-search": True, "ptc-all": False}
+GET_GROUP_IN_CODE = re.compile(r"get_group\(\s*(?:name\s*=\s*)?[\"']([^\"']+)")
+SEARCH_IN_CODE = re.compile(r"search_tools\(")
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--arm", choices=sorted(VARIANT), required=True)
@@ -143,15 +148,21 @@ async def main() -> None:
                 server("/prepare", {"task": task["id"], "trial": trial_id})
                 agent.clear()
                 first = len(agent.usage_accumulator.turns) if agent.usage_accumulator else 0
-                trial = {"arm": args.arm, "model": args.model, "sample": sample, "id": task["id"], "trial": trial_id, "pass": False, "steps": [], "groups": [], "tools": [], "stop": "", "requests": 0, "inputTokens": 0, "cacheRead": 0, "outputTokens": 0, "usd": 0.0, "ms": 0}
+                trial = {"arm": args.arm, "model": args.model, "sample": sample, "id": task["id"], "trial": trial_id, "pass": False, "steps": [], "groups": [], "searches": 0, "tools": [], "stop": "", "requests": 0, "inputTokens": 0, "cacheRead": 0, "outputTokens": 0, "usd": 0.0, "ms": 0}
                 started = time.monotonic()
                 said = ""
                 try:
                     await agent.send(f"My Cloudflare account ID is {ACCOUNT_ID}. {task['task']}")
                     for message in agent.message_history:
                         for call in (message.tool_calls or {}).values():
+                            arguments = call.params.arguments or {}
                             if call.params.name == "get_group":
-                                trial["groups"].append(str((call.params.arguments or {}).get("name", "")))
+                                trial["groups"].append(str(arguments.get("name", "")))
+                            elif call.params.name == "exec_sandbox":
+                                # In the PTC arms get_group and search_tools are called from code.
+                                code = str(arguments.get("code", ""))
+                                trial["groups"] += GET_GROUP_IN_CODE.findall(code)
+                                trial["searches"] += len(SEARCH_IN_CODE.findall(code))
                         if message.role == "assistant":
                             said = message.all_text() or said
                             if message.stop_reason is not None:
@@ -181,7 +192,7 @@ async def main() -> None:
                 with out.open("a", encoding="utf8") as handle:
                     handle.write(json.dumps(trial) + "\n")
                 (local / f"{trial_id}.json").write_text(json.dumps({"reply": said, "calls": calls, "checks": result["checks"], "history": [m.model_dump(mode="json") for m in agent.message_history]}, default=str), encoding="utf8")
-                print(f"{task['id']} s{sample} {'PASS' if trial['pass'] else 'fail'} steps={sum(trial['steps'])}/{len(trial['steps'])} groups={len(trial['groups'])} calls={len(calls)} requests={trial['requests']} ${trial['usd']:.4f}{' ERROR ' + trial['error'] if 'error' in trial else ''}", flush=True)
+                print(f"{task['id']} s{sample} {'PASS' if trial['pass'] else 'fail'} steps={sum(trial['steps'])}/{len(trial['steps'])} groups={len(trial['groups'])} searches={trial['searches']} calls={len(calls)} requests={trial['requests']} ${trial['usd']:.4f}{' ERROR ' + trial['error'] if 'error' in trial else ''}", flush=True)
     print(f"wrote {out.relative_to(ROOT)}; ledger total ${spent():.2f}")
 
 

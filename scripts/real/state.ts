@@ -73,6 +73,15 @@ export async function seed(cf: Cf, task: Task, log: (s: string) => void = () => 
     const body = resolve(call.body, refs)
     const j = await cf.ok(call.method, path, body, { multipart: call.multipart })
     if (call.as) refs[call.as] = j?.result ?? j
+    if (call.method === 'POST' && /\/storage\/kv\/namespaces$/.test(path)) {
+      // A new namespace can answer "namespace not found" to key operations for a while after its metadata reads fine.
+      let status = 0
+      for (let i = 0; i < 24 && status !== 200; i++) {
+        if (i) await new Promise((r) => setTimeout(r, 5000))
+        status = (await cf.call('GET', `${path}/${j.result.id}/keys`)).status
+      }
+      if (status !== 200) throw new Error(`seed: KV namespace ${j.result.id} keys -> ${status}`)
+    }
     log(`seed ${call.method} ${path.replace(/^\/accounts\/\{account_id\}/, '')}${call.as ? ` as ${call.as}` : ''}`)
   }
   return refs
