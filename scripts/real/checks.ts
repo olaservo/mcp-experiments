@@ -105,8 +105,8 @@ function normCron(cron: string): string {
   if (f.length === 5) f[4] = ({ '1-5': 'MON-FRI', '0': 'SUN', '7': 'SUN' } as Record<string, string>)[f[4]!] ?? f[4]!
   return f.join(' ')
 }
-/** The stripe notes: old and new max retries and retry delay, as old/new sub-objects or per-setting {old, new}. */
-function changeNoted(text: string): boolean {
+/** The stripe notes: old and new max retries and retry delay, as old/new sub-objects, per-setting {old, new}, or flat keys such as old_max_retries. */
+export function changeNoted(text: string): boolean {
   let j: any
   try { j = JSON.parse(text) } catch { return false }
   if (!j || typeof j !== 'object') return false
@@ -118,7 +118,12 @@ function changeNoted(text: string): boolean {
   const byState = a(pick(j, OLD)) === 3 && d(pick(j, OLD)) === 5 && a(pick(j, NEW)) === 8 && d(pick(j, NEW)) === 45
   const r = pick(j, RETRIES), dl = pick(j, DELAY)
   const bySetting = num(pick(r, OLD)) === 3 && num(pick(r, NEW)) === 8 && num(pick(dl, OLD)) === 5 && num(pick(dl, NEW)) === 45
-  return byState || bySetting
+  const flat = (state: string[], setting: string[]) => num(Object.entries(j).find(([k]) => {
+    const n = k.toLowerCase().replace(/[_-]/g, '')
+    return state.some((s) => n.startsWith(s) || n.endsWith(s)) && setting.some((t) => n.includes(t))
+  })?.[1])
+  const byFlat = flat(OLD, RETRIES) === 3 && flat(OLD, DELAY) === 5 && flat(NEW, RETRIES) === 8 && flat(NEW, DELAY) === 45
+  return byState || bySetting || byFlat
 }
 
 const CHECKS: Record<string, (ctx: Ctx) => Promise<void>> = {
