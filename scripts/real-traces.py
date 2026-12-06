@@ -4,8 +4,9 @@ For each trial it writes <out>/<label>/<trial>/ with
   trace-sts.jsonl     Session Trace Simple Format (https://huggingface.co/docs/hub/session-traces-format)
   trace-native.json   fast-agent's own message history, which also holds the calls made from code under PTC
   wire.jsonl          the eval server's log of the Cloudflare API calls the trial made
-and a manifest.json for the run. Cleaning: the eval account ID becomes <account_id>, and Anthropic's raw
-channels, which hold opaque thinking signatures, are dropped. Model reasoning text is kept.
+and a manifest.json for the run. Cleaning: the eval account ID becomes <account_id>, Turnstile secret keys become
+<turnstile_secret>, and Anthropic's raw channels, which hold opaque thinking signatures, are dropped. Model reasoning
+text is kept.
 
   python scripts/real-traces.py --out <dir> results/real/2026-12-06-full-*.jsonl
 """
@@ -29,7 +30,9 @@ tasks = {t["id"]: t for t in json.loads((ROOT / "tasks" / "real-tasks.json").rea
 
 def clean(text: str) -> str:
     # Models sometimes shorten the ID, as in `39b7bc85…a04`.
-    return re.sub(rf"{args.account[:8]}[0-9a-f]*(?:…|\.\.\.)?[0-9a-f]*", "<account_id>", text)
+    text = re.sub(rf"{args.account[:8]}[0-9a-f]*(?:…|\.\.\.)?[0-9a-f]*", "<account_id>", text)
+    # Turnstile secret keys are 35 characters. Sitekeys, which are public, are 24.
+    return re.sub(r"0x4[A-Za-z0-9_-]{26,}", "<turnstile_secret>", text)
 
 
 def text_of(parts) -> str:
