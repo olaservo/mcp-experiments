@@ -18,6 +18,9 @@ fast-agent's shell and file tools in an empty folder, so results past the model'
 file the model can page through. Run the script from an empty folder too: fast-agent's file tools resolve paths
 against the process folder, and this repo holds the answer key. Calls other than get_group and get_resource are kept
 in each trial's "calls".
+--skills (with --stock) installs each book's skill from the server's Skills extension with fast-agent's own
+`/skills add <uri> --registry bookshelf`, as a user would, into the process folder, and adds {{agentSkills}} to the
+instruction, as fast-agent's default instruction has it. Only the process folder may hold installed skills.
 
 Needs a fast-agent checkout with the Groups client (olaservo/fast-agent, branch groups-extension) and a bookshelf
 server with data/groups.ts (olaservo/personal-bookshelf, branch groups-extension). Run from this repo:
@@ -81,6 +84,7 @@ parser.add_argument("--tasks", default="tasks/bookshelf-tasks.json")
 parser.add_argument("--stock", action="store_true", help="only fast-agent's own tools; see the docstring")
 parser.add_argument("--resource-max-chars", type=int, help="fast-agent's harness_tools.resource_max_chars")
 parser.add_argument("--shell", action="store_true", help="fast-agent's shell and file tools, in an empty folder")
+parser.add_argument("--skills", action="store_true", help="install the books' skills with /skills add first; see the docstring")
 args = parser.parse_args()
 if args.shell and Path.cwd().resolve() == ROOT:
     parser.error("--shell: run from an empty folder, not the repo (fast-agent's file tools use the process folder)")
@@ -189,9 +193,38 @@ async def flat_listing() -> tuple[str, int]:
     return f"{SYSTEM}\n\nSections:\n" + "\n".join(blocks), units
 
 
+SKILLS = {
+    "9781806025831": "mcp-engineering-handbook",
+    "9781098119065": "designing-data-intensive-applications",
+    "9798341639553": "ai-agents-with-mcp",
+    "9798341666931": "ai-agents-the-definitive-guide",
+}
+
+
+async def install_skills() -> None:
+    """Install each book's skill with fast-agent's /skills add, before the trial agents start."""
+    from fast_agent.commands.harness import execute_harness_command
+
+    probe = FastAgent("probe", parse_cli_args=False, quiet=True, config_path=str(config))
+
+    @probe.agent(name="probe", servers=["bookshelf"], tools={"bookshelf": []}, model="passthrough")
+    async def _probe() -> None:
+        return None
+
+    async with probe.run() as app:
+        for isbn, name in SKILLS.items():
+            if (Path.cwd() / ".fast-agent" / "skills" / name / "SKILL.md").exists():
+                print(f"{name}: already installed in this folder")
+                continue
+            out = await execute_harness_command(app.probe, f"/skills add skill://{isbn}/community/{name}/SKILL.md --registry bookshelf")
+            print(out.strip().splitlines()[-1] if out.strip() else f"{name}: no output")
+
+
 async def main() -> None:
+    if args.skills:
+        await install_skills()
     if args.stock:
-        instruction, units = STOCK_SYSTEM + "\n\n{{serverInstructions}}", 344
+        instruction, units = STOCK_SYSTEM + "\n\n{{serverInstructions}}" + ("\n{{agentSkills}}" if args.skills else ""), 344
     elif args.arm == "fa-flat":
         instruction, units = await flat_listing()
     else:
