@@ -2,6 +2,35 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | Does a model pick the right group at 13 and at 139 groups? |
+| Compared | `opt2` at 13 groups and at 139 groups, and flat controls of 238 and 3,036 tool names |
+| Catalog | Subset (238 tools) and full (3,036 tools) |
+| Tasks and samples | 14 tasks that name the product, 12 tool tasks and 2 knowledge tasks. 5 samples each, 2 on the 3,036-name control. |
+| Models | Qwen 3.5 9B and Qwen3 14B through the Hugging Face router on deepinfra, thinking off. Claude Opus 5.5 at effort low. |
+| Measured | Correct picks, and "right name", an answer whose value is correct under either JSON key |
+| Versions | Code and results first committed in `fcf93c4`. |
+| Plan | No plan in this repo |
+| Check | `npx tsx scripts/select.ts --replay results/select/<file>.jsonl` prints a file's summary without calling a model. Not rerun for this card. |
+| Cost | Not recorded in this file. |
+| Raw data | [`results/select/`](../results-files.md#resultsselect), the `2026-11-07-select-*` files |
+
+Results:
+
+- 9B, 14B and Opus: 45/70 (right name 65/70), 70/70 and 70/70 at 13 groups, and 33/70 (right name 65/70), 65/70 and 70/70 at 139 groups.
+- Flat control: 61/70, 70/70 and 64/70 at 238 names. At 3,036 names the 9B model scored 22/28 and Opus 25/28. The 14B model was not run (40k context).
+- Tokens before the task: 442 at 13 groups, 3,682 at 139 groups, 6,720 at 238 names and 81,414 at 3,036 names.
+
+Main limits:
+
+- The v1 set ran before the prompt carried the skill index, so flat mode had no skill to answer the knowledge tasks with.
+- "Right name" counts a group name returned under the `tool` key, which a real client would send to `tools/call`.
+
+## Details
+
 `scripts/select.ts` shows a model what a client sees before `groups/get`: the top-level tools and `groups/list`, as names and first description lines. It then gives the model a task and asks for one JSON answer: a group to load, a top-level tool to call, or none. The flat control shows every tool's name and first line instead, and asks for a tool. There are 14 tasks: 12 tool tasks across the 10 products and 2 knowledge tasks (review a Durable Object class, explain a Worker's fetch handler). Nothing in the listing fits the fetch-handler question, and its expected answer is none. Each task gets 5 samples, or 2 on the 3,036-tool control. The models are Qwen 3.5 9B and Qwen3 14B through the Hugging Face router on deepinfra (thinking off, temperature 0.2, one seed per sample) and Claude Opus 5.5 through the Anthropic SDK at effort low. Claude reads the catalog from a cached block, so its input-token count excludes the cache read. "Right name" counts an answer whose value is correct under either JSON key. The 9B model often returns a group name as `{"tool": ...}`, which a real client would send to `tools/call`. Run on 2026-11-07. Raw answers are in `results/select/2026-11-07-select-*.jsonl`.
 
 | What the model read | Tokens before the task | Qwen 3.5 9B | Qwen3 14B | Claude Opus 5.5 |

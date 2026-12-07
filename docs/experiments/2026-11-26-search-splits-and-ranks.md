@@ -2,6 +2,36 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | What does the API's search index, how does it split words, and how does it break ties? |
+| Compared | The API's results against a local BM25 |
+| Catalog | Full in three orders, and small made-up catalogs |
+| Tasks and samples | 44 requests, one query sent twice. No request failed. |
+| Models | Haiku 5.5 passes each query word for word |
+| Measured | Tools returned, and their order |
+| Versions | Code and results first committed in `50bcfb0`. |
+| Plan | No plan in this repo |
+| Check | `npx tsx scripts/search-mechanics.ts --dump catalog.json`, then `python scripts/search-fit.py` over the catalog and two files in `results/search/`. Needs `bm25s` and `PyStemmer`. Not rerun for this card. |
+| Cost | 138,923 input tokens. The promotional credit on the billing page fell by $0.02. |
+| Raw data | [`results/search/`](../results-files.md#resultssearch) |
+
+Results:
+
+- A made-up word was found in a description, argument name or description, enum value, `$defs`, `title` or `default`. It was not found as part of a tool's name, or as either half of a hyphenated or underscored word.
+- Tools that tie are returned in the order the request lists them, and the first five in that order are kept.
+- A local BM25 with k1 1.2 and b 0.75 held 108 of the 160 tools the API returned in its top five, and the same set in 9 of the 32 requests compared.
+
+Main limits:
+
+- One model, one sample per request, on one day. Every request used the default limit of five.
+- The made-up catalogs test one case each. Splitting was tested on hyphens, underscores and camel case only.
+- The local model was chosen after seeing the API's results, and was not checked on queries held out from that choice.
+
+## Details
+
 `scripts/search-mechanics.ts` sends 44 requests to the Messages API's BM25 tool search on Haiku 5.5, each with one tool list sent with `defer_loading` and one query that Haiku passed word for word. Some use the full catalog in served, reversed and shuffled order, or a single word as the query. Others use small made-up catalogs: a made-up word placed in one part of one tool, eight tools with the same text under different names, and one word repeated in tools of different lengths. `scripts/search-fit.py` compares the results with a local BM25. No request failed. The run used 138,923 input tokens, and the promotional credit on the billing page fell by $0.02.
 
 Where a word was found. Each made-up word was in one place in one tool, and the query was that word.

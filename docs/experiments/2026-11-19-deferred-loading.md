@@ -2,6 +2,36 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | Which endpoints load a deferred tool mid-session and keep the cache? What does loading a group by reference cost? |
+| Compared | Probes: each vendor's documented loading shape against appending to `tools`. Sessions: arms A, B, C and D. |
+| Catalog | Probes: 24 tools from two subset groups. Sessions: subset. |
+| Tasks and samples | Probes: no tasks, one to five runs per request. Sessions: 5 scenarios of 6 phases, 15 sessions per cell, 9 complete in arm A, and 6 thirty-turn sessions per cell for arm D. |
+| Models | Probes: GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten, GPT-6.1 Terra, Gemini 4 Hydrogen, Haiku 5.5. Sessions: DeepSeek on Baseten direct. |
+| Measured | Prompt and cached tokens, tool called, phases done, cost, re-read after an open |
+| Versions | The session files record `73d4f67` in their headers and ran from the working tree that became `433defe`. Probes first committed in `293ccfa`. |
+| Plan | No plan in this repo |
+| Check | `npm run agent:score -- results/agent/2026-11-20-agent-direct-<file>.jsonl`. The probes are text files. Not rerun for this card. |
+| Cost | No total recorded. Cost per session is a result. |
+| Raw data | [`results/agent/`](../results-files.md#resultsagent) |
+
+Results:
+
+- On Baseten direct, a `tool_reference` load read the whole earlier prompt from cache. Appending the same tools read 0 to 4,608 tokens.
+- Through the router, after the second open neither model called a D1 tool.
+- On Anthropic, OpenAI and Gemini, the append control read 0 from cache at every load.
+- Arm D did 87 of 90 phases at 0.0164 USD per session, 0.76 times arm B and 1.04 times arm C.
+
+Main limits:
+
+- The sessions are one model on one endpoint on one evening. The probe table is one request per row.
+- The 30-turn comparison sets arm D on Baseten direct against arms B and C through the router six days earlier.
+
+## Details
+
 The [open-model runs](2026-11-12-open-model-agent-run.md) assumed the Baseten endpoints could not load tools mid-session. That came from one probe, sent through the Hugging Face router in the chat templates' request shape. Baseten documents deferred loading in another shape: `defer_loading` beside `function` on each tool, and a tool result of `tool_reference` blocks keyed by `tool_name`. These runs test that shape. The earlier sections stand as measurements of a client that appends to `tools`.
 
 ## Deferred loading probes

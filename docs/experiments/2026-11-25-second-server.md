@@ -2,6 +2,35 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | Do the arms differ with two servers attached and calls that run? Does either arm fail to find one narrow database tool among 3,064? |
+| Compared | Search arm against groups arm. Database calls are executed, Cloudflare calls are dry runs. The second run leaves out `execute_sql`. |
+| Catalog | Full, plus the 29 tools of Google's MCP Toolbox for Databases v1.18.0 on a local Postgres 18 |
+| Tasks and samples | 11 repair tasks scored on the database's end state, 1 sample each. 14 lookups, 3 samples each, 42 trials per arm. |
+| Models | Haiku 5.5 at effort low |
+| Measured | Check passed or answer correct, groups opened, tools loaded, input tokens |
+| Versions | Toolbox v1.18.0. Repair run code and results first committed in `5385557`, the lookup run in `3862cd1`. |
+| Plan | No plan in this repo |
+| Check | `npx tsx scripts/db-run.ts --replay <search jsonl> <groups jsonl>`, no model called. Not rerun for this card. |
+| Cost | $0.10 and $0.17 of promotional credit |
+| Raw data | [`results/db/`](../results-files.md#resultsdb) |
+
+Results:
+
+- Repair run: both arms passed 11 of 11. Groups used 2.6 times the input tokens of search.
+- Lookup run: both arms passed 41 of 42. Groups used 4.9 times the input tokens of search.
+- Neither arm called a Cloudflare tool in either run.
+
+Main limits:
+
+- One model, and both task sets were written by the person who wrote the seed. The repair run has one sample of 11 tasks.
+- Tool names from the two servers were merged without a server prefix. `execute_sql` was removed by the harness and not by the server's configuration.
+
+## Details
+
 A first check of two servers attached at once. `scripts/db-run.ts` sends the 3,036 Cloudflare tools and the 29 tools of Google's MCP Toolbox for Databases v1.18.0, run locally with `--prebuilt=postgres` against a Postgres 18 container, all with `defer_loading`. Toolbox calls are executed. Cloudflare calls are dry runs. `tasks/db/seed.sql` plants 11 problems in a small shop database, and each of the 11 tasks in `tasks/db-tasks.json` is passed when its check query returns true afterwards. `scripts/db-check.ts` shows each check false on the seeded database and true after the fix in `tasks/db/fixes.sql`. The groups arm lists the 271 rewritten Cloudflare groups and the toolbox's own five groups, read through its `com.google.cloud/toolbox.v1` extension. Those five have names (`data`, `health`, `monitor`, `replication`, `view-config`) and no descriptions.
 
 Haiku 5.5 at effort low, one sample per task.

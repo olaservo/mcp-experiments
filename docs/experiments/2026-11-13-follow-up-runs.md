@@ -2,6 +2,36 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | How many arm C misses were the loop's strictness? Does appending cost more on the full catalog or in long sessions? Where do endpoints put tools? |
+| Compared | Arm C's strict and tolerant wrapper. Arms B and C on the full catalog, B also with the listing in the first tool. Arms A, B and C in 30-turn sessions with both result sizes. A cache-count probe. |
+| Catalog | Subset. The full-catalog cells use the rewritten build, served locally. |
+| Tasks and samples | The same scenarios, 15 sessions per cell. 30-turn sessions: 2 per cell. The probe has no tasks. |
+| Models | Tolerant wrapper: GLM-5.3 Flash, Qwen3.6, Gemma 4. Otherwise DeepSeek V4.1 Flash and GLM-5.3 Flash. |
+| Measured | Phases done, cost, re-read after an open, first-token time, turn at which B passes A |
+| Versions | The run files record `4f0a982`. They ran from the working tree that became `6e59282`. |
+| Plan | No plan in this repo |
+| Check | `npm run agent:score -- results/agent/<file>.jsonl`. Not rerun for this card. |
+| Cost | No total recorded. Cost per session is a result. |
+| Raw data | [`results/agent/`](../results-files.md#resultsagent) |
+
+Results:
+
+- The tolerant wrapper took GLM's arm C from 81 to 85 of 90.
+- On the full catalog, appending cost 2.4 times the fixed tool set on DeepSeek and 1.9 times on GLM, and 1.3 and 1.4 times with the listing in the first tool.
+- In 30-turn sessions on DeepSeek with padded results, arm B passed arm A at turns 12 and 13. With dry-run results, and on GLM, it did not in 30 turns.
+- Both Baseten endpoints cache as if tools are rendered ahead of the system prompt.
+
+Main limits:
+
+- The GLM chained cells have two sessions each. The padding is filler of a fixed size.
+- Render order is inferred from cache counts, and on GLM from one tool-block size.
+
+## Details
+
 The [open-model run](2026-11-12-open-model-agent-run.md) had five weaknesses that could be checked or fixed with the same loop: cache behaviour was inferred, the loop's `call_tool` handling cost sessions, the catalog was the 237-tool subset, sessions were six turns, and dry-run tool results are about 100 tokens. This section checks each against the data and re-runs what it could. Summaries: `results/agent/2026-11-13-agent-summary-followup.md` and `results/agent/2026-11-13-agent-summary-chains.md`.
 
 ## What the first run's data confirms

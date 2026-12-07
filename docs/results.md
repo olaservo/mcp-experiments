@@ -1,6 +1,6 @@
 # Results
 
-Every experiment, in the order the runs were made. Each row links to the file for its run, which holds the setup, the tables, the notes, the limits and the command that checks its figures. A file can cover several rows. The [README](../README.md#results) has one line per run, [terms.md](terms.md) the shorthand, and [results-files.md](results-files.md) what each file in `results/` holds.
+Every experiment, in the order the runs were made. Each row links to the file for its run, which opens with a card and then holds the setup, the tables, the notes, the limits and the command that checks its figures. A file can cover several rows. The [README](../README.md#results) has one line per run, [terms.md](terms.md) the shorthand, and [results-files.md](results-files.md) what each file in `results/` holds.
 
 Numbers were re-derived from the files in `results/` on 2026-11-23, and the later runs when they were written up.
 

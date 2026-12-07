@@ -2,6 +2,36 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | Does an agent finish the task, and at what cost? |
+| Compared | `groups`, `flat-toolsearch`, `flat-all-schemas`, in headless Claude Code |
+| Catalog | Subset (238 tools) |
+| Tasks and samples | The 20 v2 tasks reworded with concrete names, 1 session each, 180 sessions on 2026-11-08, no errors |
+| Models | Claude Sonnet, Haiku and Opus 5.5 at default effort |
+| Measured | Done, first step, median turns, median wall time, cost, input tokens, share from cache |
+| Versions | Code and results first committed in `fcf93c4`. |
+| Plan | No plan in this repo |
+| Check | `npm run trace:score -- --label traces-public` scores the redacted sessions. Not rerun for this card. |
+| Cost | 0.09 to 7.72 USD per condition and model, in the table below. |
+| Raw data | [`results/traces/`](../results-files.md#resultstraces), `traces-public/` |
+
+Results:
+
+- Sonnet and Opus completed every task under every condition. Haiku missed 4, 2 and 1 in `groups`, `flat-toolsearch` and `flat-all-schemas`.
+- Groups took a median 5 turns against 3 or 4, and 3 to 4 seconds more wall time per task.
+- Input tokens per model: 2.32M to 2.37M for groups, 1.96M to 2.22M for tool search, 16.5M to 18.4M with all schemas, 97% of it from cache. On Haiku all schemas cost 1.33 against 0.09 USD for groups.
+
+Main limits:
+
+- The tasks need one or two tools each and ran only on the 238-tool subset. Multi-tool workflows are not tested.
+- One model family on one host, 20 tasks, one sample each. The sessions load this machine's user-level Claude Code plugins and hooks.
+- The mod inlines the SKILL.md on group open, never calls `skills/get` and checks no digests.
+
+## Details
+
 The selection trial asks a model where it would look. This run has an agent do the task. `scripts/trace-run.ts` runs each of the 20 tasks (`scripts/trace-tasks.ts`, the v2 set reworded with concrete names: account `demo`, bucket `demo-uploads`, a Durable Object class to review) as a headless Claude Code session, `claude -p` with the built-in file and shell tools disallowed, under three conditions:
 
 | Condition | What the model has |

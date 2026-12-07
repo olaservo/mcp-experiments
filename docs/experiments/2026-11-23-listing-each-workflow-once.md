@@ -2,6 +2,36 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | What changes when a host shows a workflow once, as its group, and drops the skill of the same name? |
+| Compared | Every skill listed against each workflow listed once (`--dedup-grouped-skills`) |
+| Catalog | Subset (13 groups) and full (139 groups), as-generated `opt2` |
+| Tasks and samples | v2 tasks, 5 samples each, 100 trials per cell |
+| Models | Opus 5.5, Gemini 3.8 Flash, Kimi K3.1 Pro, DeepSeek V4.1 Flash. Qwen3.6, GLM-5.3 Flash and Qwen 3.5 9B ran on the subset and are left out of the table. |
+| Measured | Correct picks, skill-only answers, where those answers went |
+| Versions | Code and first results committed in `c1008b2`. The hosted-model and full-catalog results in `f89cd04`. |
+| Plan | No plan in this repo |
+| Check | `npx tsx scripts/select.ts --replay results/select/<file>-s5.jsonl`, no model called. Not rerun for this card. |
+| Cost | Not recorded in this file. |
+| Raw data | [`results/select/`](../results-files.md#resultsselect) |
+
+Results:
+
+- On the 28 model and task pairs that had a same-named skill answer, with the workflow listed once, 129 of 140 answers were the group of the same name and 139 were accepted.
+- The correct count stayed level or rose in seven of the eight cells. Gemini on the subset went from 100 to 99.
+- Skill-only answers fell in all eight cells, from 8 to 39 per 100 trials with every skill listed to 5 to 10 with each workflow listed once.
+
+Main limits:
+
+- One server, the as-generated `opt2`, and one task set. The rewritten build was not run.
+- The same-named skill count was made by a one-off script that is not in the repository.
+- Qwen3.6, GLM-5.3 Flash and Qwen 3.5 9B returned an empty answer at the 200-token cap on 94, 45 and 38 of 100 trials with every skill listed.
+
+## Details
+
 Option 2 lists a workflow as a group and again as a skill of the same name. This run asks what changes when a host shows it once. `--dedup-grouped-skills` drops from the prompt every skill that shares a group's name, which leaves `workers-best-practices` and `wrangler` in the skill index. The server is the as-generated `opt2`, unchanged. The tasks are the v2 set, five samples each, so 100 trials per cell.
 
 Each cell is the count with every skill listed, then with each workflow listed once. "Skill only" is the script's column: a skill picked for a task whose answer is a group or tool. "Same-named skill" is the part of that column where the skill shares a group's name and the task accepts an API group.

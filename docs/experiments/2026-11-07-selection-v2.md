@@ -2,6 +2,36 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | Does a model still pick the right group when the task does not name the product? |
+| Compared | 13 groups, 139 groups, 238 flat names, 238 flat tools with schemas, 3,036 flat names. The 2026-11-08 run adds the skill index. |
+| Catalog | Subset (238 tools) and full (3,036 tools) |
+| Tasks and samples | 20 tasks that describe the job, 1 sample each. Run on 2026-11-07 and again on 2026-11-08. |
+| Models | 6 open models through the Hugging Face router, thinking off. 10 hosted models at their lowest reasoning setting. 2 classifiers, groups arms only. |
+| Measured | Correct picks |
+| Versions | Code and results first committed in `fcf93c4`. |
+| Plan | No plan in this repo |
+| Check | `npx tsx scripts/select.ts --replay results/select/<file>.jsonl`, which calls no model. Not rerun for this card. |
+| Cost | About a cent for both Decisions API runs. Not recorded for the other models. |
+| Raw data | [`results/select/`](../results-files.md#resultsselect), `2026-11-07-select2-*` and `2026-11-08-select2-*` |
+
+Results, from the 2026-11-08 run:
+
+- Subset, groups and flat names: 18 to 20 of 20 for every open model but the 9B, at 16 and 15.
+- At 139 groups Qwen3 14B drops to 13, Qwen3.6 35B-A3B to 15 and the 9B to 10. GLM, DeepSeek and Gemma hold 17 to 19.
+- Every hosted chat model scores 17 to 20 of 20 in every mode at both sizes. Jev scored 20 at 13 groups and 16 at 139.
+- The skill index took Haiku from 7 to 18 at 238 names and from 1 to 17 at 3,036.
+
+Main limits:
+
+- One sample per task. Read each cell as tasks, not answers, and two cells that differ by one or two as the same result ([index limits](../results.md#selection-trial)).
+- `score()` accepts a skill wherever its group is accepted, so some correct workflow picks in groups mode are the skill alone.
+
+## Details
+
 20 tasks behind `--tasks v2`, one sample each. Each describes the job and not the product ("Serve 50 GB of user uploads to browsers on another origin, so cross-origin headers are needed"), with pairs that one group answers: routing against sending, queues against Durable Objects, KV against D1 and R2, Workers against containers. Three are knowledge tasks (the state holder, the alarm review and the fetch handler), and two have no fit in the subset (the fetch handler and rotating the account token). Six open models through the Hugging Face router with thinking off: Qwen 3.5 9B, Qwen3 14B, GLM-5.3 Flash, DeepSeek V4.1 Flash, Qwen3.6 35B-A3B and Gemma 4 26B-A4B. The `flat-schemas` mode puts the whole `tools/list` result with input schemas in the prompt, 157,642 tokens at 238 tools. The 14B model was not run on that or on the 81k-token full name list, which exceed its 40k context. Against the 3,036-tool catalog the scoring also accepts the products the subset lacks that fit a task: `dns-api`, `email-auth-api` and `email-domains-api` for the mail DNS check, `workflows-api` for retried background jobs, `workers-builds-api` and `builds-api` for pushing a build, `flagship-api` for feature flags, and `accounts-api` or `user-api` for rotating an account token, which the subset cannot do.
 
 The set ran twice. The first run, on 2026-11-07, showed the model tools and, in groups mode, groups. Both servers also serve five skills over the Skills extension, and a Skills-extension client would show those too, but the prompt left them out. So a knowledge task had no answer in flat mode. The second run, on 2026-11-08, added the `skills/list` index to every prompt (five names and descriptions, about 190 tokens) and a `{"skill":"<name>"}` answer. A skill counts where the same-named workflow group counts, and `workers-best-practices` counts for the fetch-handler question and `wrangler` for the deploy and schedule tasks. The tables below are the second run. Raw answers are in `results/select/2026-11-07-select2-*.jsonl` and `results/select/2026-11-08-select2-*.jsonl`, and the `.txt` summaries show every model's pick per task. Three 2026-11-07 full-catalog files (`select2-full-flat`, `select2-full-groups` and `select2-full-groups-hosted`) were scored before those full-catalog answers were accepted, so their `correct` column is lower than their `.txt` summaries, which are replays under the final answers. The first-run numbers below are the replayed ones. With one sample per task, two cells that differ by one or two are the same result. The notes below call out differences of three or more in the flat modes and of two or more in groups mode.

@@ -2,6 +2,37 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | Does the rewritten build hold on tasks that weren't written to fit the tests? |
+| Compared | Rewritten build with 271 groups, as-generated build with 139 groups, 3,036 flat tool names |
+| Catalog | Full |
+| Tasks and samples | 20 v3 tasks written by Fable 5.2 and Gemini 3.6 Flash from a product name alone, 1 sample each |
+| Models | The 16 models of round two. Qwen3 14B skipped flat names (40k context). The Decisions API and Jev ran on the as-generated groups only. |
+| Measured | Correct picks. The flat arm is scored strictly and under a first-call rule decided after the results. |
+| Versions | Tasks first committed in `1f9777b`, and results in `c45f226`. |
+| Plan | No plan in this repo |
+| Check | `npx tsx scripts/select.ts --replay results/select/2026-11-10-<file>.jsonl` prints a file's summary. Not rerun for this card. |
+| Cost | Not recorded in this file. |
+| Raw data | [`results/select/`](../results-files.md#resultsselect) |
+
+Results:
+
+- On the rewritten build the open models scored 17 to 19 of 20 and the hosted models 18 to 20.
+- On the as-generated build the open models scored 3 to 18 and the hosted models 16 to 20. EU processing was missed 14 times across models and classifiers.
+- On flat names under the first-call rule the hosted models score 18 to 20. Under strict scoring a lookup first scored a miss, such as `zones_list` on 37 picks.
+- The Decisions API scored 17 and Jev 15 on the as-generated listing.
+
+Main limits:
+
+- 20 tasks, 14 from one writer and 6 from the other, one sample each.
+- The near neighbours that count as misses were listed after the runs, and the flat first-call rule was decided after seeing the results.
+- The task rules forbid the product name, which is the only vocabulary the templated descriptions carry, so the as-generated gap on this set is partly by construction.
+
+## Details
+
 The v2 tasks were written by this demo's author, who had read the group descriptions. The v3 set was written by two models the demo does not test, from a product name alone, and run on the full catalog against the three servers from round two.
 
 ## How the tasks were made

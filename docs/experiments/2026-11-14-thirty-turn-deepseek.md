@@ -2,6 +2,37 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | Does the 30-turn result hold with more sessions, and with arm A's tool block already cached? |
+| Compared | Arm A cold, arm A with its tool block cached, arm B, arm C, each with dry-run and padded results |
+| Catalog | Subset |
+| Tasks and samples | All 30 phases per session, 6 sessions per cell: 3 seeds in each order. Cold arm A with dry-run results stayed at 2. |
+| Models | DeepSeek V4.1 Flash only |
+| Measured | Cost per session with range, turn at which B passes A, phases done |
+| Versions | Results first committed in `41e2e76`. |
+| Plan | No plan in this repo |
+| Check | `npm run agent:score -- results/agent/<file>.jsonl [more files]`. Not rerun for this card. |
+| Cost | No total recorded. Cost per session is a result. |
+| Raw data | [`results/agent/`](../results-files.md#resultsagent) |
+
+Results:
+
+- With padded results, arm B passed cold arm A between turns 10 and 13 and cost 1.6 times arm A by turn 30. Against arm A with the block cached it was above by turn 3 in every pair and cost 2.0 times as much.
+- With dry-run results, arm B cost 0.71 times cold arm A at turn 30, and its mean ended at 0.91 times arm A with the block cached.
+- Arm C cost 0.38 times arm B with padded results and 0.78 times with dry-run results.
+- Phases done: 180 of 180 in arm B with both result sizes. Both padded arm A cells did 179, and padded arm C 177.
+
+Main limits:
+
+- One model. Cold arm A with dry-run results has two sessions, and the GLM cells were not run again.
+- Arm A's cost with the block cached depends on DeepSeek's cached price, about 2% of its input price.
+- Sixteen sessions ended in an HTTP 429 or 503 and were run again with the same seed.
+
+## Details
+
 The 2026-11-13 chained cells were two sessions each, and every arm A session started cold. Samples 2 and 3 were added to the DeepSeek cells, which makes six sessions per cell: three seeds in each order. Arm A was also run with `--shared` after a warm-up session, so its tool block was in the cache before each session's first request. Cold arm A with dry-run results and the GLM cells were not run again. Mean cost per session in USD, with the range over the sessions:
 
 | Results | Arm A, cold | Arm A, tool block cached | Arm B | Arm C |

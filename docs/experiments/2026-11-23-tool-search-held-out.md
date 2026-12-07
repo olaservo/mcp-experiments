@@ -2,6 +2,35 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | Does a vendor's tool search find the tool on the full flat catalog? How much do the queries rest on product names in the tool text? |
+| Compared | All 3,036 tools deferred behind the Messages API's BM25 tool search, no groups arm. The run's 215 queries replayed on a local BM25 under three renamings. |
+| Catalog | Full, flat |
+| Tasks and samples | The 20 v3 tasks, 3 samples each, 120 trials, ended at the first tool call |
+| Models | Haiku 5.5 and Opus 5.5 at effort low. None for the replay. |
+| Measured | Search returned a tool for the task, tool called, input tokens. Replay: a tool for the task in the top 5 and top 10. |
+| Versions | Run code and results first committed in `3c68e6d`, the replay in `9de4e19`. |
+| Plan | No plan in this repo |
+| Check | `npx tsx scripts/search-run.ts --replay results/search/2026-11-24-search-v3-full.jsonl` and `npx tsx scripts/search-replay.ts results/search/2026-11-24-search-v3-full.jsonl`, no model called. Not rerun for this card. |
+| Cost | No dollars recorded. Median input tokens per trial 16,933 for Haiku, 8,478 for Opus. |
+| Raw data | [`results/search/`](../results-files.md#resultssearch) |
+
+Results:
+
+- The search returned a tool for the task in 57 of 60 Haiku trials and 60 of 60 Opus trials. Haiku called one in 53 and Opus in 57.
+- On the eight tasks whose best local match is below rank 50, the API's search returned a needed tool in 47 of 48 trials.
+- In the replay, a tool for the task was in the top 10 for 113 of 120 trials as served, 112 under `prefix`, 96 under `label` and 109 under `brand`.
+
+Main limits:
+
+- Two models from one vendor, on that vendor's search. No groups arm was run on these tasks on the Messages API.
+- The replay uses queries written for the catalog as served. Its BM25 gives the API's verdict in 110 of 120 trials.
+
+## Details
+
 A first run of the flat catalog behind a vendor's tool search, on the Messages API. `scripts/search-run.ts` sends all 3,036 tools with `defer_loading` beside the BM25 tool search tool and gives the model one held-out task. The system prompt gives an account ID and a zone ID, both invented, and tells the model not to ask for identifiers. A trial ends at the model's first call to a catalog tool, or when it stops without one. Nothing is executed. Haiku 5.5 and Opus 5.5 at effort low, three samples per task, 120 trials, no errors.
 
 | Model | Search returned a tool for the task | Called one | Called another tool | Called nothing | Median input tokens |

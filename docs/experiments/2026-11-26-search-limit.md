@@ -2,6 +2,34 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | How much does the number of tools a search returns change what it finds? |
+| Compared | Search limits 5, 10 and 20, and the limits the earlier runs used |
+| Catalog | Full, flat |
+| Tasks and samples | The third Haiku run's 185 queries at limit 20, and the 176 distinct queries of the Opus search run of 2026-11-24 at 5 and 10. 537 requests, no errors. |
+| Models | Haiku 5.5 passes each query word for word. The queries were written by Haiku 5.5 and Opus 5.5 in the earlier runs. |
+| Measured | Required steps, of 210, with a fitting tool among the tools returned for the trial's queries |
+| Versions | Code and results first committed in `de14a85`. |
+| Plan | No plan in this repo |
+| Check | No offline scorer. The scored output is the `.txt` files in `results/search/`. Not rerun for this card. |
+| Cost | 8.2M input tokens for the limit-20 requests and 5.4M for the Opus replay. In dollars, about $1.41 together with the [three-server runs](2026-11-26-three-servers.md), from the billing page. |
+| Raw data | [`results/search/`](../results-files.md#resultssearch) |
+
+Results:
+
+- Haiku's queries reach a fitting tool for 156, 193 and 202 of 210 steps at limits 5, 10 and 20. Opus's reach 192 and 209 at limits 5 and 10.
+- A smaller limit returned the first tools of a larger limit's results for the same query in 911 of 911 comparisons.
+
+Main limits:
+
+- The queries are the ones the models wrote at the limits they chose. A model given more tools per search might search less often or write other queries.
+- The inferred number of tools per search is an upper bound.
+
+## Details
+
 The same replay, at more limits and on the Opus run's queries. `scripts/search-rewrite.ts` sent the third Haiku run's 185 queries to the served catalog at limit 20, and the 176 distinct queries of the Opus search run of 2026-11-24 (263 searches in 54 trials) at limits 5 and 10. That is 537 requests, with no errors. One request on the traffic-monitoring task's first query at limit 50 returned 50 tools.
 
 A smaller limit returned the first tools of a larger limit's results for the same query, in 911 of 911 comparisons. So the number of tools a search in a run returned is inferred as the longest prefix of the served catalog's results that the trial loaded. That is an upper bound: another search of the same trial can have loaded the next tools.

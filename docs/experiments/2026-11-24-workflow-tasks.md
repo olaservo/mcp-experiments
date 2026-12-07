@@ -2,6 +2,35 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | On a job of three or four calls, does tool search or a group listing get more of the steps done? Why did searches for a list or lookup tool come back without one? |
+| Compared | Search arm against groups arm on the Messages API, every tool deferred. A tally and a 20-query probe of what the search returned. |
+| Catalog | Full |
+| Tasks and samples | 18 tasks by Fable 5.2 and Gemini 3.6 Flash, 3 samples each, 54 trials per arm |
+| Models | Haiku 5.5 in three runs, Opus 5.5 in one, effort low |
+| Measured | Required steps called, stated and unsaid, tools loaded, input tokens, kinds of tool returned |
+| Versions | First run committed in `18b4eb6`. Second Haiku run `5ca4ee2`, Opus `17810e6`, tally and probe `c5302a4`, third Haiku run `3aca16a`. |
+| Plan | No plan in this repo |
+| Check | `npx tsx scripts/workflow-run.ts --replay <search jsonl> <groups jsonl>` and `npx tsx scripts/search-returned.ts <search jsonl files>`, no model called. Not rerun for this card. |
+| Cost | Opus about $17 for search and $14 for groups. Third Haiku run $5.29, probe $0.02. Not recorded for the first two Haiku runs. |
+| Raw data | [`results/workflow/`](../results-files.md#resultsworkflow), [`results/search/`](../results-files.md#resultssearch) |
+
+Results:
+
+- Under the final key, required steps called, search and groups, of 210: Haiku's second run 182 and 208, Opus 206 and 210, Haiku's third run 187 and 209.
+- Third Haiku run: every step called in 39 and 53 of 54 trials. Median input tokens per trial 146,310 and 340,221.
+
+Main limits:
+
+- Two models from one vendor, one vendor's search, one catalog. Samples of a task mostly agree, so the sample is 18 tasks.
+- The key was written by one person and revised after seeing results, twice. Each revision accepted more calls, made more often in the search arm.
+- A made-up result accepts any ID, so a call with an invented ID counts as done.
+
+## Details
+
 A first run of jobs that take three or four calls, on the Messages API with all 3,036 tools sent with `defer_loading`. `scripts/workflow-run.ts` has two arms. In `search` the model has the BM25 tool search tool and sees nothing about the tools first. In `groups` the system prompt lists the 271 groups of the rewritten build with their descriptions, about 80,000 characters, and a client tool `open_group` answers with `tool_reference` blocks for the group's tools. A trial runs until the model stops or has made 14 requests. Nothing is executed: a call gets a made-up result.
 
 The tasks were written by `scripts/write-tasks.ts --set workflow`. Fable 5.2 and Gemini 3.6 Flash each wrote ten jobs, each from one product name: five inside that product and five that also need one or two other products of the writer's choice. The prompt asks for the outcome wanted and for at least one needed step the task does not mention. Gemini skipped four products. `scripts/workflow-answers.ts` holds the key, written before the run: for each step, the catalog tools that do it, chosen with the writer's step list in view. Two tasks were dropped because the catalog has no tool for steps the writer assumed. That leaves 18 tasks, 8 inside one product and 10 across products, with 65 required steps of which 20 are unsaid.

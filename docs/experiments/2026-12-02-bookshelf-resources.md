@@ -2,6 +2,37 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | Does a chapter listing reach the right resource among many, against a flat listing and a search? |
+| Compared | `flat`, `groups`, `search`, `fulltext`, `closed` and `given` on the Messages API, and fast-agent with the draft Groups extension |
+| Catalog | 124 sections of one book, 344 of four, and 1,677 parts of those, served by a local bookshelf server |
+| Tasks and samples | 39 questions written by Sonnet 5.5 and 39 by GPT-6.2 Sol, 3 samples (Opus 1) |
+| Models | Haiku 5.5, Opus 5.5, DeepSeek V4.1 Flash |
+| Measured | Key section read, answer graded by Sonnet 5.5 and GPT-6.2 Sol, input tokens, cost, time |
+| Versions | Code and results first committed in `42ab164`. Bookshelf server at private `1991a85`, same code as public `547c75d`. The fast-agent cells' commits are under [fast-agent](#fast-agent-with-the-draft-groups-extension). |
+| Plan | No plan in this repo |
+| Check | `npx tsx scripts/bookshelf-run.ts --replay` over the trials files, in the commands under [Check](#check). Not rerun for this card. |
+| Cost | $37.97 at list prices for the runs, pilots and grading, and $2.46 for writing the tasks |
+| Raw data | [`results/bookshelf/`](../results-files.md#resultsbookshelf) |
+
+Results:
+
+- Haiku 5.5 on four books, first task set, correct by Sonnet of 117: `flat` 91, `groups` 98, `search` 59, `fulltext` 96.
+- Opus 5.5 on four books, correct of 39: `flat` 36, `groups` 32, `search` 27.
+- fast-agent, Haiku on four books, correct by Sonnet of 117: `fa-flat` 84, `fa-groups` 74, `fa-chapters` 78.
+- At 1,677 units, correct by Sonnet: `flat` 93, `groups` 91, `fulltext` 91, at median input tokens 492,889, 84,390 and 7,480.
+
+Main limits:
+
+- Both task writers read the section they wrote for, which favours `fulltext`.
+- Two model graders and no human check. With no book (`closed`), 68 of 117 were graded correct by Sonnet and 45 by GPT-6.2 Sol.
+- Every task comes from the Handbook. Groups are the book's chapters, and no other grouping was tried.
+
+## Details
+
 Every earlier run is on tools. This one serves a different primitive: book sections as MCP resources, read with `resources/read` from a local [personal-bookshelf](https://github.com/olaservo/personal-bookshelf) server. The tasks come from *MCP Engineering Handbook* by Peder Holdgaard Pedersen (Packt, 2026, ISBN 978-1-80602-583-1). The book text stays on the machine that ran the tasks. Anyone who owns the book can reproduce the run: see [Reproducing it](#reproducing-it).
 
 The catalog is each book's contents resource, `book://<isbn>`. A unit is a chapter's opening or one of its top-level sections. A group is a chapter, or a piece of front matter that has no chapter number. A section's description is the server's: the section's first paragraph. A chapter opening's description is the bundle's chapter summary, written by Claude, and it is also the group's description.

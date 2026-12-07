@@ -2,6 +2,36 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | With a real #19 client and real API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ? |
+| Compared | `direct-groups`, `ptc-groups` and `ptc-search` in fast-agent with the draft Groups extension |
+| Catalog | Full, `opt2-rec` and flat, calls executed in an eval account |
+| Tasks and samples | 20 one-message tasks and 6 three-turn conversations, 3 samples, 78 trials per arm and model, 468 in all |
+| Models | Haiku 5.5, DeepSeek V4.1 Flash through the Hugging Face router |
+| Measured | End-state checks, key steps, lookups and their spread across samples, input tokens, cost |
+| Versions | Client olaservo/fast-agent `groups-extension` at `42ebf1e06`. Server from this repo at `772af55`. |
+| Plan | Metric, analysis and a $20 budget written before the runs, in a plan outside this repo. No predictions. |
+| Check | `python scripts/real-summary.py` over the six result files. It also reads per-trial histories that are not committed. Not rerun for this card. |
+| Cost | $4.56 for the trials. The ledger, pilots included, totals $5.84 of the $20 budget. |
+| Raw data | [`results/real/`](../../results/real/) |
+
+Results:
+
+- One-message tasks passed in 359 of 360 trials. 12 of the 13 failed trials are conversations.
+- No difference in pass rate between arms is shown for either model.
+- Cost per trial on Haiku: ptc-groups 55% of direct-groups, ptc-search 14%. On DeepSeek: 70% and 25%.
+
+Main limits:
+
+- One account, one client and two cheap models. Pass rate separates the arms only on the 6 conversations, and the paired intervals cannot show a difference of 2 or 3 tasks.
+- For 8 of its 115 steps the answer key credits only deprecated `workers_legacy_*` tools, so "Key steps done" favours ptc-search.
+- Under PTC, a tool result reaches the model only as what the code prints, so PTC input tokens are not like-for-like with direct-groups.
+
+## Details
+
 Earlier Cloudflare runs used this repo's own loop with made-up tool results. In this run, a #19 client, the fast-agent fork with the draft Groups extension, called the real Cloudflare API in a dedicated eval account. It ran three arms on two cheap models. Trials ran 2026-12-06 01:01 to 05:10 UTC, one at a time. A skeptical reviewer checked this write-up against the raw results before it was published, and its corrections are folded in.
 
 ## Setup

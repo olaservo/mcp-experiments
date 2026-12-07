@@ -2,6 +2,36 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | Would starting every description with the tool's name in words let the search find the list tools? |
+| Compared | The catalog as served against one rewritten so each description starts with the tool's name split into words, at search limits 5 and 10 |
+| Catalog | Full, as served and rewritten |
+| Tasks and samples | The third Haiku workflow run's 185 distinct queries, from 215 searches in 54 trials. 740 requests, no errors. |
+| Models | Haiku 5.5 passes each query word for word. The queries were written by Haiku 5.5 in the earlier run. |
+| Measured | Required steps, of 210, with a fitting tool among the tools returned for the trial's queries |
+| Versions | Code and results first committed in `0654de5`. |
+| Plan | No plan in this repo |
+| Check | No offline scorer. The scored output is the `.txt` files in `results/search/`. Not rerun for this card. |
+| Cost | The kept rows hold 10.5 million input tokens. The promotional credit fell from $152.31 to $149.29, and other use of the account in that time is not ruled out. |
+| Raw data | [`results/search/`](../results-files.md#resultssearch) |
+
+Results:
+
+- At limit 5, 156 of 210 steps as served and 168 rewritten. At limit 10, 193 and 197.
+- At the run's limits, 192 of 210 on both catalogs. The rewrite gained seven steps and lost seven.
+- The groups arm of that run had a fitting tool loaded for 210 of 210 steps.
+
+Main limits:
+
+- The queries are the ones Haiku wrote against the served catalog. The workflow tasks were not run on the rewritten catalog.
+- One rule on one catalog, with one run's queries and one sample per request.
+- The limit each search in the run used is inferred from the tools its trial loaded.
+
+## Details
+
 The [run on how the search splits and ranks](2026-11-26-search-splits-and-ranks.md) suggests some list tools are missed because their descriptions lack the words in their names. This tests one rule a server author could apply to every tool: start the description with the tool's name split into words at underscores and capitals. `emailSending_subdomains_list` gets "email sending subdomains list. " before its description.
 
 `scripts/search-rewrite.ts` sends the 185 distinct queries of the third Haiku run's search arm, 215 searches in 54 trials, to the API's search again. Each query is one request on Haiku 5.5, with the catalog as served and rewritten, at `limit` 5 and 10. That is 740 requests, with no errors. Haiku passed every query word for word, and sent one query twice in its request. The limit-5 rows were sent with no limit and each search returned five tools. The limit-10 rows asked for 10 and each returned ten. A required step counts when a tool that fits it is among the tools returned for its trial's queries. The model was not run on the tasks, so each trial keeps the queries it wrote against the served catalog.

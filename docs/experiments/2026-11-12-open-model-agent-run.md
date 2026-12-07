@@ -2,6 +2,36 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## Card
+
+| | |
+| :-- | :-- |
+| Question | What do group opens cost when the client cannot load tools mid-session? Does a fixed tool set still finish the tasks? |
+| Compared | Arms A, B and C, cold and with the tool block shared. A probe of the chat templates' mid-session paths. |
+| Catalog | Subset |
+| Tasks and samples | 5 scenarios of 6 phases, 15 sessions per cell. The probe has no tasks. |
+| Models | GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten (A, B, C), Qwen3.6 and Gemma 4 on DeepInfra (B, C). Sonnet 5.5 through Claude Code as reference. |
+| Measured | Phases done, valid arguments, tokens re-read after an open, first-token time, cost |
+| Versions | Tasks and loop committed in `8d6e83f` before the full runs. Results first committed in `227ce61`. |
+| Plan | Predictions and decisions written before the runs, in a plan outside this repo |
+| Check | `npm run agent:score -- results/agent/<file>.jsonl`. Add `--as-committed` for the rubric before the runs. Not rerun for this card. |
+| Cost | No total recorded. Cost per session at list price is a result. |
+| Raw data | [`results/agent/`](../results-files.md#resultsagent) |
+
+Results:
+
+- Phases done, cold, of 90: DeepSeek 90, 87 and 90 and GLM 86, 88 and 81 in arms A, B and C.
+- Median re-read after an open: arm B 3.0k tokens on DeepSeek and 6.8k on GLM, arm C 110 and 151.
+- Arm B cost 1.34 times arm C on DeepSeek and 1.38 times on GLM over six phases. Cold arm A cost 3.9 and 5.2 times arm B.
+- The templates' mid-session paths did not work as sent.
+
+Main limits:
+
+- One catalog, four open models on two providers through one router, on one evening.
+- The tasks and rubrics were written with the group listing and schemas in view. A rubric fix came after the results, and both scorings are committed.
+
+## Details
+
 The [Claude Code completion runs](2026-11-08-claude-code-completion.md) used Claude models through Claude Code, which defers tool loading. This run asks what groups cost when the client has no way to load tools mid-session, as the number of group opens in a session grows, and whether a client that keeps a fixed tool set still completes the tasks. The question came from the 2026-11-11 WG meeting.
 
 ## Setup
