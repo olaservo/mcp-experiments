@@ -14,7 +14,7 @@
 | Measured | End-state checks, key steps, lookups and their spread across samples, input tokens, cost |
 | Versions | Client olaservo/fast-agent `groups-extension` at `42ebf1e06`. Server from this repo at `772af55`. |
 | Plan | Metric, analysis and a $20 budget written before the runs, in a plan outside this repo. No predictions. |
-| Check | `python scripts/real-summary.py` over the six result files. It also reads per-trial histories that are not committed. Not rerun: without the histories the script stops, so it runs only on the machine that ran the trials. |
+| Check | `python scripts/real-summary.py` over the six result files. It also reads per-trial histories that are not committed. Rerun on 2026-12-07 on the machine that ran the trials: the card's figures reproduce. The script does not print the legacy-tool column. |
 | Cost | $4.56 for the trials. The ledger, pilots included, totals $5.84 of the $20 budget. |
 | Raw data | [`results/real/`](../../results/real/) |
 
@@ -134,7 +134,7 @@ Earlier Cloudflare runs used this repo's own loop with made-up tool results. In 
 
 ## Check
 
-No model is called. The summary reads the result files and the per-trial histories in the `.local` folders beside them. The histories are not committed, and the script stops without them, so it runs only on the machine that ran the trials.
+No model is called. The summary reads the result files and the per-trial histories in the `.local` folders beside them. The histories are not committed, and the script stops without them, so it runs only on the machine that ran the trials. The script does not print the table's "Trials calling a `legacy` tool" column.
 
 ```bash
 R=results/real/2026-12-06-full

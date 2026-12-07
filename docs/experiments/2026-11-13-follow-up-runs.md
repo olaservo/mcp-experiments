@@ -89,7 +89,7 @@ Arms B and C against the rewritten build of the full catalog, served locally: 3,
 
 ## Thirty-turn sessions and larger results
 
-Each chained session runs all 30 phases, in scenario order or in reverse, and opens 15 to 17 groups, 16 in most. `--pad-results 2000` adds about 2,000 tokens of filler to every server tool result. Two sessions per cell, cold. Mean cost per session in USD:
+Each chained session runs all 30 phases, in scenario order or in reverse. The sessions in arms B and C open 15 or 16 distinct groups, 16 in most. Two DeepSeek sessions in scenario order also reopened groups they had open, for 29 opens each, so the scorer's mean opens per session is 22.5 for those cells. `--pad-results 2000` adds about 2,000 tokens of filler to every server tool result. Two sessions per cell, cold. Mean cost per session in USD:
 
 | Model | Results | Arm A | Arm B | Arm C | Arm B passes arm A |
 | :-- | :-- | --: | --: | --: | :-- |
