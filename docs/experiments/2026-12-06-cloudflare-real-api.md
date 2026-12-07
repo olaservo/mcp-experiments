@@ -13,7 +13,7 @@
 | Models | Haiku 5.5, and DeepSeek-V4.1-Flash-1017 on pearl-research through the Hugging Face router |
 | Measured | End-state checks, key steps, lookups and their spread across samples, input tokens, cost |
 | Versions | Client olaservo/fast-agent `groups-extension` at `42ebf1e06`. Server from this repo at `772af55`. |
-| Plan | Metric, analysis and a $20 budget written before the runs, in a plan outside this repo. No predictions. |
+| Plan | Metric, analysis and a $20 budget written before the runs, in a plan outside this repo. No predictions. The plan said 2 samples per task, and the run used 3. |
 | Check | `python scripts/real-summary.py` over the six result files. It also reads per-trial histories that are not committed. Rerun on 2026-12-07 on the machine that ran the trials: the card's figures reproduce. The script does not print the legacy-tool column. |
 | Cost | $4.56 for the trials. The ledger, pilots included, totals $5.84 of the $20 budget. |
 | Raw data | [`results/real/`](../../results/real/) |
