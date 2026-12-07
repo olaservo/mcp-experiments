@@ -134,7 +134,7 @@ Earlier Cloudflare runs used this repo's own loop with made-up tool results. In 
 
 ## Check
 
-No model is called. The summary reads the result files and the per-trial histories in the `.local` folders beside them. The histories are not committed, so outside the machine that ran the trials only the result files can be checked.
+No model is called. The summary reads the result files and the per-trial histories in the `.local` folders beside them. The histories are not committed, and the script stops without them, so it runs only on the machine that ran the trials.
 
 ```bash
 R=results/real/2026-12-06-full

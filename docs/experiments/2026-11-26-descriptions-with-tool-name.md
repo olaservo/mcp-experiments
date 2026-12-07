@@ -63,4 +63,4 @@ The limits that apply to every run are in [the index](../results.md#limits).
 
 ## Check
 
-No offline scorer. The scored output is in the `.txt` files beside the `.jsonl` in [`results/search/`](../results-files.md#resultssearch).
+`npx tsx scripts/search-rewrite.ts results/workflow/2026-11-25-workflow-haiku-search-v3.jsonl --score results/search/2026-11-26-search-rewrite.jsonl results/search/2026-11-26-search-rewrite-10.jsonl results/search/2026-11-26-search-rewrite-20.jsonl` scores the kept rows without calling a model, and prints `results/search/2026-11-26-search-rewrite.txt`. Files in [`results/search/`](../results-files.md#resultssearch).

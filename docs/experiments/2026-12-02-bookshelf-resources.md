@@ -285,11 +285,11 @@ You need your own DRM-free copy of each book, the bookshelf at a pinned commit, 
 1. Clone [olaservo/personal-bookshelf](https://github.com/olaservo/personal-bookshelf) at `547c75d`, run `npm install`, and put the book files in its `books/`. The runs used its private predecessor at `1991a85`, which has the same code. The public commit moved one planning note out and changed docs.
 2. Start a second server on port 3011 with its own `MEMORY_ROOT`, as in [`docs/running.md`](../running.md#bookshelf-run).
 3. Any bookshelf script here compares the served catalog with [`tasks/bookshelf-catalog.json`](../../tasks/bookshelf-catalog.json), a hash of each unit's description and text, and prints `The catalog matches` or the units that differ. A different printing of a book, or a different loader, shows up there.
-4. Run the arms and the grader with the commands in `docs/running.md`. The tasks and reference answers are fixed, so `bookshelf-tasks.ts` does not need to run. The runs in the tables, the pilots and the grading cost $37.97 at list prices, and writing the tasks $2.46.
+4. Run the arms and the grader with the commands in `docs/running.md`. The tasks and reference answers are fixed, so `bookshelf-tasks.ts` does not need to run. The first round's runs, pilots and grading cost $37.97 at list prices, and writing the tasks $2.46. The whole spend log, `results/bookshelf/spend.jsonl`, totals $67.41 with the fast-agent cells, the follow-ups and the second task set.
 
 ## Check
 
-No model is called. Each command reads a trials file's `-judge.jsonl` for the grades, or `-judge-gpt-6.2-sol.jsonl` with `--grader gpt-6.2-sol`. Files are in [`results/bookshelf/`](../results-files.md#resultsbookshelf).
+No model is called. Each command reads a trials file's `-judge.jsonl` for the grades, or `-judge-gpt-6.2-sol.jsonl` with `--grader gpt-6.2-sol`. Files are in [`results/bookshelf/`](../results-files.md#resultsbookshelf). A paired interval pairs tasks in the order of the first file given, so its bounds can move by one or two with the order. Give the arm the text names first as the first file. The differences against `closed` and `given`, across harnesses, and `search` against `fulltext` need their two files replayed together.
 
 ```bash
 R=results/bookshelf/2026-12-02
