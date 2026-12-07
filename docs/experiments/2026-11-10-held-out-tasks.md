@@ -14,7 +14,7 @@
 | Measured | Correct picks. The flat arm is scored strictly and under a first-call rule decided after the results. |
 | Versions | Tasks first committed in `1f9777b`, and results in `c45f226`. |
 | Plan | No plan in this repo |
-| Check | `npx tsx scripts/select.ts --replay results/select/2026-11-10-<file>.jsonl` prints a file's summary. Not rerun for this card. |
+| Check | `npx tsx scripts/select.ts --replay results/select/2026-11-10-<file>.jsonl` prints a file's summary. Rerun on 2026-12-07: the card's figures reproduce, except the first-call rule, which comes from `scripts/v3-rescore.ts`. |
 | Cost | Not recorded in this file. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect) |
 

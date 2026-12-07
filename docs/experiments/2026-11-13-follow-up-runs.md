@@ -14,7 +14,7 @@
 | Measured | Phases done, cost, re-read after an open, first-token time, turn at which B passes A |
 | Versions | The run files record `4f0a982`. They ran from the working tree that became `6e59282`. |
 | Plan | No plan in this repo |
-| Check | `npm run agent:score -- results/agent/<file>.jsonl`. Not rerun for this card. |
+| Check | `npm run agent:score -- results/agent/<file>.jsonl`. Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | No total recorded. Cost per session is a result. |
 | Raw data | [`results/agent/`](../results-files.md#resultsagent) |
 

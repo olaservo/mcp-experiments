@@ -14,7 +14,7 @@
 | Measured | Answer for the named database, calls by server, input tokens |
 | Versions | Code and results first committed in `de14a85`. MCP Toolbox for Databases v1.18.0. |
 | Plan | No plan in this repo |
-| Check | `npx tsx scripts/samename-run.ts --replay <search jsonl> <groups jsonl>`, no model called. Not rerun for this card. |
+| Check | `npx tsx scripts/samename-run.ts --replay <search jsonl> <groups jsonl>`, no model called. Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | 692,462 input tokens in the search arm and 442,183 in the groups arm. Dollars are in the figures of [How many tools a search returns](2026-11-26-search-limit.md). |
 | Raw data | [`results/samename/`](../results-files.md#resultssamename) |
 

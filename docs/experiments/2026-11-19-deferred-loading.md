@@ -14,7 +14,7 @@
 | Measured | Prompt and cached tokens, tool called, phases done, cost, re-read after an open |
 | Versions | The session files record `73d4f67` in their headers and ran from the working tree that became `433defe`. Probe files committed from `863be72` to `779ba7e`. |
 | Plan | No plan in this repo |
-| Check | `npm run agent:score -- results/agent/2026-11-20-agent-direct-<file>.jsonl`. The probes are text files. Not rerun for this card. |
+| Check | `npm run agent:score -- results/agent/2026-11-20-agent-direct-<file>.jsonl`. The probes are text files. Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | No total recorded. Cost per session is a result. |
 | Raw data | [`results/agent/`](../results-files.md#resultsagent) |
 

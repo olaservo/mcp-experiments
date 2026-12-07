@@ -14,7 +14,7 @@
 | Measured | Done, first step, median turns, median wall time, cost, input tokens, share from cache |
 | Versions | Code and results first committed in `fcf93c4`. |
 | Plan | `drafts/traces-followup-plan-2026-11-08.md` set the conditions, models, session count and rubrics. It is in `fcf93c4`, committed after the runs, and was removed in `0d30f50`. |
-| Check | `npm run trace:score -- --label traces-public` scores the redacted sessions. Not rerun for this card. |
+| Check | `npm run trace:score -- --label traces-public` scores the redacted sessions. Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | 0.09 to 7.72 USD per condition and model, in the table below. `NOTES.md` in `fcf93c4` gives 21.84 USD for the batch and about 6 USD more for smoke and discarded runs. |
 | Raw data | [`results/traces/`](../results-files.md#resultstraces), `traces-public/` |
 

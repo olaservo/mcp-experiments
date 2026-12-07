@@ -14,7 +14,7 @@
 | Measured | Correct picks, skill-only answers, where those answers went |
 | Versions | Code and first results committed in `c1008b2`. The hosted-model and full-catalog results in `f89cd04`. |
 | Plan | No plan in this repo |
-| Check | `npx tsx scripts/select.ts --replay results/select/<file>-s5.jsonl`, no model called. Not rerun for this card. |
+| Check | `npx tsx scripts/select.ts --replay results/select/<file>-s5.jsonl`, no model called. Rerun on 2026-12-07: the card's figures reproduce, except the same-named counts, which came from a one-off script. |
 | Cost | Not recorded in this file. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect) |
 
@@ -28,7 +28,7 @@ Main limits:
 
 - One server, the as-generated `opt2`, and one task set. The rewritten build was not run.
 - The same-named skill count was made by a one-off script that is not in the repository.
-- Qwen3.6, GLM-5.3 Flash and Qwen 3.5 9B returned an empty answer at the 200-token cap on 94, 45 and 38 of 100 trials with every skill listed.
+- Qwen3.6, GLM-5.3 Flash and Qwen 3.5 9B returned an empty answer at the 200-token cap on 94 of 100, 45 of 100 and 38 of 94 trials with every skill listed.
 
 ## Details
 

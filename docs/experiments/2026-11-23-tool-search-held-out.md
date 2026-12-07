@@ -14,7 +14,7 @@
 | Measured | Search returned a tool for the task, tool called, input tokens. Replay: a tool for the task in the top 5 and top 10. |
 | Versions | Run code and results first committed in `3c68e6d`, the replay in `9de4e19`, the `brand` renaming in `37fe29c`. |
 | Plan | No plan in this repo |
-| Check | `npx tsx scripts/search-run.ts --replay results/search/2026-11-24-search-v3-full.jsonl` and `npx tsx scripts/search-replay.ts results/search/2026-11-24-search-v3-full.jsonl`, no model called. Not rerun for this card. |
+| Check | `npx tsx scripts/search-run.ts --replay results/search/2026-11-24-search-v3-full.jsonl` and `npx tsx scripts/search-replay.ts results/search/2026-11-24-search-v3-full.jsonl`, no model called. Rerun on 2026-12-07: the card's figures reproduce, except the 47 of 48, which needs `search-overlap.ts`. |
 | Cost | No dollars recorded. Median input tokens per trial 16,933 for Haiku, 8,478 for Opus. |
 | Raw data | [`results/search/`](../results-files.md#resultssearch) |
 

@@ -14,7 +14,7 @@
 | Measured | Required steps, of 210, with a fitting tool among the tools returned for the trial's queries |
 | Versions | Code and results first committed in `de14a85`. |
 | Plan | No plan in this repo |
-| Check | `npx tsx scripts/search-rewrite.ts <workflow search jsonl> --score <rows jsonl>`, no model called. The scored output is the `.txt` files in `results/search/`. Not rerun for this card. |
+| Check | `npx tsx scripts/search-rewrite.ts <workflow search jsonl> --score <rows jsonl>`, no model called. The scored output is the `.txt` files in `results/search/`. Rerun on 2026-12-07: the card's figures reproduce, except the 911 of 911, which no command prints. |
 | Cost | 8.2M input tokens for the limit-20 requests and 5.4M for the Opus replay. Together with the [three-server runs](2026-11-26-three-servers.md), the promotional credit fell $3.92, and the Cost page's total rose $1.41, which may not hold the last requests. |
 | Raw data | [`results/search/`](../results-files.md#resultssearch) |
 

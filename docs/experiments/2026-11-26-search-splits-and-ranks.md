@@ -14,7 +14,7 @@
 | Measured | Tools returned, and their order |
 | Versions | Code and results first committed in `50bcfb0`. |
 | Plan | No plan in this repo |
-| Check | `npx tsx scripts/search-mechanics.ts --dump catalog.json`, then `python scripts/search-fit.py` over the catalog and two files in `results/search/`. Needs `bm25s` and `PyStemmer`. Not rerun for this card. |
+| Check | `npx tsx scripts/search-mechanics.ts --dump catalog.json`, then `python scripts/search-fit.py` over the catalog and two files in `results/search/`. Needs `bm25s` and `PyStemmer`. Not rerun: `search-fit.py` needs `bm25s`, which was not installed. |
 | Cost | 138,923 input tokens. The promotional credit on the billing page fell by $0.02. |
 | Raw data | [`results/search/`](../results-files.md#resultssearch) |
 

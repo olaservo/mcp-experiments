@@ -14,7 +14,7 @@
 | Measured | Tokens, correct picks, skill answers, and completion as round one plus cache writes, ToolSearch calls and group opens |
 | Versions | Code first committed in `0da7ec4`, results in `f88fd45`, DeepSeek re-run in `76b89bb`. Mod 0.2.0. |
 | Plan | `drafts/rerun-plan.md`, committed in `e7d1843` and revised in `b61fc9e` before the completion sessions, edited after the results, and moved out of the repo in `01937da` |
-| Check | `npm run trace:score -- --label traces2-public` and `npx tsx scripts/select.ts --replay results/select/2026-11-09-<file>.jsonl`. Not rerun for this card. |
+| Check | `npm run trace:score -- --label traces2-public` and `npx tsx scripts/select.ts --replay results/select/2026-11-09-<file>.jsonl`. Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | 35.27 USD for the completion sessions. Selection not recorded in this file. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect), [`results/traces/`](../results-files.md#resultstraces), [`results/tokens/`](../results-files.md#resultstokens) |
 

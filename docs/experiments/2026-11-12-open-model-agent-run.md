@@ -14,7 +14,7 @@
 | Measured | Phases done, valid arguments, tokens re-read after an open, first-token time, cost |
 | Versions | Tasks committed in `8d6e83f` before the runs. The runner changed after that, and the cold runs ran from an uncommitted tree. Results first committed in `227ce61`, the arm A reruns in `4f0a982`. |
 | Plan | Predictions and decisions written before the runs, in a plan outside this repo |
-| Check | `npm run agent:score -- results/agent/<file>.jsonl`. Add `--as-committed` for the rubric before the runs. Not rerun for this card. |
+| Check | `npm run agent:score -- results/agent/<file>.jsonl`. Add `--as-committed` for the rubric before the runs. Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | No total recorded. Cost per session at list price is a result. |
 | Raw data | [`results/agent/`](../results-files.md#resultsagent) |
 

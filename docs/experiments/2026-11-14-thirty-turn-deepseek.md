@@ -14,7 +14,7 @@
 | Measured | Cost per session with range, turn at which B passes A, phases done |
 | Versions | Results first committed in `41e2e76`. |
 | Plan | No plan in this repo |
-| Check | `npm run agent:score -- results/agent/<file>.jsonl [more files]`. Not rerun for this card. |
+| Check | `npm run agent:score -- results/agent/<file>.jsonl [more files]`. Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | No total recorded. Cost per session is a result. |
 | Raw data | [`results/agent/`](../results-files.md#resultsagent) |
 

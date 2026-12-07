@@ -14,7 +14,7 @@
 | Measured | Correct picks |
 | Versions | Code and results first committed in `fcf93c4`. |
 | Plan | `NOTES.md` section 6 planned it and section 9 reports it "run as planned". Both are in `fcf93c4`, committed after the runs, and were removed in `0d30f50`. |
-| Check | `npx tsx scripts/select.ts --replay results/select/<file>.jsonl`, which calls no model. Not rerun for this card. |
+| Check | `npx tsx scripts/select.ts --replay results/select/<file>.jsonl`, which calls no model. Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | About a cent for both Decisions API runs. `NOTES.md` in `fcf93c4` gives under 3 USD for the five open-model runs. Not recorded for the hosted models. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect), `2026-11-07-select2-*` and `2026-11-08-select2-*` |
 

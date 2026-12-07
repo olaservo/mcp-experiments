@@ -14,7 +14,7 @@
 | Measured | Key section read, answer graded by Sonnet 5.5 and GPT-6.2 Sol, input tokens, cost, time |
 | Versions | Code and results first committed in `42ab164`. Bookshelf server at private `1991a85`, same code as public `547c75d`. The fast-agent cells' commits are under [fast-agent](#fast-agent-with-the-draft-groups-extension). |
 | Plan | No plan in this repo |
-| Check | `npx tsx scripts/bookshelf-run.ts --replay` over the trials files, in the commands under [Check](#check). Not rerun for this card. |
+| Check | `npx tsx scripts/bookshelf-run.ts --replay` over the trials files, in the commands under [Check](#check). Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | $67.41 at list prices in `results/bookshelf/spend.jsonl` as committed: runs $42.03, grading $17.25, fast-agent $4.13, writing the tasks $4.00. The $37.97 under Reproducing it covers the first round only. |
 | Raw data | [`results/bookshelf/`](../results-files.md#resultsbookshelf) |
 

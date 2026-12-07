@@ -14,7 +14,7 @@
 | Measured | Correct picks, and "right name", an answer whose value is correct under either JSON key |
 | Versions | Code and results first committed in `fcf93c4`. |
 | Plan | No plan in this repo |
-| Check | `npx tsx scripts/select.ts --replay results/select/<file>.jsonl` prints a file's summary without calling a model. Not rerun for this card. |
+| Check | `npx tsx scripts/select.ts --replay results/select/<file>.jsonl` prints a file's summary without calling a model. Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | Not recorded in this file. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect), the `2026-11-07-select-*` files |
 

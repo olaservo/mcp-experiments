@@ -14,7 +14,7 @@
 | Measured | Check passed or answer correct, groups opened, tools loaded, input tokens |
 | Versions | Toolbox v1.18.0. Repair run code and results first committed in `5385557`, the lookup run in `3862cd1`. |
 | Plan | No plan in this repo |
-| Check | `npx tsx scripts/db-run.ts --replay <search jsonl> <groups jsonl>`, no model called. Not rerun for this card. |
+| Check | `npx tsx scripts/db-run.ts --replay <search jsonl> <groups jsonl>`, no model called. Rerun on 2026-12-07: the card's figures reproduce. |
 | Cost | $0.10 and $0.17 of promotional credit |
 | Raw data | [`results/db/`](../results-files.md#resultsdb) |
 
