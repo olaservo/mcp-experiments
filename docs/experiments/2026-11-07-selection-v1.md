@@ -28,6 +28,7 @@ Main limits:
 
 - The v1 set ran before the prompt carried the skill index, so flat mode had no skill to answer the knowledge tasks with.
 - "Right name" counts a group name returned under the `tool` key, which a real client would send to `tools/call`.
+- The v1 set names the product, so it measures keyword routing ([index limits](../results.md#selection-trial)).
 
 ## Details
 

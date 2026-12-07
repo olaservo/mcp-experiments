@@ -22,7 +22,7 @@ Results:
 
 - On the 28 model and task pairs that had a same-named skill answer, with the workflow listed once, 129 of 140 answers were the group of the same name and 139 were accepted.
 - The correct count stayed level or rose in seven of the eight cells. Gemini on the subset went from 100 to 99.
-- Skill-only answers fell in all eight cells, from 8 to 39 per 100 trials with every skill listed to 5 to 10 with each workflow listed once.
+- Skill-only answers fell in all eight cells, from 8 to 39 per 100 trials with every skill listed to 5 to 10 with each workflow listed once. Same-named skill answers fell to 0.
 
 Main limits:
 

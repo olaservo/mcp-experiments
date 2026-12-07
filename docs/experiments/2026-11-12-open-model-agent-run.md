@@ -12,7 +12,7 @@
 | Tasks and samples | 5 scenarios of 6 phases, 15 sessions per cell. The probe has no tasks. |
 | Models | GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten (A, B, C), Qwen3.6 and Gemma 4 on DeepInfra (B, C). Sonnet 5.5 through Claude Code as reference. |
 | Measured | Phases done, valid arguments, tokens re-read after an open, first-token time, cost |
-| Versions | Tasks and loop committed in `8d6e83f` before the full runs. Results first committed in `227ce61`. |
+| Versions | Tasks committed in `8d6e83f` before the runs. The runner changed after that, and the cold runs ran from an uncommitted tree. Results first committed in `227ce61`, the arm A reruns in `4f0a982`. |
 | Plan | Predictions and decisions written before the runs, in a plan outside this repo |
 | Check | `npm run agent:score -- results/agent/<file>.jsonl`. Add `--as-committed` for the rubric before the runs. Not rerun for this card. |
 | Cost | No total recorded. Cost per session at list price is a result. |

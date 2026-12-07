@@ -15,7 +15,7 @@
 | Versions | First run committed in `18b4eb6`. Second Haiku run `5ca4ee2`, Opus `17810e6`, tally and probe `c5302a4`, third Haiku run `3aca16a`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/workflow-run.ts --replay <search jsonl> <groups jsonl>` and `npx tsx scripts/search-returned.ts <search jsonl files>`, no model called. Not rerun for this card. |
-| Cost | Opus about $17 for search and $14 for groups. Third Haiku run $5.29, probe $0.02. Not recorded for the first two Haiku runs. |
+| Cost | Opus about $17 for search and $14 for groups. Third Haiku run $5.29 over two attempts, probe $0.02. Not recorded for the first two Haiku runs. |
 | Raw data | [`results/workflow/`](../results-files.md#resultsworkflow), [`results/search/`](../results-files.md#resultssearch) |
 
 Results:

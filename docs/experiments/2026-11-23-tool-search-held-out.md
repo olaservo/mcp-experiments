@@ -12,7 +12,7 @@
 | Tasks and samples | The 20 v3 tasks, 3 samples each, 120 trials, ended at the first tool call |
 | Models | Haiku 5.5 and Opus 5.5 at effort low. None for the replay. |
 | Measured | Search returned a tool for the task, tool called, input tokens. Replay: a tool for the task in the top 5 and top 10. |
-| Versions | Run code and results first committed in `3c68e6d`, the replay in `9de4e19`. |
+| Versions | Run code and results first committed in `3c68e6d`, the replay in `9de4e19`, the `brand` renaming in `37fe29c`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/search-run.ts --replay results/search/2026-11-24-search-v3-full.jsonl` and `npx tsx scripts/search-replay.ts results/search/2026-11-24-search-v3-full.jsonl`, no model called. Not rerun for this card. |
 | Cost | No dollars recorded. Median input tokens per trial 16,933 for Haiku, 8,478 for Opus. |

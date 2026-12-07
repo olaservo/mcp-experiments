@@ -10,19 +10,19 @@
 | Compared | `flat`, `groups`, `search`, `fulltext`, `closed` and `given` on the Messages API, and fast-agent with the draft Groups extension |
 | Catalog | 124 sections of one book, 344 of four, and 1,677 parts of those, served by a local bookshelf server |
 | Tasks and samples | 39 questions written by Sonnet 5.5 and 39 by GPT-6.2 Sol, 3 samples (Opus 1) |
-| Models | Haiku 5.5, Opus 5.5, DeepSeek V4.1 Flash |
+| Models | Haiku 5.5, Opus 5.5, DeepSeek-V4.1-Flash-1017 on pearl-research |
 | Measured | Key section read, answer graded by Sonnet 5.5 and GPT-6.2 Sol, input tokens, cost, time |
 | Versions | Code and results first committed in `42ab164`. Bookshelf server at private `1991a85`, same code as public `547c75d`. The fast-agent cells' commits are under [fast-agent](#fast-agent-with-the-draft-groups-extension). |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/bookshelf-run.ts --replay` over the trials files, in the commands under [Check](#check). Not rerun for this card. |
-| Cost | $37.97 at list prices for the runs, pilots and grading, and $2.46 for writing the tasks |
+| Cost | $67.41 at list prices in `results/bookshelf/spend.jsonl` as committed: runs $42.03, grading $17.25, fast-agent $4.13, writing the tasks $4.00. The $37.97 under Reproducing it covers the first round only. |
 | Raw data | [`results/bookshelf/`](../results-files.md#resultsbookshelf) |
 
 Results:
 
 - Haiku 5.5 on four books, first task set, correct by Sonnet of 117: `flat` 91, `groups` 98, `search` 59, `fulltext` 96.
-- Opus 5.5 on four books, correct of 39: `flat` 36, `groups` 32, `search` 27.
-- fast-agent, Haiku on four books, correct by Sonnet of 117: `fa-flat` 84, `fa-groups` 74, `fa-chapters` 78.
+- Opus 5.5 on four books, correct by Sonnet of 39: `flat` 36, `groups` 32, `search` 27.
+- fast-agent, Haiku on four books, correct by Sonnet of 117: `fa-flat` 84, `fa-groups` 74, `fa-chapters` 78. The harnesses sent different thinking settings. With thinking matched, neither grader separates them.
 - At 1,677 units, correct by Sonnet: `flat` 93, `groups` 91, `fulltext` 91, at median input tokens 492,889, 84,390 and 7,480.
 
 Main limits:

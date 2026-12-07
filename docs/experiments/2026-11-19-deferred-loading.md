@@ -12,7 +12,7 @@
 | Tasks and samples | Probes: no tasks, one to five runs per request. Sessions: 5 scenarios of 6 phases, 15 sessions per cell, 9 complete in arm A, and 6 thirty-turn sessions per cell for arm D. |
 | Models | Probes: GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten, GPT-6.1 Terra, Gemini 4 Hydrogen, Haiku 5.5. Sessions: DeepSeek on Baseten direct. |
 | Measured | Prompt and cached tokens, tool called, phases done, cost, re-read after an open |
-| Versions | The session files record `73d4f67` in their headers and ran from the working tree that became `433defe`. Probes first committed in `293ccfa`. |
+| Versions | The session files record `73d4f67` in their headers and ran from the working tree that became `433defe`. Probe files committed from `863be72` to `779ba7e`. |
 | Plan | No plan in this repo |
 | Check | `npm run agent:score -- results/agent/2026-11-20-agent-direct-<file>.jsonl`. The probes are text files. Not rerun for this card. |
 | Cost | No total recorded. Cost per session is a result. |

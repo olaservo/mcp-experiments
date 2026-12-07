@@ -10,7 +10,7 @@
 | Compared | `direct-groups`, `ptc-groups` and `ptc-search` in fast-agent with the draft Groups extension |
 | Catalog | Full, `opt2-rec` and flat, calls executed in an eval account |
 | Tasks and samples | 20 one-message tasks and 6 three-turn conversations, 3 samples, 78 trials per arm and model, 468 in all |
-| Models | Haiku 5.5, DeepSeek V4.1 Flash through the Hugging Face router |
+| Models | Haiku 5.5, and DeepSeek-V4.1-Flash-1017 on pearl-research through the Hugging Face router |
 | Measured | End-state checks, key steps, lookups and their spread across samples, input tokens, cost |
 | Versions | Client olaservo/fast-agent `groups-extension` at `42ebf1e06`. Server from this repo at `772af55`. |
 | Plan | Metric, analysis and a $20 budget written before the runs, in a plan outside this repo. No predictions. |

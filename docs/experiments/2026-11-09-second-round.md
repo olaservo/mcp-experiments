@@ -13,7 +13,7 @@
 | Models | Selection: 6 open, 10 hosted, 2 classifiers, DeepSeek re-run on 2026-11-12. Completion: Sonnet, Haiku and Opus 5.5. |
 | Measured | Tokens, correct picks, skill answers, and completion as round one plus cache writes, ToolSearch calls and group opens |
 | Versions | Code first committed in `0da7ec4`, results in `f88fd45`, DeepSeek re-run in `76b89bb`. Mod 0.2.0. |
-| Plan | `drafts/rerun-plan.md`, committed in `e7d1843` about six hours before the results and moved out of the repo in `01937da` |
+| Plan | `drafts/rerun-plan.md`, committed in `e7d1843` and revised in `b61fc9e` before the completion sessions, edited after the results, and moved out of the repo in `01937da` |
 | Check | `npm run trace:score -- --label traces2-public` and `npx tsx scripts/select.ts --replay results/select/2026-11-09-<file>.jsonl`. Not rerun for this card. |
 | Cost | 35.27 USD for the completion sessions. Selection not recorded in this file. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect), [`results/traces/`](../results-files.md#resultstraces), [`results/tokens/`](../results-files.md#resultstokens) |
@@ -23,7 +23,7 @@ Results:
 - Upfront: 1,221 tokens for `opt2-rec` against 674 for `opt2`.
 - Full catalog: the rewritten build took Qwen 3.5 9B from 10 to 17 and Qwen3.6 35B-A3B from 15 to 20. Every hosted model scored 19 or 20 of 20 on it.
 - Subset: skill answers on tasks that accept a group fell to 0 with the grouped skills left out, against 8 with every skill listed.
-- Completion: 0.95 group opens per session on `opt2-rec` against 1.85 to 1.90 on `opt2`. Without tool search, cost was 2.2 to 2.4 times the deferred arm's.
+- Completion: 0.95 group opens per session on `groups-rec` against 1.85 to 1.90 on `opt2`. Without tool search, cost was 2.2 to 2.4 times the deferred arm's.
 
 Main limits:
 

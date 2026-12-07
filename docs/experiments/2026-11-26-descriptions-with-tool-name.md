@@ -14,7 +14,7 @@
 | Measured | Required steps, of 210, with a fitting tool among the tools returned for the trial's queries |
 | Versions | Code and results first committed in `0654de5`. |
 | Plan | No plan in this repo |
-| Check | No offline scorer. The scored output is the `.txt` files in `results/search/`. Not rerun for this card. |
+| Check | `npx tsx scripts/search-rewrite.ts <workflow search jsonl> --score <rows jsonl>`, no model called. The scored output is the `.txt` files in `results/search/`. Not rerun for this card. |
 | Cost | The kept rows hold 10.5 million input tokens. The promotional credit fell from $152.31 to $149.29, and other use of the account in that time is not ruled out. |
 | Raw data | [`results/search/`](../results-files.md#resultssearch) |
 
