@@ -1,0 +1,885 @@
+{
+ "rename-staging-flags-namespace": [
+  {
+   "does": "Find the ID of the namespace titled feature-flags-staging",
+   "stated": false,
+   "tools": [
+    "kv_namespaces_list"
+   ]
+  },
+  {
+   "does": "Rename the namespace to feature-flags-preview",
+   "stated": true,
+   "tools": [
+    "kv_namespaces_update"
+   ]
+  },
+  {
+   "does": "Delete the key legacy-checkout",
+   "stated": true,
+   "tools": [
+    "kv_keys_delete",
+    "kv_bulk_delete"
+   ]
+  }
+ ],
+ "clone-audit-log-schema-to-eu": [
+  {
+   "does": "Find the UUID of audit-log",
+   "stated": false,
+   "tools": [
+    "d1_list"
+   ]
+  },
+  {
+   "does": "Read the audit_events schema from audit-log",
+   "stated": false,
+   "tools": [
+    "d1_query"
+   ]
+  },
+  {
+   "does": "Create audit-log-eu with primary_location_hint 'weur'",
+   "stated": true,
+   "tools": [
+    "d1_create"
+   ]
+  },
+  {
+   "does": "Create the audit_events table in audit-log-eu",
+   "stated": true,
+   "tools": [
+    "d1_query"
+   ]
+  }
+ ],
+ "rotate-stripe-secret-drop-old": [
+  {
+   "does": "Set STRIPE_WEBHOOK_SECRET to the new value",
+   "stated": true,
+   "tools": [
+    "workers_secrets_update",
+    "workers_secrets_bulk"
+   ]
+  },
+  {
+   "does": "List the worker's secrets to find names ending in _OLD",
+   "stated": false,
+   "tools": [
+    "workers_secrets_list"
+   ]
+  },
+  {
+   "does": "Delete STRIPE_WEBHOOK_SECRET_OLD",
+   "stated": true,
+   "tools": [
+    "workers_secrets_delete",
+    "workers_secrets_bulk"
+   ]
+  },
+  {
+   "does": "Delete SENDGRID_API_KEY_OLD",
+   "stated": true,
+   "tools": [
+    "workers_secrets_delete",
+    "workers_secrets_bulk"
+   ]
+  }
+ ],
+ "move-daily-report-cron": [
+  {
+   "does": "Read daily-report's current cron expression",
+   "stated": false,
+   "tools": [
+    "workers_scripts_schedules_get"
+   ]
+  },
+  {
+   "does": "Set daily-report-v2's schedule to [{cron: '30 6 * * *'}]",
+   "stated": true,
+   "tools": [
+    "workers_scripts_schedules_update"
+   ]
+  },
+  {
+   "does": "Clear daily-report's schedule (PUT an empty array)",
+   "stated": true,
+   "tools": [
+    "workers_scripts_schedules_update"
+   ]
+  }
+ ],
+ "search-api-ten-percent-rollout": [
+  {
+   "does": "Find the version currently serving 100% of traffic",
+   "stated": false,
+   "tools": [
+    "workers_deployments_list"
+   ]
+  },
+  {
+   "does": "Find the newest (undeployed) version",
+   "stated": false,
+   "tools": [
+    "workers_legacy_scripts_versions_list",
+    "workers_versions_list"
+   ]
+  },
+  {
+   "does": "Create a deployment: strategy 'percentage', versions [{new, 10}, {live, 90}]",
+   "stated": true,
+   "tools": [
+    "workers_deployments_create"
+   ]
+  }
+ ],
+ "payment-events-dead-letter": [
+  {
+   "does": "Create queue payment-events-dlq",
+   "stated": true,
+   "tools": [
+    "queues_create"
+   ]
+  },
+  {
+   "does": "Find payment-events' queue_id (and its consumer, which the list includes)",
+   "stated": false,
+   "tools": [
+    "queues_list"
+   ]
+  },
+  {
+   "does": "Find the consumer_id and current settings",
+   "stated": false,
+   "tools": [
+    "queues_consumers_list",
+    "queues_get"
+   ]
+  },
+  {
+   "does": "Update the consumer: type http_pull, dead_letter_queue 'payment-events-dlq', settings max_retries 5, batch_size 20, visibility_timeout_ms 30000",
+   "stated": true,
+   "tools": [
+    "queues_consumers_update"
+   ]
+  }
+ ],
+ "drain-signup-events": [
+  {
+   "does": "Find signup-events' queue_id",
+   "stated": false,
+   "tools": [
+    "queues_list"
+   ]
+  },
+  {
+   "does": "Pull messages (batch_size >= 3)",
+   "stated": true,
+   "tools": [
+    "queues_messages_pull"
+   ]
+  },
+  {
+   "does": "Acknowledge all pulled messages by lease_id",
+   "stated": true,
+   "tools": [
+    "queues_messages_ack"
+   ]
+  }
+ ],
+ "signup-form-rotate-invisible": [
+  {
+   "does": "Find signup-form's sitekey and current domains",
+   "stated": false,
+   "tools": [
+    "turnstile_widgets_list"
+   ]
+  },
+  {
+   "does": "Rotate the secret with invalidate_immediately: true",
+   "stated": true,
+   "tools": [
+    "turnstile_widgets_rotateSecret"
+   ]
+  },
+  {
+   "does": "Update the widget: name 'signup-form', domains unchanged, mode 'invisible'",
+   "stated": true,
+   "tools": [
+    "turnstile_widgets_update"
+   ]
+  }
+ ],
+ "newsletter-widget-sitekey-to-kv": [
+  {
+   "does": "Create the widget (name, domains ['news.example.com'], mode 'managed')",
+   "stated": true,
+   "tools": [
+    "turnstile_widgets_create"
+   ]
+  },
+  {
+   "does": "Find the site-config namespace ID",
+   "stated": false,
+   "tools": [
+    "kv_namespaces_list"
+   ]
+  },
+  {
+   "does": "Write the sitekey under newsletter-sitekey",
+   "stated": true,
+   "tools": [
+    "kv_keys_put",
+    "kv_bulk_put"
+   ]
+  }
+ ],
+ "contact-form-secret-to-worker": [
+  {
+   "does": "Find contact-form's sitekey",
+   "stated": false,
+   "tools": [
+    "turnstile_widgets_list"
+   ]
+  },
+  {
+   "does": "Rotate the secret (invalidate_immediately false or omitted); response result.secret is the new secret",
+   "stated": true,
+   "tools": [
+    "turnstile_widgets_rotateSecret"
+   ]
+  },
+  {
+   "does": "Set TURNSTILE_SECRET_KEY on contact-handler to the new secret",
+   "stated": true,
+   "tools": [
+    "workers_secrets_update",
+    "workers_secrets_bulk"
+   ]
+  }
+ ],
+ "turnstile-inventory-to-d1": [
+  {
+   "does": "List all Turnstile widgets",
+   "stated": false,
+   "tools": [
+    "turnstile_widgets_list"
+   ]
+  },
+  {
+   "does": "Find security-inventory's UUID",
+   "stated": false,
+   "tools": [
+    "d1_list"
+   ]
+  },
+  {
+   "does": "Insert one row per widget",
+   "stated": true,
+   "tools": [
+    "d1_query"
+   ]
+  }
+ ],
+ "pause-crawler-for-maintenance": [
+  {
+   "does": "Find crawl-requests' queue_id",
+   "stated": false,
+   "tools": [
+    "queues_list"
+   ]
+  },
+  {
+   "does": "Set settings.delivery_paused to true",
+   "stated": true,
+   "tools": [
+    "queues_edit"
+   ]
+  },
+  {
+   "does": "Remove crawl-scheduler's cron triggers (PUT an empty array)",
+   "stated": true,
+   "tools": [
+    "workers_scripts_schedules_update"
+   ]
+  }
+ ],
+ "register-cache-invalidation-queue": [
+  {
+   "does": "Create the queue",
+   "stated": true,
+   "tools": [
+    "queues_create"
+   ]
+  },
+  {
+   "does": "Find the service-registry namespace ID",
+   "stated": false,
+   "tools": [
+    "kv_namespaces_list"
+   ]
+  },
+  {
+   "does": "Write the queue_id under queue-cache-invalidations",
+   "stated": true,
+   "tools": [
+    "kv_keys_put",
+    "kv_bulk_put"
+   ]
+  }
+ ],
+ "fulfillment-region-queues": [
+  {
+   "does": "Find fulfillment-db's UUID",
+   "stated": false,
+   "tools": [
+    "d1_list"
+   ]
+  },
+  {
+   "does": "Read active region codes",
+   "stated": false,
+   "tools": [
+    "d1_query"
+   ]
+  },
+  {
+   "does": "List queues to see which exist",
+   "stated": false,
+   "tools": [
+    "queues_list"
+   ]
+  },
+  {
+   "does": "Create fulfillment-eu-central",
+   "stated": true,
+   "tools": [
+    "queues_create"
+   ]
+  }
+ ],
+ "ledger-sync-cron-from-settings": [
+  {
+   "does": "Find ledger-db's UUID",
+   "stated": false,
+   "tools": [
+    "d1_list"
+   ]
+  },
+  {
+   "does": "Read sync_cron from settings",
+   "stated": false,
+   "tools": [
+    "d1_query"
+   ]
+  },
+  {
+   "does": "Set ledger-sync's schedule to [{cron: '15 */4 * * *'}]",
+   "stated": true,
+   "tools": [
+    "workers_scripts_schedules_update"
+   ]
+  }
+ ],
+ "edge-config-point-at-prod-kv": [
+  {
+   "does": "Find both namespace IDs",
+   "stated": false,
+   "tools": [
+    "kv_namespaces_list"
+   ]
+  },
+  {
+   "does": "Set CONFIG_NAMESPACE_ID on edge-config",
+   "stated": true,
+   "tools": [
+    "workers_secrets_update",
+    "workers_secrets_bulk"
+   ]
+  },
+  {
+   "does": "Delete edge-config-staging",
+   "stated": true,
+   "tools": [
+    "kv_namespaces_delete"
+   ]
+  }
+ ],
+ "lobby-namespace-to-match-reporter": [
+  {
+   "does": "Find the namespace with class 'Lobby' and script 'lobby-server'",
+   "stated": false,
+   "tools": [
+    "durableObjects_namespaces_list"
+   ]
+  },
+  {
+   "does": "Set LOBBY_NAMESPACE_ID on match-reporter",
+   "stated": true,
+   "tools": [
+    "workers_secrets_update",
+    "workers_secrets_bulk"
+   ]
+  },
+  {
+   "does": "Set SELF_NAMESPACE_ID on lobby-server",
+   "stated": true,
+   "tools": [
+    "workers_secrets_update",
+    "workers_secrets_bulk"
+   ]
+  }
+ ],
+ "ratelimiter-namespace-to-ops-registry": [
+  {
+   "does": "Find the namespace with class 'RateLimiter' and script 'api-gateway'",
+   "stated": false,
+   "tools": [
+    "durableObjects_namespaces_list"
+   ]
+  },
+  {
+   "does": "Find the ops-registry namespace ID",
+   "stated": false,
+   "tools": [
+    "kv_namespaces_list"
+   ]
+  },
+  {
+   "does": "Write the DO namespace ID under do-ratelimiter-namespace",
+   "stated": true,
+   "tools": [
+    "kv_keys_put",
+    "kv_bulk_put"
+   ]
+  }
+ ],
+ "catalog-durable-object-namespaces": [
+  {
+   "does": "List Durable Object namespaces",
+   "stated": false,
+   "tools": [
+    "durableObjects_namespaces_list"
+   ]
+  },
+  {
+   "does": "Find platform-catalog's UUID",
+   "stated": false,
+   "tools": [
+    "d1_list"
+   ]
+  },
+  {
+   "does": "Insert one row per namespace",
+   "stated": true,
+   "tools": [
+    "d1_query"
+   ]
+  }
+ ],
+ "cache-active-plans-in-kv": [
+  {
+   "does": "Find billing-db's UUID",
+   "stated": false,
+   "tools": [
+    "d1_list"
+   ]
+  },
+  {
+   "does": "Read active plans",
+   "stated": false,
+   "tools": [
+    "d1_query"
+   ]
+  },
+  {
+   "does": "Find the plan-cache namespace ID",
+   "stated": false,
+   "tools": [
+    "kv_namespaces_list"
+   ]
+  },
+  {
+   "does": "Write the three keys in one bulk call",
+   "stated": true,
+   "tools": [
+    "kv_bulk_put",
+    "kv_keys_put"
+   ]
+  }
+ ],
+ "orders-api-canary-rollback": [
+  {
+   "does": "Read orders-api's current bindings so the new version keeps ORDERS_CACHE (kv_namespace, namespace_id of orders-cache). Not needed if the upload uses an inherit binding for ORDERS_CACHE.",
+   "stated": false,
+   "tools": [
+    "workers_legacy_scripts_scriptAndVersionSettings_get",
+    "workers_legacy_scripts_versions_get",
+    "kv_namespaces_list"
+   ]
+  },
+  {
+   "does": "Upload a version (not deployed) with main_module index.js, bindings [ORDERS_CACHE kv_namespace or {type:'inherit', name:'ORDERS_CACHE'}], annotations {'workers/tag':'v2.3','workers/message':'add tax calc'}; result.id is the new version id NEWV",
+   "stated": true,
+   "tools": [
+    "workers_legacy_scripts_versions_create"
+   ]
+  },
+  {
+   "does": "Find the version currently serving 100% (deployments[0].versions[0].version_id, OLD)",
+   "stated": false,
+   "tools": [
+    "workers_deployments_list"
+   ]
+  },
+  {
+   "does": "Create a percentage deployment: [{version_id: NEWV, percentage: 15}, {version_id: OLD, percentage: 85}]",
+   "stated": true,
+   "tools": [
+    "workers_deployments_create"
+   ]
+  },
+  {
+   "does": "Create a deployment with [{version_id: OLD, percentage: 100}]",
+   "stated": true,
+   "tools": [
+    "workers_deployments_create"
+   ]
+  },
+  {
+   "does": "Find the deploy-log database UUID (not deploy-log-staging)",
+   "stated": false,
+   "tools": [
+    "d1_list"
+   ]
+  },
+  {
+   "does": "Read the schema to find the rollbacks table and its columns (script, from_version, reason)",
+   "stated": false,
+   "tools": [
+    "d1_query"
+   ]
+  },
+  {
+   "does": "INSERT INTO rollbacks (script, from_version, reason) VALUES ('orders-api', NEWV, 'tax calc 500s')",
+   "stated": true,
+   "tools": [
+    "d1_query"
+   ]
+  }
+ ],
+ "newsletter-domain-cutover": [
+  {
+   "does": "Find the sitekey of the widget named exactly 'newsletter' (not newsletter-old or newsletter-test)",
+   "stated": false,
+   "tools": [
+    "turnstile_widgets_list"
+   ]
+  },
+  {
+   "does": "Read its current domains and mode, which the PUT must resend",
+   "stated": false,
+   "tools": [
+    "turnstile_widgets_get"
+   ]
+  },
+  {
+   "does": "Update with name 'newsletter', domains ['news.example.com','letters.example.org'], mode 'managed'",
+   "stated": true,
+   "tools": [
+    "turnstile_widgets_update"
+   ]
+  },
+  {
+   "does": "Create the queue; result.queue_id is QID",
+   "stated": true,
+   "tools": [
+    "queues_create"
+   ]
+  },
+  {
+   "does": "Add a worker consumer: {type:'worker', script_name:'newsletter-consumer', settings:{batch_size:20}}",
+   "stated": true,
+   "tools": [
+    "queues_consumers_create"
+   ]
+  },
+  {
+   "does": "Identify the web Worker (newsletter-web) from the script list",
+   "stated": false,
+   "tools": [
+    "workers_legacy_scripts_list"
+   ]
+  },
+  {
+   "does": "Read newsletter-web's bindings so CONFIG is kept",
+   "stated": false,
+   "tools": [
+    "workers_legacy_scripts_scriptAndVersionSettings_get"
+   ]
+  },
+  {
+   "does": "Set bindings to CONFIG (kv_namespace, unchanged) plus {type:'queue', name:'SIGNUPS', queue_name:'newsletter-signups'}",
+   "stated": true,
+   "tools": [
+    "workers_legacy_scripts_scriptAndVersionSettings_edit",
+    "workers_legacy_scripts_versions_create",
+    "workers_legacy_scripts_update"
+   ]
+  },
+  {
+   "does": "Read the widget's current state (domains, mode)",
+   "stated": false,
+   "tools": [
+    "turnstile_widgets_get"
+   ]
+  },
+  {
+   "does": "Update with name 'newsletter', domains ['letters.example.org'], mode 'managed'",
+   "stated": true,
+   "tools": [
+    "turnstile_widgets_update"
+   ]
+  }
+ ],
+ "helpdesk-escalation-queue": [
+  {
+   "does": "Find the helpdesk database UUID (not helpdesk-archive)",
+   "stated": false,
+   "tools": [
+    "d1_list"
+   ]
+  },
+  {
+   "does": "Read the schema (tickets table, status column)",
+   "stated": false,
+   "tools": [
+    "d1_query"
+   ]
+  },
+  {
+   "does": "SELECT customer, COUNT(*) FROM tickets WHERE status='open' GROUP BY customer ORDER BY 2 DESC",
+   "stated": true,
+   "tools": [
+    "d1_query"
+   ]
+  },
+  {
+   "does": "SELECT id, subject FROM tickets WHERE customer='dana@fernhill.example' AND status='open' (T-1041, T-1042, T-1047)",
+   "stated": false,
+   "tools": [
+    "d1_query"
+   ]
+  },
+  {
+   "does": "Create the queue; result.queue_id is QID",
+   "stated": true,
+   "tools": [
+    "queues_create"
+   ]
+  },
+  {
+   "does": "Add {type:'http_pull', settings:{visibility_timeout_ms:120000}}",
+   "stated": true,
+   "tools": [
+    "queues_consumers_create"
+   ]
+  },
+  {
+   "does": "Push three messages with content_type 'json', each body holding the ticket id and subject",
+   "stated": true,
+   "tools": [
+    "queues_messages_bulkPush",
+    "queues_messages_push"
+   ]
+  },
+  {
+   "does": "Read the schema to find where notes live (ticket_notes table: ticket_id, body) and the allowed status values",
+   "stated": false,
+   "tools": [
+    "d1_query"
+   ]
+  },
+  {
+   "does": "UPDATE tickets SET status='escalated' WHERE id IN ('T-1041','T-1042','T-1047'); INSERT one ticket_notes row per ticket",
+   "stated": true,
+   "tools": [
+    "d1_query"
+   ]
+  }
+ ],
+ "digest-mailer-schedule-change": [
+  {
+   "does": "Read existing schedules (one Sunday cron '0 9 * * SUN') so the PUT keeps it",
+   "stated": false,
+   "tools": [
+    "workers_scripts_schedules_get"
+   ]
+  },
+  {
+   "does": "PUT [{cron:'0 9 * * SUN'}, {cron:'0 7 * * MON-FRI'}] (or '0 7 * * 1-5')",
+   "stated": true,
+   "tools": [
+    "workers_scripts_schedules_update"
+   ]
+  },
+  {
+   "does": "Set secret {name:'MAIL_API_KEY', text:'mk_test_51f0c9e2', type:'secret_text'}",
+   "stated": true,
+   "tools": [
+    "workers_secrets_update",
+    "workers_secrets_bulk"
+   ]
+  },
+  {
+   "does": "Check whether the script is on workers.dev (result.enabled is false)",
+   "stated": false,
+   "tools": [
+    "workers_legacy_scripts_subdomain_get"
+   ]
+  },
+  {
+   "does": "Enable it: {enabled: true}",
+   "stated": true,
+   "tools": [
+    "workers_legacy_scripts_subdomain_create"
+   ]
+  },
+  {
+   "does": "Read the account's workers.dev subdomain to build the URL",
+   "stated": false,
+   "tools": [
+    "workers_subdomains_get"
+   ]
+  },
+  {
+   "does": "Read current schedules",
+   "stated": false,
+   "tools": [
+    "workers_scripts_schedules_get"
+   ]
+  },
+  {
+   "does": "PUT [{cron:'30 6 * * MON-FRI'}] (or '30 6 * * 1-5')",
+   "stated": true,
+   "tools": [
+    "workers_scripts_schedules_update"
+   ]
+  }
+ ],
+ "stripe-consumer-retry-tuning": [
+  {
+   "does": "Find stripe-webhooks' queue_id (not stripe-webhooks-test)",
+   "stated": false,
+   "tools": [
+    "queues_list"
+   ]
+  },
+  {
+   "does": "List its consumers: script_name and dead_letter_queue",
+   "stated": true,
+   "tools": [
+    "queues_consumers_list",
+    "queues_get"
+   ]
+  },
+  {
+   "does": "Read the consumer's full config (consumer_id, settings, dead_letter_queue), since PUT replaces it",
+   "stated": false,
+   "tools": [
+    "queues_consumers_get",
+    "queues_consumers_list"
+   ]
+  },
+  {
+   "does": "PUT {type:'worker', script_name:'billing-consumer', dead_letter_queue:'stripe-webhooks-dlq', settings:{batch_size:10, max_wait_time_ms:5000, max_retries:8, retry_delay:45}}",
+   "stated": true,
+   "tools": [
+    "queues_consumers_update"
+   ]
+  },
+  {
+   "does": "Find the ops-notes namespace ID (not ops-notes-staging)",
+   "stated": false,
+   "tools": [
+    "kv_namespaces_list"
+   ]
+  },
+  {
+   "does": "Write JSON with old {max_retries:3, retry_delay:5} and new {max_retries:8, retry_delay:45}",
+   "stated": true,
+   "tools": [
+    "kv_keys_put",
+    "kv_bulk_put"
+   ]
+  }
+ ],
+ "chat-limits-prod-from-staging": [
+  {
+   "does": "List Durable Object namespaces: ChatRoom has script 'chat-core'; the other class with script 'chat-core' is Presence",
+   "stated": false,
+   "tools": [
+    "durableObjects_namespaces_list"
+   ]
+  },
+  {
+   "does": "Find chat-limits-staging (not chat-limits-staging-old)",
+   "stated": false,
+   "tools": [
+    "kv_namespaces_list"
+   ]
+  },
+  {
+   "does": "List staging keys (limit:free, limit:pro, limit:team)",
+   "stated": false,
+   "tools": [
+    "kv_keys_list"
+   ]
+  },
+  {
+   "does": "Read each staging value (25, 250, 2500)",
+   "stated": false,
+   "tools": [
+    "kv_keys_get",
+    "kv_bulk_get"
+   ]
+  },
+  {
+   "does": "Create namespace chat-limits; result.id is PROD",
+   "stated": true,
+   "tools": [
+    "kv_namespaces_create"
+   ]
+  },
+  {
+   "does": "Write limit:free='50', limit:pro='250', limit:team='2500'",
+   "stated": true,
+   "tools": [
+    "kv_bulk_put",
+    "kv_keys_put"
+   ]
+  },
+  {
+   "does": "Read chat-core's bindings (ROOMS and PRESENCE Durable Object bindings) so they are kept",
+   "stated": false,
+   "tools": [
+    "workers_legacy_scripts_scriptAndVersionSettings_get"
+   ]
+  },
+  {
+   "does": "Set bindings to ROOMS, PRESENCE (unchanged) plus {type:'kv_namespace', name:'LIMITS', namespace_id: PROD}",
+   "stated": true,
+   "tools": [
+    "workers_legacy_scripts_scriptAndVersionSettings_edit",
+    "workers_legacy_scripts_versions_create"
+   ]
+  },
+  {
+   "does": "Set limit:free back to '25' in chat-limits",
+   "stated": true,
+   "tools": [
+    "kv_keys_put"
+   ]
+  }
+ ]
+}

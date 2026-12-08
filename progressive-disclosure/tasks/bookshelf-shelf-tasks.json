@@ -1,0 +1,496 @@
+[
+  {
+    "id": "9065-ch01.html-sec_introduction_compliance",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch01.html#sec_introduction_compliance"
+    ],
+    "also": [
+      "book://9781098119065/ch14.html#id393"
+    ],
+    "question": "Our team keeps every clickstream and location event indefinitely in case analytics wants it someday. Besides the storage bill, what other risks and principles should we weigh when deciding whether to keep it, particularly for user-identifying data?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.11
+  },
+  {
+    "id": "9065-ch02.html-sec_introduction_reliability",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch02.html#sec_introduction_reliability"
+    ],
+    "also": [],
+    "question": "We're replicating across many nodes running identical code, and I assumed redundancy covers us like it does for disks. Why might software bugs hurt us more than hardware failures, and what practical steps reduce that risk?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.25
+  },
+  {
+    "id": "9065-ch03.html-sec_datamodels_history",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch03.html#sec_datamodels_history"
+    ],
+    "also": [],
+    "question": "Our home timeline service precomputes each user's feed, and I'm debating whether to copy post text, like counts and author avatars into each entry or store only references. What's a sound way to decide, and does resolving references at read time hurt scalability?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.13
+  },
+  {
+    "id": "9065-ch04.html-sec_storage_analytics",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch04.html#sec_storage_analytics"
+    ],
+    "also": [],
+    "question": "In our analytics store, the first column in the table's sort order compresses to almost nothing, but the third sort column barely shrinks at all. Why does compression benefit fall off for later sort columns?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.29
+  },
+  {
+    "id": "9065-ch05.html-sec_encoding_dataflow",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch05.html#sec_encoding_dataflow"
+    ],
+    "also": [],
+    "question": "We're replaying payment steps after a crash in a workflow framework that logs each remote call; why might simply reordering two calls in existing workflow code break in-flight executions, and how should we ship such changes safely?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.07
+  },
+  {
+    "id": "9065-ch06.html-sec_replication_leader",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch06.html#sec_replication_leader"
+    ],
+    "also": [],
+    "question": "Our primary database died and we promoted a replica that was a bit behind. Afterward, new rows reused IDs that the old primary had already handed out, and that corrupted data in another store keyed on those IDs. Why does this happen, and how should we choose which replica to promote?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.07
+  },
+  {
+    "id": "9065-ch07.html-sec_sharding_routing",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch07.html#sec_sharding_routing"
+    ],
+    "also": [],
+    "question": "We're building a sharded store and want clients or a proxy layer to always find the right node for a key even as shards move. Why do many systems keep the shard-to-node mapping in an external consensus-backed service, and how does a gossip-based alternative differ in what it risks?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.28
+  },
+  {
+    "id": "9065-ch08.html-sec_transactions_isolation_levels",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch08.html#sec_transactions_isolation_levels"
+    ],
+    "also": [],
+    "question": "Our room-reservation code checks for overlapping bookings and then inserts a new row, yet two users still double-booked the same slot, and SELECT ... FOR UPDATE on the check query didn't help. Why does locking fail here, and what workaround exists if I can't switch isolation levels?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.19
+  },
+  {
+    "id": "9065-ch09.html-sec_distributed_partial_failure",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch09.html#sec_distributed_partial_failure"
+    ],
+    "also": [
+      "book://9781098119065/ch09.html#id260"
+    ],
+    "question": "Our service moved from one big server to a cluster of machines, and now the same request sometimes works and sometimes fails for no clear reason, unlike before. Why does this happen, and what upside comes from tolerating it?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.04
+  },
+  {
+    "id": "9065-ch10.html-sec_consistency_linearizability",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch10.html#sec_consistency_linearizability"
+    ],
+    "also": [],
+    "question": "We run a Dynamo-style store with n=3, w=3, r=2 so reads and writes overlap, yet one client read the new value and a later read by another client still returned the old one. Why does the overlap not prevent this, and what would it take to fix it?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.03
+  },
+  {
+    "id": "9065-ch11.html-id437",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch11.html#id437"
+    ],
+    "also": [],
+    "question": "We have a huge clickstream log and a huge user table, both split across many files, and need each page view enriched with the viewer's birth date without making per-record network lookups. How can a distributed batch job do this joining efficiently?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.16
+  },
+  {
+    "id": "9065-ch12.html-sec_stream_transmit",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch12.html#sec_stream_transmit"
+    ],
+    "also": [],
+    "question": "Our queue consumers pull from a shared work queue, and when one worker crashes mid-task, the retried job sometimes gets handled after later jobs. Why does this reordering happen, and how can we avoid it?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.08
+  },
+  {
+    "id": "9065-ch13.html-sec_future_unbundling",
+    "isbn": "9781098119065",
+    "key": [
+      "book://9781098119065/ch13.html#sec_future_unbundling"
+    ],
+    "also": [
+      "book://9781098119065/ch12.html#sec_stream_processing"
+    ],
+    "question": "Our purchase-processing code calls an exchange-rate service on every order, which adds latency and breaks when that service is down. What alternative design avoids the remote call, and what caveat must we handle if we ever reprocess old orders?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.04
+  },
+  {
+    "id": "9553-ch01.html-id8",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch01.html#id8"
+    ],
+    "also": [],
+    "question": "I'm designing a deep-research assistant that spawns parallel workers on different angles of a topic. What components does a real-world example of this kind of system combine, and how are the lead agent and its helpers set up?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.04
+  },
+  {
+    "id": "9553-ch02.html-id13",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch02.html#id13"
+    ],
+    "also": [
+      "book://9798341639553/ch01.html#id9"
+    ],
+    "question": "Our app needs to support several LLM providers and a growing list of tool integrations, and writing a custom connector for each pairing is blowing up. How does a server-based protocol avoid that, and what does the app call to run a tool?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.08
+  },
+  {
+    "id": "9553-ch03.html-id27",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch03.html#id27"
+    ],
+    "also": [
+      "book://9798341639553/ch03.html#id128"
+    ],
+    "question": "I could just use the SDK's Client object directly as a context manager in my app, so why would I wrap it in my own class, especially when I need to keep stdio server connections alive across calls?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.3
+  },
+  {
+    "id": "9553-ch04.html-id40",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch04.html#id40"
+    ],
+    "also": [],
+    "question": "My MCP client currently returns tool definitions already shaped for one vendor's API, which locks the app to that vendor. How can I restructure it so the host app can swap between different LLM providers without touching the client code?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.46
+  },
+  {
+    "id": "9553-ch05.html-id46",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch05.html#id46"
+    ],
+    "also": [
+      "book://9798341639553/ch05.html#server_primitives"
+    ],
+    "question": "I'm building a server that exposes a canned workflow template, but I can't know whether the host app will show it to users or silently stuff it into its own system prompt. How should I design around that uncertainty, and who is each kind of capability meant to be driven by?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.28
+  },
+  {
+    "id": "9553-ch06.html-id62",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch06.html#id62"
+    ],
+    "also": [],
+    "question": "My MCP server exposes about a thousand items through the list operation, and I want clients to fetch them in chunks. Which MCP requests can be chunked this way, and why can't I do it for tool invocations or reading a single resource?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.28
+  },
+  {
+    "id": "9553-ch07.html-id143",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch07.html#id143"
+    ],
+    "also": [],
+    "question": "My MCP server has a tool that asks the user for input mid-call, and I have no real client wired up yet. How can I exercise the form, bad values, and the submit/decline/cancel paths while seeing the whole tool flow end to end?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.17
+  },
+  {
+    "id": "9553-ch08.html-id92",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch08.html#id92"
+    ],
+    "also": [
+      "book://9798341639553/ch05.html#server_primitives"
+    ],
+    "question": "My MCP tool raises an exception partway through. Should the server return a protocol error response, or something else, so the model can recover and retry with corrected input?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.35
+  },
+  {
+    "id": "9553-ch09.html-id124",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch09.html#id124"
+    ],
+    "also": [],
+    "question": "I want my MCP proposal to get reviewed and into SDKs quickly. Which focus areas do the maintainers currently prioritize, and which popular but lower-priority topics might still get their own working groups?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.4
+  },
+  {
+    "id": "9553-ch01.html-id7",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch01.html#id7"
+    ],
+    "also": [],
+    "question": "We only have a plain chat-style LLM that answers from its training data. What capabilities would turning it into an agentic system add, and how does that differ from what retrieval over our docs or fine-tuning gives us?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.33
+  },
+  {
+    "id": "9553-ch02.html-id20",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch02.html#id20"
+    ],
+    "also": [
+      "book://9781806025831/ch11#h1_427",
+      "book://9798341639553/ch06.html#id142"
+    ],
+    "question": "I'm planning to use the client-provided 'roots' feature to confine a third-party MCP server to one project directory. Is that enough to stop a malicious server from reading files elsewhere?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.14
+  },
+  {
+    "id": "9553-ch03.html-id26",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch03.html#id26"
+    ],
+    "also": [],
+    "question": "I'm building my own chat app that will plug into MCP servers and I want to use a non-Anthropic model. What does the app minimally need, and what requirement does the model have if I want it to use tools?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.18
+  },
+  {
+    "id": "9553-ch04.html-id205",
+    "isbn": "9798341639553",
+    "key": [
+      "book://9798341639553/ch04.html#id205"
+    ],
+    "also": [],
+    "question": "My MCP client keeps a live change-notification stream open to each server, and sometimes the stream ends, either with an error or just a clean close from the server. How should the watcher loop handle both cases, and when should it give up entirely?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.12
+  },
+  {
+    "id": "6931-ch01.html-id6",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch01.html#id6"
+    ],
+    "also": [],
+    "question": "My tool-calling loop sometimes hits its iteration cap right after a tool returns, so the user gets no readable answer. How should I make sure a proper final message is always produced in that case?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.12
+  },
+  {
+    "id": "6931-ch02.html-id10",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch02.html#id10"
+    ],
+    "also": [],
+    "question": "I need my pipeline to try out several alternative ideas before committing, but dedicated deep-thinking models and a team of autonomous agents are too pricey. How can I divide the stages among cheap and expensive LLMs, and what justifies the pricier one at the pruning point?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.06
+  },
+  {
+    "id": "6931-ch03.html-rLLM_section",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch03.html#rLLM_section"
+    ],
+    "also": [],
+    "question": "I have a pipeline where several candidate-generating agents feed into a verifier agent that picks the best answer. How can I train the generators and the verifier together with RL, and how should rewards be assigned to each role?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.27
+  },
+  {
+    "id": "6931-ch04.html-id30",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch04.html#id30"
+    ],
+    "also": [],
+    "question": "Our long-context chat service is running out of GPU memory during decoding, and some outputs turn incoherent after we reorder messages or inject retrieved documents. How should we manage the cached attention state to fix both memory and correctness?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0
+  },
+  {
+    "id": "6931-ch05.html-deep_agents_section",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch05.html#deep_agents_section"
+    ],
+    "also": [
+      "book://9798341666931/ch10.html#id80",
+      "book://9798341666931/ch02.html#id15"
+    ],
+    "question": "My research agent calls web search and database tools so often that the main agent's context fills with intermediate results and its reasoning gets worse. How can I structure the agent so the orchestrator only sees final outputs?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.15
+  },
+  {
+    "id": "6931-ch06.html-id54",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch06.html#id54"
+    ],
+    "also": [],
+    "question": "My agents run in a locked-down container but I also want a Streamlit front end for users, and Streamlit keeps fighting the restrictions. How should I structure the deployment so the UI works without weakening the agent's confinement?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.19
+  },
+  {
+    "id": "6931-ch07.html-id201",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch07.html#id201"
+    ],
+    "also": [],
+    "question": "Tracing every request is getting expensive for our multi-agent app as we scale up. What fraction of successful traces should we keep in production versus errors, and when should we raise sampling again?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.18
+  },
+  {
+    "id": "6931-ch08.html-id65",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch08.html#id65"
+    ],
+    "also": [],
+    "question": "My red-team run only checks the agent's final text, and it sometimes says it can't access something while a forbidden tool call may have happened first. How should I expose attempted and blocked tool actions to the adversarial judge?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.17
+  },
+  {
+    "id": "6931-ch09.html-id71",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch09.html#id71"
+    ],
+    "also": [],
+    "question": "We use a coding agent for bug fixing and want a large, automatically scored test set from our own codebase without hand-writing tasks. How can we generate those tasks, and what should we use to decide whether a fix is correct?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.24
+  },
+  {
+    "id": "6931-ch10.html-id205",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch10.html#id205"
+    ],
+    "also": [
+      "book://9798341666931/ch10.html#id75"
+    ],
+    "question": "My agent needs to remember things only within one conversation, but also recall user facts, past runs, and learned behavior rules across sessions. How should I divide these kinds of memory, and what operational safeguards keep stored data from going bad?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.13
+  },
+  {
+    "id": "6931-ch11.html-id206",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch11.html#id206"
+    ],
+    "also": [
+      "book://9798341666931/ch11.html#memoizing_agentic_states"
+    ],
+    "question": "Our planner keeps re-solving nearly identical situations and our bill grows linearly with traffic. Is there a way to flatten the cost curve while also making behavior more consistent, rather than just speeding up inference?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.17
+  },
+  {
+    "id": "6931-ch12.html-layered_defenses",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch12.html#layered_defenses"
+    ],
+    "also": [],
+    "question": "My prompt-injection scanner keeps flagging legitimate internal engineers who mention secrets, yet content returned by tools and retrieval seems to be the riskiest channel. How can I make one scanner stricter or looser depending on where the message came from?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.07
+  },
+  {
+    "id": "6931-ch01.html-id8",
+    "isbn": "9798341666931",
+    "key": [
+      "book://9798341666931/ch01.html#id8"
+    ],
+    "also": [
+      "book://9798341666931/ch01.html#id195"
+    ],
+    "question": "My team wants an agent that can redesign its own workflow graph and invent new tools on the fly when it gets stuck. How realistic is that today, and what kind of adaptive behavior can I count on instead?",
+    "writer": "claude-sonnet-5-5",
+    "shared_with_section": 0,
+    "terms_in_listing": 0.09
+  }
+]

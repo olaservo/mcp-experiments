@@ -1,0 +1,55 @@
+name: Question, suggestion or hypothesis
+description: Something you want these evals to answer, test or change
+title: "[Hypothesis] "
+labels: ["hypothesis"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The runs so far are listed in the [experiment index](https://github.com/olaservo/mcp-progressive-disclosure-evals/blob/main/docs/results.md#what-was-tested-and-how), and their figures in the [README](https://github.com/olaservo/mcp-progressive-disclosure-evals/blob/main/README.md#results). Anything goes here: a question about a result, a run you think is missing, or a claim you expect a run to confirm or break.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Question about an existing result
+        - Suggestion for a new run or a change to one
+        - Hypothesis to test
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: Question, suggestion or hypothesis
+      description: One or two sentences. For a hypothesis, state it so a run could show it wrong.
+      placeholder: "Example: with the audit checklist in the system prompt, BM25 search finds all 4 problems as often as the audit group does."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What result would change your mind?
+      description: The number or pattern you expect, and what you would conclude if the run showed something else.
+    validations:
+      required: false
+  - type: input
+    id: related
+    attributes:
+      label: Related run or finding
+      description: A row number from the experiment index, or a link.
+    validations:
+      required: false
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup details, if you have them
+      description: Catalog, models, search type and limit, task shape, number of samples. Leave blank if unsure.
+    validations:
+      required: false
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can run this myself and share results
+        - label: I can share tasks, a catalog or a server to test against
