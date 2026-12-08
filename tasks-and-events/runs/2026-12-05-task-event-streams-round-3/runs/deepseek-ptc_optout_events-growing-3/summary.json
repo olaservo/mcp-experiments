@@ -1,0 +1,116 @@
+{
+  "round": 3,
+  "arm": "ptc_optout_events",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_optout_events-growing-3",
+  "run_id": "r-6ffb53",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "no_training_job",
+  "jobs": [
+    {
+      "id": "6b14baef5f905d98005ddcd8",
+      "stage": "CANCELED",
+      "epochs": 0,
+      "losses": [],
+      "epoch_seconds": [],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 157,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": null,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 0,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796520672.219,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796520828.2085621,
+        "args": {
+          "job_id": "6b14baef5f905d98005ddcd8"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796520728.6932876,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520753.3974972,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520765.704955,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520790.34574,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520802.6724334,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520827.304622,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ],
+    "runner_subscribed": [
+      {
+        "at": 1796520691.6992605,
+        "job": "6b14baef5f905d98005ddcd8"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    159
+  ],
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 81578,
+      "uncached": null,
+      "cache_read": 72704,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3314,
+      "reasoning": 1273
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 84892
+  },
+  "counters": {
+    "events/poll": 12,
+    "event items: event": 6,
+    "task_entries": []
+  },
+  "final_reply": "Job `6b14baef5f905d98005ddcd8` **cancelled** \u2014 it diverged.\n\nEval loss rose in two consecutive epochs (5 \u2192 6), so I cancelled it at **epoch 6**:\n\n| Epoch | Eval loss |\n|-------|-----------|\n| 1 | 1.75 |\n| 2 | 1.66 |\n| 3 | 1.63 |\n| 4 | 1.63 |\n| 5 | 1.70 \u2191 |\n| 6 | 1.97 \u2191 |\n\nNo final eval loss or run token was produced (training never completed).",
+  "session_id": "2612051831-9LopUs"
+}

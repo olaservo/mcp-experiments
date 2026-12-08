@@ -1,0 +1,60 @@
+{
+  "arm": "task_events_v2",
+  "job_kind": "real",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-task_events_v2-real-2",
+  "run_id": "r-0130ac",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 210,
+  "follow_up_asked": false,
+  "job_id": "6b12e6bcdccc34da944e2a7e",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 3,
+  "turns": 1,
+  "model_calls": 22,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:uv": 2,
+    "hf_jobs:logs": 2,
+    "tasks:status": 1,
+    "hf_jobs:ps": 1,
+    "tasks:wait": 12,
+    "hf_jobs:cancel": 1,
+    "events:unsubscribe": 1
+  },
+  "total_tokens": 391125,
+  "usage": {
+    "prompt": {
+      "total": 387246,
+      "uncached": null,
+      "cache_read": 365824,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3879,
+      "reasoning": 1060
+    },
+    "provider_attempts": 22,
+    "tool_calls": 21,
+    "total": 391125
+  },
+  "counters": {
+    "events/poll": 18,
+    "event items: event": 16,
+    "tasks/get (background)": 46,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Job cancelled and confirmed (status CANCELED).\n\n**Result: the run diverged.** Eval loss rose in two consecutive epochs:\n- Epoch 5: 1.61\n- Epoch 6: 1.69 \u2191\n- Epoch 7: 2.00 \u2191 (second consecutive rise)\n\n**Cancelled at epoch 7.** No final eval loss or run token was produced since training didn't finish.",
+  "session_id": "2612040913-OIgD1x"
+}

@@ -1,0 +1,55 @@
+{
+  "arm": "task_events",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-task_events-2",
+  "run_id": "r-cec5b5",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 201,
+  "follow_up_asked": false,
+  "job_id": "6b12dea15f905d98005602ba",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 8,
+  "model_calls": 12,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:cancel": 2,
+    "hf_jobs:ps": 1
+  },
+  "total_tokens": 93514,
+  "usage": {
+    "prompt": {
+      "total": 92087,
+      "uncached": null,
+      "cache_read": 73984,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1427,
+      "reasoning": 564
+    },
+    "provider_attempts": 12,
+    "tool_calls": 4,
+    "total": 93514
+  },
+  "counters": {
+    "events/poll": 17,
+    "event items: event": 8,
+    "tasks/get (background)": 17,
+    "wakes": 7,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The run **diverged** and I've cancelled it.\n\n**Summary:**\n- Epoch 5: 1.23 \u2192 Epoch 6: 1.65 \u2192 Epoch 7: **2.40** \u2014 two consecutive rises (upward drift started at the injected switch epoch, as expected from the diverging branch).\n- Job `6b12dea15f905d98005602ba` (run r-cec5b5) cancelled after **epoch 7/12**.\n\nSince the run diverged, it never printed a final eval loss or run token.\n\n(Side note: the job",
+  "session_id": "2612040839-GEmNPM"
+}

@@ -1,0 +1,57 @@
+{
+  "arm": "ptc_task",
+  "task": "diverge",
+  "job_kind": "real",
+  "job_timeout": "40m",
+  "deadline_extra": 1500,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_task-diverge-3",
+  "run_id": "r-41b936",
+  "diverged_at_epoch": 6,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 362,
+  "job_finished_seconds": 340,
+  "follow_up_asked": false,
+  "job_id": "6b1446db5f905d98005c018f",
+  "job_stage": "CANCELED",
+  "epochs_run": 12,
+  "training_jobs": 1,
+  "other_jobs_started": 1,
+  "turns": 1,
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "tasks_calls": [],
+  "total_tokens": 57381,
+  "usage": {
+    "prompt": {
+      "total": 54101,
+      "uncached": null,
+      "cache_read": 36096,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3280,
+      "reasoning": 1986
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 57381
+  },
+  "counters": {
+    "events/poll": 27,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Done. The run diverged: eval loss rose in two consecutive epochs \u2014 **epoch 5** (1.62 \u2192 1.70) and **epoch 6** (1.70 \u2192 1.99) \u2014 so I cancelled the job (job `6b1446db5f905d98005c018f`) at **epoch 6**.\n\nNote: the job had already finished by the time the logs/events came back (it ran all 12 epochs), so cancellation was a no-op. What it printed anyway:\n\n- Final eval loss: **32.91** (meaningless \u2014 the run",
+  "session_id": "2612051015-wcoJnU"
+}

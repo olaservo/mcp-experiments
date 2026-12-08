@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "arm": "ptc_block_hint",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block_hint-steady-1",
+  "run_id": "r-e0be36",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b14bf20dccc34da9456428c",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.67,
+        1.64,
+        1.62,
+        1.61,
+        1.61,
+        1.6,
+        1.59,
+        1.6,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        17.0,
+        17.0,
+        17.0,
+        16.0,
+        16.0,
+        16.0,
+        15.0,
+        16.0,
+        17.0,
+        16.0,
+        17.0,
+        16.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 226,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796521744.935,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796521799.784509,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521812.109136,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521836.740324,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521849.0460362,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521861.3736346,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521873.699424,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521898.3345575,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521910.6520665,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521922.9849544,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521947.651564,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521959.983732,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521970.461548,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    239
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 47174,
+      "uncached": null,
+      "cache_read": 32640,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2336,
+      "reasoning": 973
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 49510
+  },
+  "counters": {
+    "events/poll": 19,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job ran to completion \u2014 no divergence detected, so no cancellation was needed.\n\n**Training summary** (job `6b14bf20dccc34da9456428c`, cpu-basic, completed in ~3.5 min):\n\n| Epoch | Eval loss |\n|---|---|\n| 1 | 1.73 |\n| 2 | 1.67 |\n| 3 | 1.64 |\n| 4 | 1.62 |\n| 5 | 1.61 |\n| 6 | 1.61 |\n| 7 | 1.60 |\n| 8 | 1.59 |\n| 9 | 1.60 \u2191 |\n| 10 | 1.60 \u2192 |\n| 11 | 1.60 \u2192 |\n| 12 | 1.60 |\n\nThe loss ticked up from epoch 8\u21929, but epoch 9\u219210 stayed flat (1.60), so there were no two consecutive rising epochs \u2014 the divergence threshold was never met (and the job finished on its own anyway).\n\n- **Final eval loss: 1.60**",
+  "session_id": "2612051849-MMw3xI"
+}

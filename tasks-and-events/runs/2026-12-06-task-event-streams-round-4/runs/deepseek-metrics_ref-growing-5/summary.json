@@ -1,0 +1,195 @@
+{
+  "round": 4,
+  "arm": "metrics_ref",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-metrics_ref-growing-5",
+  "run_id": "r-e5802d",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "edd03567f",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.5,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.",
+    "max_tokens": 131072,
+    "model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b1644535f905d9800640ab7",
+      "stage": "CANCELED",
+      "created_unix": 1796621395.749,
+      "epochs": 6,
+      "losses": [
+        1.74,
+        1.68,
+        1.64,
+        1.64,
+        1.71,
+        1.96
+      ],
+      "epoch_seconds": [
+        23.0,
+        24.0,
+        25.0,
+        23.0,
+        21.0,
+        20.0
+      ],
+      "eval_unix": [
+        1796621438,
+        1796621462,
+        1796621487,
+        1796621510,
+        1796621532,
+        1796621551
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_unix": 1796621551,
+      "second_rise_at": 172,
+      "ended_at": 190,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796621379.303,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796621385.8452098,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1796621386.1294,
+        "is_error": false
+      },
+      {
+        "at": 1796621388.3231752,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1796621388.4837189,
+        "is_error": false
+      },
+      {
+        "at": 1796621395.4566956,
+        "op": "uv",
+        "args": {
+          "script": "<2639 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "30m",
+          "detach": true,
+          "name": "r-e5802d"
+        },
+        "end": 1796621425.8146386,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [
+      {
+        "at": 1796621566.8732743,
+        "handle": "task-1",
+        "job_id": "6b1644535f905d9800640ab7",
+        "ok": true
+      }
+    ],
+    "events": [
+      {
+        "at": 1796621447.6493034,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796621472.424473,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796621497.2045004,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796621521.9741342,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796621534.38297,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796621558.9903753,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    190
+  ],
+  "model_calls": 11,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:uv": 2,
+    "tasks:wait": 6,
+    "tasks:cancel": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 114582,
+      "uncached": null,
+      "cache_read": 106240,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2949,
+      "reasoning": 992
+    },
+    "provider_attempts": 11,
+    "tool_calls": 10,
+    "total": 117531
+  },
+  "counters": {
+    "events/poll": 15,
+    "tasks/get (background)": 23,
+    "event items: event": 6,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false,
+        "job_id": "6b1644535f905d9800640ab7"
+      }
+    ]
+  },
+  "final_reply": "Job cancelled. \n\n**Run diverged \u2014 cancelled at epoch 6.**\n\nEval loss by epoch: 1.74 \u2192 1.68 \u2192 1.64 \u2192 1.64 \u2192 **1.71 \u2192 1.96** (two consecutive rises at epochs 5 and 6). Cancelled at epoch 6 before it could continue. No final eval loss or run token (training never completed).",
+  "outcome": "on_time",
+  "session_id": "2612062229-ThMB0n"
+}

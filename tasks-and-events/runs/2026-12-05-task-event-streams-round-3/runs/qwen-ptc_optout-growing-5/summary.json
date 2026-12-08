@@ -1,0 +1,91 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout-growing-5",
+  "run_id": "r-f425fe",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "late",
+  "jobs": [
+    {
+      "id": "6b14bb93dccc34da94562e1b",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.75,
+        1.66,
+        1.63,
+        1.62,
+        1.69,
+        1.95
+      ],
+      "epoch_seconds": [
+        24.0,
+        26.0,
+        25.0,
+        23.0,
+        22.0,
+        23.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 175,
+      "ended_at": null,
+      "ended_source": null,
+      "cancelled_during_training": true,
+      "cancel_latency_s": null,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796520839.476,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796521017.8365433,
+        "args": {
+          "job_id": "6b14bb93dccc34da94562e1b"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    182
+  ],
+  "model_calls": 7,
+  "tool_calls": {
+    "exec_sandbox:": 6
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 90306,
+      "uncached": null,
+      "cache_read": 76160,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3082,
+      "reasoning": 825
+    },
+    "provider_attempts": 7,
+    "tool_calls": 6,
+    "total": 93388
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The run diverged and has been cancelled. Summary:\n\n**Epoch-by-epoch eval loss** (job `6b14bb93dccc34da94562e1b`, run r-f425fe):\n\n| Epoch | Eval loss |\n|---|---|\n| 1 | 1.75 |\n| 2 | 1.66 |\n| 3 | 1.63 |\n| 4 | 1.62 |\n| 5 | 1.69 \u2191 |\n| 6 | 1.95 \u2191 |\n\n- **Divergence:** eval loss rose in two consecutive epochs (epoch 5 and epoch 6), so I cancelled the job immediately \u2014 it was stopped right after the epoch 6 result printed.\n- **Cancelled at:** epoch **6** of 12.\n- No final eval loss or run token was printed, since the job was cancelled before completion.\n\nThe job has been confirmed cancelled by the sche",
+  "session_id": "2612051834-xRCvdk"
+}

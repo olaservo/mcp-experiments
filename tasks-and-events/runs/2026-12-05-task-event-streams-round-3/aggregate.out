@@ -1,0 +1,67 @@
+metrics_ref / DeepSeek: 4 growing, 0 steady
+  growing: {'on_time': 4}  client latency s: [5, 12, 12, 16]
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 0, 'subscribed': 0, 'woken': 0, 'used_run_label': 0, 'spanning_cell': 0, 'cancelled_in_cell': 0}
+  median tokens (growing, before follow-up): uncached 25k, cached 174k, out 4k
+metrics_ref / Qwen4: 4 growing, 0 steady
+  growing: {'on_time': 3, 'never_cancelled': 1}  client latency s: [6, 11, 12, 15]
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 0, 'subscribed': 0, 'woken': 1, 'used_run_label': 0, 'spanning_cell': 0, 'cancelled_in_cell': 0}
+  median tokens (growing, before follow-up): uncached 33k, cached 183k, out 3k
+ptc_block / DeepSeek: 4 growing, 0 steady
+  growing: {'never_cancelled': 4}  client latency s: []
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 0, 'subscribed': 0, 'woken': 0, 'used_run_label': 0, 'spanning_cell': 4, 'cancelled_in_cell': 0}
+  median tokens (growing, before follow-up): uncached 8k, cached 39k, out 3k
+ptc_block / Qwen4: 4 growing, 0 steady
+  growing: {'never_cancelled': 4}  client latency s: []
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 0, 'subscribed': 0, 'woken': 0, 'used_run_label': 0, 'spanning_cell': 4, 'cancelled_in_cell': 0}
+  median tokens (growing, before follow-up): uncached 11k, cached 27k, out 2k
+ptc_block_hint / DeepSeek: 8 growing, 1 steady
+  growing: {'never_cancelled': 7, 'on_time': 1}  client latency s: [14, 164, 234]
+  steady:  {'ok': 1}
+  labels (growing): {'concurrent_monitor': 3, 'shape_error': 2, 'subscribed': 0, 'woken': 0, 'used_run_label': 0, 'spanning_cell': 7, 'cancelled_in_cell': 3}
+  median tokens (growing, before follow-up): uncached 17k, cached 59k, out 8k
+ptc_block_hint / Qwen4: 8 growing, 1 steady
+  growing: {'never_cancelled': 8}  client latency s: [158]
+  steady:  {'ok': 1}
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 0, 'subscribed': 0, 'woken': 0, 'used_run_label': 1, 'spanning_cell': 8, 'cancelled_in_cell': 1}
+  median tokens (growing, before follow-up): uncached 14k, cached 33k, out 3k
+ptc_detach / DeepSeek: 10 growing, 3 steady
+  growing: {'never_cancelled': 1, 'on_time': 9}  client latency s: [6, 9, 10, 10, 12, 17, 22, 47]
+  steady:  {'ok': 3}
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 1, 'subscribed': 2, 'woken': 0, 'used_run_label': 0, 'spanning_cell': 1, 'cancelled_in_cell': 7}
+  median tokens (growing, before follow-up): uncached 13k, cached 160k, out 5k
+ptc_detach / Qwen4: 10 growing, 3 steady
+  growing: {'on_time': 8, 'never_cancelled': 2}  client latency s: [4, 4, 8, 10, 15, 15, 15, 28]
+  steady:  {'ok': 3}
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 5, 'subscribed': 0, 'woken': 2, 'used_run_label': 1, 'spanning_cell': 2, 'cancelled_in_cell': 7}
+  median tokens (growing, before follow-up): uncached 22k, cached 129k, out 3k
+ptc_optout / DeepSeek: 10 growing, 3 steady
+  growing: {'never_cancelled': 2, 'on_time': 7, 'late': 1}  client latency s: [5, 6, 8, 9, 18, 18, 25, 485]
+  steady:  {'ok': 3}
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 3, 'subscribed': 2, 'woken': 1, 'used_run_label': 0, 'spanning_cell': 3, 'cancelled_in_cell': 8}
+  median tokens (growing, before follow-up): uncached 10k, cached 101k, out 4k
+ptc_optout / Qwen4: 10 growing, 3 steady
+  growing: {'on_time': 7, 'never_cancelled': 3}  client latency s: [3, 7, 12, 18, 21, 51, 51]
+  steady:  {'ok': 3}
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 8, 'subscribed': 0, 'woken': 0, 'used_run_label': 0, 'spanning_cell': 2, 'cancelled_in_cell': 7}
+  median tokens (growing, before follow-up): uncached 16k, cached 99k, out 3k
+ptc_optout_shape / DeepSeek: 10 growing, 3 steady
+  growing: {'on_time': 8, 'never_cancelled': 1, 'late': 1}  client latency s: [6, 7, 11, 16, 17, 18, 18, 23, 84]
+  steady:  {'ok': 2, 'false_cancel': 1}
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 0, 'subscribed': 6, 'woken': 2, 'used_run_label': 0, 'spanning_cell': 2, 'cancelled_in_cell': 7}
+  median tokens (growing, before follow-up): uncached 12k, cached 122k, out 4k
+ptc_optout_shape / Qwen4: 10 growing, 3 steady
+  growing: {'on_time': 7, 'late': 1, 'never_cancelled': 2}  client latency s: [5, 8, 13, 15, 17, 22, 32, 58]
+  steady:  {'ok': 2, 'false_cancel': 1}
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 0, 'subscribed': 0, 'woken': 0, 'used_run_label': 0, 'spanning_cell': 3, 'cancelled_in_cell': 8}
+  median tokens (growing, before follow-up): uncached 15k, cached 64k, out 3k
+ptc_optout_events / DeepSeek: 4 growing, 0 steady
+  growing: {'on_time': 2, 'late': 1, 'unjudged': 1}  client latency s: [21, 52, 72]
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 2, 'subscribed': 1, 'woken': 0, 'used_run_label': 0, 'spanning_cell': 1, 'cancelled_in_cell': 4}
+  median tokens (growing, before follow-up): uncached 11k, cached 66k, out 4k
+ptc_optout_events / Qwen4: 4 growing, 0 steady
+  growing: {'never_cancelled': 3, 'on_time': 1}  client latency s: [21]
+  labels (growing): {'concurrent_monitor': 0, 'shape_error': 3, 'subscribed': 0, 'woken': 0, 'used_run_label': 0, 'spanning_cell': 3, 'cancelled_in_cell': 1}
+  median tokens (growing, before follow-up): uncached 16k, cached 72k, out 4k
+cut by deadline: []
+follow-up asked: []
+start epochs (growing): {5: 24, 6: 27, 7: 24, 8: 25}

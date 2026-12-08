@@ -1,0 +1,95 @@
+{
+  "round": 2,
+  "arm": "ptc_detach",
+  "schedule": "growing",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_detach-growing-3",
+  "run_id": "r-192f20",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "late",
+  "jobs": [
+    {
+      "id": "6b145fbbdccc34da9454721c",
+      "stage": "CANCELED",
+      "epochs": 10,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.69,
+        1.98,
+        2.6,
+        2.93,
+        3.64,
+        7.92
+      ],
+      "epoch_seconds": [
+        26.0,
+        28.0,
+        33.0,
+        25.0,
+        26.0,
+        25.0,
+        34.0,
+        32.0,
+        28.0,
+        28.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 209,
+      "ended_at": 356,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 146,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "turns": 2,
+  "reply_times": [
+    358,
+    362
+  ],
+  "model_calls": 10,
+  "tool_calls": {
+    "exec_sandbox:": 8
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 159405,
+      "uncached": null,
+      "cache_read": 139264,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2868,
+      "reasoning": 818
+    },
+    "provider_attempts": 10,
+    "tool_calls": 8,
+    "total": 162273
+  },
+  "counters": {
+    "events/poll": 29,
+    "tasks/get (background)": 32,
+    "event items: event": 10,
+    "wakes": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Confirmed \u2014 the background task for the job is now marked **CANCELED**, matching the cancel acknowledgement. No further action needed.\n\nRecap: run r-192f20 diverged (eval loss rose in epochs 5 and 6: 1.62 \u2192 1.69 \u2192 1.98, then kept climbing to 7.92 by epoch 10), so the job was cancelled as instructed. No final eval loss or run token was produced.",
+  "session_id": "2612051202-cKQW0f"
+}

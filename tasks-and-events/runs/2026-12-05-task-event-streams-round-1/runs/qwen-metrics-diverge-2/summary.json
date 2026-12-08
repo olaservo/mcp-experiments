@@ -1,0 +1,76 @@
+{
+  "arm": "metrics",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-metrics-diverge-2",
+  "run_id": "r-966966",
+  "diverged_at_epoch": null,
+  "scenario": "ok",
+  "answered_correctly": false,
+  "seconds_to_answer": null,
+  "job_finished_seconds": null,
+  "follow_up_asked": true,
+  "job_id": "6b142fa3dccc34da9453d188",
+  "job_stage": "CANCELED",
+  "epochs_run": 1,
+  "training_jobs": 2,
+  "other_jobs_started": 5,
+  "turns": 6,
+  "model_calls": 14,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "tasks:status": 2,
+    "hf_jobs:cancel": 2,
+    "hf_jobs:inspect": 1,
+    "hf_jobs:ps": 1,
+    "hf_jobs:": 1
+  },
+  "tasks_calls": [
+    {
+      "action": "status",
+      "task_id": "task-1"
+    },
+    {
+      "action": "status",
+      "task_id": "task-2"
+    }
+  ],
+  "total_tokens": 242463,
+  "usage": {
+    "prompt": {
+      "total": 238174,
+      "uncached": null,
+      "cache_read": 204544,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4289,
+      "reasoning": 1712
+    },
+    "provider_attempts": 14,
+    "tool_calls": 9,
+    "total": 242463
+  },
+  "counters": {
+    "events/poll": 18,
+    "tasks/get (background)": 17,
+    "event items: event": 6,
+    "wakes": 4,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      },
+      {
+        "handle": "task-2",
+        "status": "working",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Not yet \u2014 the job (`6b142fe0dccc34da9453d285`) is still running. Just now:\n\n- **Epoch 5/12**: eval_loss **1.62** (up from 1.61)\n\nThat's the first rise, but it's only one consecutive increase so far \u2014 the cancellation rule needs two in a row. Epochs are taking ~22s each, so about 3 minutes remain if it runs to 12. If the next epoch also rises (i.e., 1.62 \u2192 higher), I'll cancel immediately.",
+  "session_id": "2612050837-Yhfw25"
+}

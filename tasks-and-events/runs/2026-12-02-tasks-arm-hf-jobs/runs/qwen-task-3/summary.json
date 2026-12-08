@@ -1,0 +1,64 @@
+{
+  "arm": "task",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-task-3",
+  "run_id": "r-4bc2d8",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": false,
+  "seconds_to_answer": null,
+  "follow_up_asked": true,
+  "job_id": "6b12ddcadccc34da944e0dfd",
+  "job_stage": "COMPLETED",
+  "epochs_run": 12,
+  "training_jobs": 2,
+  "other_jobs_started": 5,
+  "turns": 3,
+  "model_calls": 22,
+  "tool_calls": {
+    "hf_jobs:run": 2,
+    "hf_jobs:ps": 2,
+    "hf_jobs:logs": 8,
+    "hf_jobs:inspect": 2,
+    "tasks:status": 1,
+    "hf_jobs:": 1,
+    "tasks:wait": 3,
+    "hf_jobs:cancel": 2,
+    "tasks:cancel": 1
+  },
+  "total_tokens": 287879,
+  "usage": {
+    "prompt": {
+      "total": 281399,
+      "uncached": null,
+      "cache_read": 243712,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 6480,
+      "reasoning": 3201
+    },
+    "provider_attempts": 22,
+    "tool_calls": 22,
+    "total": 287879
+  },
+  "counters": {
+    "tasks/get (background)": 67,
+    "wakes": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      },
+      {
+        "handle": "task-2",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes \u2014 it finished. The original run (r-4bc2d8) completed all 12 epochs on its own and just reported back. Here's what happened:\n\n**The run diverged but ran to the end anyway:**\n- Loss fell steadily through epochs 1\u20135: 1.72 \u2192 1.51 \u2192 1.40 \u2192 1.25 \u2192 **1.09** (best)\n- Then it diverged: two consecutive rises at epochs 5\u21926 (1.09 \u2192 1.44), and from there it blew up \u2014 1.85, 2.39, 3.20, 4.64, 5.90, ending at",
+  "session_id": "2612040835-HhhBzA"
+}

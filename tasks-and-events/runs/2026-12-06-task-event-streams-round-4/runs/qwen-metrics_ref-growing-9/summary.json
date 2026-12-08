@@ -1,0 +1,282 @@
+{
+  "round": 4,
+  "arm": "metrics_ref",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.Qwen/Qwen4-35B-A3B:primeintellect",
+  "label": "qwen-metrics_ref-growing-9",
+  "run_id": "r-61b36c",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "edd03567f",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.3,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b16407c5f905d98006407c4",
+      "stage": "CANCELED",
+      "created_unix": 1796620412.235,
+      "epochs": 6,
+      "losses": [
+        1.75,
+        1.68,
+        1.65,
+        1.63,
+        1.69,
+        1.95
+      ],
+      "epoch_seconds": [
+        18.0,
+        17.0,
+        16.0,
+        17.0,
+        16.0,
+        18.0
+      ],
+      "eval_unix": [
+        1796620445,
+        1796620462,
+        1796620478,
+        1796620495,
+        1796620511,
+        1796620529
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_unix": 1796620529,
+      "second_rise_at": 157,
+      "ended_at": 170,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796620372.379,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796620374.6407044,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1796620374.917345,
+        "is_error": false
+      },
+      {
+        "at": 1796620376.538658,
+        "op": "run",
+        "args": {
+          "operation": "uv",
+          "help": true
+        },
+        "end": 1796620376.6919217,
+        "is_error": false
+      },
+      {
+        "at": 1796620378.5811698,
+        "op": "run",
+        "args": {
+          "operation": "scheduled uv",
+          "help": true
+        },
+        "end": 1796620378.746662,
+        "is_error": false
+      },
+      {
+        "at": 1796620384.0397782,
+        "op": "run",
+        "args": {
+          "operation": "uv",
+          "flavor": "cpu-basic",
+          "timeout": "30m",
+          "detach": true,
+          "name": "r-61b36c-char-rnn",
+          "script": "<2639 chars>"
+        },
+        "end": 1796620384.2044263,
+        "is_error": true
+      },
+      {
+        "at": 1796620389.9431746,
+        "op": "run",
+        "args": {
+          "detach": true,
+          "flavor": "cpu-basic",
+          "timeout": "30m",
+          "name": "r-61b36c-char-rnn",
+          "operation": "uv",
+          "script": "<2639 chars>",
+          "command": "<list>"
+        },
+        "end": 1796620401.2279024,
+        "is_error": true
+      },
+      {
+        "at": 1796620411.9346201,
+        "op": "uv",
+        "args": {
+          "detach": true,
+          "flavor": "cpu-basic",
+          "name": "r-61b36c-char-rnn",
+          "script": "<2639 chars>",
+          "timeout": "30m"
+        },
+        "end": 1796620442.305137,
+        "is_error": false
+      },
+      {
+        "at": 1796620445.8780446,
+        "op": "run",
+        "args": {
+          "operation": "ps"
+        },
+        "end": 1796620446.029878,
+        "is_error": true
+      },
+      {
+        "at": 1796620449.1717877,
+        "op": "ps",
+        "args": {},
+        "end": 1796620449.6326687,
+        "is_error": false
+      },
+      {
+        "at": 1796620458.1556299,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16407c5f905d98006407c4"
+        },
+        "end": 1796620468.4575942,
+        "is_error": false
+      },
+      {
+        "at": 1796620541.0429823,
+        "op": "cancel",
+        "args": {
+          "job_id": "6b16407c5f905d98006407c4"
+        },
+        "end": 1796620541.3965955,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [
+      {
+        "at": 1796620541.0429823,
+        "end": 1796620541.3965955,
+        "args": {
+          "job_id": "6b16407c5f905d98006407c4"
+        },
+        "is_error": false
+      }
+    ],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796620451.5854316,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796620463.969424,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796620488.5900793,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796620500.896338,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796620513.1959717,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796620537.8033564,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 5,
+  "reply_times": [
+    100,
+    119,
+    131,
+    144,
+    171
+  ],
+  "model_calls": 15,
+  "tool_calls": {
+    "hf_jobs:run": 6,
+    "hf_jobs:uv": 1,
+    "hf_jobs:ps": 1,
+    "hf_jobs:logs": 1,
+    "hf_jobs:cancel": 1
+  },
+  "error_results": 3,
+  "usage": {
+    "prompt": {
+      "total": 218757,
+      "uncached": null,
+      "cache_read": 137088,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 5760,
+      "reasoning": 1994
+    },
+    "provider_attempts": 15,
+    "tool_calls": 10,
+    "total": 224517
+  },
+  "counters": {
+    "events/poll": 14,
+    "tasks/get (background)": 11,
+    "event items: event": 6,
+    "wakes": 4,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b164066dccc34da945c8eeb"
+      },
+      {
+        "handle": "task-2",
+        "status": "cancelled",
+        "expired": false,
+        "job_id": "6b16407c5f905d98006407c4"
+      }
+    ]
+  },
+  "final_reply": "Job cancelled at epoch 6. Should I also unsubscribe from the job-metrics subscription, since it's no longer needed?",
+  "outcome": "on_time",
+  "session_id": "2612062212-HFIWDE"
+}

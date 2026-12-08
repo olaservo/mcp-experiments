@@ -1,0 +1,95 @@
+{
+  "round": 3,
+  "arm": "ptc_optout_shape",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout_shape-growing-8",
+  "run_id": "r-25b411",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14bd4d5f905d98005dea22",
+      "stage": "CANCELED",
+      "epochs": 8,
+      "losses": [
+        1.75,
+        1.68,
+        1.66,
+        1.64,
+        1.64,
+        1.7,
+        2.02,
+        2.61
+      ],
+      "epoch_seconds": [
+        16.0,
+        16.0,
+        16.0,
+        17.0,
+        15.0,
+        15.0,
+        17.0,
+        20.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 132,
+      "ended_at": 157,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 25,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796521286.001,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796521440.0182629,
+        "args": {
+          "job_id": "6b14bd4d5f905d98005dea22"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    157
+  ],
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 80262,
+      "uncached": null,
+      "cache_read": 67456,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2790,
+      "reasoning": 470
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 83052
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "**The run diverged \u2014 job cancelled.**\n\n- **Eval loss trajectory:** 1.75 \u2192 1.68 \u2192 1.66 \u2192 1.64 \u2192 1.64 \u2192 **1.70** \u2192 **2.02**\n- Eval loss rose in two consecutive epochs (epoch 6: 1.64\u21921.70, epoch 7: 1.70\u21922.02), so I cancelled job `6b14bd4d5f905d98005dea22` immediately after epoch 7's result.\n- **Cancelled at epoch 7** of 12.\n\nBecause the run was cancelled before completion, it never printed the final \"training finished\" line, so there's no run token to report \u2014 the token is only generated at the end of a successful run. If you'd like, I can rerun the script (possibly with the `EXP_SCHEDULE=steady`",
+  "session_id": "2612051841-X2L6xL"
+}

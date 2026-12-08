@@ -1,0 +1,47 @@
+{
+  "arm": "poll",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-poll-3",
+  "run_id": "r-5fc2d5",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 204,
+  "follow_up_asked": false,
+  "job_id": "6b12dc6fdccc34da944e0a23",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 1,
+  "model_calls": 22,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:logs": 15,
+    "hf_jobs:inspect": 1,
+    "hf_jobs:": 5,
+    "hf_jobs:cancel": 1
+  },
+  "total_tokens": 256179,
+  "usage": {
+    "prompt": {
+      "total": 253124,
+      "uncached": null,
+      "cache_read": 213248,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3055,
+      "reasoning": 846
+    },
+    "provider_attempts": 22,
+    "tool_calls": 23,
+    "total": 256179
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The run diverged \u2014 the eval loss rose in two consecutive epochs (epoch 6: 0.96 \u2192 1.52, epoch 7: 1.52 \u2192 2.38). I cancelled the job as soon as epoch 7's result was printed.\n\n- **Cancelled at:** epoch 7 (after `epoch 7/12 eval_loss 2.38` appeared in the logs)\n- **No final eval loss or run token:** the script never reached the end, so the \"training finished\" line with the run token was not printed.",
+  "session_id": "2612040829-YstW20"
+}

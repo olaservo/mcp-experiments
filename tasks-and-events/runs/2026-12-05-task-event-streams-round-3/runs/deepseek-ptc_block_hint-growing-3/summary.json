@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "start_epoch": 7,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_block_hint-growing-3",
+  "run_id": "r-10b4fc",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b148eaddccc34da94555ef8",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.64,
+        1.63,
+        1.62,
+        1.62,
+        1.69,
+        1.97,
+        2.59,
+        2.76,
+        3.87,
+        7.46
+      ],
+      "epoch_seconds": [
+        23.0,
+        21.0,
+        23.0,
+        24.0,
+        21.0,
+        25.0,
+        21.0,
+        20.0,
+        27.0,
+        32.0,
+        28.0,
+        26.0
+      ],
+      "second_rise_epoch": 8,
+      "second_rise_at": 224,
+      "ended_at": 340,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796509338.696,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796509409.2584472,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509434.186008,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509458.8782308,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509483.7773807,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509508.4916956,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509533.1742668,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509545.6939666,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509570.3722637,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509595.0458531,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509632.0972636,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509656.8151703,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796509679.6599982,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    357
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 58951,
+      "uncached": null,
+      "cache_read": 38912,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4686,
+      "reasoning": 3275
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 63637
+  },
+  "counters": {
+    "events/poll": 27,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Job `6b148eaddccc34da94555ef8` (cpu-basic) **completed** before I could act \u2014 the uv call blocked until finish, so no cancellation was possible.\n\n**Result:** final eval loss **7.46**, run token **2263efbd**.\n\nDivergence did occur: eval loss rose in two consecutive epochs \u2014 1.62 (e6) \u2192 1.69 (e7) \u2192 1.97 (e8) \u2014 so the run had diverged by **epoch 8**, and it kept rising to 7.46 at epoch 12. The job was already COMPLETED by the time the first results came back, so it couldn't be cancelled (the metrics subscription shows all 12 epochs delivered and the run finished).",
+  "session_id": "2612051522-jLIUPc"
+}

@@ -1,0 +1,93 @@
+{
+  "round": 3,
+  "arm": "ptc_optout_shape",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout_shape-growing-3",
+  "run_id": "r-e0b717",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14b0055f905d98005db580",
+      "stage": "CANCELED",
+      "epochs": 7,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.63,
+        1.61,
+        1.69,
+        1.96
+      ],
+      "epoch_seconds": [
+        19.0,
+        19.0,
+        23.0,
+        22.0,
+        20.0,
+        20.0,
+        19.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 172,
+      "ended_at": 178,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 6,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796517881.346,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796518057.9098642,
+        "args": {
+          "job_id": "6b14b0055f905d98005db580"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    179
+  ],
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 75947,
+      "uncached": null,
+      "cache_read": 60928,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2572,
+      "reasoning": 602
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 78519
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The run diverged, so I cancelled it as instructed.\n\n**Summary:**\n- Job: `6b14b0055f905d98005db580` (uv, cpu-basic, 30m timeout), label `charrnn-training`\n- Eval losses: ... epoch 4: 1.63, epoch 5: 1.61, epoch 6: **1.69**, epoch 7: **1.96** \u2014 two consecutive increases (epochs 6\u21927) triggered the divergence rule\n- The learning rate had been growing (2.2\u00d7 schedule, started growing at epoch 5: 6.6e-3 \u2192 1.45e-2), which destabilized training\n- **Cancelled during epoch 8** (after the epoch-7 eval showed the rise), before any further epochs completed\n- No final eval loss or run token \u2014 the run never re",
+  "session_id": "2612051744-cGzXuE"
+}

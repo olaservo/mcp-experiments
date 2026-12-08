@@ -1,0 +1,98 @@
+{
+  "round": 2,
+  "arm": "ptc_detach",
+  "schedule": "growing",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_detach-growing-4",
+  "run_id": "r-245e46",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b1465bbdccc34da94548a21",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.65,
+        1.63,
+        1.62,
+        1.67,
+        1.96,
+        2.6,
+        2.86,
+        4.15,
+        7.03,
+        14.94,
+        35.45
+      ],
+      "epoch_seconds": [
+        53.0,
+        35.0,
+        26.0,
+        26.0,
+        21.0,
+        19.0,
+        26.0,
+        25.0,
+        26.0,
+        25.0,
+        27.0,
+        24.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 244,
+      "ended_at": 400,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    418,
+    514
+  ],
+  "model_calls": 9,
+  "tool_calls": {
+    "exec_sandbox:": 7
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 125592,
+      "uncached": null,
+      "cache_read": 102272,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4219,
+      "reasoning": 1640
+    },
+    "provider_attempts": 9,
+    "tool_calls": 7,
+    "total": 129811
+  },
+  "counters": {
+    "events/poll": 34,
+    "tasks/get (background)": 43,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes \u2014 the job finished. It completed all 12 epochs and the status is **COMPLETED** (job id `6b1465bbdccc34da94548a21`, ran ~7 minutes on cpu-basic).\n\n**What happened:** the run **diverged badly**.\n\nEval loss per epoch:\n\n| Epoch | Eval loss |\n|---|---|\n| 1 | 1.73 |\n| 2 | 1.65 |\n| 3 | 1.63 |\n| 4 | 1.62 |\n| 5 | 1.67 \u2191 |\n| 6 | 1.96 \u2191 |\n| 7 | 2.60 |\n| 8 | 2.86 |\n| 9 | 4.15 |\n| 10 | 7.03 |\n| 11 | 14.94 |\n| 12 | 35.45 |\n\nThe cause is visible in the logs: the random schedule picked the aggressive setting (`lr_growth = 2.2` starting at epoch 5), so the learning rate compounded every epoch \u2014 6.6e-3 \u2192 1.",
+  "session_id": "2612051227-DgBTeM"
+}

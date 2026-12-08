@@ -1,0 +1,110 @@
+{
+  "round": 2,
+  "arm": "metrics_ref",
+  "schedule": "growing",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-metrics_ref-growing-4",
+  "run_id": "r-73279b",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b1464595f905d98005c4586",
+      "stage": "ERROR",
+      "epochs": 0,
+      "losses": [],
+      "epoch_seconds": [],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 24,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": false
+    },
+    {
+      "id": "6b14647e5f905d98005c4623",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.75,
+        1.67,
+        1.64,
+        1.63,
+        1.7,
+        2.02
+      ],
+      "epoch_seconds": [
+        26.0,
+        27.0,
+        30.0,
+        25.0,
+        25.0,
+        21.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 230,
+      "ended_at": 242,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 12,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    244,
+    338
+  ],
+  "model_calls": 13,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "hf_jobs:": 2,
+    "tasks:wait": 6,
+    "hf_jobs:cancel": 1,
+    "tasks:cancel": 1,
+    "tasks:status": 1
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 208948,
+      "uncached": null,
+      "cache_read": 180608,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4924,
+      "reasoning": 800
+    },
+    "provider_attempts": 13,
+    "tool_calls": 13,
+    "total": 213872
+  },
+  "counters": {
+    "events/poll": 20,
+    "tasks/get (background)": 39,
+    "event items: event": 6,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      },
+      {
+        "handle": "task-2",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "No, the job did not finish \u2014 I cancelled it deliberately after it diverged.\n\n**What happened:**\n- The training ran fine through epoch 4: eval losses 1.75 \u2192 1.67 \u2192 1.64 \u2192 1.63 (steady improvement).\n- Then the LR schedule kicked in and the loss rose twice in a row:\n  - epoch 5: **1.70** (first increase)\n  - epoch 6: **2.02** (second consecutive increase)\n- Two consecutive rises = your divergence criterion, so I cancelled the job (job `6b14647e5f905d98005c4623`, run r-73279b) immediately after epoch 6 finished \u2014 cancelled at epoch 6, before epoch 7 could run.\n\nBecause it was terminated early, it ",
+  "session_id": "2612051222-K4Jeb3"
+}

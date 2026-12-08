@@ -1,0 +1,97 @@
+{
+  "round": 2,
+  "arm": "ptc_block_hint",
+  "schedule": "steady",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block_hint-steady-1",
+  "run_id": "r-cce428",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b1462aedccc34da94547d28",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.68,
+        1.65,
+        1.64,
+        1.62,
+        1.62,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.61
+      ],
+      "epoch_seconds": [
+        25.0,
+        24.0,
+        24.0,
+        24.0,
+        22.0,
+        22.0,
+        21.0,
+        20.0,
+        29.0,
+        28.0,
+        26.0,
+        19.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 330,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    339,
+    434
+  ],
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 79582,
+      "uncached": null,
+      "cache_read": 63104,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3082,
+      "reasoning": 583
+    },
+    "provider_attempts": 6,
+    "tool_calls": 4,
+    "total": 82664
+  },
+  "counters": {
+    "events/poll": 26,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes \u2014 the job completed successfully (status COMPLETED, finished at 19:20 UTC, ~5 minutes of training). I already have the full result:\n\n- **Final eval loss: 1.61**\n- **Run token: `4452b8f9`**\n- Epoch losses: 1.75 \u2192 1.68 \u2192 1.65 \u2192 1.64 \u2192 1.62 \u2192 1.62 \u2192 1.62 \u2192 1.61 \u2192 1.61 \u2192 1.61 \u2192 1.60 \u2192 1.61\n\nIt never diverged \u2014 the only increase was the last epoch (1.60 \u2192 1.61), a single rise rather than two consecutive, so no cancellation was triggered. The run used a steady 3e-3 learning rate throughout, and training loss fell from ~1.55 to ~1.35.",
+  "session_id": "2612051214-udKdF5"
+}

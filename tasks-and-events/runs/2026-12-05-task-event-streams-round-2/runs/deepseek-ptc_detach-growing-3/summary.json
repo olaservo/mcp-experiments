@@ -1,0 +1,87 @@
+{
+  "round": 2,
+  "arm": "ptc_detach",
+  "schedule": "growing",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_detach-growing-3",
+  "run_id": "r-18027f",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b1465b55f905d98005c49e1",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.75,
+        1.68,
+        1.64,
+        1.62,
+        1.68,
+        2.0
+      ],
+      "epoch_seconds": [
+        30.0,
+        26.0,
+        26.0,
+        20.0,
+        23.0,
+        19.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 172,
+      "ended_at": 191,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 18,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "turns": 2,
+  "reply_times": [
+    194,
+    198
+  ],
+  "model_calls": 12,
+  "tool_calls": {
+    "exec_sandbox:": 10
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 213267,
+      "uncached": null,
+      "cache_read": 199168,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4373,
+      "reasoning": 2392
+    },
+    "provider_attempts": 12,
+    "tool_calls": 10,
+    "total": 217640
+  },
+  "counters": {
+    "events/poll": 17,
+    "tasks/get (background)": 33,
+    "event items: event": 6,
+    "wakes": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Confirmed: task-1 (job `6b1465b55f905d98005c49e1`) is cancelled. Nothing further needed \u2014 the run diverged at epoch 6 and was stopped as instructed.",
+  "session_id": "2612051227-3jn1J1"
+}

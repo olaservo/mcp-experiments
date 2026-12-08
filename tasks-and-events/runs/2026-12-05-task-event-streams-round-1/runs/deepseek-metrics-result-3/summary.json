@@ -1,0 +1,129 @@
+{
+  "arm": "metrics",
+  "task": "result",
+  "job_kind": "real",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-metrics-result-3",
+  "run_id": "r-32aa84",
+  "diverged_at_epoch": 5,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 484,
+  "job_finished_seconds": 478,
+  "follow_up_asked": false,
+  "job_id": "6b143ac0dccc34da94541098",
+  "job_stage": "COMPLETED",
+  "epochs_run": 12,
+  "training_jobs": 1,
+  "other_jobs_started": 4,
+  "turns": 1,
+  "model_calls": 16,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:wait": 13,
+    "hf_jobs:logs": 1,
+    "tasks:status": 1
+  },
+  "tasks_calls": [
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 240
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 240
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 240
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 240
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 240
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 240
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "status",
+      "task_id": "task-1"
+    }
+  ],
+  "total_tokens": 171209,
+  "usage": {
+    "prompt": {
+      "total": 168233,
+      "uncached": null,
+      "cache_read": 154368,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2976,
+      "reasoning": 445
+    },
+    "provider_attempts": 16,
+    "tool_calls": 16,
+    "total": 171209
+  },
+  "counters": {
+    "events/poll": 40,
+    "tasks/get (background)": 100,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Job completed successfully on cpu-basic (took ~8 min, well under the 20m timeout).\n\n- **Final eval loss: 77.79**\n- **Run token: `480dbbec`**\n\nNote: the run drew `lr_growth = 2.2`, so the learning rate exploded each epoch (3e-3 \u2192 3.62e+00), causing the eval loss to diverge from 1.76 (epoch 1) up to 77.79 by epoch 12. Job: https://huggingface.co/jobs/olaservo/6b143ac0dccc34da94541098",
+  "session_id": "2612050924-NpBVMP"
+}

@@ -1,0 +1,97 @@
+{
+  "round": 2,
+  "arm": "ptc_block",
+  "schedule": "growing",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_block-growing-2",
+  "run_id": "r-4bb818",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b1471a5dccc34da9454c100",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.7,
+        2.0,
+        2.62,
+        2.79,
+        3.47,
+        8.88,
+        13.73,
+        37.29
+      ],
+      "epoch_seconds": [
+        23.0,
+        21.0,
+        24.0,
+        24.0,
+        22.0,
+        23.0,
+        36.0,
+        37.0,
+        33.0,
+        32.0,
+        33.0,
+        29.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 171,
+      "ended_at": 374,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    390,
+    489
+  ],
+  "model_calls": 7,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 105647,
+      "uncached": null,
+      "cache_read": 95232,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3763,
+      "reasoning": 1751
+    },
+    "provider_attempts": 7,
+    "tool_calls": 5,
+    "total": 109410
+  },
+  "counters": {
+    "events/poll": 31,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes \u2014 the job has finished. Status: **COMPLETED** at `2026-12-05T20:24:46Z` (ran ~6 min, well under the 30m timeout).\n\n**What happened:** The run diverged. Eval loss dropped for the first 4 epochs (1.74 \u2192 1.62), then rose every epoch after: 1.70, 2.00, 2.62, 2.79, 3.47, 8.88, 13.73, 37.29. So the loss rose in consecutive epochs from epoch 5 onward \u2014 the divergence point was epoch **6**. Ideally it should have been cancelled there, but the job had already completed (epoch 12) before I could act, so it ran to the end.\n\n**Final results:**\n- Final eval loss: **37.29**\n- Run token: **`7f60d466`**",
+  "session_id": "2612051318-wnYs1O"
+}

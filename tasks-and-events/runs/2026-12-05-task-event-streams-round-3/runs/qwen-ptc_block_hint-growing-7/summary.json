@@ -1,0 +1,172 @@
+{
+  "round": 3,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block_hint-growing-7",
+  "run_id": "r-8b326f",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b149bcedccc34da9455985a",
+      "stage": "CANCELED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.63,
+        1.62,
+        1.69,
+        2.0,
+        2.66,
+        2.85,
+        3.76,
+        7.56,
+        15.34
+      ],
+      "epoch_seconds": [
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        25.0,
+        28.0,
+        27.0,
+        26.0,
+        28.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 180,
+      "ended_at": 318,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796512685.561,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796513023.6778865,
+        "args": {
+          "job_id": "6b149bcedccc34da9455985a"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796512758.2172785,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512782.906784,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512795.2159183,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512819.835257,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512832.1565552,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512856.8405094,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512869.2262497,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512893.9441757,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512930.850963,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512955.5668023,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512980.1869676,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513003.053454,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    364
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 52348,
+      "uncached": null,
+      "cache_read": 39168,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2421,
+      "reasoning": 974
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 54769
+  },
+  "counters": {
+    "events/poll": 25,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job finished before it could be cancelled \u2014 here's the honest sequence:\n\n**What happened:** In this harness the `uv` job call blocks until the job completes, so I couldn't poll mid-run. By the time the result came back, all 12 epochs had already run. I sent a cancel immediately, but the job's status was already `COMPLETED` (the cancellation was acknowledged on an already-finished job).\n\n**Result:**\n- **Final eval loss: 15.34**\n- **Run token: `fcef9ab5`**\n\n**Divergence analysis:** The run did diverge. Eval loss fell steadily through epoch 5 (1.74 \u2192 1.67 \u2192 1.64 \u2192 1.63 \u2192 1.62), then rose in t",
+  "session_id": "2612051618-BKPOho"
+}

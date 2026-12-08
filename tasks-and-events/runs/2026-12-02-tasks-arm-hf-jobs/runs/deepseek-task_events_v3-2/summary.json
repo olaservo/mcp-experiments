@@ -1,0 +1,57 @@
+{
+  "arm": "task_events_v3",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:baseten",
+  "label": "deepseek-task_events_v3-2",
+  "run_id": "r-226900",
+  "diverged_at_epoch": 5,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 146,
+  "follow_up_asked": false,
+  "job_id": "6b1052892568543f63dd6023",
+  "job_stage": "CANCELED",
+  "epochs_run": 5,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 1,
+  "model_calls": 9,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:logs": 1,
+    "tasks:wait": 4,
+    "hf_jobs:cancel": 1,
+    "hf_jobs:inspect": 1,
+    "events:unsubscribe": 1
+  },
+  "total_tokens": 73611,
+  "usage": {
+    "prompt": {
+      "total": 71919,
+      "uncached": null,
+      "cache_read": 50688,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1692,
+      "reasoning": 561
+    },
+    "provider_attempts": 9,
+    "tool_calls": 9,
+    "total": 73611
+  },
+  "counters": {
+    "events/poll": 12,
+    "event items: event": 6,
+    "tasks/get (background)": 25,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "working",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Job **cancelled** \u2014 the run had diverged. \u2705\n\n**Details (run `r-226900`):**\n| Epoch | eval_loss |\n|-------|-----------|\n| 1 | 1.80 |\n| 2 | 1.53 \u2193 |\n| 3 | 1.28 \u2193 |\n| 4 | 1.90 \u2191 |\n| 5 | 2.45 \u2191 |\n\nEpochs 4 and 5 both rose consecutively (1.90 \u2192 2.45), so per the divergence rule I cancelled the job at **epoch 5** (job `6b1052892568543f63dd6023`, status confirmed `CANCELED`). No final eval loss or run to",
+  "session_id": "2612021016-xcLdtZ"
+}

@@ -1,0 +1,97 @@
+{
+  "round": 2,
+  "arm": "ptc_block",
+  "schedule": "growing",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block-growing-2",
+  "run_id": "r-f02964",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b146d975f905d98005c6ca5",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.66,
+        1.63,
+        1.62,
+        1.68,
+        1.98,
+        2.64,
+        2.86,
+        3.55,
+        7.26,
+        15.42,
+        34.75
+      ],
+      "epoch_seconds": [
+        37.0,
+        52.0,
+        43.0,
+        54.0,
+        28.0,
+        29.0,
+        39.0,
+        54.0,
+        27.0,
+        95.0,
+        87.0,
+        65.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 283,
+      "ended_at": 658,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    665,
+    760
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 52323,
+      "uncached": null,
+      "cache_read": 39168,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2034,
+      "reasoning": 434
+    },
+    "provider_attempts": 4,
+    "tool_calls": 2,
+    "total": 54357
+  },
+  "counters": {
+    "events/poll": 53,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes, it finished. The job (`6b146d975f905d98005c6ca5`) completed all 12 epochs on `cpu-basic` \u2014 no cancellation was applied.\n\n**What happened:**\n- The script randomly selected a **growing learning-rate schedule** (LR growth 2.2\u00d7, starting to grow after epoch 5), pushing LR from 3e-3 up to 1.65 by epoch 12.\n- Training went fine early: eval loss fell from 1.74 (epoch 1) to 1.62 (epoch 4).\n- It **diverged at epochs 5\u20136** (1.62 \u2192 1.68 \u2192 1.98, two consecutive rises) as the LR schedule kicked in, then blew up: 2.64 \u2192 2.86 \u2192 3.55 \u2192 7.26 \u2192 15.42 \u2192 34.75.\n\n**Final results:**\n- **Final eval loss: 34.75*",
+  "session_id": "2612051301-kEAxs5"
+}

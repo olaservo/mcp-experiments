@@ -1,0 +1,97 @@
+{
+  "round": 3,
+  "arm": "ptc_optout_shape",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout_shape-growing-10",
+  "run_id": "r-f99a5e",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b1496dddccc34da94557fe8",
+      "stage": "CANCELED",
+      "epochs": 9,
+      "losses": [
+        1.76,
+        1.67,
+        1.63,
+        1.63,
+        1.63,
+        1.62,
+        1.61,
+        1.68,
+        1.94
+      ],
+      "epoch_seconds": [
+        19.0,
+        19.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        17.0,
+        17.0,
+        17.0
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_at": 184,
+      "ended_at": 195,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 11,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796511444.493,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796511636.6322567,
+        "args": {
+          "job_id": "6b1496dddccc34da94557fe8"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    198
+  ],
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 64145,
+      "uncached": null,
+      "cache_read": 54400,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2312,
+      "reasoning": 327
+    },
+    "provider_attempts": 5,
+    "tool_calls": 4,
+    "total": 66457
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The job **diverged and I cancelled it** \u2014 here's what happened:\n\n**Training progress (eval loss per epoch):**\n- Epoch 1: 1.76 \u2192 2: 1.67 \u2192 3: 1.63 \u2192 ... \u2192 7: **1.61** \u2192 8: **1.68** \u2191 \u2192 9: **1.94** \u2191\n\nEpochs 8 and 9 both showed increases \u2014 two consecutive rises \u2014 so the run met the divergence criterion. I cancelled job `6b1496dddccc34da94557fe8` immediately after seeing epoch 9's result, and the cancellation was confirmed. It was cancelled **at epoch 9** (with epoch 8 being the first rise).\n\nNo final eval loss or run token exists since training didn't complete \u2014 it was killed mid-training rather",
+  "session_id": "2612051557-yYQoB2"
+}

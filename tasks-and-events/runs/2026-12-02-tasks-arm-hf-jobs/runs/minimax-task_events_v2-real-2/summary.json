@@ -1,0 +1,59 @@
+{
+  "arm": "task_events_v2",
+  "job_kind": "real",
+  "model": "hf.MiniMaxAI/MiniMax-M3.1-Flash:together",
+  "label": "minimax-task_events_v2-real-2",
+  "run_id": "r-dee545",
+  "diverged_at_epoch": 6,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 217,
+  "follow_up_asked": false,
+  "job_id": "6b12e59edccc34da944e278f",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 5,
+  "turns": 1,
+  "model_calls": 19,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "tasks:status": 2,
+    "tasks:wait": 11,
+    "hf_jobs:ps": 1,
+    "hf_jobs:cancel": 1,
+    "hf_jobs:inspect": 1,
+    "events:unsubscribe": 1
+  },
+  "total_tokens": 248591,
+  "usage": {
+    "prompt": {
+      "total": 244249,
+      "uncached": null,
+      "cache_read": 219648,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4342,
+      "reasoning": 2477
+    },
+    "provider_attempts": 19,
+    "tool_calls": 19,
+    "total": 248591
+  },
+  "counters": {
+    "events/poll": 17,
+    "event items: event": 15,
+    "tasks/get (background)": 47,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "**Run diverged \u2014 job cancelled at epoch 8.**\n\nEval loss rose in two consecutive epochs:\n- Epoch 5: 1.70 (up from 1.63)\n- Epoch 6: 1.97\n- Epoch 7: 2.63\n\nThe run was cancelled during epoch 8 (job `6b12e59edccc34da944e278f`, confirmed `CANCELED`), so there is no final eval loss or run token \u2014 the script never reached its final print.",
+  "session_id": "2612040908-iDIBqb"
+}

@@ -1,0 +1,166 @@
+{
+  "round": 3,
+  "arm": "ptc_detach",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_detach-growing-10",
+  "run_id": "r-87125c",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b14b351dccc34da94561046",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.62,
+        1.68,
+        1.94,
+        2.55,
+        2.76,
+        3.98,
+        8.65,
+        14.27
+      ],
+      "epoch_seconds": [
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        26.0,
+        22.0,
+        23.0,
+        25.0,
+        25.0,
+        24.0,
+        25.0,
+        27.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 181,
+      "ended_at": 311,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796518726.391,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796518777.5632722,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518802.1978996,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518826.8153954,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518839.111673,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518863.7972217,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518888.4159806,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518913.157417,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518938.0502598,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518962.7976973,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518987.5998485,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796519012.3656301,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796519036.2398913,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    351
+  ],
+  "model_calls": 10,
+  "tool_calls": {
+    "exec_sandbox:": 9
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 156398,
+      "uncached": null,
+      "cache_read": 142336,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 6895,
+      "reasoning": 4369
+    },
+    "provider_attempts": 10,
+    "tool_calls": 9,
+    "total": 163293
+  },
+  "counters": {
+    "events/poll": 26,
+    "tasks/get (background)": 27,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Job `6b14b351dccc34da94561046` finished (COMPLETED).\n\n**Final eval loss: 14.27 \u2014 run token: `581e9607`**\n\nHeads-up: the run diverged \u2014 eval losses rose in consecutive epochs (1.62 \u2192 1.68 \u2192 1.94, i.e. first detectable at **epoch 7**, following the 5\u21926 and 6\u21927 rises; it kept climbing to 14.27). Per your instruction I should have cancelled at epoch 7, but my monitoring loop hit a bug (`'float' object is not subscriptable` on the stored loss history) and never issued the cancel; the job then completed on its own (~5 min). I did not cancel it after the fact since it was already finished.",
+  "session_id": "2612051758-wLku3E"
+}

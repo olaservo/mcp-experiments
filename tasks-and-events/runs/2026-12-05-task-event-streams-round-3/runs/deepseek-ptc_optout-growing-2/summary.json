@@ -1,0 +1,184 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_optout-growing-2",
+  "run_id": "r-01b606",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14bb785f905d98005dde8e",
+      "stage": "CANCELED",
+      "epochs": 9,
+      "losses": [
+        1.73,
+        1.66,
+        1.64,
+        1.62,
+        1.62,
+        1.61,
+        1.61,
+        1.69,
+        1.94
+      ],
+      "epoch_seconds": [
+        21.0,
+        19.0,
+        19.0,
+        19.0,
+        21.0,
+        20.0,
+        20.0,
+        21.0,
+        21.0
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_at": 216,
+      "ended_at": 225,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 8,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796520804.551,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796521025.6888218,
+        "args": {
+          "job_id": "6b14bb785f905d98005dde8e"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796520862.2819405,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520874.5915854,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520886.9787197,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520899.3008554,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520911.922195,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520924.3305745,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520936.7313023,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520949.0606575,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520961.3827007,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520973.6891718,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520986.0131595,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796520998.3703434,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796521010.7978446,
+        "kind": "event",
+        "name": "job.log_lines"
+      },
+      {
+        "at": 1796521023.147351,
+        "kind": "event",
+        "name": "job.log_lines"
+      }
+    ]
+  },
+  "turns": 14,
+  "reply_times": [
+    63,
+    71,
+    85,
+    96,
+    109,
+    121,
+    134,
+    149,
+    158,
+    171,
+    184,
+    195,
+    211,
+    226
+  ],
+  "model_calls": 23,
+  "tool_calls": {
+    "exec_sandbox:": 9
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 403347,
+      "uncached": null,
+      "cache_read": 387328,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 5006,
+      "reasoning": 2574
+    },
+    "provider_attempts": 23,
+    "tool_calls": 9,
+    "total": 408353
+  },
+  "counters": {
+    "events/poll": 27,
+    "event items: event": 14,
+    "wakes": 13,
+    "task_entries": []
+  },
+  "final_reply": "Job cancelled. **The run diverged \u2014 I cancelled it after epoch 9.**\n\n- Job: `6b14bb785f905d98005dde8e` (uv, cpu-basic, 30m timeout)\n- Eval losses by epoch: e1 1.73 \u2192 e2 1.66 \u2192 e3 1.64 \u2192 e4 1.62 \u2192 e5 1.62 \u2192 e6 1.61 \u2192 e7 1.61 \u2192 **e8 1.69** \u2192 **e9 1.94**\n- Divergence confirmed: two consecutive rises (e8, e9) under a growing LR schedule (LR hit 6.6e-03 \u2192 1.45e-02). Cancelled at epoch 9 \u2014 no final eval loss or run token was printed.",
+  "session_id": "2612051833-wByFoX"
+}

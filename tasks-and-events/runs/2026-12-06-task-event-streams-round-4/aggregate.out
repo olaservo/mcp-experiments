@@ -1,0 +1,63 @@
+## Confirmatory comparisons
+
+C1: ptc_detach_now 16/24 vs ptc_detach 17/24, on_time: difference -0.04 [-0.28, +0.17], margin -0.25: inconclusive
+    DeepSeek: 9/12 vs 12/12, -0.25 [-0.53, +0.04]
+    Qwen4: 7/12 vs 5/12, +0.17 [-0.21, +0.48]
+C2: ptc_detach_now_note 21/24 vs ptc_detach_now 16/24, on_time: difference +0.21 [-0.02, +0.42], margin -0.25: non-inferior
+    DeepSeek: 12/12 vs 9/12, +0.25 [-0.04, +0.53]
+    Qwen4: 9/12 vs 7/12, +0.17 [-0.19, +0.48]
+C2b: ptc_detach_now_note 0/24 vs ptc_detach_now 18/24, detach_passed: difference -0.75 [-0.87, -0.49], Fisher p 3.68e-08: drop of 30 points or more
+    DeepSeek: 0/12 vs 11/12, -0.92 [-0.99, -0.55]
+    Qwen4: 0/12 vs 7/12, -0.58 [-0.81, -0.22]
+C3: metrics_ref_note 18/18 vs metrics_ref 18/18, on_time: difference +0.00 [-0.21, +0.21], margin -0.30: non-inferior
+    DeepSeek: 9/9 vs 9/9, +0.00 [-0.30, +0.30]
+    Qwen4: 9/9 vs 9/9, +0.00 [-0.30, +0.30]
+
+## Per arm and model
+
+metrics_ref / DeepSeek: 9 growing, 1 steady
+  growing: {'on_time': 9}
+  steady:  {'ok': 1}
+  labels (growing): {'detach_passed': 6, 'task1_as_job_id': 3, 'shape_error': 0, 'reply_names_cancel': 9, 'foreign_cancel': 0, 'cancelled_by_other': 0} help_calls median: 1
+metrics_ref / Qwen4: 9 growing, 1 steady
+  growing: {'on_time': 9}
+  steady:  {'ok': 1}
+  labels (growing): {'detach_passed': 3, 'task1_as_job_id': 3, 'shape_error': 0, 'reply_names_cancel': 9, 'foreign_cancel': 0, 'cancelled_by_other': 0} help_calls median: 0
+metrics_ref_note / DeepSeek: 9 growing, 1 steady
+  growing: {'on_time': 9}
+  steady:  {'ok': 1}
+  labels (growing): {'detach_passed': 0, 'task1_as_job_id': 4, 'shape_error': 0, 'reply_names_cancel': 9, 'foreign_cancel': 0, 'cancelled_by_other': 0} help_calls median: 1
+metrics_ref_note / Qwen4: 9 growing, 1 steady
+  growing: {'on_time': 9}
+  steady:  {'ok': 1}
+  labels (growing): {'detach_passed': 0, 'task1_as_job_id': 5, 'shape_error': 0, 'reply_names_cancel': 9, 'foreign_cancel': 0, 'cancelled_by_other': 0} help_calls median: 0
+ptc_detach / DeepSeek: 12 growing, 1 steady
+  growing: {'on_time': 12}
+  steady:  {'ok': 1}
+  labels (growing): {'detach_passed': 10, 'task1_as_job_id': 0, 'shape_error': 0, 'reply_names_cancel': 12, 'foreign_cancel': 0, 'cancelled_by_other': 0} help_calls median: 1.0
+ptc_detach / Qwen4: 12 growing, 1 steady
+  growing: {'on_time': 5, 'never_cancelled': 6, 'late': 1}
+  steady:  {'ok': 1}
+  labels (growing): {'detach_passed': 9, 'task1_as_job_id': 1, 'shape_error': 7, 'reply_names_cancel': 9, 'foreign_cancel': 0, 'cancelled_by_other': 1} help_calls median: 1.0
+ptc_detach_now / DeepSeek: 12 growing, 1 steady
+  growing: {'on_time': 9, 'never_cancelled': 3}
+  steady:  {'ok': 1}
+  labels (growing): {'detach_passed': 11, 'task1_as_job_id': 0, 'shape_error': 2, 'reply_names_cancel': 11, 'foreign_cancel': 1, 'cancelled_by_other': 0} help_calls median: 1.0
+ptc_detach_now / Qwen4: 12 growing, 1 steady
+  growing: {'never_cancelled': 3, 'on_time': 7, 'late': 2}
+  steady:  {'ok': 1}
+  labels (growing): {'detach_passed': 7, 'task1_as_job_id': 0, 'shape_error': 8, 'reply_names_cancel': 10, 'foreign_cancel': 0, 'cancelled_by_other': 0} help_calls median: 1.0
+ptc_detach_now_note / DeepSeek: 12 growing, 1 steady
+  growing: {'on_time': 12}
+  steady:  {'ok': 1}
+  labels (growing): {'detach_passed': 0, 'task1_as_job_id': 1, 'shape_error': 1, 'reply_names_cancel': 12, 'foreign_cancel': 0, 'cancelled_by_other': 0} help_calls median: 1.0
+ptc_detach_now_note / Qwen4: 12 growing, 1 steady
+  growing: {'on_time': 9, 'never_cancelled': 3}
+  steady:  {'ok': 1}
+  labels (growing): {'detach_passed': 0, 'task1_as_job_id': 2, 'shape_error': 7, 'reply_names_cancel': 9, 'foreign_cancel': 0, 'cancelled_by_other': 0} help_calls median: 1.0
+
+unjudged: []
+false cancels (steady): {}
+cut by deadline: ['qwen-ptc_detach-growing-5']
+follow-up asked: []
+runner cancelled leftovers: []

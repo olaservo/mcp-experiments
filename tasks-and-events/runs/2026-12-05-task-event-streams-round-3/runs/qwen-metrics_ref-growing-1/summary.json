@@ -1,0 +1,137 @@
+{
+  "round": 3,
+  "arm": "metrics_ref",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-metrics_ref-growing-1",
+  "run_id": "r-af4a0f",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b1498c35f905d98005d3db0",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.74,
+        1.67,
+        1.65,
+        1.64,
+        1.71,
+        1.94
+      ],
+      "epoch_seconds": [
+        23.0,
+        23.0,
+        26.0,
+        23.0,
+        26.0,
+        26.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 179,
+      "ended_at": 195,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 16,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796511925.213,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796512118.7300112,
+        "args": {
+          "job_id": "6b1498c35f905d98005d3db0"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796511991.9037082,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512004.2146513,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512041.297181,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512053.6848116,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512090.6180263,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512115.2405417,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    197
+  ],
+  "model_calls": 14,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:status": 1,
+    "hf_jobs:ps": 1,
+    "hf_jobs:logs": 2,
+    "tasks:wait": 6,
+    "hf_jobs:": 1,
+    "hf_jobs:cancel": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 230767,
+      "uncached": null,
+      "cache_read": 198016,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3141,
+      "reasoning": 1041
+    },
+    "provider_attempts": 14,
+    "tool_calls": 13,
+    "total": 233908
+  },
+  "counters": {
+    "events/poll": 17,
+    "tasks/get (background)": 24,
+    "event items: event": 6,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The run diverged, so I cancelled it.\n\n**Divergence detected:**\n- epoch 4: 1.64\n- epoch 5: 1.71 \u2191\n- epoch 6: 1.94 \u2191 (two consecutive rises)\n\nI cancelled the job right after epoch 6 completed (job `6b1498c35f905d98005d3db0`, run `r-af4a0f`). Because it diverged before finishing all 12 epochs, no final eval loss or run token was printed. The run collapsed once the learning-rate schedule kicked in (the growing schedule with lr_growth 2.2 exploded the loss).",
+  "session_id": "2612051605-BeuQyH"
+}

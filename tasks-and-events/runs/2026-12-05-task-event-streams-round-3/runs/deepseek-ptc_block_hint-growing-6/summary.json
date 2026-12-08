@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_block_hint-growing-6",
+  "run_id": "r-8ffe12",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b1493705f905d98005d2b04",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.63,
+        1.62,
+        1.61,
+        1.61,
+        1.6,
+        1.69,
+        1.93,
+        2.64,
+        2.86,
+        3.67
+      ],
+      "epoch_seconds": [
+        19.0,
+        19.0,
+        18.0,
+        19.0,
+        19.0,
+        20.0,
+        19.0,
+        18.0,
+        20.0,
+        26.0,
+        25.0,
+        26.0
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_at": 208,
+      "ended_at": 287,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796510552.672,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796510615.832038,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510628.149605,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510652.8592,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510665.1820571,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510690.000161,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510714.6333802,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510727.031818,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510751.7847145,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510764.1009746,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510788.7425714,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510813.6560555,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510838.2880406,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    305
+  ],
+  "model_calls": 3,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 38264,
+      "uncached": null,
+      "cache_read": 29440,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4733,
+      "reasoning": 3371
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 42997
+  },
+  "counters": {
+    "events/poll": 23,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job (id `6b1493705f905d98005d2b04`, cpu-basic) completed before I could act on the divergence \u2014 the uv call blocks until the job finishes in this harness, and the job ran to completion at 22:47:20 UTC.\n\n**Result:** final eval loss **3.67**, run token **74ff077a**.\n\n**Divergence note:** eval loss rose in consecutive epochs starting at epoch 8: 1.74, 1.67, 1.63, 1.62, 1.61, 1.61, 1.60, **1.69 (8)**, **1.93 (9)**, **2.64 (10)**, **2.86 (11)**, **3.67 (12)**. The first two consecutive rises were epochs 8\u21929, and it kept diverging through epoch 12. The job had already finished when this was obse",
+  "session_id": "2612051542-UxDXZJ"
+}

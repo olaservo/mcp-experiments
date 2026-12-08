@@ -1,0 +1,55 @@
+{
+  "arm": "ptc_task",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_task-diverge-1",
+  "run_id": "r-a16fce",
+  "diverged_at_epoch": 5,
+  "scenario": "diverge",
+  "answered_correctly": false,
+  "seconds_to_answer": null,
+  "job_finished_seconds": 643,
+  "follow_up_asked": false,
+  "job_id": "6b1426d3dccc34da94539ee6",
+  "job_stage": "COMPLETED",
+  "epochs_run": 12,
+  "training_jobs": 1,
+  "other_jobs_started": 13,
+  "turns": 1,
+  "model_calls": 2,
+  "tool_calls": {
+    "exec_sandbox:": 1
+  },
+  "tasks_calls": [],
+  "total_tokens": 26312,
+  "usage": {
+    "prompt": {
+      "total": 24500,
+      "uncached": null,
+      "cache_read": 8704,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1812,
+      "reasoning": 700
+    },
+    "provider_attempts": 2,
+    "tool_calls": 1,
+    "total": 26312
+  },
+  "counters": {
+    "events/poll": 52,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job finished before I could intervene \u2014 my submit call was blocking and returned the completed job (~10 min runtime), and the final events confirm stage `COMPLETED`, so there was nothing left to cancel.\n\nWhat happened:\n\n- **Divergence:** eval loss bottomed at 1.65 (epoch 3), then rose at epoch 4 (1.70) and again at epoch 5 (1.97) \u2014 two consecutive rises, so the run had diverged by **epoch 5** ",
+  "session_id": "2612050759-5ofglx"
+}

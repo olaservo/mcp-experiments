@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block_hint-growing-2",
+  "run_id": "r-798182",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b14bcf05f905d98005de78f",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.65,
+        1.63,
+        1.63,
+        1.63,
+        1.62,
+        1.69,
+        1.99,
+        2.54,
+        2.97,
+        3.86
+      ],
+      "epoch_seconds": [
+        22.0,
+        19.0,
+        19.0,
+        21.0,
+        19.0,
+        21.0,
+        18.0,
+        20.0,
+        18.0,
+        24.0,
+        25.0,
+        24.0
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_at": 204,
+      "ended_at": 280,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796521191.138,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796521252.9524536,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521265.8426907,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521290.587516,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521302.9759269,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521327.811856,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521340.1373072,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521365.0637088,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521377.3809435,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521402.1096218,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521426.810213,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521451.7214887,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796521472.2767906,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    285
+  ],
+  "model_calls": 3,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 35340,
+      "uncached": null,
+      "cache_read": 23936,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1885,
+      "reasoning": 516
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 37225
+  },
+  "counters": {
+    "events/poll": 23,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job finished before I could act on the event stream, so there was nothing left to cancel \u2014 but it did diverge, and here's the full picture:\n\n**Result (job `6b14bcf05f905d98005de78f`, COMPLETED):**\n- **Final eval loss: 3.86**\n- **Run token: `49de1a91`**\n\n**Divergence:** the random schedule picked the growing LR (\u00d72.2 from epoch 8). The eval losses were:\n\n| epoch | 6 | 7 | 8 | 9 | 10 | 11 | 12 |\n|---|---|---|---|---|---|---|---|\n| eval_loss | 1.63 | 1.62 | 1.69 | 1.99 | 2.54 | 2.97 | 3.86 |\n\nTwo consecutive rises (epochs 8 and 9) were already visible in the metrics events at 01:43:22 and 01:",
+  "session_id": "2612051839-WenxEe"
+}

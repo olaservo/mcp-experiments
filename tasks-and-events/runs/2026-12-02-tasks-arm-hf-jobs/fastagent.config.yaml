@@ -1,0 +1,35 @@
+default_model: passthrough
+session_history_window: 0
+
+logger:
+  level: error
+  type: console
+
+mcp:
+  client:
+    task_foreground_timeout_seconds: 30.0
+  servers:
+    hf_d:
+      url: http://127.0.0.1:3916/mcp
+      transport: http
+      protocol_mode: modern
+      headers:
+        Authorization: Bearer ${HF_TOKEN}
+    hf_a:
+      url: http://127.0.0.1:3917/mcp
+      transport: http
+      protocol_mode: modern
+      headers:
+        Authorization: Bearer ${HF_TOKEN}
+    hf_b:
+      url: http://127.0.0.1:3918/mcp
+      transport: http
+      protocol_mode: modern
+      headers:
+        Authorization: Bearer ${HF_TOKEN}
+    hf_c:
+      url: http://127.0.0.1:3919/mcp
+      transport: http
+      protocol_mode: modern
+      headers:
+        Authorization: Bearer ${HF_TOKEN}

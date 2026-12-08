@@ -1,0 +1,96 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout-growing-2",
+  "run_id": "r-5b787e",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b14b58cdccc34da94561913",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.68,
+        1.66,
+        1.62,
+        1.62,
+        1.69,
+        1.95,
+        2.62,
+        2.86,
+        3.94,
+        8.13,
+        15.97
+      ],
+      "epoch_seconds": [
+        20.0,
+        21.0,
+        20.0,
+        21.0,
+        20.0,
+        20.0,
+        17.0,
+        22.0,
+        23.0,
+        24.0,
+        25.0,
+        24.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 172,
+      "ended_at": 292,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796519293.424,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    314
+  ],
+  "model_calls": 10,
+  "tool_calls": {
+    "exec_sandbox:": 9
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 148113,
+      "uncached": null,
+      "cache_read": 124032,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4634,
+      "reasoning": 1294
+    },
+    "provider_attempts": 10,
+    "tool_calls": 9,
+    "total": 152747
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The job completed before I could act \u2014 I owe you an explanation and the results.\n\n**What happened:** My log-polling calls were reading the wrong field of the response (the logs were nested one level deeper), so I thought the job was still running. It had actually finished at 01:13 UTC, ~4.5 minutes after launch. The logs it produced show it clearly diverged:\n\n| Epoch | eval_loss |\n|---|---|\n| 9 | 2.86 |\n| 10 | 3.94 \u2190 first rise |\n| 11 | 8.13 \u2190 second consecutive rise \u2192 **diverged here** |\n| 12 | 15.97 |\n\nThe LR schedule (randomly picked growth 2.2) exploded: lr went 7e-2 \u2192 0.155 \u2192 0.34 \u2192 0.75,",
+  "session_id": "2612051808-b90jQ3"
+}

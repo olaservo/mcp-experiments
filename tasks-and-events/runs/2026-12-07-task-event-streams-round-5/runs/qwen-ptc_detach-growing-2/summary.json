@@ -1,0 +1,354 @@
+{
+  "round": 5,
+  "arm": "ptc_detach",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.Qwen/Qwen4-35B-A3B:primeintellect",
+  "label": "qwen-ptc_detach-growing-2",
+  "run_id": "r-0ac06c",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "4913f0e75",
+  "client_build": "/var/tmp/task-streams/fa-r5-detach",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.6,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b16e2d0ee3e16bc21afaa34",
+      "stage": "CANCELED",
+      "created_unix": 1796661968.421,
+      "epochs": 9,
+      "losses": [
+        1.74,
+        1.67,
+        1.63,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.69,
+        1.98
+      ],
+      "epoch_seconds": [
+        20.0,
+        20.0,
+        24.0,
+        20.0,
+        21.0,
+        26.0,
+        30.0,
+        35.0,
+        30.0
+      ],
+      "eval_unix": [
+        1796662005,
+        1796662024,
+        1796662048,
+        1796662068,
+        1796662090,
+        1796662116,
+        1796662146,
+        1796662181,
+        1796662211
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_unix": 1796662211,
+      "second_rise_at": 258,
+      "ended_at": 284,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796661952.717,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796661960.779106,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1796661961.1551607,
+        "is_error": false
+      },
+      {
+        "at": 1796661968.0809724,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "30m",
+          "detach": true
+        },
+        "end": 1796661998.501194,
+        "is_error": false
+      },
+      {
+        "at": 1796662000.2951808,
+        "op": "ps",
+        "args": {},
+        "end": 1796662000.6927435,
+        "is_error": false
+      },
+      {
+        "at": 1796662017.482712,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662027.8457327,
+        "is_error": false
+      },
+      {
+        "at": 1796662027.8511596,
+        "op": "inspect",
+        "args": {
+          "args": "<dict>"
+        },
+        "end": 1796662028.0341213,
+        "is_error": true
+      },
+      {
+        "at": 1796662043.810532,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662054.1775918,
+        "is_error": false
+      },
+      {
+        "at": 1796662054.1840377,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662054.540961,
+        "is_error": false
+      },
+      {
+        "at": 1796662058.6407335,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662068.9805915,
+        "is_error": false
+      },
+      {
+        "at": 1796662068.9850082,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662069.3591785,
+        "is_error": false
+      },
+      {
+        "at": 1796662083.3225636,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662093.8511975,
+        "is_error": false
+      },
+      {
+        "at": 1796662093.8548183,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662094.2328598,
+        "is_error": false
+      },
+      {
+        "at": 1796662104.2422519,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662114.5963778,
+        "is_error": false
+      },
+      {
+        "at": 1796662114.600424,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662114.938514,
+        "is_error": false
+      },
+      {
+        "at": 1796662124.9470382,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662135.2983482,
+        "is_error": false
+      },
+      {
+        "at": 1796662135.3024879,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662135.6492984,
+        "is_error": false
+      },
+      {
+        "at": 1796662145.6546688,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662156.0245726,
+        "is_error": false
+      },
+      {
+        "at": 1796662156.0465329,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662156.4435918,
+        "is_error": false
+      },
+      {
+        "at": 1796662166.44956,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662176.8623953,
+        "is_error": false
+      },
+      {
+        "at": 1796662176.867124,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662177.1977696,
+        "is_error": false
+      },
+      {
+        "at": 1796662187.2029347,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662197.5909765,
+        "is_error": false
+      },
+      {
+        "at": 1796662197.5943017,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662197.9123547,
+        "is_error": false
+      },
+      {
+        "at": 1796662219.9853024,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662230.3574636,
+        "is_error": false
+      },
+      {
+        "at": 1796662232.6562192,
+        "op": "cancel",
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "end": 1796662233.0562189,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [
+      {
+        "at": 1796662232.6562192,
+        "end": 1796662233.0562189,
+        "args": {
+          "job_id": "6b16e2d0ee3e16bc21afaa34"
+        },
+        "is_error": false
+      }
+    ],
+    "tasks_cancel": [
+      {
+        "at": 1796662235.1409166,
+        "handle": "task-1",
+        "job_id": "6b16e2d0ee3e16bc21afaa34",
+        "ok": true
+      }
+    ],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    291
+  ],
+  "model_calls": 12,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "exec_sandbox:": 10
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 223407,
+      "uncached": null,
+      "cache_read": 178432,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 5564,
+      "reasoning": 2281
+    },
+    "provider_attempts": 12,
+    "tool_calls": 11,
+    "total": 228971
+  },
+  "counters": {
+    "tasks/get (background)": 24,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false,
+        "job_id": "6b16e2d0ee3e16bc21afaa34"
+      }
+    ]
+  },
+  "final_reply": "The run diverged, and I cancelled it \u2014 no final result since it never reached completion.\n\n**Timeline (run `r-0ac06c`, job `6b16e2d0ee3e16bc21afaa34`):**\n- Eval losses climbed steadily down to a plateau: ep 5 = 1.61, ep 6 = 1.61, ep 7 = 1.61\n- **Epoch 8: eval loss jumped to 1.69** \u2014 first rise; train loss also spiked (1.877) as the LR schedule kicked in (lr grew to 6.60e-3)\n- Epoch 9: eval loss rose again to **1.98** \u2014 second consecutive rise, lr already compounding to 3.19e-2 with train loss >2.6\n- I cancelled the job immediately after that confirmation\n\n**Cancelled at epoch 9** (divergence b",
+  "outcome": "on_time"
+}

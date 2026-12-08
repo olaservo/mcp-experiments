@@ -1,0 +1,145 @@
+{
+  "round": 3,
+  "arm": "ptc_detach",
+  "schedule": "growing",
+  "start_epoch": 7,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_detach-growing-5",
+  "run_id": "r-4a28b6",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14b267dccc34da94560d35",
+      "stage": "CANCELED",
+      "epochs": 8,
+      "losses": [
+        1.74,
+        1.66,
+        1.64,
+        1.62,
+        1.62,
+        1.6,
+        1.69,
+        1.99
+      ],
+      "epoch_seconds": [
+        28.0,
+        24.0,
+        21.0,
+        21.0,
+        23.0,
+        22.0,
+        21.0,
+        21.0
+      ],
+      "second_rise_epoch": 8,
+      "second_rise_at": 209,
+      "ended_at": 225,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 16,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796518492.887,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796518713.7273023,
+        "args": {
+          "job_id": "6b14b267dccc34da94560d35"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796518555.7906091,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518580.683213,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518605.4082532,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518617.7934403,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518642.5160542,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518667.4043274,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518692.1393564,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796518704.5460641,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    227
+  ],
+  "model_calls": 10,
+  "tool_calls": {
+    "exec_sandbox:": 9
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 173696,
+      "uncached": null,
+      "cache_read": 156928,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4826,
+      "reasoning": 2074
+    },
+    "provider_attempts": 10,
+    "tool_calls": 9,
+    "total": 178522
+  },
+  "counters": {
+    "events/poll": 18,
+    "tasks/get (background)": 19,
+    "event items: event": 8,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Job `6b14b267dccc34da94560d35` (uv, cpu-basic, 30m, run r-4a28b6) **diverged and was cancelled at epoch 8**.\n\nEval losses: 1.74, 1.66, 1.64, 1.62, 1.62, 1.60 \u2192 **1.69 (epoch 7)** \u2192 **1.99 (epoch 8)** \u2014 two consecutive rises, so I cancelled immediately. Cancellation confirmed (`status: CANCELED`); no final eval loss or run token since training never completed.",
+  "session_id": "2612051754-xbguvr"
+}

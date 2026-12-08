@@ -1,0 +1,97 @@
+{
+  "round": 2,
+  "arm": "ptc_block_hint",
+  "schedule": "steady",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_block_hint-steady-1",
+  "run_id": "r-aa2dd3",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b146153dccc34da9454786a",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.64,
+        1.64,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.59
+      ],
+      "epoch_seconds": [
+        17.0,
+        17.0,
+        19.0,
+        17.0,
+        15.0,
+        14.0,
+        15.0,
+        15.0,
+        17.0,
+        18.0,
+        16.0,
+        17.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 270,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    315,
+    410
+  ],
+  "model_calls": 8,
+  "tool_calls": {
+    "exec_sandbox:": 6
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 173901,
+      "uncached": null,
+      "cache_read": 144640,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 15318,
+      "reasoning": 12000
+    },
+    "provider_attempts": 8,
+    "tool_calls": 6,
+    "total": 189219
+  },
+  "counters": {
+    "events/poll": 19,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes \u2014 it finished successfully.\n\n- **Job:** `6b146153dccc34da9454786a` (uv, cpu-basic, 30m timeout, script run `r-aa2dd3`)\n- **Status:** `COMPLETED` (ran ~3.5 min, 19:09:07 \u2192 19:12:41 UTC)\n- **Final eval loss:** 1.59\n- **Run token:** `4752a1ac`\n\nEpoch losses: 1.75 \u2192 1.67 \u2192 1.64 \u2192 1.64 \u2192 1.61 \u2192 1.61 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.59. Loss never rose in two consecutive epochs, so no divergence was detected and the job was not cancelled \u2014 it ran all 12 epochs to completion.",
+  "session_id": "2612051208-hp1jGb"
+}

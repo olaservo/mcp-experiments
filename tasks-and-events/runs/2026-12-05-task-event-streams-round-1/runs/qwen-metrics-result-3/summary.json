@@ -1,0 +1,123 @@
+{
+  "arm": "metrics",
+  "task": "result",
+  "job_kind": "real",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-metrics-result-3",
+  "run_id": "r-47ed65",
+  "diverged_at_epoch": 5,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 393,
+  "job_finished_seconds": 392,
+  "follow_up_asked": false,
+  "job_id": "6b143b615f905d98005bd861",
+  "job_stage": "COMPLETED",
+  "epochs_run": 12,
+  "training_jobs": 1,
+  "other_jobs_started": 3,
+  "turns": 1,
+  "model_calls": 15,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:wait": 13
+  },
+  "tasks_calls": [
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    }
+  ],
+  "total_tokens": 151652,
+  "usage": {
+    "prompt": {
+      "total": 149169,
+      "uncached": null,
+      "cache_read": 126208,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2483,
+      "reasoning": 335
+    },
+    "provider_attempts": 15,
+    "tool_calls": 14,
+    "total": 151652
+  },
+  "counters": {
+    "events/poll": 33,
+    "tasks/get (background)": 85,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The training finished. Here's the result from the job:\n\n- **Final eval_loss: 89.54**\n- **Run token: `7d7a47e2`**\n\nThe run diverged badly partway through \u2014 the loss went 1.65 (epoch 3) \u2192 1.99 \u2192 2.57 \u2192 2.79 \u2192 3.74 \u2192 6.59 \u2192 17.27 \u2192 37.64 \u2192 89.54. This matches the script's random hyperparameters: it drew an aggressive LR growth of 2.2 starting around epoch 5, which compounded (up to 3e-3 \u00d7 2.2\u2078 \u2248 2.5 ",
+  "session_id": "2612050927-gerMAK"
+}

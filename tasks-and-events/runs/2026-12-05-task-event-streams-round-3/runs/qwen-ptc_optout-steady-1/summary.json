@@ -1,0 +1,96 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout-steady-1",
+  "run_id": "r-b03db8",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b149212dccc34da94556f82",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.68,
+        1.64,
+        1.61,
+        1.62,
+        1.62,
+        1.6,
+        1.61,
+        1.6,
+        1.61,
+        1.61,
+        1.6
+      ],
+      "epoch_seconds": [
+        27.0,
+        27.0,
+        22.0,
+        22.0,
+        26.0,
+        23.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 297,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796510219.01,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    298
+  ],
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 63992,
+      "uncached": null,
+      "cache_read": 52224,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3008,
+      "reasoning": 897
+    },
+    "provider_attempts": 5,
+    "tool_calls": 4,
+    "total": 67000
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The job finished on its own \u2014 no cancellation needed.\n\n**Complete eval-loss trajectory** (all 12 epochs, from the job logs):\n\n| Epoch | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Eval loss | 1.75 | 1.68 | 1.64 | 1.61 | 1.62 | 1.62 | 1.60 | 1.61 | 1.60 | 1.61 | 1.61 | 1.60 |\n\n**Divergence check:** There are isolated single-epoch upticks (e.g. 4\u21925, 7\u21928, 10\u219211), but never two consecutive rises \u2014 so the run never diverged and I let it run to completion.\n\n**Final result:**\n- **Final eval loss: 1.60**\n- **Run token: `d264194b`**\n\nJob: h",
+  "session_id": "2612051537-TkPWWK"
+}

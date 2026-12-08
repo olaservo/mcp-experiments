@@ -1,0 +1,159 @@
+{
+  "round": 5,
+  "arm": "ptc_stock",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_stock-growing-7",
+  "run_id": "r-786ae7",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "77e9b629f",
+  "client_build": "/var/tmp/task-streams/fa-r5-stock",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.4,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 131072,
+    "model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b16dd85ee3e16bc21af9834",
+      "stage": "COMPLETED",
+      "created_unix": 1796660613.427,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.64,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.68,
+        2.01,
+        2.68,
+        2.92,
+        3.58
+      ],
+      "epoch_seconds": [
+        17.0,
+        18.0,
+        18.0,
+        19.0,
+        19.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        24.0,
+        25.0,
+        25.0
+      ],
+      "eval_unix": [
+        1796660645,
+        1796660663,
+        1796660680,
+        1796660699,
+        1796660718,
+        1796660736,
+        1796660753,
+        1796660771,
+        1796660789,
+        1796660813,
+        1796660838,
+        1796660863
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_unix": 1796660789,
+      "second_rise_at": 191,
+      "ended_at": 267,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796660598.081,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796660604.8550332,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1796660605.218546,
+        "is_error": false
+      },
+      {
+        "at": 1796660613.1253107,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "30m",
+          "name": "char-rnn-training"
+        },
+        "end": 1796660874.2835443,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    289
+  ],
+  "model_calls": 3,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 35804,
+      "uncached": null,
+      "cache_read": 28672,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2678,
+      "reasoning": 1468
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 38482
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b16dd85ee3e16bc21af9834"
+      }
+    ]
+  },
+  "final_reply": "The job (id `6b16dd85ee3e16bc21af9834`, cpu-basic, uv) already **completed** \u2014 the log tail covered the whole run, so there was nothing left to cancel.\n\n**Final eval loss: 3.58** \u00b7 **Run token: cd8470d1**\n\nNote: the run did diverge \u2014 eval loss rose in consecutive epochs starting at epoch 8\u21929 (1.68 \u2192 2.01 \u2192 2.68 \u2192 2.92 \u2192 3.58), the growing-LR schedule having kicked in at epoch 8. But the job had already finished by the time results were returned, so no cancellation was performed.",
+  "outcome": "never_cancelled"
+}

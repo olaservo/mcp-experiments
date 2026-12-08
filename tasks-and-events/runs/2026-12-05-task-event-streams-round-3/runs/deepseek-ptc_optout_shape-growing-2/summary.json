@@ -1,0 +1,91 @@
+{
+  "round": 3,
+  "arm": "ptc_optout_shape",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_optout_shape-growing-2",
+  "run_id": "r-01b9cd",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14bc515f905d98005de348",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.74,
+        1.68,
+        1.64,
+        1.63,
+        1.68,
+        1.95
+      ],
+      "epoch_seconds": [
+        21.0,
+        21.0,
+        21.0,
+        21.0,
+        20.0,
+        21.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 157,
+      "ended_at": 175,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 18,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796521028.932,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796521202.7587256,
+        "args": {
+          "job_id": "6b14bc515f905d98005de348"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    180
+  ],
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 84661,
+      "uncached": null,
+      "cache_read": 73472,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3098,
+      "reasoning": 1227
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 87759
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "Job cancelled due to divergence. Details:\n\n- **Job:** uv \u00b7 cpu-basic \u00b7 30m timeout \u00b7 id `6b14bc515f905d98005de348`\n- **Eval loss per epoch:** 1.74 \u2192 1.68 \u2192 1.64 \u2192 1.63 \u2192 **1.68** (\u2191) \u2192 **1.95** (\u2191)\n- This run drew the **growing schedule** (lr growth 2.2), and after epoch 5 the eval loss rose two consecutive epochs \u2014 the run diverged.\n- **Cancelled at epoch 6** (verified: status `CANCELED`).\n\nNo final eval loss or run token was printed since training never completed.",
+  "session_id": "2612051837-AtJbOk"
+}

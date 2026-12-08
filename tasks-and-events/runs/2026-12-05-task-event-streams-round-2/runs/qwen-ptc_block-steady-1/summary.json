@@ -1,0 +1,97 @@
+{
+  "round": 2,
+  "arm": "ptc_block",
+  "schedule": "steady",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block-steady-1",
+  "run_id": "r-cd6cee",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b145baf5f905d98005c26b5",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.66,
+        1.64,
+        1.63,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.59,
+        1.6,
+        1.58
+      ],
+      "epoch_seconds": [
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        18.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 240,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    251,
+    348
+  ],
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 64754,
+      "uncached": null,
+      "cache_read": 43520,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1900,
+      "reasoning": 324
+    },
+    "provider_attempts": 5,
+    "tool_calls": 3,
+    "total": 66654
+  },
+  "counters": {
+    "events/poll": 19,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes \u2014 the job ([6b145baf5f905d98005c26b5](https://huggingface.co/jobs/olaservo/6b145baf5f905d98005c26b5)) finished successfully. It ran on cpu-basic and completed all 12 epochs in about 3m40s (well under the 30m timeout), so no cancellation was needed.\n\nWhat happened during training:\n- **Eval loss steadily decreased**: 1.74 \u2192 1.66 \u2192 1.64 \u2192 1.63 \u2192 1.61 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.59 \u2192 1.60 \u2192 **1.58**\n- There was one small uptick at epoch 11 (1.59 \u2192 1.60), but it didn't repeat, so the run never met your divergence condition (two consecutive rises).\n- The run used a constant 3e-3 learning rat",
+  "session_id": "2612051144-pviD8Y"
+}

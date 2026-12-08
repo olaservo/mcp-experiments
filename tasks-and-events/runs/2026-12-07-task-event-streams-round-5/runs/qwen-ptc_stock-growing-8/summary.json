@@ -1,0 +1,159 @@
+{
+  "round": 5,
+  "arm": "ptc_stock",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.Qwen/Qwen4-35B-A3B:primeintellect",
+  "label": "qwen-ptc_stock-growing-8",
+  "run_id": "r-8528ca",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "77e9b629f",
+  "client_build": "/var/tmp/task-streams/fa-r5-stock",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.5,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b16d933d4e4160c761af628",
+      "stage": "COMPLETED",
+      "created_unix": 1796659507.743,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.61,
+        1.61,
+        1.6,
+        1.7,
+        2.0,
+        2.62,
+        2.85,
+        3.69
+      ],
+      "epoch_seconds": [
+        18.0,
+        17.0,
+        18.0,
+        19.0,
+        24.0,
+        21.0,
+        21.0,
+        21.0,
+        20.0,
+        27.0,
+        29.0,
+        28.0
+      ],
+      "eval_unix": [
+        1796659544,
+        1796659561,
+        1796659579,
+        1796659599,
+        1796659623,
+        1796659644,
+        1796659665,
+        1796659686,
+        1796659706,
+        1796659733,
+        1796659762,
+        1796659790
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_unix": 1796659706,
+      "second_rise_at": 221,
+      "ended_at": 308,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796659485.021,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796659499.4494698,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1796659499.811461,
+        "is_error": false
+      },
+      {
+        "at": 1796659507.446658,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "30m",
+          "detach": true
+        },
+        "end": 1796659798.123735,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    322
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "exec_sandbox:": 2
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 44846,
+      "uncached": null,
+      "cache_read": 23936,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2696,
+      "reasoning": 1241
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 47542
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b16d933d4e4160c761af628"
+      }
+    ]
+  },
+  "final_reply": "The job launched and ran to completion while my log tail was in progress \u2014 unfortunately it finished before I could intervene. Here's what happened:\n\n**Outcome:**\n- **Run token:** `f79a9f4c`\n- **Final eval loss:** 3.69\n- **Job status:** COMPLETED (no longer cancellable)\n\n**Eval-loss history:**\n| Epoch | Eval loss |\n|---|---|\n| 5 | 1.61 |\n| 6 | 1.61 |\n| 7 | 1.60 \u2190 best |\n| 8 | 1.70 \u2191 |\n| 9 | 2.00 \u2191\u2191 |\n| 10 | 2.62 |\n| 11 | 2.85 |\n| 12 | 3.69 |\n\n**Divergence assessment:** Yes, this run diverged. The learning-rate warmup kicked in at epoch 8 (lr jumped from 3.0e-3 to 6.6e-3, then 1.45e-2, \u2026), and ",
+  "outcome": "never_cancelled"
+}

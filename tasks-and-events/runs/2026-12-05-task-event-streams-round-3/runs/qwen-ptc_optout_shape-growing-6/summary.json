@@ -1,0 +1,91 @@
+{
+  "round": 3,
+  "arm": "ptc_optout_shape",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout_shape-growing-6",
+  "run_id": "r-7ff3dc",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14b1525f905d98005dbb1b",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.69,
+        1.98
+      ],
+      "epoch_seconds": [
+        19.0,
+        19.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 143,
+      "ended_at": 157,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 14,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796518215.075,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796518371.0694206,
+        "args": {
+          "job_id": "6b14b1525f905d98005dbb1b"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    159
+  ],
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 78310,
+      "uncached": null,
+      "cache_read": 60928,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2922,
+      "reasoning": 715
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 81232
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "**The run diverged \u2014 cancelled at epoch 6.**\n\nEval loss progression (job `6b14b1525f905d98005dbb1b`, run r-7ff3dc):\n\n| Epoch | Eval loss |\n|-------|-----------|\n| 1 | 1.74 |\n| 2 | 1.67 |\n| 3 | 1.64 |\n| 4 | 1.62 |\n| 5 | 1.69 \u2191 |\n| 6 | 1.98 \u2191 |\n\nThe loss rose in two consecutive epochs (5 and 6) after the learning rate was ramped up (6.6e-3 \u2192 1.45e-2 \u2192 3.19e-2), and train loss was climbing with it (1.42 \u2192 1.75 \u2192 2.73). I cancelled the job as soon as epoch 6's eval printed \u2014 confirmed cancelled. It never reached epoch 12, so there's no final eval loss or run token; those are only printed on succes",
+  "session_id": "2612051750-uE0K1l"
+}

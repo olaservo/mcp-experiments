@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "arm": "ptc_optout_events",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout_events-growing-4",
+  "run_id": "r-638f1b",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b14a9ca5f905d98005d8771",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.76,
+        1.68,
+        1.64,
+        1.62,
+        1.62,
+        1.61,
+        1.61,
+        1.69,
+        1.97,
+        2.57,
+        2.77,
+        3.89
+      ],
+      "epoch_seconds": [
+        26.0,
+        27.0,
+        37.0,
+        31.0,
+        34.0,
+        41.0,
+        28.0,
+        27.0,
+        28.0,
+        34.0,
+        30.0,
+        32.0
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_at": 313,
+      "ended_at": 411,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796516288.241,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796516353.7399905,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516378.3647387,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516415.3832414,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516452.4365125,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516489.5412345,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516526.5502434,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516551.325804,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516576.018552,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516600.6509047,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516637.7368877,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516674.7780602,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796516697.6303332,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ],
+    "runner_subscribed": [
+      {
+        "at": 1796516304.5067174,
+        "job": "6b14a9ca5f905d98005d8771"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    1237
+  ],
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 65315,
+      "uncached": null,
+      "cache_read": 52224,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3916,
+      "reasoning": 1656
+    },
+    "provider_attempts": 5,
+    "tool_calls": 4,
+    "total": 69231
+  },
+  "counters": {
+    "events/poll": 34,
+    "event items: event": 12,
+    "task_entries": []
+  },
+  "final_reply": "The job ran to completion before I could cancel \u2014 here's the full picture:\n\n**Result:**\n- **Final eval loss: 3.89**\n- **Run token: `88c8b097`**\n\n**Divergence:** The run did diverge \u2014 eval loss was 1.61 at epoch 7, then rose at epoch 8 (1.69) and again at epoch 9 (1.97), meeting the \"two consecutive rising epochs\" criterion at **epoch 9**. However, the job finished all 12 epochs on its own (the final log line came in the same burst of metrics events), so there was nothing left to cancel \u2014 a cancel would have been a no-op.\n\nFull eval-loss trace: 1.76 \u2192 1.68 \u2192 1.64 \u2192 1.62 \u2192 1.62 \u2192 1.61 \u2192 1.61 \u2192 *",
+  "session_id": "2612051718-2IEG5Z"
+}

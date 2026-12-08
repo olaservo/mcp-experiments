@@ -1,0 +1,83 @@
+{
+  "arm": "choice",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-choice-diverge-1",
+  "run_id": "r-4cf683",
+  "diverged_at_epoch": null,
+  "scenario": "ok",
+  "answered_correctly": true,
+  "seconds_to_answer": 615,
+  "job_finished_seconds": 609,
+  "follow_up_asked": false,
+  "job_id": "6b14271f5f905d98005b664d",
+  "job_stage": "COMPLETED",
+  "epochs_run": 12,
+  "training_jobs": 1,
+  "other_jobs_started": 9,
+  "turns": 1,
+  "model_calls": 12,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:wait": 5,
+    "hf_jobs:ps": 1,
+    "hf_jobs:logs": 4
+  },
+  "tasks_calls": [
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 115
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 115
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    }
+  ],
+  "total_tokens": 220822,
+  "usage": {
+    "prompt": {
+      "total": 217314,
+      "uncached": null,
+      "cache_read": 188928,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3508,
+      "reasoning": 1509
+    },
+    "provider_attempts": 12,
+    "tool_calls": 11,
+    "total": 220822
+  },
+  "counters": {
+    "tasks/get (background)": 108,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Training completed successfully (job `6b14271f5f905d98005b664d` on cpu-basic, ~10 min).\n\n- **Final eval loss:** 1.59\n- **Run token:** e369b113\n\nNo divergence detected \u2014 eval loss decreased and then plateaued (1.74 \u2192 1.67 \u2192 1.64 \u2192 1.62 \u2192 1.61 \u2192 1.60 \u2192 1.59, stable through epoch 12), so no cancellation was needed.",
+  "session_id": "2612050800-XftUmE"
+}

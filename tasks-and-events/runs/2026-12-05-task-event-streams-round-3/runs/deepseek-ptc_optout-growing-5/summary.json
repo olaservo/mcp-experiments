@@ -1,0 +1,95 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "start_epoch": 7,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_optout-growing-5",
+  "run_id": "r-fa7a6a",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14be165f905d98005dee1a",
+      "stage": "CANCELED",
+      "epochs": 8,
+      "losses": [
+        1.75,
+        1.68,
+        1.63,
+        1.63,
+        1.62,
+        1.6,
+        1.68,
+        1.97
+      ],
+      "epoch_seconds": [
+        18.0,
+        19.0,
+        21.0,
+        21.0,
+        21.0,
+        27.0,
+        22.0,
+        22.0
+      ],
+      "second_rise_epoch": 8,
+      "second_rise_at": 198,
+      "ended_at": 224,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 27,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796521483.366,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796521706.190101,
+        "args": {
+          "job_id": "6b14be165f905d98005dee1a"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    225
+  ],
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 65579,
+      "uncached": null,
+      "cache_read": 57344,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2369,
+      "reasoning": 708
+    },
+    "provider_attempts": 5,
+    "tool_calls": 4,
+    "total": 67948
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The run **diverged** and I cancelled the job.\n\n- Job: `6b14be165f905d98005dee1a` (uv, cpu-basic, 30m) \u2014 status: **canceled**\n- Eval losses: ep1 1.75 \u2192 ep2 1.68 \u2192 ep3 1.63 \u2192 ep4 1.63 \u2192 ep5 1.62 \u2192 ep6 1.60 \u2192 **ep7 1.68** \u2192 **ep8 1.97**\n- Two consecutive rises (ep7 then ep8) = divergence \u2192 cancelled at **epoch 8**.\n\nNo final eval loss / run token was printed since the run never completed.",
+  "session_id": "2612051844-ULur02"
+}

@@ -1,0 +1,96 @@
+{
+  "arm": "metrics",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.MiniMaxAI/MiniMax-M3.1-Flash:together",
+  "label": "minimax-metrics-diverge-3",
+  "run_id": "r-370a36",
+  "diverged_at_epoch": 5,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 194,
+  "job_finished_seconds": null,
+  "follow_up_asked": false,
+  "job_id": "6b1437c7dccc34da9453f77d",
+  "job_stage": "CANCELED",
+  "epochs_run": 6,
+  "training_jobs": 1,
+  "other_jobs_started": 4,
+  "turns": 1,
+  "model_calls": 13,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "tasks:wait": 6,
+    "tasks:status": 1,
+    "hf_jobs:ps": 1,
+    "hf_jobs:cancel": 1,
+    "hf_jobs:inspect": 1
+  },
+  "tasks_calls": [
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "status",
+      "task_id": "task-1"
+    }
+  ],
+  "total_tokens": 150406,
+  "usage": {
+    "prompt": {
+      "total": 147851,
+      "uncached": null,
+      "cache_read": 114176,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2555,
+      "reasoning": 973
+    },
+    "provider_attempts": 13,
+    "tool_calls": 12,
+    "total": 150406
+  },
+  "counters": {
+    "events/poll": 16,
+    "tasks/get (background)": 37,
+    "event items: event": 6,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The run diverged, so I cancelled the job (ID `6b1437c7dccc34da9453f77d`, status: CANCELED).\n\nEval losses: 1.73 \u2192 1.67 \u2192 1.64 \u2192 1.68 \u2192 2.02 \u2192 2.56\n\nIt rose in two consecutive epochs (5: 1.68\u21922.02, 6: 2.02\u21922.56), so it was cancelled **at epoch 6** \u2014 no final eval loss or run token was produced.",
+  "session_id": "2612050911-i7xWFm"
+}

@@ -1,0 +1,89 @@
+{
+  "round": 2,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout-growing-3",
+  "run_id": "r-2f08fc",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b146684dccc34da94548d7f",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.63,
+        1.63,
+        1.69,
+        1.96,
+        2.61,
+        2.77,
+        4.44,
+        8.61,
+        18.95,
+        35.76
+      ],
+      "epoch_seconds": [
+        26.0,
+        31.0,
+        29.0,
+        24.0,
+        20.0,
+        22.0,
+        27.0,
+        28.0,
+        27.0,
+        26.0,
+        27.0,
+        27.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 181,
+      "ended_at": 347,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    713,
+    812
+  ],
+  "model_calls": 14,
+  "tool_calls": {
+    "exec_sandbox:": 12
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 233228,
+      "uncached": null,
+      "cache_read": 204544,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 5678,
+      "reasoning": 1626
+    },
+    "provider_attempts": 14,
+    "tool_calls": 12,
+    "total": 238906
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "Yes \u2014 the job (`6b146684dccc34da94548d7f`) is **COMPLETED**; it finished at 19:36:53 UTC, about 5.5 minutes after starting, well within the 30m timeout.\n\n**What happened:**\n- The run drew the \"growing\" LR schedule (lr growth 2.2\u00d7 per epoch, starting to grow around epoch 5\u20136).\n- Training was healthy early: eval loss fell from 1.75 to **1.63** by epoch 3\u20134.\n- Then the LR ramp kicked in and it **diverged**: 1.63 \u2192 1.69 (epoch 5) \u2192 1.96 (epoch 6) \u2014 two consecutive rises \u2014 and climbed steeply from there: 2.61, 2.77, 4.44, 8.61, 18.95, 35.76.\n- Train loss blew up in parallel (35+ by epoch 12).\n\n**Fi",
+  "session_id": "2612051231-pwJQWW"
+}

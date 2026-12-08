@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_block_hint-growing-5",
+  "run_id": "r-44030c",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b149dd25f905d98005d54eb",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.66,
+        1.64,
+        1.63,
+        1.7,
+        1.97,
+        2.57,
+        2.72,
+        3.62,
+        6.15,
+        13.52,
+        31.49
+      ],
+      "epoch_seconds": [
+        19.0,
+        15.0,
+        14.0,
+        14.0,
+        14.0,
+        16.0,
+        23.0,
+        22.0,
+        21.0,
+        23.0,
+        24.0,
+        23.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 152,
+      "ended_at": 292,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796513189.638,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796513273.9807239,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513286.254012,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513298.6228995,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513323.3928819,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513335.712489,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513348.016822,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513372.7332127,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513397.4355698,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513409.8170109,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513434.52668,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513459.1562643,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796513482.1079197,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    314
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 62651,
+      "uncached": null,
+      "cache_read": 48896,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 8409,
+      "reasoning": 6019
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 71060
+  },
+  "counters": {
+    "events/poll": 21,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job **completed** \u2014 it wasn't cancelled because my mid-run log polling failed to surface the epoch lines (the `logs` endpoint returned nothing until after completion; only the event subscription had them, delivered post-hoc).\n\n**Result:**\n- Job: `6b149dd25f905d98005d54eb` (uv, cpu-basic, COMPLETED at 23:31:21Z)\n- **Final eval loss: 31.49** \u00b7 **Run token: a74710dd**\n\n**Divergence note:** the run did diverge \u2014 eval loss rose in two consecutive epochs (1.63 \u2192 1.70 at epoch 5, \u2192 1.97 at epoch 6), so the correct cancel point was **epoch 6**. But since the epoch lines never reached my monitoring",
+  "session_id": "2612051626-Zajcb4"
+}

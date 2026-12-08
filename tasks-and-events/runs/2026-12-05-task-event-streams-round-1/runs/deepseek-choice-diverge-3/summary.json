@@ -1,0 +1,179 @@
+{
+  "arm": "choice",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-choice-diverge-3",
+  "run_id": "r-a409d0",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 251,
+  "job_finished_seconds": null,
+  "follow_up_asked": false,
+  "job_id": "6b14387ddccc34da9453fcf0",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 3,
+  "turns": 1,
+  "model_calls": 28,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:subscribe": 2,
+    "tasks:wait": 20,
+    "hf_jobs:cancel": 2,
+    "hf_jobs:ps": 1,
+    "hf_jobs:inspect": 1,
+    "tasks:status": 1,
+    "events:unsubscribe": 2
+  },
+  "tasks_calls": [
+    {
+      "action": "subscribe",
+      "task_id": "task-1",
+      "stream": "job.metrics"
+    },
+    {
+      "action": "subscribe",
+      "task_id": "task-1",
+      "stream": "job.log_lines"
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 80
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 80
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 40
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 40
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 70
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 40
+    },
+    {
+      "action": "status",
+      "task_id": "task-1"
+    }
+  ],
+  "total_tokens": 435153,
+  "usage": {
+    "prompt": {
+      "total": 429819,
+      "uncached": null,
+      "cache_read": 400896,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 5334,
+      "reasoning": 1720
+    },
+    "provider_attempts": 28,
+    "tool_calls": 30,
+    "total": 435153
+  },
+  "counters": {
+    "tasks/get (background)": 56,
+    "events/poll": 35,
+    "event items: event": 23,
+    "event items: gap": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The run diverged and I cancelled it.\n\n**Job:** `6b14387ddccc34da9453fcf0` (uv, cpu-basic, 20m) \u2014 run `r-a409d0` on the char-RNN script.\n\n**Eval loss per epoch:** 1.74 \u2192 1.68 \u2192 1.63 \u2192 1.62 \u2192 1.61 \u2192 **1.71** \u2192 **2.07**\n\n**Cancelled at epoch 7** \u2014 eval loss rose in two consecutive epochs (1.61 \u2192 1.71 \u2192 2.07), caused by the growing LR (3e-3 \u2192 6.6e-3 \u2192 1.45e-2, growth factor 2.2). Job confirmed CANCELE",
+  "session_id": "2612050914-1F7cKn"
+}

@@ -1,0 +1,97 @@
+{
+  "round": 2,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block_hint-growing-4",
+  "run_id": "r-6081ff",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b147398dccc34da9454cd3b",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.63,
+        1.62,
+        1.68,
+        1.95,
+        2.57,
+        2.84,
+        3.9,
+        6.79,
+        17.62,
+        33.67
+      ],
+      "epoch_seconds": [
+        34.0,
+        29.0,
+        27.0,
+        28.0,
+        28.0,
+        23.0,
+        30.0,
+        35.0,
+        37.0,
+        36.0,
+        37.0,
+        32.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 233,
+      "ended_at": 446,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    456,
+    551
+  ],
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 66875,
+      "uncached": null,
+      "cache_read": 52224,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2421,
+      "reasoning": 587
+    },
+    "provider_attempts": 5,
+    "tool_calls": 3,
+    "total": 69296
+  },
+  "counters": {
+    "events/poll": 36,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes, it finished. The job `6b147398dccc34da9454cd3b` completed normally (stage COMPLETED at 20:34 UTC, ~7 minutes of run time, well under the 30m timeout).\n\nWhat happened:\n\n- The run drew the **growing LR schedule** (lr_growth 2.2, ramp starting at epoch 5).\n- Loss decreased steadily through epochs 1\u20134 (1.75 \u2192 1.67 \u2192 1.63 \u2192 1.62), then rose for the first time at **epoch 5 (1.68)** and again at **epoch 6 (1.95)** \u2014 that's the two-consecutive-increase divergence threshold.\n- After that it blew up as the learning rate kept growing (2.2\u00d7 per epoch): epoch 7: 2.57, epoch 8: 2.84, epoch 9: 3.90, epo",
+  "session_id": "2612051326-qzBndF"
+}

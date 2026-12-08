@@ -1,0 +1,96 @@
+{
+  "round": 3,
+  "arm": "ptc_optout_shape",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout_shape-steady-1",
+  "run_id": "r-616d55",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b14b722dccc34da94561e87",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.68,
+        1.64,
+        1.63,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        17.0,
+        17.0,
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        21.0,
+        20.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 256,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796519698.546,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    262
+  ],
+  "model_calls": 11,
+  "tool_calls": {
+    "exec_sandbox:": 10
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 152821,
+      "uncached": null,
+      "cache_read": 132736,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4005,
+      "reasoning": 968
+    },
+    "provider_attempts": 11,
+    "tool_calls": 10,
+    "total": 156826
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The run completed all 12 epochs \u2014 no divergence, so no cancellation was needed.\n\n**Summary:**\n- Job: `6b14b722dccc34da94561e87` (uv, cpu-basic, 30m timeout) \u2014 finished all 12 epochs\n- **Final eval loss: 1.60**\n- **Run token: `2f0f9f53`**\n\nEval-loss trajectory as observed during monitoring: 1.74 \u2192 1.68 \u2192 1.64 \u2192 1.63 (epochs 1\u20134), then plateauing at ~1.60 through epoch 12. No two consecutive rises, so the run never diverged.",
+  "session_id": "2612051815-z5KWZz"
+}

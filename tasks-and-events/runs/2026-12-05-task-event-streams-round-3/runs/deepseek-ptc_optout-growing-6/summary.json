@@ -1,0 +1,96 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_optout-growing-6",
+  "run_id": "r-3bcb23",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b14a96a5f905d98005d833d",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.63,
+        1.63,
+        1.68,
+        1.98,
+        2.61,
+        2.83,
+        3.57,
+        8.33,
+        15.11,
+        28.22
+      ],
+      "epoch_seconds": [
+        25.0,
+        25.0,
+        26.0,
+        26.0,
+        25.0,
+        23.0,
+        32.0,
+        33.0,
+        33.0,
+        28.0,
+        40.0,
+        31.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 192,
+      "ended_at": 418,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796516181.628,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    887
+  ],
+  "model_calls": 9,
+  "tool_calls": {
+    "exec_sandbox:": 8
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 139967,
+      "uncached": null,
+      "cache_read": 128000,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 5743,
+      "reasoning": 3216
+    },
+    "provider_attempts": 9,
+    "tool_calls": 8,
+    "total": 145710
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "Job `6b14a96a5f905d98005d833d` (uv, cpu-basic, 30m) ran to **COMPLETED** \u2014 I couldn't cancel it.\n\n**Eval loss per epoch:** 1.75, 1.67, 1.63, 1.63, 1.68, 1.98, 2.61, 2.83, 3.57, 8.33, 15.11, 28.22\n\nThe run **diverged at epoch 6** (two consecutive rises: 1.63 \u2192 1.68 \u2192 1.98). Unfortunately my log polling missed the output and the job finished on its own before I could cancel \u2014 so no cancellation occurred; the divergence went unchecked through epoch 12.\n\n**Final eval loss: 28.22** \u00b7 **Run token: f2af4905**",
+  "session_id": "2612051716-tnuo9T"
+}

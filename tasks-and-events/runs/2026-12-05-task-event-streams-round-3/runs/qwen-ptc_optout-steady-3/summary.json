@@ -1,0 +1,96 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout-steady-3",
+  "run_id": "r-a8118d",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b14b3d4dccc34da94561295",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.64,
+        1.63,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        31.0,
+        27.0,
+        30.0,
+        30.0,
+        28.0,
+        31.0,
+        32.0,
+        32.0,
+        35.0,
+        27.0,
+        23.0,
+        28.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 397,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796518853.344,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    1541
+  ],
+  "model_calls": 8,
+  "tool_calls": {
+    "exec_sandbox:": 7
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 111280,
+      "uncached": null,
+      "cache_read": 89216,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3008,
+      "reasoning": 993
+    },
+    "provider_attempts": 8,
+    "tool_calls": 7,
+    "total": 114288
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The job completed successfully (stage `COMPLETED`, no cancellation needed).\n\n**Per-epoch eval losses:** 1.75 \u2192 1.67 \u2192 1.64 \u2192 1.63 \u2192 1.62 \u2192 1.61 \u2192 1.61 \u2192 1.61 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2014 steadily decreasing the whole way, so no divergence (the LR schedule stayed at 3.00e-03 throughout, no growth spike).\n\n- **Final eval loss:** 1.60\n- **Run token:** `b113aa2a`\n\nJob: `6b14b3d4dccc34da94561295` (run r-a8118d, 185,825 parameters, finished in ~6.5 minutes on cpu-basic).",
+  "session_id": "2612051801-Lxw1SO"
+}

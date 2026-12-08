@@ -1,0 +1,156 @@
+{
+  "arm": "logs",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.MiniMaxAI/MiniMax-M3.1-Flash:together",
+  "label": "minimax-logs-diverge-3",
+  "run_id": "r-f5339d",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 262,
+  "job_finished_seconds": null,
+  "follow_up_asked": false,
+  "job_id": "6b143633dccc34da9453edaa",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 2,
+  "turns": 1,
+  "model_calls": 24,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:wait": 17,
+    "tasks:status": 1,
+    "tasks:cancel": 1,
+    "hf_jobs:ps": 1,
+    "hf_jobs:inspect": 1,
+    "events:unsubscribe": 1
+  },
+  "tasks_calls": [
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "status",
+      "task_id": "task-1"
+    },
+    {
+      "action": "cancel",
+      "task_id": "task-1"
+    }
+  ],
+  "total_tokens": 309972,
+  "usage": {
+    "prompt": {
+      "total": 305985,
+      "uncached": null,
+      "cache_read": 249856,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3987,
+      "reasoning": 1673
+    },
+    "provider_attempts": 24,
+    "tool_calls": 23,
+    "total": 309972
+  },
+  "counters": {
+    "events/poll": 21,
+    "event items: event": 20,
+    "tasks/get (background)": 65,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "**Job cancelled at epoch 7** (diverged) \u2014 no final eval loss or run token was produced.\n\n- Job ID: `6b143633dccc34da9453edaa` (status: `CANCELED`)\n- Eval losses by epoch: 1.73 \u2192 1.67 \u2192 1.64 \u2192 1.62 \u2192 1.61 \u2192 **1.68** (epoch 6, rise) \u2192 **1.96** (epoch 7, second consecutive rise)\n- Cause: the learning rate growth kicked in at epoch 6 (3e-03 \u2192 6.6e-03 \u2192 1.45e-02 \u2192 3.19e-02), and train loss also climbed",
+  "session_id": "2612050905-d3kxxh"
+}

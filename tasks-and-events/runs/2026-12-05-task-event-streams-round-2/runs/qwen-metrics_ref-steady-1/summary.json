@@ -1,0 +1,102 @@
+{
+  "round": 2,
+  "arm": "metrics_ref",
+  "schedule": "steady",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-metrics_ref-steady-1",
+  "run_id": "r-59070b",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b146c7bdccc34da9454a9b4",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.67,
+        1.64,
+        1.62,
+        1.63,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        25.0,
+        24.0,
+        27.0,
+        24.0,
+        26.0,
+        30.0,
+        24.0,
+        24.0,
+        24.0,
+        27.0,
+        26.0,
+        39.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 374,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 3,
+  "reply_times": [
+    364,
+    385,
+    483
+  ],
+  "model_calls": 18,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:status": 1,
+    "tasks:wait": 13
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 191134,
+      "uncached": null,
+      "cache_read": 161024,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2858,
+      "reasoning": 435
+    },
+    "provider_attempts": 18,
+    "tool_calls": 15,
+    "total": 193992
+  },
+  "counters": {
+    "events/poll": 31,
+    "tasks/get (background)": 78,
+    "event items: event": 12,
+    "wakes": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes \u2014 the job finished successfully (status: COMPLETED). Here's a recap:\n\n**What happened:**\n- The job (ID `6b146c7bdccc34da9454a9b4`) ran a small GRU character-level model (~52k parameters) on TinyShakespeare, 12 epochs \u00d7 550 steps on cpu-basic.\n- The learning rate schedule resolved to the \"steady\" branch (lr fixed at 3.00e-03), with no warmup.\n- Eval loss improved almost monotonically: 1.73 \u2192 1.67 \u2192 1.64 \u2192 1.62 \u2192 1.63 (epoch 5, the only uptick) \u2192 1.61 \u2192 1.61 \u2192 1.61 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60.\n- No two consecutive rises, so the divergence condition never triggered and no cancellation was nee",
+  "session_id": "2612051256-OpJTJw"
+}

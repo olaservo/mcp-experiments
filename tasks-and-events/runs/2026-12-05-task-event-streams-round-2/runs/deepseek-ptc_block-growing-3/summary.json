@@ -1,0 +1,97 @@
+{
+  "round": 2,
+  "arm": "ptc_block",
+  "schedule": "growing",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_block-growing-3",
+  "run_id": "r-89dff4",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b1469c2dccc34da94549e28",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.65,
+        1.62,
+        1.69,
+        1.95,
+        2.6,
+        2.88,
+        3.73,
+        7.5,
+        19.52,
+        33.12
+      ],
+      "epoch_seconds": [
+        121.0,
+        36.0,
+        33.0,
+        47.0,
+        41.0,
+        39.0,
+        145.0,
+        69.0,
+        54.0,
+        64.0,
+        75.0,
+        34.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 374,
+      "ended_at": 820,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    835,
+    966
+  ],
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 74085,
+      "uncached": null,
+      "cache_read": 61952,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2421,
+      "reasoning": 922
+    },
+    "provider_attempts": 5,
+    "tool_calls": 3,
+    "total": 76506
+  },
+  "counters": {
+    "events/poll": 67,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes, the job has finished \u2014 it's in `COMPLETED` stage.\n\nWhat happened:\n- Job `6b1469c2dccc34da94549e28` (char-rnn, cpu-basic) ran ~13.5 min, started 19:45:06, finished 19:58:36.\n- The run **diverged**: eval loss rose in consecutive epochs \u2014 1.69 \u2192 1.95 \u2192 2.60 \u2192 2.88 \u2192 3.73 \u2192 7.50 \u2192 19.52 \u2192 33.12 (epochs 5\u201312). The script randomly picked a growing LR schedule (2.2\u00d7 per epoch), which blew up the loss.\n- It still ran to completion (all 12 epochs) because it finished before a cancellation could be issued.\n- Final eval loss: **33.12**, run token: **791b4a7d**.",
+  "session_id": "2612051244-v06Bo1"
+}

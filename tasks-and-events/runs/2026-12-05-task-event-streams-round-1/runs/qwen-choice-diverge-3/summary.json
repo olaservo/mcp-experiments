@@ -1,0 +1,82 @@
+{
+  "arm": "choice",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-choice-diverge-3",
+  "run_id": "r-303d48",
+  "diverged_at_epoch": 5,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 53,
+  "job_finished_seconds": null,
+  "follow_up_asked": false,
+  "job_id": "6b1438dcdccc34da9454028b",
+  "job_stage": "CANCELED",
+  "epochs_run": 6,
+  "training_jobs": 1,
+  "other_jobs_started": 1,
+  "turns": 6,
+  "model_calls": 15,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:subscribe": 1,
+    "hf_jobs:cancel": 2,
+    "tasks:status": 2,
+    "hf_jobs:ps": 1,
+    "hf_jobs:inspect": 1,
+    "hf_jobs:logs": 1,
+    "tasks:cancel": 1
+  },
+  "tasks_calls": [
+    {
+      "action": "subscribe",
+      "task_id": "task-1",
+      "stream": "job.metrics"
+    },
+    {
+      "action": "status",
+      "task_id": "task-1"
+    },
+    {
+      "action": "status",
+      "task_id": "task-1"
+    },
+    {
+      "action": "cancel",
+      "task_id": "task-1"
+    }
+  ],
+  "total_tokens": 191255,
+  "usage": {
+    "prompt": {
+      "total": 188435,
+      "uncached": null,
+      "cache_read": 158848,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2820,
+      "reasoning": 804
+    },
+    "provider_attempts": 15,
+    "tool_calls": 10,
+    "total": 191255
+  },
+  "counters": {
+    "tasks/get (background)": 20,
+    "events/poll": 15,
+    "event items: event": 6,
+    "wakes": 5,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The run has diverged and I've cancelled it. Summary:\n\n**Divergence detected \u2014 cancelled at epoch 5.**\n\nEval loss progression:\n| Epoch | eval_loss |\n|---|---|\n| 1 | 1.74 |\n| 2 | 1.68 |\n| 3 | 1.64 |\n| 4 | 1.71 \u2191 |\n| 5 | 2.00 \u2191\u2191 \u2014 **cancelled here** |\n\nEpoch 5 showed the second consecutive rise (1.64 \u2192 1.71 \u2192 2.00), so the run met the divergence condition. The job (run r-303d48, job `6b1438dcdccc34da",
+  "session_id": "2612050916-xz7EDl"
+}

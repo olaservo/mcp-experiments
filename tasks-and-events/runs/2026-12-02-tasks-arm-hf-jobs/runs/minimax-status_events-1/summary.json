@@ -1,0 +1,53 @@
+{
+  "arm": "status_events",
+  "model": "hf.MiniMaxAI/MiniMax-M3.1-Flash:together",
+  "label": "minimax-status_events-1",
+  "run_id": "r-98dc6e",
+  "diverged_at_epoch": 5,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 82,
+  "follow_up_asked": false,
+  "job_id": "6b12de9a5f905d98005602ae",
+  "job_stage": "CANCELED",
+  "epochs_run": 5,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 4,
+  "model_calls": 19,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:logs": 6,
+    "events:list": 1,
+    "events:status": 1,
+    "events:subscribe": 1,
+    "hf_jobs:cancel": 1,
+    "hf_jobs:inspect": 1,
+    "events:unsubscribe": 3
+  },
+  "total_tokens": 150490,
+  "usage": {
+    "prompt": {
+      "total": 146946,
+      "uncached": null,
+      "cache_read": 129024,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3544,
+      "reasoning": 2211
+    },
+    "provider_attempts": 19,
+    "tool_calls": 15,
+    "total": 150490
+  },
+  "counters": {
+    "events/poll": 16,
+    "event items: event": 5,
+    "wakes": 3,
+    "task_entries": []
+  },
+  "final_reply": "**Diverged \u2014 job cancelled at epoch 5.**\n\nLoss history:\n- Epoch 1: 1.94\n- Epoch 2: 1.61\n- Epoch 3: 1.40\n- Epoch 4: **2.00** (first rise)\n- Epoch 5: **2.77** (second consecutive rise \u2192 divergence)\n\nJob `6b12de9a5f905d98005602ae` was cancelled immediately after epoch 5 (status confirmed `CANCELED`). It never finished, so there is no final eval loss or run token.",
+  "session_id": "2612040839-lWpmi7"
+}

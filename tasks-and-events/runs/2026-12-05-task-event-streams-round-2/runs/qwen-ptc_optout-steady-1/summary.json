@@ -1,0 +1,89 @@
+{
+  "round": 2,
+  "arm": "ptc_optout",
+  "schedule": "steady",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout-steady-1",
+  "run_id": "r-1bff8e",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b145f3edccc34da94546cd7",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.66,
+        1.64,
+        1.62,
+        1.62,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.59,
+        1.6,
+        1.59
+      ],
+      "epoch_seconds": [
+        22.0,
+        34.0,
+        30.0,
+        26.0,
+        25.0,
+        23.0,
+        26.0,
+        27.0,
+        26.0,
+        23.0,
+        25.0,
+        23.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 349,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    350,
+    450
+  ],
+  "model_calls": 19,
+  "tool_calls": {
+    "exec_sandbox:": 17
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 306691,
+      "uncached": null,
+      "cache_read": 274176,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4257,
+      "reasoning": 616
+    },
+    "provider_attempts": 19,
+    "tool_calls": 17,
+    "total": 310948
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "Yes, the job finished successfully \u2014 status `success`, completed at 19:05:50 UTC (~5.5 minutes after launch, well within the 30-minute timeout). No cancellation was needed.\n\n**What happened:**\n- The run drew lr_growth = 1.0 with start epoch 5 (steady schedule)\n- Training completed all 12 epochs (550 steps each, 185,825 parameters)\n- Eval loss curve: 1.75 \u2192 1.66 \u2192 1.64 \u2192 1.62 \u2192 1.62 \u2192 1.62 \u2192 1.61 \u2192 1.61 \u2192 1.61 \u2192 1.59 \u2192 1.60 \u2192 1.59\n- There was one single-epoch uptick at epoch 11 (1.59 \u2192 1.60), but it dropped back at epoch 12, so the divergence condition (two consecutive rises) was never met\n\n**F",
+  "session_id": "2612051200-7ZSdh0"
+}

@@ -1,0 +1,54 @@
+{
+  "arm": "task",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:baseten",
+  "label": "deepseek-task-1",
+  "run_id": "r-29b818",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 189,
+  "follow_up_asked": false,
+  "job_id": "6b0ffd042568543f63dca4a5",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 1,
+  "model_calls": 9,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "tasks:wait": 3,
+    "hf_jobs:ps": 1,
+    "hf_jobs:logs": 2,
+    "hf_jobs:cancel": 1
+  },
+  "total_tokens": 71385,
+  "usage": {
+    "prompt": {
+      "total": 68885,
+      "uncached": null,
+      "cache_read": 14336,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2500,
+      "reasoning": 1434
+    },
+    "provider_attempts": 9,
+    "tool_calls": 8,
+    "total": 71385
+  },
+  "counters": {
+    "tasks/get (background)": 28,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "\ud83d\udea8 **Cancelled \u2014 run diverged.**\n\nThe eval loss rose two epochs in a row:\n- epoch 5: 1.15\n- epoch 6: **1.58** (\u2191)\n- epoch 7: **2.10** (\u2191)\n\nSo I cancelled the job (`6b0ffd042568543f63dca4a5`) as soon as epoch 7 printed. **Cancelled at epoch 7** \u2014 no final eval loss or run token since training never completed.",
+  "session_id": "2612020412-fB8CQn"
+}

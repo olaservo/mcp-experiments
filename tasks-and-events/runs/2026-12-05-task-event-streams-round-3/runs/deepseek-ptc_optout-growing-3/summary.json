@@ -1,0 +1,91 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_optout-growing-3",
+  "run_id": "r-21ac7f",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "late",
+  "jobs": [
+    {
+      "id": "6b14949a5f905d98005d2e7d",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.69,
+        1.95
+      ],
+      "epoch_seconds": [
+        27.0,
+        23.0,
+        23.0,
+        23.0,
+        21.0,
+        23.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 169,
+      "ended_at": null,
+      "ended_source": null,
+      "cancelled_during_training": true,
+      "cancel_latency_s": null,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796510864.039,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796511042.4563315,
+        "args": {
+          "job_id": "6b14949a5f905d98005d2e7d"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    181
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 50827,
+      "uncached": null,
+      "cache_read": 42240,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3980,
+      "reasoning": 2066
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 54807
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The run diverged \u2014 eval loss rose in two consecutive epochs (1.62 \u2192 1.69 \u2192 1.95), so I cancelled the job at **epoch 6** (job `6b14949a5f905d98005d2e7d`).\n\nEval losses: 1.74, 1.67, 1.64, 1.62, 1.69, **1.95** \u2190 diverged & cancelled. No final eval loss / run token was produced.",
+  "session_id": "2612051547-TgXsFt"
+}

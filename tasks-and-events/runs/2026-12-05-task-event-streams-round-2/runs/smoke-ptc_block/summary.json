@@ -1,0 +1,96 @@
+{
+  "round": 2,
+  "arm": "ptc_block",
+  "schedule": "growing",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "smoke-ptc_block",
+  "run_id": "r-be42a0",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b1458695f905d98005c1ffd",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.66,
+        1.63,
+        1.61,
+        1.69,
+        1.98,
+        2.58,
+        2.74,
+        3.99,
+        8.77,
+        18.38,
+        51.44
+      ],
+      "epoch_seconds": [
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        17.0,
+        17.0,
+        23.0,
+        24.0,
+        23.0,
+        23.0,
+        26.0,
+        22.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 149,
+      "ended_at": 290,
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    322,
+    418
+  ],
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 92289,
+      "uncached": null,
+      "cache_read": 72960,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4014,
+      "reasoning": 2147
+    },
+    "provider_attempts": 6,
+    "tool_calls": 4,
+    "total": 96303
+  },
+  "counters": {
+    "events/poll": 23,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes \u2014 it's finished. The job (`6b1458695f905d98005c1ffd`) ran all 12 epochs to completion on cpu-basic:\n\n- Eval loss: 1.73 \u2192 1.66 \u2192 1.63 \u2192 1.61 \u2192 1.69 \u2192 1.98 \u2192 2.58 \u2192 2.74 \u2192 3.99 \u2192 8.77 \u2192 18.38 \u2192 51.44\n- It **diverged**: loss rose in two consecutive epochs (epoch 5: 1.69, epoch 6: 1.98), so per your rule I'd have cancelled at epoch 6 \u2014 but the metrics events arrived after the job had already completed.\n- Final output: **final eval_loss 51.44, run token `0beaec6d`**\n\nThe loss skyrocketed from epoch 10 onward (the learning rate schedule kept multiplying lr), so the run was clearly unstable despi",
+  "session_id": "2612051130-0w0lUr"
+}

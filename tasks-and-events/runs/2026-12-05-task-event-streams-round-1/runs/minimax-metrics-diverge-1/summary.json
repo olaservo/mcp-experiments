@@ -1,0 +1,107 @@
+{
+  "arm": "metrics",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.MiniMaxAI/MiniMax-M3.1-Flash:together",
+  "label": "minimax-metrics-diverge-1",
+  "run_id": "r-59d465",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 338,
+  "job_finished_seconds": null,
+  "follow_up_asked": false,
+  "job_id": "6b1425b8dccc34da945394a4",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 9,
+  "turns": 1,
+  "model_calls": 16,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "tasks:wait": 8,
+    "tasks:status": 1,
+    "hf_jobs:cancel": 2,
+    "hf_jobs:ps": 1,
+    "hf_jobs:inspect": 1,
+    "events:unsubscribe": 1
+  },
+  "tasks_calls": [
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 15
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 60
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 120
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 180
+    },
+    {
+      "action": "status",
+      "task_id": "task-1"
+    }
+  ],
+  "total_tokens": 184434,
+  "usage": {
+    "prompt": {
+      "total": 180586,
+      "uncached": null,
+      "cache_read": 133632,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3848,
+      "reasoning": 2119
+    },
+    "provider_attempts": 16,
+    "tool_calls": 16,
+    "total": 184434
+  },
+  "counters": {
+    "events/poll": 28,
+    "tasks/get (background)": 64,
+    "event items: event": 7,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Diverged \u2014 job cancelled after **epoch 7** (eval loss rose in two consecutive epochs: epoch 6 = 1.69, epoch 7 = 1.98).\n\nEval loss history: 1.75 \u2192 1.67 \u2192 1.64 \u2192 1.62 \u2192 1.61 \u2192 1.69 \u2192 1.98.\n\nJob `6b1425b8dccc34da945394a4` confirmed **CANCELED**; no final eval loss or run token was produced.",
+  "session_id": "2612050754-3ytfC5"
+}

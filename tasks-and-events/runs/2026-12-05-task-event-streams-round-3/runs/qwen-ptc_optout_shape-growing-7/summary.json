@@ -1,0 +1,115 @@
+{
+  "round": 3,
+  "arm": "ptc_optout_shape",
+  "schedule": "growing",
+  "start_epoch": 7,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout_shape-growing-7",
+  "run_id": "r-58970b",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14a6135f905d98005d7421",
+      "stage": "CANCELED",
+      "epochs": 0,
+      "losses": [],
+      "epoch_seconds": [],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 35,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": null,
+      "finished_training": false
+    },
+    {
+      "id": "6b14a6245f905d98005d7467",
+      "stage": "CANCELED",
+      "epochs": 8,
+      "losses": [
+        1.75,
+        1.67,
+        1.64,
+        1.62,
+        1.62,
+        1.6,
+        1.69,
+        1.95
+      ],
+      "epoch_seconds": [
+        23.0,
+        23.0,
+        23.0,
+        21.0,
+        21.0,
+        21.0,
+        22.0,
+        21.0
+      ],
+      "second_rise_epoch": 8,
+      "second_rise_at": 238,
+      "ended_at": 255,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 17,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796515318.023,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796515352.4070046,
+        "args": {
+          "job_id": "6b14a6135f905d98005d7421"
+        }
+      },
+      {
+        "at": 1796515571.3554196,
+        "args": {
+          "job_id": "6b14a6245f905d98005d7467"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    262
+  ],
+  "model_calls": 7,
+  "tool_calls": {
+    "exec_sandbox:": 6
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 93640,
+      "uncached": null,
+      "cache_read": 78336,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3718,
+      "reasoning": 658
+    },
+    "provider_attempts": 7,
+    "tool_calls": 6,
+    "total": 97358
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The run diverged, so I cancelled it as instructed.\n\n**Eval loss history:**\n| Epoch | Eval loss |\n|---|---|\n| 1 | 1.75 |\n| 2 | 1.67 |\n| 3 | 1.64 |\n| 4 | 1.62 |\n| 5 | 1.62 |\n| 6 | 1.60 |\n| 7 | 1.69 \u2b06 |\n| 8 | 1.95 \u2b06\u2b06 |\n\n**Cancelled at epoch 8** \u2014 the second consecutive increase was confirmed and job `6b14a6245f905d98005d7467` was cancelled immediately (it was mid-epoch 9 when I killed it, with lr at 3.19e-2 and train loss climbing to ~2.7).\n\nNotes:\n- The run drew the \"growing\" LR schedule (\u00d72.2 growth starting around epoch 6), which blew up the training once the LR stepped up.\n- No final eval los",
+  "session_id": "2612051702-h5f6Xh"
+}

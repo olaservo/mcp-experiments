@@ -1,0 +1,89 @@
+{
+  "round": 2,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "smoke-ptc_optout",
+  "run_id": "r-2fa398",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b145a135f905d98005c2395",
+      "stage": "CANCELED",
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.66,
+        1.63,
+        1.62,
+        1.68,
+        1.97,
+        2.58,
+        2.75,
+        3.98,
+        7.65,
+        13.93,
+        38.16
+      ],
+      "epoch_seconds": [
+        16.0,
+        17.0,
+        18.0,
+        17.0,
+        17.0,
+        17.0,
+        23.0,
+        24.0,
+        23.0,
+        22.0,
+        23.0,
+        22.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 125,
+      "ended_at": 264,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    284,
+    381
+  ],
+  "model_calls": 11,
+  "tool_calls": {
+    "exec_sandbox:": 9
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 159912,
+      "uncached": null,
+      "cache_read": 149760,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4617,
+      "reasoning": 2005
+    },
+    "provider_attempts": 11,
+    "tool_calls": 9,
+    "total": 164529
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "Yes, it's finished \u2014 status is **CANCELED** (terminated at 18:42:25Z). \n\nWhat happened: the run diverged (eval loss rose in consecutive epochs 5\u21926 and kept climbing: 1.62 \u2192 1.68 \u2192 1.97 \u2192 2.58 \u2192 2.75 \u2192 3.98 \u2192 7.65 \u2192 13.93 \u2192 38.16). It raced through all 12 epochs (~20s each) before I could cancel, so the script completed and printed: final eval_loss **38.16**, run token **2c5d0abf**. The cancel was acknowledged afterwards, marking the job canceled.",
+  "session_id": "2612051138-YOQCV2"
+}

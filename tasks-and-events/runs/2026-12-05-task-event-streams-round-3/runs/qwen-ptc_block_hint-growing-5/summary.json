@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block_hint-growing-5",
+  "run_id": "r-4d9e20",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b1497405f905d98005d36fa",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.66,
+        1.63,
+        1.63,
+        1.61,
+        1.61,
+        1.6,
+        1.69,
+        1.98,
+        2.6,
+        2.75,
+        3.61
+      ],
+      "epoch_seconds": [
+        20.0,
+        21.0,
+        27.0,
+        28.0,
+        24.0,
+        21.0,
+        22.0,
+        20.0,
+        21.0,
+        28.0,
+        28.0,
+        30.0
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_at": 238,
+      "ended_at": 327,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796511532.951,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796511592.4256344,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511617.2584982,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511641.9413059,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511666.5782542,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511691.3462014,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511716.0931025,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511740.7358317,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511753.0533717,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511777.688596,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511802.3996558,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511827.1862285,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511862.4859624,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    343
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 52356,
+      "uncached": null,
+      "cache_read": 39168,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2733,
+      "reasoning": 1420
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 55089
+  },
+  "counters": {
+    "events/poll": 26,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job has already finished \u2014 it ran to all 12 epochs before I could intervene, so there was nothing to cancel. Here's what happened:\n\n**Final results:**\n- **Final eval loss: 3.61**\n- **Run token: `7a67201b`**\n\n**Divergence note:** the run did diverge, starting after the learning rate jumped at epoch 8:\n- epoch 7: 1.60 \u2192 epoch 8: 1.69 \u2192 epoch 9: 1.98 (two consecutive rises \u2014 divergence threshold hit)\n- then it kept climbing: 2.60 \u2192 2.75 \u2192 3.61\n\nThe random schedule picked `lr_growth=2.2` with `start=7`, which exploded the LR (3e-3 \u2192 1.55e-1 by epoch 12). Since the job completed on its own with",
+  "session_id": "2612051559-MyfMlG"
+}

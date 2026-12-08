@@ -1,0 +1,114 @@
+{
+  "arm": "logs",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-logs-diverge-1",
+  "run_id": "r-be641e",
+  "diverged_at_epoch": 6,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 170,
+  "job_finished_seconds": null,
+  "follow_up_asked": false,
+  "job_id": "6b1425bcdccc34da945394b1",
+  "job_stage": "CANCELED",
+  "epochs_run": 6,
+  "training_jobs": 1,
+  "other_jobs_started": 4,
+  "turns": 1,
+  "model_calls": 14,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:wait": 10,
+    "hf_jobs:cancel": 1,
+    "tasks:cancel": 1
+  },
+  "tasks_calls": [
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "cancel",
+      "task_id": "task-1"
+    }
+  ],
+  "total_tokens": 150360,
+  "usage": {
+    "prompt": {
+      "total": 147655,
+      "uncached": null,
+      "cache_read": 117504,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2705,
+      "reasoning": 618
+    },
+    "provider_attempts": 14,
+    "tool_calls": 13,
+    "total": 150360
+  },
+  "counters": {
+    "events/poll": 14,
+    "event items: event": 13,
+    "tasks/get (background)": 37,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The run diverged and I've cancelled it.\n\n**What happened:**\n| Epoch | Eval loss | LR |\n|-------|-----------|-----|\n| 1 | 1.76 | 3.00e-03 |\n| 2 | 1.67 | 3.00e-03 |\n| 3 | 1.64 | 3.00e-03 |\n| 4 | 1.63 | 3.00e-03 |\n| 5 | 1.69 \u2191 | 6.60e-03 |\n| 6 | 1.96 \u2191\u2191 | 1.45e-02 |\n\nEval loss rose for two consecutive epochs (5 and 6) once the learning rate schedule started growing (this run drew lr_growth=2.2), and ",
+  "session_id": "2612050754-cN9oEd"
+}

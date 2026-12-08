@@ -1,0 +1,58 @@
+{
+  "arm": "task_events",
+  "job_kind": "real",
+  "model": "hf.MiniMaxAI/MiniMax-M3.1-Flash:together",
+  "label": "minimax-task_events-real-2",
+  "run_id": "r-248bef",
+  "diverged_at_epoch": 6,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 265,
+  "follow_up_asked": false,
+  "job_id": "6b12e6e55f905d9800561be5",
+  "job_stage": "CANCELED",
+  "epochs_run": 10,
+  "training_jobs": 1,
+  "other_jobs_started": 2,
+  "turns": 1,
+  "model_calls": 10,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "tasks:status": 1,
+    "hf_jobs:logs": 1,
+    "tasks:wait": 3,
+    "hf_jobs:cancel": 1,
+    "hf_jobs:inspect": 1
+  },
+  "total_tokens": 105173,
+  "usage": {
+    "prompt": {
+      "total": 102567,
+      "uncached": null,
+      "cache_read": 72192,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2606,
+      "reasoning": 994
+    },
+    "provider_attempts": 10,
+    "tool_calls": 9,
+    "total": 105173
+  },
+  "counters": {
+    "events/poll": 22,
+    "event items: event": 20,
+    "tasks/get (background)": 44,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Job `6b12e6e55f905d9800561be5` was **cancelled at epoch 10** \u2014 the run diverged.\n\n**Eval loss per epoch:**\n| Epoch | Eval loss |\n|---|---|\n| 1 | 1.75 |\n| 2 | 1.67 |\n| 3 | 1.63 |\n| 4 | 1.63 |\n| 5 | 1.68 |\n| 6 | 1.96 |\n| 7 | 2.63 |\n| 8 | 2.78 |\n| 9 | 3.95 |\n| 10 | 9.28 \u2190 cancellation trigger (rises at epochs 9 **and** 10) |\n\nBecause the run was cancelled, there is **no final eval loss and no run tok",
+  "session_id": "2612040914-xUmEJ0"
+}

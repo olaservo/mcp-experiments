@@ -1,0 +1,95 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "start_epoch": 7,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_optout-growing-8",
+  "run_id": "r-fc8f9d",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14ace65f905d98005da7e8",
+      "stage": "CANCELED",
+      "epochs": 8,
+      "losses": [
+        1.74,
+        1.68,
+        1.63,
+        1.63,
+        1.62,
+        1.6,
+        1.69,
+        2.01
+      ],
+      "epoch_seconds": [
+        21.0,
+        19.0,
+        19.0,
+        19.0,
+        23.0,
+        19.0,
+        21.0,
+        18.0
+      ],
+      "second_rise_epoch": 8,
+      "second_rise_at": 195,
+      "ended_at": 216,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 21,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796517074.834,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796517288.1713,
+        "args": {
+          "job_id": "6b14ace65f905d98005da7e8"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    218
+  ],
+  "model_calls": 14,
+  "tool_calls": {
+    "exec_sandbox:": 13
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 229178,
+      "uncached": null,
+      "cache_read": 216320,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 5004,
+      "reasoning": 2021
+    },
+    "provider_attempts": 14,
+    "tool_calls": 13,
+    "total": 234182
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "Job `6b14ace65f905d98005da7e8` **cancelled at epoch 8** \u2014 the run diverged.\n\nEval loss history: 1.74 \u2192 1.68 \u2192 1.63 \u2192 1.63 \u2192 1.62 \u2192 1.60 \u2192 **1.69** \u2192 **2.01**. Loss rose in two consecutive epochs (6\u21927 and 7\u21928), so I cancelled immediately at epoch 8 (status confirmed: CANCELED). No final run token was printed since training didn't complete.",
+  "session_id": "2612051731-ShFww5"
+}

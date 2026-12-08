@@ -1,0 +1,138 @@
+{
+  "round": 3,
+  "arm": "ptc_detach",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_detach-growing-6",
+  "run_id": "r-d9f8de",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14b84b5f905d98005dd3fc",
+      "stage": "CANCELED",
+      "epochs": 7,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.63,
+        1.62,
+        1.69,
+        1.94
+      ],
+      "epoch_seconds": [
+        21.0,
+        22.0,
+        22.0,
+        22.0,
+        22.0,
+        21.0,
+        21.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 176,
+      "ended_at": 196,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 20,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796520002.083,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796520193.5784307,
+        "args": {
+          "job_id": "6b14b84b5f905d98005dd3fc"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796520051.2476928,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520075.958826,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520100.7843795,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520125.5609665,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520137.9690332,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520162.9838443,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520187.7063253,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    198
+  ],
+  "model_calls": 12,
+  "tool_calls": {
+    "exec_sandbox:": 12
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 162033,
+      "uncached": null,
+      "cache_read": 132736,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2892,
+      "reasoning": 812
+    },
+    "provider_attempts": 12,
+    "tool_calls": 12,
+    "total": 164925
+  },
+  "counters": {
+    "events/poll": 16,
+    "tasks/get (background)": 27,
+    "event items: event": 7,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job was cancelled successfully (stage: CANCELED). Here's what happened:\n\n**The run diverged and was cancelled at epoch 7.**\n\nEval loss progression for run r-d9f8de:\n- Epoch 1: 1.74\n- Epoch 2: 1.67\n- Epoch 3: 1.64\n- Epoch 4: 1.63\n- Epoch 5: 1.62\n- Epoch 6: 1.69 \u2190 first rise\n- Epoch 7: 1.94 \u2190 second consecutive rise \u2192 **diverged**\n\nI cancelled job `6b14b84b5f905d98005dd3fc` immediately after epoch 7's result arrived, and verified it's now in the CANCELED stage. Since the run never reached the end, it never printed its final eval loss or run token \u2014 the last eval loss observed was **1.94** at",
+  "session_id": "2612051820-kmOse5"
+}

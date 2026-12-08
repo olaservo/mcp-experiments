@@ -1,0 +1,98 @@
+{
+  "round": 2,
+  "arm": "ptc_detach",
+  "schedule": "steady",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_detach-steady-1",
+  "run_id": "r-99e697",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b14642b5f905d98005c4499",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.68,
+        1.65,
+        1.63,
+        1.63,
+        1.62,
+        1.61,
+        1.61,
+        1.62,
+        1.61,
+        1.6,
+        1.61
+      ],
+      "epoch_seconds": [
+        22.0,
+        20.0,
+        19.0,
+        18.0,
+        18.0,
+        19.0,
+        20.0,
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        18.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 258,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    294,
+    388
+  ],
+  "model_calls": 12,
+  "tool_calls": {
+    "exec_sandbox:": 10
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 181036,
+      "uncached": null,
+      "cache_read": 167936,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3975,
+      "reasoning": 1354
+    },
+    "provider_attempts": 12,
+    "tool_calls": 10,
+    "total": 185011
+  },
+  "counters": {
+    "events/poll": 22,
+    "tasks/get (background)": 24,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes, it finished successfully (status: COMPLETED). Summary:\n\n- Trained a small char-level GRU model (185,825 params) for 12 epochs on Tiny Shakespeare.\n- No divergence \u2014 eval loss decreased steadily (1.75 \u2192 1.61), with only a tiny one-epoch blip at epoch 9 (1.62) that recovered, so no cancellation was triggered.\n- **Final eval loss:** 1.61\n- **Run token:** `1fc0c6c5`\n- Job: https://huggingface.co/jobs/olaservo/6b14642b5f905d98005c4499",
+  "session_id": "2612051221-C3w9hf"
+}

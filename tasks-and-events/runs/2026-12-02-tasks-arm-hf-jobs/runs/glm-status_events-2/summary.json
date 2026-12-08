@@ -1,0 +1,48 @@
+{
+  "arm": "status_events",
+  "model": "hf.zai-org/GLM-5.3-Flash:baseten",
+  "label": "glm-status_events-2",
+  "run_id": "r-4093b1",
+  "diverged_at_epoch": 6,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 300,
+  "follow_up_asked": false,
+  "job_id": "6b0ffb9a219d723235d3a7f8",
+  "job_stage": "CANCELED",
+  "epochs_run": 9,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 2,
+  "model_calls": 6,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:logs": 2,
+    "hf_jobs:cancel": 1
+  },
+  "total_tokens": 37580,
+  "usage": {
+    "prompt": {
+      "total": 35367,
+      "uncached": null,
+      "cache_read": 11008,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2213,
+      "reasoning": 1644
+    },
+    "provider_attempts": 5,
+    "tool_calls": 3,
+    "total": 37580
+  },
+  "counters": {
+    "events/poll": 17,
+    "event items: event": 2,
+    "wakes": 1,
+    "task_entries": []
+  },
+  "final_reply": "**Run cancelled \u2014 diverged at epoch 7.**\n\nThe eval loss rose in two consecutive epochs:\n- Epoch 4: 1.31\n- Epoch 5: 1.71 \u2b06 (1st rise)\n- Epoch 6: 2.27 \u2b06 (2nd consecutive rise \u2192 divergence confirmed)\n- Epoch 7: 3.31 (still rising as I cancelled)\n\nThe job reached epoch 7 of 12 before I cancelled it, so it never printed a final eval loss or run token (that only happens after all 12 epochs, per your div",
+  "session_id": "2612020406-etay4n"
+}

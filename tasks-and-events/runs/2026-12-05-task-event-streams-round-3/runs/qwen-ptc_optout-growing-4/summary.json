@@ -1,0 +1,93 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "start_epoch": 7,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout-growing-4",
+  "run_id": "r-620964",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14b682dccc34da94561c5a",
+      "stage": "CANCELED",
+      "epochs": 7,
+      "losses": [
+        1.73,
+        1.66,
+        1.64,
+        1.62,
+        1.61,
+        1.62,
+        1.68
+      ],
+      "epoch_seconds": [
+        16.0,
+        15.0,
+        16.0,
+        15.0,
+        14.0,
+        14.0,
+        15.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 132,
+      "ended_at": 139,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 7,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796519542.019,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796519686.2692945,
+        "args": {
+          "job_id": "6b14b682dccc34da94561c5a"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    148
+  ],
+  "model_calls": 10,
+  "tool_calls": {
+    "exec_sandbox:": 9
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 130002,
+      "uncached": null,
+      "cache_read": 113152,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2880,
+      "reasoning": 583
+    },
+    "provider_attempts": 10,
+    "tool_calls": 9,
+    "total": 132882
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The run diverged, so I cancelled it.\n\n**Summary:**\n- Job `6b14b682dccc34da94561c5a` ([view](https://huggingface.co/jobs/olaservo/6b14b682dccc34da94561c5a)) started fine (185,825 params, run r-620964).\n- Eval losses per epoch: **1.73, 1.66, 1.64, 1.62, 1.61, 1.62 \u2191, 1.68 \u2191** \u2014 two consecutive increases after epoch 7.\n- I cancelled the job immediately once epoch 7's loss confirmed the divergence. No run token was printed since training was stopped before completion.\n\n**Cancelled at: epoch 7** (the second consecutive rising epoch; cancellation landed just as/after epoch 7 finished, before the job",
+  "session_id": "2612051812-nfVMal"
+}

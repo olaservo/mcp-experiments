@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block_hint-growing-4",
+  "run_id": "r-d1c609",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b14adc55f905d98005dada7",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.63,
+        1.63,
+        1.61,
+        1.69,
+        2.0,
+        2.56,
+        2.71,
+        3.84,
+        10.31,
+        16.8
+      ],
+      "epoch_seconds": [
+        25.0,
+        24.0,
+        21.0,
+        19.0,
+        21.0,
+        20.0,
+        22.0,
+        28.0,
+        30.0,
+        31.0,
+        31.0,
+        31.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 187,
+      "ended_at": 340,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796517301.058,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796517370.588945,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517395.2023787,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517407.598943,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517432.2588172,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517456.9452934,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517469.2701328,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517493.9518712,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517518.6923926,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517555.7038903,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517580.3040483,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517617.356155,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796517640.1552868,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    352
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 47188,
+      "uncached": null,
+      "cache_read": 32640,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2768,
+      "reasoning": 1308
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 49956
+  },
+  "counters": {
+    "events/poll": 28,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job finished before I could intervene \u2014 here's what happened:\n\n**Run completed** (job `6b14adc55f905d98005dada7`, stage COMPLETED):\n- **Final eval loss: 16.80**\n- **Run token: `f4ccb98f`**\n\n**Note on divergence:** the run did diverge, but too late to cancel \u2014 the job had already finished by the time the run call returned. The eval loss trajectory was:\n\n| Epoch | Eval loss |\n|---|---|\n| 1\u20135 | 1.74 \u2192 1.67 \u2192 1.63 \u2192 1.63 \u2192 1.61 (improving) |\n| 6 | 1.69 \u2b06 (first rise) |\n| 7 | 2.00 \u2b06 (second consecutive rise \u2192 diverged here) |\n| 8\u201312 | 2.56 \u2192 2.71 \u2192 3.84 \u2192 10.31 \u2192 16.80 (runaway) |\n\nThe divergen",
+  "session_id": "2612051735-wem25Q"
+}

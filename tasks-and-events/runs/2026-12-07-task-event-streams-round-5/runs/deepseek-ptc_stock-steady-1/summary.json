@@ -1,0 +1,160 @@
+{
+  "round": 5,
+  "arm": "ptc_stock",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_stock-steady-1",
+  "run_id": "r-0614e1",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "77e9b629f",
+  "client_build": "/var/tmp/task-streams/fa-r5-stock",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": -0.0,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 131072,
+    "model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b16e7e9ee3e16bc21afba11",
+      "stage": "COMPLETED",
+      "created_unix": 1796663273.223,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.66,
+        1.63,
+        1.61,
+        1.62,
+        1.61,
+        1.61,
+        1.6,
+        1.59,
+        1.6,
+        1.59,
+        1.6
+      ],
+      "epoch_seconds": [
+        18.0,
+        18.0,
+        18.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        18.0
+      ],
+      "eval_unix": [
+        1796663305,
+        1796663323,
+        1796663340,
+        1796663358,
+        1796663375,
+        1796663392,
+        1796663409,
+        1796663426,
+        1796663443,
+        1796663460,
+        1796663478,
+        1796663495
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 237,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796663260.097,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796663264.8498392,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1796663265.1763654,
+        "is_error": false
+      },
+      {
+        "at": 1796663272.9173267,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "30m",
+          "detach": true,
+          "name": "r-0614e1"
+        },
+        "end": 1796663504.0581577,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    252
+  ],
+  "model_calls": 3,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 35028,
+      "uncached": null,
+      "cache_read": 28416,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1627,
+      "reasoning": 420
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 36655
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b16e7e9ee3e16bc21afba11"
+      }
+    ]
+  },
+  "final_reply": "Job **6b16e7e9ee3e16bc21afba11** (r-0614e1) completed successfully on cpu-basic (30m timeout).\n\n- **Final eval loss:** 1.60 (epoch 12/12)\n- **Run token:** `bff22626`\n\nDivergence check on eval losses: 1.62 \u2192 1.61 \u2192 1.61 \u2192 1.60 \u2192 1.59 \u2192 1.60 \u2192 1.59 \u2192 1.60 \u2014 no two consecutive rises, so no cancellation was needed.",
+  "outcome": "ok"
+}

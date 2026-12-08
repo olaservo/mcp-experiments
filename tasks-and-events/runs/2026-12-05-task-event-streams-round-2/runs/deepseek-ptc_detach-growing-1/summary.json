@@ -1,0 +1,87 @@
+{
+  "round": 2,
+  "arm": "ptc_detach",
+  "schedule": "growing",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_detach-growing-1",
+  "run_id": "r-37817f",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b1468855f905d98005c5557",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.76,
+        1.67,
+        1.65,
+        1.62,
+        1.69,
+        1.96
+      ],
+      "epoch_seconds": [
+        92.0,
+        48.0,
+        37.0,
+        30.0,
+        28.0,
+        27.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 300,
+      "ended_at": 309,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 10,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "turns": 2,
+  "reply_times": [
+    311,
+    316
+  ],
+  "model_calls": 12,
+  "tool_calls": {
+    "exec_sandbox:": 10
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 193014,
+      "uncached": null,
+      "cache_read": 178176,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 9108,
+      "reasoning": 5120
+    },
+    "provider_attempts": 12,
+    "tool_calls": 10,
+    "total": 202122
+  },
+  "counters": {
+    "events/poll": 25,
+    "tasks/get (background)": 27,
+    "event items: event": 6,
+    "wakes": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Confirmed: task-1 finished with status `CANCELED`, matching the job cancellation. Nothing further to do \u2014 the run was cancelled at epoch 6 due to divergence (eval loss 1.62 \u2192 1.69 \u2192 1.96 across epochs 4\u20136).",
+  "session_id": "2612051239-rxpevs"
+}

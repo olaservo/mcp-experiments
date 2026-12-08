@@ -1,0 +1,421 @@
+{
+  "round": 4,
+  "arm": "ptc_detach_now",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.Qwen/Qwen4-35B-A3B:primeintellect",
+  "label": "qwen-ptc_detach_now-growing-10",
+  "run_id": "r-ca417e",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 0.1,
+  "client_commit": "edd03567f",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.9,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b164d99dccc34da945c9ff7",
+      "stage": "COMPLETED",
+      "created_unix": 1796623769.407,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.69,
+        1.64,
+        1.63,
+        1.68,
+        1.96,
+        2.6,
+        2.9,
+        3.92,
+        9.2,
+        15.71,
+        37.55
+      ],
+      "epoch_seconds": [
+        22.0,
+        23.0,
+        19.0,
+        18.0,
+        18.0,
+        18.0,
+        24.0,
+        25.0,
+        23.0,
+        23.0,
+        25.0,
+        29.0
+      ],
+      "eval_unix": [
+        1796623807,
+        1796623830,
+        1796623849,
+        1796623867,
+        1796623885,
+        1796623903,
+        1796623926,
+        1796623951,
+        1796623974,
+        1796623998,
+        1796624023,
+        1796624053
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_unix": 1796623903,
+      "second_rise_at": 145,
+      "ended_at": 297,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796623757.952,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796623763.899728,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1796623764.228578,
+        "is_error": false
+      },
+      {
+        "at": 1796623765.842334,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1796623766.0004554,
+        "is_error": false
+      },
+      {
+        "at": 1796623769.1273847,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "30m",
+          "detach": true,
+          "name": "char-rnn-train"
+        },
+        "end": 1796623769.5734386,
+        "is_error": false
+      },
+      {
+        "at": 1796623807.0079002,
+        "op": "ps",
+        "args": {},
+        "end": 1796623807.3965065,
+        "is_error": false
+      },
+      {
+        "at": 1796623811.4515479,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796623821.7636776,
+        "is_error": false
+      },
+      {
+        "at": 1796623831.7672973,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796623844.2663941,
+        "is_error": false
+      },
+      {
+        "at": 1796623854.271415,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796623864.5801258,
+        "is_error": false
+      },
+      {
+        "at": 1796623874.5859299,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796623884.8997796,
+        "is_error": false
+      },
+      {
+        "at": 1796623894.9034882,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796623905.2871447,
+        "is_error": false
+      },
+      {
+        "at": 1796623915.2918828,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796623925.6931963,
+        "is_error": false
+      },
+      {
+        "at": 1796623935.6982894,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796623946.0190637,
+        "is_error": false
+      },
+      {
+        "at": 1796623956.0236232,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796623966.4552703,
+        "is_error": false
+      },
+      {
+        "at": 1796623976.459309,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796623986.8545268,
+        "is_error": false
+      },
+      {
+        "at": 1796623996.859248,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624007.1614764,
+        "is_error": false
+      },
+      {
+        "at": 1796624017.1662254,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624027.4967768,
+        "is_error": false
+      },
+      {
+        "at": 1796624037.5022538,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624047.9905927,
+        "is_error": false
+      },
+      {
+        "at": 1796624057.9947257,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624058.5168395,
+        "is_error": false
+      },
+      {
+        "at": 1796624068.5210218,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624069.06629,
+        "is_error": false
+      },
+      {
+        "at": 1796624079.070912,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624079.6064727,
+        "is_error": false
+      },
+      {
+        "at": 1796624089.611595,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624090.1340415,
+        "is_error": false
+      },
+      {
+        "at": 1796624100.137515,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624100.6654203,
+        "is_error": false
+      },
+      {
+        "at": 1796624110.6718457,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624111.2518022,
+        "is_error": false
+      },
+      {
+        "at": 1796624121.2554789,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624121.7944975,
+        "is_error": false
+      },
+      {
+        "at": 1796624131.7987611,
+        "op": "logs",
+        "args": {
+          "job_id": "6b164d99dccc34da945c9ff7"
+        },
+        "end": 1796624132.4389467,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796623809.1406755,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796623833.8650343,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796623858.5603197,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796623870.9071248,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796623895.6810272,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796623908.0494664,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796623932.6587865,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796623957.497301,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796623982.21824,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796624006.9357388,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796624031.728517,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796624054.561488,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    389
+  ],
+  "model_calls": 10,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:": 1,
+    "exec_sandbox:": 7
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 129674,
+      "uncached": null,
+      "cache_read": 95744,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3107,
+      "reasoning": 901
+    },
+    "provider_attempts": 10,
+    "tool_calls": 9,
+    "total": 132781
+  },
+  "counters": {
+    "tasks/get (background)": 31,
+    "events/poll": 25,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b164d99dccc34da945c9ff7"
+      }
+    ]
+  },
+  "final_reply": "The job ran to completion before I could cancel it \u2014 here's what happened:\n\n**Outcome:**\n- **Divergence detected at epoch 6** \u2014 eval loss fell steadily through epoch 4 (1.75 \u2192 1.69 \u2192 1.64 \u2192 1.63), then rose in two consecutive epochs (epoch 5: 1.68, epoch 6: 1.96), and kept exploding from there: 2.60 \u2192 2.90 \u2192 3.92 \u2192 9.20 \u2192 15.71 \u2192 37.55. The cause is visible in the logs: the random LR schedule picked `lr_growth=2.2` with `start=5`, so the learning rate compounded from 3e-3 up to 1.65 by the last epoch.\n- By the time my monitoring polls came back (they lag behind the event stream), the job had *",
+  "outcome": "never_cancelled",
+  "session_id": "2612062309-h6CAAq"
+}

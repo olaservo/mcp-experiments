@@ -1,0 +1,96 @@
+{
+  "round": 3,
+  "arm": "ptc_optout_shape",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout_shape-steady-3",
+  "run_id": "r-e54e39",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b14b1fadccc34da94560b71",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.76,
+        1.66,
+        1.64,
+        1.62,
+        1.62,
+        1.62,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.61,
+        1.6
+      ],
+      "epoch_seconds": [
+        18.0,
+        20.0,
+        19.0,
+        19.0,
+        19.0,
+        20.0,
+        20.0,
+        18.0,
+        17.0,
+        17.0,
+        17.0,
+        18.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 250,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796518382.106,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    251
+  ],
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 75978,
+      "uncached": null,
+      "cache_read": 63104,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3368,
+      "reasoning": 961
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 79346
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The job ran to completion \u2014 no divergence, so no cancellation was needed.\n\n**Results (run r-e54e39, job [6b14b1fa](https://huggingface.co/jobs/olaservo/6b14b1fadccc34da94560b71)):**\n- **Final eval loss: 1.60** (epochs improved steadily: 1.76 \u2192 1.66 \u2192 1.64 \u2192 \u2026 \u2192 1.60 over 12 epochs)\n- **Run token: `6d05f55d`**\n\nOne note: my initial poller had a bug that mistakenly flagged the falling losses as \"diverged\" \u2014 I caught it immediately, cancelled nothing, and the corrected check (two consecutive *rises*) confirmed the run never diverged.",
+  "session_id": "2612051753-L0DkQJ"
+}

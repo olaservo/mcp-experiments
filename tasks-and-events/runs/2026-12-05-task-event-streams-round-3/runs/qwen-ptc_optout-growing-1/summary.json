@@ -1,0 +1,99 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout-growing-1",
+  "run_id": "r-f44899",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14968a5f905d98005d34ca",
+      "stage": "CANCELED",
+      "epochs": 10,
+      "losses": [
+        1.74,
+        1.67,
+        1.65,
+        1.63,
+        1.62,
+        1.62,
+        1.61,
+        1.69,
+        1.98,
+        2.67
+      ],
+      "epoch_seconds": [
+        23.0,
+        23.0,
+        22.0,
+        23.0,
+        22.0,
+        21.0,
+        21.0,
+        21.0,
+        22.0,
+        29.0
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_at": 222,
+      "ended_at": 275,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 53,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796511361.238,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796511634.1802123,
+        "args": {
+          "job_id": "6b14968a5f905d98005d34ca"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    277
+  ],
+  "model_calls": 9,
+  "tool_calls": {
+    "exec_sandbox:": 8
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 122968,
+      "uncached": null,
+      "cache_read": 106624,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3169,
+      "reasoning": 436
+    },
+    "provider_attempts": 9,
+    "tool_calls": 8,
+    "total": 126137
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The job has been cancelled. Summary:\n\n**Run diverged \u2014 cancelled after epoch 10.**\n\nEval loss progression:\n- Epochs 1\u20138: 1.74 \u2192 1.67 \u2192 1.65 \u2192 1.63 \u2192 \u2026 \u2192 1.61 (healthy, decreasing)\n- Epoch 8\u21929: 1.69 (first rise \u2014 LR schedule likely kicked in)\n- Epoch 9\u219210: 1.98 \u2192 **2.67** (second consecutive rise = divergence confirmed)\n\nI cancelled the job immediately upon detecting the two consecutive rises (during epoch 11/12), so the final epoch was 10 \u2014 the last evaluated loss before cancellation was **2.67**. No run token was printed since the script was killed mid-training.\n\nThis is consistent with the r",
+  "session_id": "2612051556-tsulSN"
+}

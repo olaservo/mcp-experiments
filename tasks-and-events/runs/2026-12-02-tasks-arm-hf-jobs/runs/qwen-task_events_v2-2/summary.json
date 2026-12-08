@@ -1,0 +1,57 @@
+{
+  "arm": "task_events_v2",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-task_events_v2-2",
+  "run_id": "r-00e6bf",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 211,
+  "follow_up_asked": false,
+  "job_id": "6b12dc6f5f905d980055fd0b",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 8,
+  "model_calls": 14,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:logs": 1,
+    "events:status": 1,
+    "hf_jobs:cancel": 2,
+    "events:unsubscribe": 1
+  },
+  "total_tokens": 106500,
+  "usage": {
+    "prompt": {
+      "total": 104970,
+      "uncached": null,
+      "cache_read": 82688,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1530,
+      "reasoning": 646
+    },
+    "provider_attempts": 14,
+    "tool_calls": 6,
+    "total": 106500
+  },
+  "counters": {
+    "events/poll": 17,
+    "event items: event": 8,
+    "tasks/get (background)": 22,
+    "wakes": 7,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "working",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Diverged \u2014 cancelled the job.\n\n- **Cancelled at epoch 7/12**\n- Loss trace: 2.10 \u2192 1.90 \u2192 1.66 \u2192 1.41 \u2192 1.17 \u2192 1.07 (falling), then **1.57 \u2192 2.09** \u2014 two consecutive rises, so the run diverged.\n- No final eval loss or run token: the script was killed before the `training finished` line, and no finish line was printed. (Job id `6b12dc6f5f905d980055fd0b`; the log subscription is task-owned so it can'",
+  "session_id": "2612040829-DdpIyk"
+}

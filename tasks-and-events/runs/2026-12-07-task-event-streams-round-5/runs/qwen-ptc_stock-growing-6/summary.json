@@ -1,0 +1,149 @@
+{
+  "round": 5,
+  "arm": "ptc_stock",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:primeintellect",
+  "label": "qwen-ptc_stock-growing-6",
+  "run_id": "r-d29584",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "77e9b629f",
+  "client_build": "/var/tmp/task-streams/fa-r5-stock",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.4,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b16d7d1d4e4160c761aee3c",
+      "stage": "COMPLETED",
+      "created_unix": 1796659153.576,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.64,
+        1.63,
+        1.61,
+        1.68,
+        1.99,
+        2.55,
+        2.73,
+        4.35,
+        7.97,
+        15.34
+      ],
+      "epoch_seconds": [
+        21.0,
+        21.0,
+        23.0,
+        23.0,
+        20.0,
+        20.0,
+        20.0,
+        27.0,
+        27.0,
+        29.0,
+        28.0,
+        27.0
+      ],
+      "eval_unix": [
+        1796659190,
+        1796659211,
+        1796659234,
+        1796659256,
+        1796659276,
+        1796659296,
+        1796659316,
+        1796659343,
+        1796659370,
+        1796659399,
+        1796659427,
+        1796659454
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_unix": 1796659316,
+      "second_rise_at": 179,
+      "ended_at": 322,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796659137.426,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796659153.299705,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout_seconds": 1800
+        },
+        "end": 1796659466.3194587,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    339
+  ],
+  "model_calls": 3,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "exec_sandbox:": 1
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 34688,
+      "uncached": null,
+      "cache_read": 6528,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2724,
+      "reasoning": 453
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 37412
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b16d7d1d4e4160c761aee3c"
+      }
+    ]
+  },
+  "final_reply": "The job ran and actually completed before I could intervene \u2014 the `uv` operation blocks until the job finishes, so the full training log came back with the result.\n\n**Outcome:**\n- **Final eval loss: 15.34**, **run token: `1b0e3f59`**\n- Job: [`6b16d7d1d4e4160c761aee3c`](https://huggingface.co/jobs/olaservo/6b16d7d1d4e4160c761aee3c) \u2014 stage `COMPLETED`, so there was nothing left to cancel.\n\n**Divergence analysis:** the run picked the aggressive schedule (lr_growth 2.2, start \u2248 5):\n- Epochs 1\u20134: stable at ~3e-3 lr, eval loss decreasing to 1.61\n- Epoch 5: 1.61 (lr jumps to 6.6e-3)\n- **Epoch 6: 1.6",
+  "outcome": "never_cancelled"
+}

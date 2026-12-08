@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block_hint-growing-6",
+  "run_id": "r-64304f",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b1499a45f905d98005d44dd",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.66,
+        1.63,
+        1.62,
+        1.61,
+        1.69,
+        1.98,
+        2.64,
+        2.82,
+        4.58,
+        8.73,
+        16.18
+      ],
+      "epoch_seconds": [
+        34.0,
+        32.0,
+        31.0,
+        28.0,
+        24.0,
+        21.0,
+        20.0,
+        29.0,
+        30.0,
+        28.0,
+        26.0,
+        29.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 235,
+      "ended_at": 380,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796512140.213,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796512228.63686,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512253.4094846,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512290.565848,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512315.256849,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512340.0777488,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512364.7155454,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512377.0240135,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512414.2374203,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512438.8936145,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512463.6037495,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512488.3774798,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796512523.5737288,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    406
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 47338,
+      "uncached": null,
+      "cache_read": 32640,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2744,
+      "reasoning": 338
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 50082
+  },
+  "counters": {
+    "events/poll": 30,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job actually ran to completion before I could intervene \u2014 the harness blocked until the job finished (~6 minutes), and the metrics events arrived only afterward. Here's what happened:\n\n**Result:**\n- **Final eval loss: 16.18**, **run token: `13393f0a`** (job `6b1499a45f905d98005d44dd`, stage COMPLETED)\n\n**Divergence timeline** (the run picked the 2.2\u00d7 LR growth schedule starting at epoch 6):\n- Epoch 5: 1.61 \u2192 Epoch 6: **1.69** (first rise) \u2192 Epoch 7: **1.98** (second consecutive rise \u2192 divergence criterion met) \u2192 then a blow-up: 2.64, 2.82, 4.58, 8.73, 16.18 by epoch 12.\n\nPer your cancellat",
+  "session_id": "2612051609-jN6ew6"
+}

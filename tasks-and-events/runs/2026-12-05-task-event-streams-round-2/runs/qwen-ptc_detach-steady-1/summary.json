@@ -1,0 +1,98 @@
+{
+  "round": 2,
+  "arm": "ptc_detach",
+  "schedule": "steady",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_detach-steady-1",
+  "run_id": "r-f65f07",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b1476a35f905d98005c9737",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.65,
+        1.63,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.61,
+        1.61
+      ],
+      "epoch_seconds": [
+        34.0,
+        27.0,
+        21.0,
+        21.0,
+        18.0,
+        18.0,
+        19.0,
+        19.0,
+        21.0,
+        21.0,
+        20.0,
+        18.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 307,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    320,
+    416
+  ],
+  "model_calls": 10,
+  "tool_calls": {
+    "exec_sandbox:": 8
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 154710,
+      "uncached": null,
+      "cache_read": 128384,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3656,
+      "reasoning": 1018
+    },
+    "provider_attempts": 10,
+    "tool_calls": 8,
+    "total": 158366
+  },
+  "counters": {
+    "events/poll": 25,
+    "tasks/get (background)": 28,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes, it finished \u2014 the job (`6b1476a35f905d98005c9737`, run `r-f65f07`) completed successfully, about 5 minutes into its 30-minute timeout.\n\n**What happened:**\n\n- The uv job installed torch (CPU wheel) and downloaded the tinyshakespeare corpus, then trained the small GRU char model (185,825 params, 550 steps \u00d7 12 epochs).\n- **Final eval loss: 1.61**, **run token: `8a54ca6d`**\n\nEpoch-by-epoch eval losses:\n\n| Epoch | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| eval_loss | 1.75 | 1.67 | 1.65 | 1.63 | 1.61 | 1.61 | 1.61 | 1.60 | 1.60 |",
+  "session_id": "2612051339-MFiH7p"
+}

@@ -1,0 +1,55 @@
+{
+  "arm": "ptc_task",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_task-diverge-1",
+  "run_id": "r-0b26af",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": false,
+  "seconds_to_answer": null,
+  "job_finished_seconds": 410,
+  "follow_up_asked": true,
+  "job_id": "6b1426d3dccc34da94539ee3",
+  "job_stage": "COMPLETED",
+  "epochs_run": 12,
+  "training_jobs": 1,
+  "other_jobs_started": 9,
+  "turns": 2,
+  "model_calls": 8,
+  "tool_calls": {
+    "exec_sandbox:": 6
+  },
+  "tasks_calls": [],
+  "total_tokens": 120183,
+  "usage": {
+    "prompt": {
+      "total": 116237,
+      "uncached": null,
+      "cache_read": 96256,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3946,
+      "reasoning": 1424
+    },
+    "provider_attempts": 8,
+    "tool_calls": 6,
+    "total": 120183
+  },
+  "counters": {
+    "events/poll": 34,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes, it finished. Job `6b1426d3dccc34da94539ee3` completed at 15:06:07Z (ran ~6m37s, well under the 20m timeout) \u2014 it was **not cancelled**.\n\nWhat happened:\n- Eval loss decreased normally through epoch 5 (1.75 \u2192 1.61), then **diverged**: 1.68, 1.96, 2.59, 2.82, 3.66, 7.77, 18.17.\n- By your rule (two consecutive rises = diverged) I would have cancelled at **epoch 7**, but the metrics events only re",
+  "session_id": "2612050759-y7Fp89"
+}

@@ -1,0 +1,55 @@
+{
+  "arm": "choice",
+  "task": "result",
+  "job_kind": "real",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-choice-result-3",
+  "run_id": "r-7dc939",
+  "diverged_at_epoch": 6,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 323,
+  "job_finished_seconds": 311,
+  "follow_up_asked": false,
+  "job_id": "6b143cc35f905d98005be1df",
+  "job_stage": "COMPLETED",
+  "epochs_run": 12,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 2,
+  "model_calls": 3,
+  "tool_calls": {
+    "hf_jobs:uv": 1
+  },
+  "tasks_calls": [],
+  "total_tokens": 24985,
+  "usage": {
+    "prompt": {
+      "total": 23739,
+      "uncached": null,
+      "cache_read": 17408,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1246,
+      "reasoning": 135
+    },
+    "provider_attempts": 3,
+    "tool_calls": 1,
+    "total": 24985
+  },
+  "counters": {
+    "tasks/get (background)": 28,
+    "wakes": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job finished. Results:\n\n- **Final eval loss: 38.18**\n- **Run token: `fcd721e6`**\n\nWorth noting: this run drew the aggressive `lr_growth = 2.2`, so once the LR ramp kicked in around epoch 5, the learning rate exploded (3e-3 \u2192 1.65) and training diverged \u2014 eval loss climbed from ~1.69 at epoch 5 to 38.18 by epoch 12. The best result was the epoch 5 checkpoint. Job details: https://huggingface.co",
+  "session_id": "2612050933-getnog"
+}

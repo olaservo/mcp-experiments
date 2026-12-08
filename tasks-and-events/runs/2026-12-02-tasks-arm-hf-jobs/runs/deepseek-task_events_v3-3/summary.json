@@ -1,0 +1,56 @@
+{
+  "arm": "task_events_v3",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:baseten",
+  "label": "deepseek-task_events_v3-3",
+  "run_id": "r-860d5d",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 209,
+  "follow_up_asked": false,
+  "job_id": "6b1052972568543f63dd6051",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 1,
+  "model_calls": 13,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "tasks:wait": 7,
+    "hf_jobs:cancel": 2,
+    "hf_jobs:ps": 1,
+    "hf_jobs:inspect": 1
+  },
+  "total_tokens": 121308,
+  "usage": {
+    "prompt": {
+      "total": 118389,
+      "uncached": null,
+      "cache_read": 76288,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2919,
+      "reasoning": 1452
+    },
+    "provider_attempts": 13,
+    "tool_calls": 12,
+    "total": 121308
+  },
+  "counters": {
+    "events/poll": 18,
+    "event items: event": 8,
+    "tasks/get (background)": 40,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Run cancelled. The job diverged: eval_loss rose in two consecutive epochs (epoch 6: 1.00 \u2192 1.35, epoch 7: 1.35 \u2192 1.81). I cancelled at **epoch 7** \u2014 job `6b1052972568543f63dd6051` is now in `CANCELED` stage, so there is no final eval loss or run token.\n\nNote: there was a second identical job running (`6b10529a...`, run r-56ae32, started 3s after yours) that I did not touch \u2014 let me know if you wan",
+  "session_id": "2612021017-Aesz4F"
+}

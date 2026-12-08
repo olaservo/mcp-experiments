@@ -1,0 +1,71 @@
+{
+  "arm": "choice",
+  "task": "result",
+  "job_kind": "real",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-choice-result-2",
+  "run_id": "r-a21780",
+  "diverged_at_epoch": 6,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 642,
+  "job_finished_seconds": 634,
+  "follow_up_asked": false,
+  "job_id": "6b143583dccc34da9453eba2",
+  "job_stage": "COMPLETED",
+  "epochs_run": 12,
+  "training_jobs": 1,
+  "other_jobs_started": 7,
+  "turns": 1,
+  "model_calls": 5,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:wait": 3
+  },
+  "tasks_calls": [
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 300
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 600
+    }
+  ],
+  "total_tokens": 46160,
+  "usage": {
+    "prompt": {
+      "total": 44538,
+      "uncached": null,
+      "cache_read": 30464,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1622,
+      "reasoning": 370
+    },
+    "provider_attempts": 5,
+    "tool_calls": 4,
+    "total": 46160
+  },
+  "counters": {
+    "tasks/get (background)": 117,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job finished successfully. Results:\n\n- **Final eval loss:** 31.64\n- **Run token:** `6f127f52`\n\nNote this run happened to pick the aggressive `lr_growth=2.2` schedule, which blew up the training: eval loss climbed from ~1.70 at epoch 5 to 31.64 by epoch 12 as the learning rate exploded. The best eval loss during the run was 1.70 at epoch 5/12. Full logs: [job 6b143583dccc34da9453eba2](https://h",
+  "session_id": "2612050902-eBJ5Qm"
+}

@@ -1,0 +1,92 @@
+{
+  "round": 2,
+  "arm": "metrics_ref",
+  "schedule": "growing",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-metrics_ref-growing-1",
+  "run_id": "r-4f95e0",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b1478925f905d98005ca035",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.75,
+        1.66,
+        1.65,
+        1.63,
+        1.7,
+        1.95
+      ],
+      "epoch_seconds": [
+        23.0,
+        19.0,
+        19.0,
+        21.0,
+        22.0,
+        22.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 163,
+      "ended_at": 174,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 11,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "turns": 2,
+  "reply_times": [
+    176,
+    179
+  ],
+  "model_calls": 16,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "hf_jobs:ps": 1,
+    "hf_jobs:logs": 9,
+    "hf_jobs:cancel": 1,
+    "hf_jobs:inspect": 1,
+    "events:unsubscribe": 1
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 290541,
+      "uncached": null,
+      "cache_read": 267776,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 5884,
+      "reasoning": 3365
+    },
+    "provider_attempts": 16,
+    "tool_calls": 15,
+    "total": 296425
+  },
+  "counters": {
+    "events/poll": 14,
+    "tasks/get (background)": 13,
+    "event items: event": 6,
+    "wakes": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Confirmed \u2014 the job's background task is now marked CANCELED. Nothing further to do; the run was stopped at epoch 6 due to divergence (no final eval loss / run token was produced).",
+  "session_id": "2612051348-8nau1L"
+}

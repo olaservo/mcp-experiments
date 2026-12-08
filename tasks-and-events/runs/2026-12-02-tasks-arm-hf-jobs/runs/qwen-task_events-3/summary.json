@@ -1,0 +1,57 @@
+{
+  "arm": "task_events",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-task_events-3",
+  "run_id": "r-85db55",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 38,
+  "follow_up_asked": false,
+  "job_id": "6b12df15dccc34da944e1174",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 8,
+  "model_calls": 15,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:cancel": 2,
+    "tasks:status": 1,
+    "hf_jobs:": 4
+  },
+  "total_tokens": 136252,
+  "usage": {
+    "prompt": {
+      "total": 134471,
+      "uncached": null,
+      "cache_read": 106624,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1781,
+      "reasoning": 626
+    },
+    "provider_attempts": 15,
+    "tool_calls": 8,
+    "total": 136252
+  },
+  "counters": {
+    "events/poll": 18,
+    "event items: event": 8,
+    "tasks/get (background)": 19,
+    "wakes": 7,
+    "event items: gap": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Cancelled \u2713\n\nThe run **diverged at epoch 7/12** \u2014 eval loss rose in two consecutive epochs (1.14 \u2192 1.64 at epoch 6, then 2.11 at epoch 7), so I cancelled job `6b12df15dccc34da944e1174` right after the epoch 7 log line arrived. The final eval loss / run token were never printed since training was stopped mid-run at epoch 7.",
+  "session_id": "2612040841-h618dv"
+}

@@ -1,0 +1,87 @@
+{
+  "arm": "metrics",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-metrics-diverge-2",
+  "run_id": "r-e51133",
+  "diverged_at_epoch": 6,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 256,
+  "job_finished_seconds": null,
+  "follow_up_asked": false,
+  "job_id": "6b142f1d5f905d98005b95a4",
+  "job_stage": "CANCELED",
+  "epochs_run": 6,
+  "training_jobs": 1,
+  "other_jobs_started": 6,
+  "turns": 1,
+  "model_calls": 13,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:uv": 2,
+    "hf_jobs:ps": 1,
+    "hf_jobs:logs": 2,
+    "tasks:wait": 5,
+    "hf_jobs:cancel": 1
+  },
+  "tasks_calls": [
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 40
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 40
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 40
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 40
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 35
+    }
+  ],
+  "total_tokens": 276778,
+  "usage": {
+    "prompt": {
+      "total": 268581,
+      "uncached": null,
+      "cache_read": 244480,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 8197,
+      "reasoning": 6093
+    },
+    "provider_attempts": 13,
+    "tool_calls": 12,
+    "total": 276778
+  },
+  "counters": {
+    "events/poll": 21,
+    "tasks/get (background)": 38,
+    "event items: event": 6,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Job `6b142f1d5f905d98005b95a4` (run r-e51133) cancelled \u2014 it diverged.\n\nEval losses: 1.75 \u2192 1.67 \u2192 1.63 \u2192 1.61 \u2192 **1.69** \u2192 **1.97**. Epochs 5 and 6 both rose consecutively, so I cancelled at **epoch 6**. No final loss or run token (job was terminated before completing).",
+  "session_id": "2612050834-NQ12Md"
+}

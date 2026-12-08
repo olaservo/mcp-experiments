@@ -1,0 +1,225 @@
+{
+  "round": 4,
+  "arm": "metrics_ref",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:primeintellect",
+  "label": "qwen-metrics_ref-steady-1",
+  "run_id": "r-acd40f",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "edd03567f",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.4,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b1652345f905d9800641aff",
+      "stage": "COMPLETED",
+      "created_unix": 1796624948.357,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.64,
+        1.62,
+        1.62,
+        1.61,
+        1.61,
+        1.6,
+        1.61,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        20.0,
+        19.0,
+        20.0,
+        21.0,
+        21.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "eval_unix": [
+        1796624983,
+        1796625002,
+        1796625022,
+        1796625043,
+        1796625064,
+        1796625084,
+        1796625103,
+        1796625123,
+        1796625143,
+        1796625163,
+        1796625182,
+        1796625203
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 263,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796624942.364,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796624948.089381,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "30m"
+        },
+        "end": 1796624978.4262946,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796624987.791348,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625012.4714162,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625024.7691314,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625049.3605158,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625073.9808652,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625086.2736793,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625110.9674358,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625123.3274915,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625147.9313278,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625172.6082115,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625185.0045052,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796625207.8705916,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 11,
+  "reply_times": [
+    48,
+    71,
+    84,
+    109,
+    133,
+    145,
+    170,
+    185,
+    232,
+    244,
+    267
+  ],
+  "model_calls": 15,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:status": 1,
+    "tasks:wait": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 138949,
+      "uncached": null,
+      "cache_read": 113152,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2279,
+      "reasoning": 663
+    },
+    "provider_attempts": 15,
+    "tool_calls": 4,
+    "total": 141228
+  },
+  "counters": {
+    "events/poll": 22,
+    "tasks/get (background)": 26,
+    "event items: event": 12,
+    "wakes": 10,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "working",
+        "expired": false,
+        "job_id": "6b1652345f905d9800641aff"
+      }
+    ]
+  },
+  "final_reply": "Training finished successfully \u2014 no cancellation needed (the single rise at epoch 10 was followed by an improvement at epoch 11).\n\n**Results:**\n- **Final eval loss:** 1.60\n- **Run token:** `b4f4594a`\n\nEval loss trajectory: 1.74 \u2192 1.67 \u2192 1.64 \u2192 1.64 \u2192 1.62 \u2192 1.62 \u2192 1.61 \u2192 1.61 \u2192 1.60 \u2192 1.61 \u2192 1.60 \u2192 1.60. The model converged smoothly over all 12 epochs (~20s/epoch, ~4 min total).",
+  "outcome": "ok",
+  "session_id": "2612062329-FBitt7"
+}

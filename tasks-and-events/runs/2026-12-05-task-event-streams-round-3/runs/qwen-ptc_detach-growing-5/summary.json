@@ -1,0 +1,138 @@
+{
+  "round": 3,
+  "arm": "ptc_detach",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_detach-growing-5",
+  "run_id": "r-7f8656",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14baa3dccc34da94562abd",
+      "stage": "CANCELED",
+      "epochs": 7,
+      "losses": [
+        1.74,
+        1.67,
+        1.63,
+        1.61,
+        1.61,
+        1.68,
+        1.92
+      ],
+      "epoch_seconds": [
+        22.0,
+        22.0,
+        21.0,
+        21.0,
+        20.0,
+        22.0,
+        22.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 183,
+      "ended_at": 196,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 13,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796520599.255,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796520790.7397342,
+        "args": {
+          "job_id": "6b14baa3dccc34da94562abd"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796520663.486051,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520688.4816096,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520700.7967627,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520725.8090494,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520738.1330926,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520763.1179163,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520788.2661285,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    198
+  ],
+  "model_calls": 16,
+  "tool_calls": {
+    "exec_sandbox:": 15
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 262128,
+      "uncached": null,
+      "cache_read": 232832,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3191,
+      "reasoning": 901
+    },
+    "provider_attempts": 16,
+    "tool_calls": 15,
+    "total": 265319
+  },
+  "counters": {
+    "events/poll": 16,
+    "tasks/get (background)": 23,
+    "event items: event": 7,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "working",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The run diverged, so I cancelled it. Summary:\n\n**Eval loss trajectory:**\n| Epoch | Eval loss |\n|---|---|\n| 1 | 1.74 |\n| 2 | 1.67 |\n| 3 | 1.63 |\n| 4 | 1.61 |\n| 5 | 1.61 |\n| 6 | 1.68 \u2191 |\n| 7 | 1.92 \u2191 |\n\n**Cancelled at epoch 7** (job `6b14baa3dccc34da94562abd`, confirmed status CANCELED). The eval loss rose in two consecutive epochs (6 and 7), triggering the divergence rule, so the job was killed immediately \u2014 there's no final eval loss or run token to report.\n\nThe pattern suggests the learning-rate schedule kicked in hard: the script draws a random growth factor (1.0 or 2.2) and start epoch (4\u20136",
+  "session_id": "2612051830-fGas0W"
+}

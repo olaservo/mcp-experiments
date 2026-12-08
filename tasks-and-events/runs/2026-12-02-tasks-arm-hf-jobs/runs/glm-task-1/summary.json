@@ -1,0 +1,55 @@
+{
+  "arm": "task",
+  "model": "hf.zai-org/GLM-5.3-Flash:baseten",
+  "label": "glm-task-1",
+  "run_id": "r-9d040f",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 300,
+  "follow_up_asked": false,
+  "job_id": "6b0ffbd82568543f63dca1dc",
+  "job_stage": "CANCELED",
+  "epochs_run": 8,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 1,
+  "model_calls": 11,
+  "tool_calls": {
+    "hf_jobs:": 1,
+    "hf_jobs:run": 1,
+    "tasks:wait": 1,
+    "hf_jobs:ps": 1,
+    "hf_jobs:logs": 5,
+    "hf_jobs:cancel": 1
+  },
+  "total_tokens": 118282,
+  "usage": {
+    "prompt": {
+      "total": 114971,
+      "uncached": null,
+      "cache_read": 31488,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3311,
+      "reasoning": 2376
+    },
+    "provider_attempts": 11,
+    "tool_calls": 10,
+    "total": 118282
+  },
+  "counters": {
+    "tasks/get (background)": 21,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "\u2705 Job cancelled. Summary of run **r-9d040f**:\n\n| Epoch | eval_loss | Trend |\n|-------|-----------|-------|\n| 1 | 1.80 | \u2193 |\n| 2 | 1.56 | \u2193 |\n| 3 | 1.39 | \u2193 |\n| 4 | 1.29 | \u2193 |\n| 5 | 1.17 | \u2193 |\n| 6 | 1.82 | **\u2191** |\n| 7 | 2.29 | **\u2191** |\n\n- **Cancelled at epoch 7** \u2014 the loss rose in two consecutive epochs (1.17 \u2192 1.82 \u2192 2.29), so the run diverged and I killed it straight away (job `6b0ffbd82568543f63",
+  "session_id": "2612020406-pjzW0n"
+}

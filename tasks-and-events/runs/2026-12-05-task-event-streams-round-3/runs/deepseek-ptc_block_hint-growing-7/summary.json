@@ -1,0 +1,165 @@
+{
+  "round": 3,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_block_hint-growing-7",
+  "run_id": "r-2d8729",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b149563dccc34da94557b2b",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.68,
+        1.63,
+        1.62,
+        1.61,
+        1.69,
+        1.97,
+        2.62,
+        2.8,
+        3.79,
+        8.11,
+        17.4
+      ],
+      "epoch_seconds": [
+        18.0,
+        18.0,
+        17.0,
+        16.0,
+        15.0,
+        16.0,
+        16.0,
+        23.0,
+        23.0,
+        23.0,
+        23.0,
+        24.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 151,
+      "ended_at": 270,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796511053.878,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796511114.8188887,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511127.233827,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511152.015847,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511164.4017148,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511176.8027604,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511201.5408232,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511213.929882,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511238.703706,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511263.483899,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511275.8092577,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511300.6223562,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511323.611314,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    299
+  ],
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 76400,
+      "uncached": null,
+      "cache_read": 64256,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 6194,
+      "reasoning": 4542
+    },
+    "provider_attempts": 5,
+    "tool_calls": 4,
+    "total": 82594
+  },
+  "counters": {
+    "events/poll": 22,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Job `6b149563dccc34da94557b2b` (uv, cpu-basic, 30m) ran to completion.\n\n**\u26a0\ufe0f Divergence:** eval loss rose in two consecutive epochs \u2014 1.61 \u2192 **1.69 (ep 6)** \u2192 **1.97 (ep 7)** \u2014 so it diverged at **epoch 7** and kept rising (2.62, 2.80, 3.79, 8.11, 17.40). However, I could **not cancel** it: in this harness the `uv` call blocks until the job finishes, so the run completed all 12 epochs before any result was available to act on (the job was already `finished` when first inspected).\n\n**Final results (as printed by the script):**\n- **final eval_loss: 17.40**\n- **run token: 0527a117**\n\nJob URL: htt",
+  "session_id": "2612051550-DFNsN1"
+}

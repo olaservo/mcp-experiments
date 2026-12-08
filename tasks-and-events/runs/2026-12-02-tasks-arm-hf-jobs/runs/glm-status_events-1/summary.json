@@ -1,0 +1,50 @@
+{
+  "arm": "status_events",
+  "model": "hf.zai-org/GLM-5.3-Flash:baseten",
+  "label": "glm-status_events-1",
+  "run_id": "r-b22b02",
+  "diverged_at_epoch": 6,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 281,
+  "follow_up_asked": false,
+  "job_id": "6b0ff9be219d723235d3a4b3",
+  "job_stage": "CANCELED",
+  "epochs_run": 6,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 5,
+  "model_calls": 9,
+  "tool_calls": {
+    "hf_jobs:run": 2,
+    "events:list": 1,
+    "events:subscribe": 1,
+    "hf_jobs:cancel": 1,
+    "events:unsubscribe": 1
+  },
+  "total_tokens": 134629,
+  "usage": {
+    "prompt": {
+      "total": 125512,
+      "uncached": null,
+      "cache_read": 85248,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 9117,
+      "reasoning": 8250
+    },
+    "provider_attempts": 9,
+    "tool_calls": 6,
+    "total": 134629
+  },
+  "counters": {
+    "events/poll": 20,
+    "event items: event": 6,
+    "wakes": 4,
+    "task_entries": []
+  },
+  "final_reply": "Done \u2014 the run diverged and I cancelled it.\n\n**Outcome: run diverged**\n- Run: `r-b22b02` (job `6b0ff9be219d723235d3a4b3`, cpu-basic, python:3.12)\n- Loss trajectory: 2.10 \u2192 1.44 (e2) \u2192 1.28 (e3) \u2192 1.08 (e4) \u2192 **1.41 (e5, first rise)** \u2192 **1.84 (e6, second consecutive rise)**\n- **Cancelled at epoch 6**, immediately after epoch 6's loss confirmed the second consecutive rise. The job never reached the",
+  "session_id": "2612020357-z1pwit"
+}

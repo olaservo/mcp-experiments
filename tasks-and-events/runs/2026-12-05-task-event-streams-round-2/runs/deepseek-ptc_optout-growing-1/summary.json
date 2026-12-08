@@ -1,0 +1,85 @@
+{
+  "round": 2,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_optout-growing-1",
+  "run_id": "r-456d29",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b147569dccc34da9454d560",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.63,
+        1.7,
+        1.97
+      ],
+      "epoch_seconds": [
+        31.0,
+        26.0,
+        24.0,
+        19.0,
+        26.0,
+        29.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 200,
+      "ended_at": 208,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 7,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 7,
+  "reply_times": [
+    98,
+    118,
+    131,
+    155,
+    180,
+    207,
+    306
+  ],
+  "model_calls": 25,
+  "tool_calls": {
+    "exec_sandbox:": 18
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 430781,
+      "uncached": null,
+      "cache_read": 414720,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4821,
+      "reasoning": 1600
+    },
+    "provider_attempts": 25,
+    "tool_calls": 18,
+    "total": 435602
+  },
+  "counters": {
+    "events/poll": 27,
+    "event items: event": 6,
+    "wakes": 5,
+    "task_entries": []
+  },
+  "final_reply": "No \u2014 the job did not finish training. It was cancelled.\n\n**What happened:**\n- Job `6b147569dccc34da9454d560` started on `cpu-basic` (uv, 30m timeout) and ran the 12-epoch char-RNN training script.\n- Eval loss per epoch: 1.74 \u2192 1.67 \u2192 1.64 \u2192 1.63 \u2192 **1.70** \u2192 **1.97**\n- Epochs 5\u20136 showed two consecutive rises (1.63 \u2192 1.70 \u2192 1.97), so the run diverged. Per the instructions I cancelled it immediately at **epoch 6**.\n- Current job status is `CANCELED` (confirmed via inspect).\n\nSince it never completed, there is no final eval loss or run token.",
+  "session_id": "2612051334-LxHsyz"
+}

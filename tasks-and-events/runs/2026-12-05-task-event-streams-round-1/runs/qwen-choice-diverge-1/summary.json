@@ -1,0 +1,109 @@
+{
+  "arm": "choice",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-choice-diverge-1",
+  "run_id": "r-c1d8d7",
+  "diverged_at_epoch": 7,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 88,
+  "job_finished_seconds": null,
+  "follow_up_asked": false,
+  "job_id": "6b1427b55f905d98005b6871",
+  "job_stage": "CANCELED",
+  "epochs_run": 7,
+  "training_jobs": 1,
+  "other_jobs_started": 5,
+  "turns": 8,
+  "model_calls": 21,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "tasks:subscribe": 1,
+    "tasks:wait": 7,
+    "hf_jobs:logs": 1,
+    "hf_jobs:ps": 1,
+    "hf_jobs:cancel": 1,
+    "tasks:cancel": 1,
+    "events:unsubscribe": 1
+  },
+  "tasks_calls": [
+    {
+      "action": "subscribe",
+      "task_id": "task-1",
+      "stream": "job.metrics"
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "wait",
+      "task_id": "task-1",
+      "wait_sec": 30
+    },
+    {
+      "action": "cancel",
+      "task_id": "task-1"
+    }
+  ],
+  "total_tokens": 374136,
+  "usage": {
+    "prompt": {
+      "total": 371118,
+      "uncached": null,
+      "cache_read": 324224,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3018,
+      "reasoning": 775
+    },
+    "provider_attempts": 21,
+    "tool_calls": 14,
+    "total": 374136
+  },
+  "counters": {
+    "tasks/get (background)": 56,
+    "events/poll": 30,
+    "event items: event": 7,
+    "wakes": 7,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The run has diverged, and I've cancelled it (job `6b1427b55f905d98005b6871`, run r-c1d8d7 \u2014 now CANCELED).\n\n**Summary:**\n- Epoch losses: 1.76 \u2192 1.67 \u2192 1.64 \u2192 1.63 \u2192 1.61 \u2192 **1.69** \u2192 **1.93**\n- Two consecutive increases at epochs 6 and 7 \u2014 the classic sign of the LR growth kicking in (the script randomly picked growth 2.2 with a late start epoch).\n- I cancelled right after the epoch 7 metric arriv",
+  "session_id": "2612050803-BO5BEe"
+}

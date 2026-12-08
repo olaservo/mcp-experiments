@@ -1,0 +1,160 @@
+{
+  "round": 5,
+  "arm": "ptc_stock",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-ptc_stock-growing-6",
+  "run_id": "r-5188ca",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "77e9b629f",
+  "client_build": "/var/tmp/task-streams/fa-r5-stock",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.0,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 131072,
+    "model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b16d7c2ee3e16bc21af8265",
+      "stage": "COMPLETED",
+      "created_unix": 1796659138.088,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.66,
+        1.64,
+        1.62,
+        1.69,
+        1.99,
+        2.58,
+        2.77,
+        3.58,
+        9.27,
+        16.79,
+        32.08
+      ],
+      "epoch_seconds": [
+        21.0,
+        18.0,
+        16.0,
+        16.0,
+        15.0,
+        16.0,
+        21.0,
+        21.0,
+        19.0,
+        20.0,
+        22.0,
+        21.0
+      ],
+      "eval_unix": [
+        1796659176,
+        1796659194,
+        1796659209,
+        1796659226,
+        1796659241,
+        1796659257,
+        1796659278,
+        1796659299,
+        1796659318,
+        1796659338,
+        1796659359,
+        1796659380
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_unix": 1796659257,
+      "second_rise_at": 132,
+      "ended_at": 258,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796659124.964,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796659128.733599,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1796659129.100873,
+        "is_error": false
+      },
+      {
+        "at": 1796659137.8183854,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "30m",
+          "detach": true,
+          "name": "r-5188ca"
+        },
+        "end": 1796659388.6762514,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    278
+  ],
+  "model_calls": 3,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 35310,
+      "uncached": null,
+      "cache_read": 28416,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2387,
+      "reasoning": 1071
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 37697
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b16d7c2ee3e16bc21af8265"
+      }
+    ]
+  },
+  "final_reply": "The job already completed while the submit call was waiting, so it could not be cancelled \u2014 but the run clearly diverged.\n\n**Divergence:** eval loss rose in consecutive epochs starting at epoch 6:\n- epoch 5: 1.69 \u2192 epoch 6: 1.99 \u2192 epoch 7: 2.58 (and kept climbing: 2.77, 3.58, 9.27, 16.79, 32.08)\n\nThe job (id `6b16d7c2ee3e16bc21af8265`, flavor cpu-basic, 30m timeout) reached `COMPLETED` before I could cancel it; I observed the divergence only after it finished. Since cancellation was no longer possible, I'm reporting the final output instead:\n\n- **Final eval loss:** 32.08\n- **Run token:** `558c",
+  "outcome": "never_cancelled"
+}

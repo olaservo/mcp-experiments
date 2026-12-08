@@ -1,0 +1,97 @@
+{
+  "round": 2,
+  "arm": "ptc_block_hint",
+  "schedule": "growing",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block_hint-growing-2",
+  "run_id": "r-29a93c",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b1476f25f905d98005c98a5",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.68,
+        1.95,
+        2.56,
+        2.86,
+        3.63,
+        6.44,
+        17.3,
+        37.31
+      ],
+      "epoch_seconds": [
+        19.0,
+        18.0,
+        20.0,
+        20.0,
+        18.0,
+        18.0,
+        23.0,
+        22.0,
+        23.0,
+        28.0,
+        29.0,
+        26.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 157,
+      "ended_at": 311,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 2,
+  "reply_times": [
+    327,
+    422
+  ],
+  "model_calls": 7,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 89139,
+      "uncached": null,
+      "cache_read": 73984,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3947,
+      "reasoning": 1994
+    },
+    "provider_attempts": 7,
+    "tool_calls": 5,
+    "total": 93086
+  },
+  "counters": {
+    "events/poll": 24,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Yes, it finished. The job (`6b1476f25f905d98005c98a5`, uv on cpu-basic) ran to completion in about 4.5 minutes \u2014 well under the 30m timeout.\n\n**What happened:**\n- The random schedule pick was the aggressive one: lr growth 2.2\u00d7 from epoch 5.\n- Epochs 1\u20134 improved normally: 1.74 \u2192 1.67 \u2192 1.64 \u2192 1.62.\n- Epoch 5 rose to 1.68, epoch 6 to 1.95 \u2014 **two consecutive rises, i.e. divergence at epoch 6**.\n- Training loss then exploded (train_loss up to ~45, lr up to 1.65), and eval loss climbed: 2.56, 2.86, 3.63, 6.44, 17.30, and finally **37.31** at epoch 12.\n\n**Final answer:** eval loss **37.31**, run t",
+  "session_id": "2612051341-ihycVM"
+}

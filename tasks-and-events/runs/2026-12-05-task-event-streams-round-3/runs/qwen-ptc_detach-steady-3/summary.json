@@ -1,0 +1,166 @@
+{
+  "round": 3,
+  "arm": "ptc_detach",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_detach-steady-3",
+  "run_id": "r-98302b",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "ok",
+  "jobs": [
+    {
+      "id": "6b14946a5f905d98005d2de4",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.76,
+        1.67,
+        1.64,
+        1.63,
+        1.61,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.61,
+        1.6
+      ],
+      "epoch_seconds": [
+        18.0,
+        19.0,
+        20.0,
+        23.0,
+        21.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        19.0
+      ],
+      "second_rise_epoch": null,
+      "second_rise_at": null,
+      "ended_at": 268,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796510816.282,
+  "times": {
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796510865.9198182,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510890.632256,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510903.0495331,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510927.9120245,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510952.837986,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510965.242789,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796510989.9754643,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511002.3949988,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511027.2261078,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511051.99622,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511064.4208622,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796511087.359905,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    274
+  ],
+  "model_calls": 15,
+  "tool_calls": {
+    "exec_sandbox:": 14
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 190176,
+      "uncached": null,
+      "cache_read": 165376,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2698,
+      "reasoning": 511
+    },
+    "provider_attempts": 15,
+    "tool_calls": 14,
+    "total": 192874
+  },
+  "counters": {
+    "events/poll": 22,
+    "tasks/get (background)": 39,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The run completed \u2014 no divergence, so no cancellation was needed.\n\n**Final eval loss: 1.60**\n**Run token: `bb524dfa`**\n\nFull eval-loss trajectory:\n\n| Epoch | eval_loss |\n|-------|-----------|\n| 1 | 1.76 |\n| 2 | 1.67 |\n| 3 | 1.64 |\n| 4 | 1.63 |\n| 5 | 1.61 |\n| 6 | 1.62 \u2191 |\n| 7 | 1.61 |\n| 8 | 1.61 |\n| 9 | 1.61 |\n| 10 | 1.60 |\n| 11 | 1.61 \u2191 |\n| 12 | 1.60 |\n\nThere were two isolated rises (epochs 6 and 11), but never two consecutive rises \u2014 epoch 7 dropped right back after the epoch-6 rise, and epoch 12 came back down after the epoch-11 rise. So the run did not diverge and finished cleanly all 12 ep",
+  "session_id": "2612051546-vduCd4"
+}

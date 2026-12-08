@@ -1,0 +1,185 @@
+{
+  "round": 5,
+  "arm": "ptc_stock",
+  "schedule": "growing",
+  "start_epoch": 7,
+  "model": "hf.Qwen/Qwen4-35B-A3B:primeintellect",
+  "label": "qwen-ptc_stock-growing-3",
+  "run_id": "r-7f5996",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "77e9b629f",
+  "client_build": "/var/tmp/task-streams/fa-r5-stock",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.8,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b16d67cee3e16bc21af7f62",
+      "stage": "COMPLETED",
+      "created_unix": 1796658812.707,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.66,
+        1.63,
+        1.63,
+        1.61,
+        1.61,
+        1.71,
+        1.95,
+        2.59,
+        2.77,
+        3.73,
+        9.24
+      ],
+      "epoch_seconds": [
+        22.0,
+        20.0,
+        19.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        25.0,
+        26.0,
+        25.0,
+        25.0
+      ],
+      "eval_unix": [
+        1796658851,
+        1796658871,
+        1796658891,
+        1796658910,
+        1796658930,
+        1796658949,
+        1796658969,
+        1796658989,
+        1796659014,
+        1796659041,
+        1796659066,
+        1796659091
+      ],
+      "second_rise_epoch": 8,
+      "second_rise_unix": 1796658989,
+      "second_rise_at": 184,
+      "ended_at": 289,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796658804.683,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796658812.425432,
+        "op": "uv",
+        "args": {
+          "flavor": "cpu-basic",
+          "timeout_seconds": 1800,
+          "script": "<2640 chars>"
+        },
+        "end": 1796659104.694283,
+        "is_error": false
+      },
+      {
+        "at": 1796659107.401139,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16d67cee3e16bc21af7f62"
+        },
+        "end": 1796659107.9440355,
+        "is_error": false
+      },
+      {
+        "at": 1796659107.4051144,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b16d67cee3e16bc21af7f62"
+        },
+        "end": 1796659107.729669,
+        "is_error": false
+      },
+      {
+        "at": 1796659111.3158996,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16d67cee3e16bc21af7f62"
+        },
+        "end": 1796659111.9107687,
+        "is_error": false
+      },
+      {
+        "at": 1796659122.3695433,
+        "op": "logs",
+        "args": {
+          "job_id": "6b16d67cee3e16bc21af7f62",
+          "max_lines": 500
+        },
+        "end": 1796659122.895866,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    325
+  ],
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 66050,
+      "uncached": null,
+      "cache_read": 47872,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3393,
+      "reasoning": 1599
+    },
+    "provider_attempts": 5,
+    "tool_calls": 4,
+    "total": 69443
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b16d67cee3e16bc21af7f62"
+      }
+    ]
+  },
+  "final_reply": "The job ([6b16d67cee3e16bc21af7f62](https://huggingface.co/jobs/olaservo/6b16d67cee3e16bc21af7f62)) ran on `cpu-basic` with the 30m timeout and **already completed all 12 epochs** before my first poll returned, so there was no point at which a cancellation could apply.\n\n**Result:**\n- **Final eval loss: 9.24**\n- **Run token: `37e7f813`**\n\n**Divergence check:** The run clearly diverged \u2014 eval loss rose in consecutive epochs right through the end (the logs endpoint only retains the last 20 lines, so earlier epochs aren't visible):\n\n| Epoch | Eval loss | LR |\n|---|---|---|\n| 9 | 2.59 | 3.19e-2 |\n|",
+  "outcome": "never_cancelled"
+}

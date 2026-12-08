@@ -1,0 +1,91 @@
+{
+  "round": 2,
+  "arm": "metrics_ref",
+  "schedule": "growing",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:deepinfra",
+  "label": "deepseek-metrics_ref-growing-2",
+  "run_id": "r-966d93",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b1476075f905d98005c9488",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.74,
+        1.66,
+        1.64,
+        1.62,
+        1.69,
+        1.94
+      ],
+      "epoch_seconds": [
+        23.0,
+        23.0,
+        23.0,
+        25.0,
+        26.0,
+        29.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 175,
+      "ended_at": 191,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 16,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "turns": 2,
+  "reply_times": [
+    195,
+    198
+  ],
+  "model_calls": 12,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "hf_jobs:ps": 1,
+    "hf_jobs:logs": 1,
+    "tasks:wait": 5,
+    "hf_jobs:cancel": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 190229,
+      "uncached": null,
+      "cache_read": 174336,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2989,
+      "reasoning": 889
+    },
+    "provider_attempts": 12,
+    "tool_calls": 10,
+    "total": 193218
+  },
+  "counters": {
+    "events/poll": 16,
+    "tasks/get (background)": 34,
+    "event items: event": 6,
+    "wakes": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Confirmed \u2014 job task-1 is cancelled (CANCELED). Nothing further needed; the run was stopped at epoch 6 due to divergence.",
+  "session_id": "2612051337-IpmOIj"
+}

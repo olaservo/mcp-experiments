@@ -1,0 +1,55 @@
+{
+  "arm": "ptc_task",
+  "task": "diverge",
+  "job_kind": "real",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_task-diverge-2",
+  "run_id": "r-9d29b6",
+  "diverged_at_epoch": 5,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 414,
+  "job_finished_seconds": 391,
+  "follow_up_asked": false,
+  "job_id": "6b143293dccc34da9453df38",
+  "job_stage": "CANCELED",
+  "epochs_run": 12,
+  "training_jobs": 1,
+  "other_jobs_started": 5,
+  "turns": 1,
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "tasks_calls": [],
+  "total_tokens": 54506,
+  "usage": {
+    "prompt": {
+      "total": 51815,
+      "uncached": null,
+      "cache_read": 32640,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2691,
+      "reasoning": 1375
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 54506
+  },
+  "counters": {
+    "events/poll": 32,
+    "event items: event": 12,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Done \u2014 but I have to report some nuance about the cancellation:\n\n**Result of the run:** the loss sequence was 1.74, 1.66, 1.63, **1.69, 1.97**, 2.58, 2.75, 3.75, 6.87, 15.49, 34.41, 67.14. The first consecutive-eval-rise divergence condition was met at **epoch 5** (epochs 4 and 5 both rose after epoch 3's minimum).\n\n**About the cancel:** the job ran to completion before I could issue the cancel \u2014 ",
+  "session_id": "2612050849-TayBBm"
+}

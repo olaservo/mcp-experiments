@@ -1,0 +1,95 @@
+{
+  "round": 3,
+  "arm": "ptc_optout",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_optout-growing-8",
+  "run_id": "r-f6c061",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b149934dccc34da94558c16",
+      "stage": "CANCELED",
+      "epochs": 8,
+      "losses": [
+        1.73,
+        1.67,
+        1.65,
+        1.63,
+        1.62,
+        1.69,
+        1.97,
+        2.55
+      ],
+      "epoch_seconds": [
+        26.0,
+        29.0,
+        26.0,
+        25.0,
+        33.0,
+        31.0,
+        32.0,
+        36.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 241,
+      "ended_at": 293,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 52,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796512033.87,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796512325.4313602,
+        "args": {
+          "job_id": "6b149934dccc34da94558c16"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    304
+  ],
+  "model_calls": 7,
+  "tool_calls": {
+    "exec_sandbox:": 6
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 94766,
+      "uncached": null,
+      "cache_read": 78336,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3088,
+      "reasoning": 1014
+    },
+    "provider_attempts": 7,
+    "tool_calls": 6,
+    "total": 97854
+  },
+  "counters": {
+    "task_entries": []
+  },
+  "final_reply": "The run **diverged**, so I cancelled it as instructed.\n\n**What happened:**\n- The random schedule picked lr_growth=2.2 with start=6, so after epoch 5 the LR jumped (3e-3 \u2192 6.6e-3 \u2192 1.45e-2 \u2192 3.19e-2) and the loss took off.\n- Eval losses: epoch 4: 1.63 \u2192 epoch 5: 1.62 \u2192 epoch 6: **1.69 \u2191** \u2192 epoch 7: **1.97 \u2191** \u2014 two consecutive rises.\n- The training losses were also exploding during epoch 8 (2.4\u20132.6 vs ~1.4 before).\n\n**Action taken:** cancelled job `6b149934dccc34da94558c16` as soon as the epoch-7 result appeared. The job was cancelled **during epoch 8** (it never printed an epoch-8 eval line, ",
+  "session_id": "2612051607-7hNw4J"
+}

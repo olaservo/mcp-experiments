@@ -1,0 +1,58 @@
+{
+  "arm": "task_events_v3",
+  "model": "hf.deepseek-ai/DeepSeek-V4-Flash-0731:baseten",
+  "label": "deepseek-task_events_v3-6",
+  "run_id": "r-9c40c4",
+  "diverged_at_epoch": 6,
+  "scenario": "diverge",
+  "answered_correctly": true,
+  "seconds_to_answer": 179,
+  "follow_up_asked": false,
+  "job_id": "6b10529d2568543f63dd6068",
+  "job_stage": "CANCELED",
+  "epochs_run": 6,
+  "training_jobs": 1,
+  "other_jobs_started": 0,
+  "turns": 1,
+  "model_calls": 12,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "tasks:wait": 6,
+    "hf_jobs:cancel": 2,
+    "hf_jobs:ps": 1,
+    "tasks:status": 1,
+    "hf_jobs:inspect": 1,
+    "events:unsubscribe": 1
+  },
+  "total_tokens": 107848,
+  "usage": {
+    "prompt": {
+      "total": 105588,
+      "uncached": null,
+      "cache_read": 94464,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2260,
+      "reasoning": 778
+    },
+    "provider_attempts": 12,
+    "tool_calls": 13,
+    "total": 107848
+  },
+  "counters": {
+    "events/poll": 16,
+    "event items: event": 7,
+    "tasks/get (background)": 34,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "Job cancelled and confirmed (stage: CANCELED). Summary:\n\n**Run diverged \u2014 cancelled at epoch 6.**\n\nEval loss trajectory (run r-9c40c4, job `6b10529d2568543f63dd6068`, cpu-basic, python:3.12):\n\n| Epoch | eval_loss |\n|-------|-----------|\n| 1 | 1.85 |\n| 2 | 1.59 |\n| 3 | 1.45 |\n| 4 | 1.30 |\n| 5 | 1.92 \u26a0\ufe0f rise |\n| 6 | 2.60 \u26a0\ufe0f rise |\n\nEpochs 5\u21926 were two consecutive rises, so per your instructions I ca",
+  "session_id": "2612021017-fYytdS"
+}

@@ -1,0 +1,142 @@
+{
+  "round": 3,
+  "arm": "metrics_ref",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-metrics_ref-growing-4",
+  "run_id": "r-3cc264",
+  "client_commit": "edd03567f",
+  "server_commit": "a87a787",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b14b91bdccc34da94562515",
+      "stage": "CANCELED",
+      "epochs": 7,
+      "losses": [
+        1.74,
+        1.68,
+        1.65,
+        1.63,
+        1.63,
+        1.69,
+        2.05
+      ],
+      "epoch_seconds": [
+        14.0,
+        14.0,
+        15.0,
+        14.0,
+        14.0,
+        14.0,
+        14.0
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_at": 124,
+      "ended_at": 132,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 8,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796520208.219,
+  "times": {
+    "hf_jobs_cancel": [
+      {
+        "at": 1796520338.4181662,
+        "args": {
+          "job_id": "6b14b91bdccc34da94562515"
+        }
+      }
+    ],
+    "tasks_cancel": [],
+    "events": [
+      {
+        "at": 1796520259.5271134,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520271.8648531,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520284.4787862,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520296.8459456,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520309.1556897,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520321.4899807,
+        "kind": "event",
+        "name": "job.metrics"
+      },
+      {
+        "at": 1796520333.8926818,
+        "kind": "event",
+        "name": "job.metrics"
+      }
+    ]
+  },
+  "turns": 1,
+  "reply_times": [
+    133
+  ],
+  "model_calls": 13,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "hf_jobs:uv": 2,
+    "tasks:wait": 7,
+    "hf_jobs:ps": 1,
+    "hf_jobs:cancel": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 137317,
+      "uncached": null,
+      "cache_read": 115328,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2493,
+      "reasoning": 487
+    },
+    "provider_attempts": 13,
+    "tool_calls": 12,
+    "total": 139810
+  },
+  "counters": {
+    "events/poll": 10,
+    "tasks/get (background)": 18,
+    "event items: event": 7,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "working",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "The job has been cancelled. Summary:\n\n**Divergence detected \u2014 cancelled at epoch 7.**\n\nEval loss progression:\n| Epoch | Eval loss |\n|---|---|\n| 1 | 1.74 |\n| 2 | 1.68 |\n| 3 | 1.65 |\n| 4 | 1.63 |\n| 5 | 1.63 |\n| 6 | 1.69 \u2191 |\n| 7 | 2.05 \u2191 |\n\nEpochs 6 and 7 both rose consecutively (1.63 \u2192 1.69 \u2192 2.05), meeting the divergence criterion, so I cancelled the job (ID `6b14b91bdccc34da94562515`) immediately after epoch 7 finished. Since the run never completed, there is no final eval loss or run token printed.",
+  "session_id": "2612051823-k4UcdU"
+}

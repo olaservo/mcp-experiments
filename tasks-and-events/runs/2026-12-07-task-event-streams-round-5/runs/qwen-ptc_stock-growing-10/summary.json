@@ -1,0 +1,159 @@
+{
+  "round": 5,
+  "arm": "ptc_stock",
+  "schedule": "growing",
+  "start_epoch": 7,
+  "model": "hf.Qwen/Qwen4-35B-A3B:primeintellect",
+  "label": "qwen-ptc_stock-growing-10",
+  "run_id": "r-fc42eb",
+  "port": 3930,
+  "task_note": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "77e9b629f",
+  "client_build": "/var/tmp/task-streams/fa-r5-stock",
+  "server_commit": "b85a6c7",
+  "http_date_skew_s": 0.7,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "jobs": [
+    {
+      "id": "6b16e3a4d4e4160c761b193d",
+      "stage": "COMPLETED",
+      "created_unix": 1796662180.987,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.63,
+        1.61,
+        1.61,
+        1.69,
+        2.0,
+        2.59,
+        2.84,
+        3.76,
+        7.26
+      ],
+      "epoch_seconds": [
+        21.0,
+        23.0,
+        23.0,
+        25.0,
+        28.0,
+        26.0,
+        28.0,
+        39.0,
+        51.0,
+        55.0,
+        41.0,
+        29.0
+      ],
+      "eval_unix": [
+        1796662221,
+        1796662244,
+        1796662267,
+        1796662291,
+        1796662319,
+        1796662345,
+        1796662373,
+        1796662412,
+        1796662463,
+        1796662518,
+        1796662559,
+        1796662588
+      ],
+      "second_rise_epoch": 8,
+      "second_rise_unix": 1796662412,
+      "second_rise_at": 245,
+      "ended_at": 423,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1796662167.069,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1796662173.5829017,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1796662173.9946318,
+        "is_error": false
+      },
+      {
+        "at": 1796662180.6565757,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "30m",
+          "detach": true
+        },
+        "end": 1796662597.781123,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    441
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "exec_sandbox:": 2
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 43414,
+      "uncached": null,
+      "cache_read": 34816,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2296,
+      "reasoning": 827
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 45710
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b16e3a4d4e4160c761b193d"
+      }
+    ]
+  },
+  "final_reply": "The job launched, but the run API call blocked until the job finished (~7 minutes) rather than returning early, so I couldn't intervene mid-flight \u2014 the job completed on its own before I could cancel it. Here's what happened:\n\n**Outcome: diverged.** After the LR schedule kicked in (lr_growth 2.2, growth starting ~epoch 7):\n\n| Epoch | Eval loss |\n|---|---|\n| 5 | 1.61 |\n| 6 | 1.61 |\n| 7 | 1.69 \u2190 first rise |\n| 8 | 2.00 \u2190 second consecutive rise (divergence threshold met here) |\n| 9 | 2.59 |\n| 10 | 2.84 |\n| 11 | 3.76 |\n| 12 | 7.26 |\n\n- **Divergence point:** eval loss rose in two consecutive epoch",
+  "outcome": "never_cancelled"
+}

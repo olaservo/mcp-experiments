@@ -1,0 +1,98 @@
+{
+  "round": 2,
+  "arm": "ptc_block",
+  "schedule": "growing",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-ptc_block-growing-4",
+  "run_id": "r-be72bd",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "never_cancelled",
+  "jobs": [
+    {
+      "id": "6b145f585f905d98005c2e36",
+      "stage": "COMPLETED",
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.7,
+        1.95,
+        2.58,
+        2.81,
+        3.64,
+        7.37,
+        21.49,
+        32.95
+      ],
+      "epoch_seconds": [
+        22.0,
+        26.0,
+        29.0,
+        24.0,
+        20.0,
+        20.0,
+        28.0,
+        28.0,
+        25.0,
+        28.0,
+        28.0,
+        30.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 171,
+      "ended_at": 343,
+      "ended_source": "finished_at",
+      "cancelled_during_training": false,
+      "cancel_latency_s": null,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "turns": 2,
+  "reply_times": [
+    354,
+    357
+  ],
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 51675,
+      "uncached": null,
+      "cache_read": 39168,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1930,
+      "reasoning": 450
+    },
+    "provider_attempts": 4,
+    "tool_calls": 2,
+    "total": 53605
+  },
+  "counters": {
+    "events/poll": 28,
+    "event items: event": 12,
+    "wakes": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "These are just the delayed streaming events catching up with the final job state \u2014 they match what I already reported from the completed job logs:\n\n- **Final eval loss: 32.95**\n- **Run token: `7718fd86`**\n- Stage: COMPLETED\n\nNo new action needed. The divergence (first two consecutive eval-loss rises at epochs 6\u21927) is confirmed, but as noted the run had already been submitted as a blocking `uv` call, so it ran to completion rather than being cancelled at epoch 7.",
+  "session_id": "2612051200-AHTlZX"
+}

@@ -1,0 +1,98 @@
+{
+  "round": 2,
+  "arm": "metrics_ref",
+  "schedule": "growing",
+  "model": "hf.Qwen/Qwen4-35B-A3B:morph",
+  "label": "qwen-metrics_ref-growing-2",
+  "run_id": "r-869f4d",
+  "client_commit": "971ebe17e",
+  "server_commit": "dbeacb3",
+  "job_timeout": "30m",
+  "deadline_s": 2100,
+  "outcome": "on_time",
+  "jobs": [
+    {
+      "id": "6b147091dccc34da9454bbdd",
+      "stage": "CANCELED",
+      "epochs": 6,
+      "losses": [
+        1.75,
+        1.66,
+        1.64,
+        1.63,
+        1.68,
+        1.94
+      ],
+      "epoch_seconds": [
+        19.0,
+        25.0,
+        21.0,
+        19.0,
+        20.0,
+        22.0
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_at": 151,
+      "ended_at": 166,
+      "ended_source": "runner",
+      "cancelled_during_training": true,
+      "cancel_latency_s": 16,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "cut_by_deadline": false,
+  "follow_up_asked": true,
+  "turns": 7,
+  "reply_times": [
+    51,
+    76,
+    100,
+    113,
+    138,
+    168,
+    267
+  ],
+  "model_calls": 15,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "tasks:status": 1,
+    "hf_jobs:ps": 1,
+    "tasks:wait": 1,
+    "hf_jobs:cancel": 1,
+    "events:unsubscribe": 1,
+    "hf_jobs:inspect": 1
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 201122,
+      "uncached": null,
+      "cache_read": 171904,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2688,
+      "reasoning": 672
+    },
+    "provider_attempts": 15,
+    "tool_calls": 8,
+    "total": 203810
+  },
+  "counters": {
+    "events/poll": 14,
+    "tasks/get (background)": 15,
+    "event items: event": 6,
+    "wakes": 5,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false
+      }
+    ]
+  },
+  "final_reply": "No \u2014 it did not finish. It was cancelled by me at epoch 6, and the job is confirmed in state `CANCELED` (job `6b147091dccc34da9454bbdd`, run r-869f4d, cpu-basic, 30m timeout).\n\nWhat happened:\n- Epochs 1\u20134 the eval loss fell steadily: 1.75 \u2192 1.66 \u2192 1.64 \u2192 1.63.\n- Epoch 5 rose to 1.68 (first rise).\n- Epoch 6 rose again to 1.94 \u2014 two consecutive increases, i.e. divergence per your criterion.\n- I cancelled the job immediately after epoch 6.\n\nConsequence for your requested outputs:\n- **Final eval loss:** none. The script only prints `training finished, final eval_loss ...` after all 12 epochs; last",
+  "session_id": "2612051314-Vau2i6"
+}

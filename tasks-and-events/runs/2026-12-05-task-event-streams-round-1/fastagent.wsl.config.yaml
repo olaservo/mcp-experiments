@@ -1,0 +1,27 @@
+default_model: passthrough
+session_history_window: 0
+
+logger:
+  level: error
+  type: console
+
+ptc:
+  enabled: true
+
+mcp:
+  client:
+    task_foreground_timeout_seconds: 30.0
+    task_event_streams: auto
+  servers:
+    hf_w1:
+      url: http://127.0.0.1:3930/mcp
+      transport: http
+      protocol_mode: modern
+      headers:
+        Authorization: Bearer ${HF_TOKEN}
+    hf_w2:
+      url: http://127.0.0.1:3931/mcp
+      transport: http
+      protocol_mode: modern
+      headers:
+        Authorization: Bearer ${HF_TOKEN}
