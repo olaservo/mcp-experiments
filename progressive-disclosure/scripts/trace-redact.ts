@@ -34,8 +34,8 @@ const cwdForms = [cwd, cwd.replace(/\\/g, '/'), cwd.replace(/\\/g, '\\\\'), '/' 
 const cwdRelative = cwd.slice(home.length).replace(/^[\\/]+/, '')
 const cwdRelativeForms = [cwdRelative, cwdRelative.replace(/\\/g, '/'), cwdRelative.replace(/\\/g, '\\\\')]
 
-// Repository slugs a host tool may report in a git-state block: the current origin and the private predecessor.
-const REPO_SLUGS = ['olaservo/groups-positioning-demo', 'olaservo/mcp-progressive-disclosure-evals']
+// Repository slugs a host tool may report in a git-state block: the current origin and the earlier ones.
+const REPO_SLUGS = ['olaservo/groups-positioning-demo', 'olaservo/mcp-progressive-disclosure-evals', 'olaservo/mcp-experiments']
 
 function scrub(text: string): string {
   let s = text

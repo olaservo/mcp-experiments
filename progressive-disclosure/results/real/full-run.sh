@@ -1,6 +1,6 @@
 #!/bin/bash
 # Full Cloudflare run: 3 arms x 2 models x 26 tasks x 3 samples, serial. Keys come from the environment.
-cd ~/Documents/GitHub/mcp-progressive-disclosure-evals || exit 1
+cd ~/Documents/GitHub/mcp-experiments/progressive-disclosure || exit 1
 export PYTHONUTF8=1
 DS="hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research"
 for m in haiku deepseek; do

@@ -1,12 +1,20 @@
 name: Question, suggestion or hypothesis
-description: Something you want these evals to answer, test or change
+description: Something you want these experiments to answer, test or change
 title: "[Hypothesis] "
 labels: ["hypothesis"]
 body:
   - type: markdown
     attributes:
       value: |
-        The runs so far are listed in the [experiment index](https://github.com/olaservo/mcp-progressive-disclosure-evals/blob/main/docs/results.md#what-was-tested-and-how), and their figures in the [README](https://github.com/olaservo/mcp-progressive-disclosure-evals/blob/main/README.md#results). Anything goes here: a question about a result, a run you think is missing, or a claim you expect a run to confirm or break.
+        Progressive disclosure runs so far are listed in the [experiment index](https://github.com/olaservo/mcp-experiments/blob/main/progressive-disclosure/docs/results.md#what-was-tested-and-how), and their figures in the [README](https://github.com/olaservo/mcp-experiments/blob/main/progressive-disclosure/README.md#results). Anything goes here: a question about a result, a run you think is missing, or a claim you expect a run to confirm or break.
+  - type: dropdown
+    id: project
+    attributes:
+      label: Project
+      options:
+        - progressive-disclosure
+    validations:
+      required: true
   - type: dropdown
     id: kind
     attributes:
