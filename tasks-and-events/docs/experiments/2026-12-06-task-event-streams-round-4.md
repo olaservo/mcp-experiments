@@ -15,7 +15,7 @@
 | Versions | Server olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`. Client olaservo/fast-agent `exp/task-event-streams-r3` at `edd03567f`. Both on GitHub. Runner, judge and analysis at `fdde831` in a local repo, not on GitHub. |
 | Plan | Written and frozen before the batch, outside this repo, at runner commit `fdde831`. Predictions: C1 and C2 non-inferior at a 25-point margin, C2b a drop of 30 points or more, C3 non-inferior at 30 points. |
 | Check | `judge_r4.py` and `aggregate_r4.py`, under [Check](#check). Rerun on 2026-12-08: the card's figures reproduce. |
-| Raw data | [`runs/2026-12-06-task-event-streams-round-4/`](../../runs/2026-12-06-task-event-streams-round-4/). Traces in [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces), folder `round4-2026-12-06/`, private. |
+| Raw data | [`runs/2026-12-06-task-event-streams-round-4/`](../../runs/2026-12-06-task-event-streams-round-4/). Traces in [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces), folder `round4-2026-12-06/`. |
 
 Results:
 

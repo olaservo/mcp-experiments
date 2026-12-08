@@ -15,7 +15,7 @@
 | Versions | Draft `f45b085` (ext-events#2), Tasks SEP-2663. Server olaservo/hf-mcp-server `exp/task-event-streams` at `dbeacb3`, client olaservo/fast-agent `exp/task-event-streams` at `971ebe17e`, both on GitHub. |
 | Plan | The arms and measures follow the "Recommended minimal plan" in a review of round 1 written before these runs, not in this repo. No predictions. |
 | Check | `python aggregate_r2.py runs` and `python check.py` in the run folder. Run on 2026-12-08: the card's figures reproduce. |
-| Raw data | [`runs/2026-12-05-task-event-streams-round-2/`](../../runs/2026-12-05-task-event-streams-round-2/). Cleaned traces: [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces/tree/main/round2-2026-12-05), private for now. |
+| Raw data | [`runs/2026-12-05-task-event-streams-round-2/`](../../runs/2026-12-05-task-event-streams-round-2/). Cleaned traces: [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces/tree/main/round2-2026-12-05). |
 
 Results:
 

@@ -15,7 +15,7 @@
 | Versions | Server olaservo/hf-mcp-server `exp/task-event-streams` at `a87a787`. Client olaservo/fast-agent `exp/task-event-streams-r3` at `edd03567f` (v0.10.79 plus two commits). Both on GitHub. |
 | Plan | No written plan. Three comparisons and the labels were named before the batch. |
 | Check | `rescore_r3.py` and `aggregate_r3.py`, under [Check](#check). Rerun on 2026-12-08: the card's figures reproduce. |
-| Raw data | [`runs/2026-12-05-task-event-streams-round-3/`](../../runs/2026-12-05-task-event-streams-round-3/). Traces in [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces), folder `round3-2026-12-05/`, private. |
+| Raw data | [`runs/2026-12-05-task-event-streams-round-3/`](../../runs/2026-12-05-task-event-streams-round-3/). Traces in [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces), folder `round3-2026-12-05/`. |
 
 Results:
 

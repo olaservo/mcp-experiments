@@ -15,7 +15,7 @@
 | Versions | Draft `f45b085` (ext-events#2). Server olaservo/hf-mcp-server `exp/task-event-streams` at `e1f1a56`, client olaservo/fast-agent `exp/task-event-streams` at `5c1e52df3`, both on GitHub. |
 | Plan | No written plan. `SPEC.md`, the wire shapes, was written before the runs. |
 | Check | `python check.py` in the run folder (see [Check](#check)). Run on 2026-12-08: the card's figures reproduce. |
-| Raw data | [`runs/2026-12-05-task-event-streams-round-1/`](../../runs/2026-12-05-task-event-streams-round-1/). Cleaned traces: [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces/tree/main/round1-2026-12-05), private for now. |
+| Raw data | [`runs/2026-12-05-task-event-streams-round-1/`](../../runs/2026-12-05-task-event-streams-round-1/). Cleaned traces: [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces/tree/main/round1-2026-12-05). |
 
 Results:
 

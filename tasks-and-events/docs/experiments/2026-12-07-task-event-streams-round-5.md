@@ -15,7 +15,7 @@
 | Versions | Server olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`, on GitHub. `ptc_stock`: fast-agent v0.10.80, `77e9b629f`, on GitHub. `ptc_detach`: `4913f0e75`, `edd03567f` cherry-picked onto it, olaservo/fast-agent branch `exp/r5-detach`, on GitHub. Runner at `b2dd3ba` in a local repo, not on GitHub. |
 | Plan | [`PLAN.md`](../../runs/2026-12-07-task-event-streams-round-5/PLAN.md), frozen after a 3-run pilot at runner commit `b2dd3ba`. Prediction: `ptc_detach` higher by 30 points or more. |
 | Check | `judge_r4.py` and `aggregate_r5.py`, under [Check](#check). Rerun on 2026-12-08: the card's figures reproduce. |
-| Raw data | [`runs/2026-12-07-task-event-streams-round-5/`](../../runs/2026-12-07-task-event-streams-round-5/). No cleaned traces: on 2026-12-08 the dataset [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces) (private) held rounds 1 to 4 only. |
+| Raw data | [`runs/2026-12-07-task-event-streams-round-5/`](../../runs/2026-12-07-task-event-streams-round-5/). No cleaned traces: on 2026-12-08 the dataset [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces) held rounds 1 to 4 only. |
 
 Results:
 
