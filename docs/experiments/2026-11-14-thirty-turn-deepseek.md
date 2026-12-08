@@ -6,21 +6,20 @@
 
 | | |
 | :-- | :-- |
-| Question | Does the 30-turn result hold with more sessions, and with arm A's tool block already cached? |
-| Compared | Arm A cold, arm A with its tool block cached, arm B, arm C, each with dry-run and padded results |
-| Catalog | Subset |
-| Tasks and samples | All 30 phases per session, 6 sessions per cell: 3 seeds in each order. Cold arm A with dry-run results stayed at 2. |
-| Models | DeepSeek V4.1 Flash only |
-| Measured | Cost per session with range, turn at which B passes A, phases done |
+| Question | Does the 2026-11-13 30-turn result, where appending tools cost more than all schemas up front from turn 12 or 13 with padded results, hold with more sessions, and with arm A's tool block already cached? |
+| Compared | The client designs of the [open-model runs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. It ran cold, reading nothing another session cached, and with its tool block cached by a warm-up session. Arm B appends a group's tools to `tools` when it opens. Arm C keeps a fixed tool set and reads schemas as tool-result text. Each with dry-run results (about 100 tokens) and padded results (about 2,000 tokens of filler added). |
+| Catalog | The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send. |
+| Tasks and samples | All 30 phases of the five scenarios in one session, a phase being one user turn. 6 sessions per cell: 3 seeds in scenario order and 3 in reverse. Cold arm A with dry-run results stayed at 2. |
+| Models | DeepSeek V4.1 Flash only, on Baseten through the Hugging Face router, thinking off |
+| Measured | Cost per session with range, turn at which arm B's cumulative cost passes arm A's, phases done |
 | Versions | Results first committed in `41e2e76`. |
 | Plan | No plan in this repo |
 | Check | `npm run agent:score -- results/agent/<file>.jsonl [more files]`. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | No total recorded. Cost per session is a result. |
 | Raw data | [`results/agent/`](../results-files.md#resultsagent) |
 
 Results:
 
-- With padded results, arm B passed cold arm A between turns 10 and 13 and cost 1.6 times arm A by turn 30. Against arm A with the block cached it was above by turn 3 in every pair and cost 2.0 times as much.
+- With padded results, arm B passed cold arm A between turns 10 and 13 and cost 1.6 times arm A by turn 30. Against arm A with the block cached it was above by turn 3 in every same-seed pair and cost 2.0 times as much.
 - With dry-run results, arm B cost 0.71 times cold arm A at turn 30, and its mean ended at 0.91 times arm A with the block cached.
 - Arm C cost 0.38 times arm B with padded results and 0.78 times with dry-run results.
 - Phases done: 180 of 180 in arm B with both result sizes. Both padded arm A cells did 179, and padded arm C 177.

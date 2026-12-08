@@ -6,21 +6,20 @@
 
 | | |
 | :-- | :-- |
-| Question | Does a server rebuilt to #19's guidance behave differently? What do groups cost without tool search? Does listing a workflow as both group and skill cost anything? |
-| Compared | Selection: `opt2`, `opt2-rec`, `opt2-rec` with all 5 skills listed, flat names. Completion: `groups-rec`, `groups-rec-resident`, `groups`, `flat-toolsearch`, `flat-all-schemas`. |
-| Catalog | Selection on subset and full. Tokens and completion on subset. |
-| Tasks and samples | The 20 v2 tasks, 1 sample or session each. 300 sessions, no errors. |
-| Models | Selection: 6 open, 10 hosted, 2 classifiers, DeepSeek re-run on 2026-11-12. Completion: Sonnet, Haiku and Opus 5.5. |
-| Measured | Tokens, correct picks, skill answers, and completion as round one plus cache writes, ToolSearch calls and group opens |
+| Question | Does a groups server rebuilt to the guidance in the working group's draft Groups extension (#19) behave differently? What do groups cost without tool search? Does listing a workflow as both group and skill cost anything? |
+| Compared | Selection, one pick: groups as generated (`opt2`): a two-level tree, 13 top-level groups on the subset, 139 on the full catalog. Rewritten groups (`opt2-rec`): one level with task-vocabulary descriptions, 22 and 271 groups, grouped skills left out of the skill list. The same with all 5 skills listed. Flat: tool names and first description lines. Completion, in headless Claude Code with this repo's plugin, the mod ([conditions](../terms.md#claude-code-conditions)). Rewritten, deferred (`groups-rec`): opened tools load through Claude Code's tool search. Resident (`groups-rec-resident`): tool search off, opened tools in the prompt. As generated (`groups`). Flat with and without tool search (`flat-toolsearch`, `flat-all-schemas`). |
+| Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Full: all 3,036 tools from 136 products, served locally for selection. Completion tool calls are never sent to Cloudflare. |
+| Tasks and samples | The 20 v2 tasks, which omit the product name, 1 sample or session each. 300 sessions, no errors. |
+| Models | Selection: 6 open, 10 hosted, 2 classifiers ([models](../terms.md#selection-trial)), DeepSeek re-run on 2026-11-12. Completion: Sonnet, Haiku and Opus 5.5. |
+| Measured | Tokens, correct picks, skill answers, and completion as round one plus cache writes, tool search calls and group opens |
 | Versions | Code first committed in `0da7ec4`, results in `f88fd45`, DeepSeek re-run in `76b89bb`. Mod 0.2.0. |
 | Plan | `drafts/rerun-plan.md`, committed in `e7d1843` and revised in `b61fc9e` before the completion sessions, edited after the results, and moved out of the repo in `01937da` |
 | Check | `npm run trace:score -- --label traces2-public` and `npx tsx scripts/select.ts --replay results/select/2026-11-09-<file>.jsonl`. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | 35.27 USD for the completion sessions. Selection not recorded in this file. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect), [`results/traces/`](../results-files.md#resultstraces), [`results/tokens/`](../results-files.md#resultstokens) |
 
 Results:
 
-- Upfront: 1,221 tokens for `opt2-rec` against 674 for `opt2`.
+- Upfront listing: 1,221 tokens for `opt2-rec` against 674 for `opt2`.
 - Full catalog: the rewritten build took Qwen 3.5 9B from 10 to 17 and Qwen3.6 35B-A3B from 15 to 20. Every hosted model scored 19 or 20 of 20 on it.
 - Subset: skill answers on tasks that accept a group fell to 0 with the grouped skills left out, against 8 with every skill listed.
 - Completion: 0.95 group opens per session on `groups-rec` against 1.85 to 1.90 on `opt2`. Without tool search, cost was 2.2 to 2.4 times the deferred arm's.
@@ -28,7 +27,7 @@ Results:
 Main limits:
 
 - The split rule, size cap and hand-written descriptions are this demo's choices. Some reuse wording from the v2 tasks.
-- The base prefix differs by arm: about 15k, 18k and 26.6k tokens in the deferred groups, `flat-toolsearch` and resident arms.
+- The prompt prefix differs by arm: about 15k, 18k and 26.6k tokens in the deferred groups, `flat-toolsearch` and resident arms.
 
 ## Details
 
@@ -106,7 +105,7 @@ Baseten's DeepSeek V4.1 Flash answered 503 or 429 to most calls on 2026-11-09. I
 
 ## Task completion
 
-Five conditions, three models, 20 tasks, 300 sessions on 2026-11-09, no errors, 35.27 USD. Every arm was re-run the same day. Jobs for different conditions and models ran side by side. Full table with every call: `results/traces/traces2-public/summary.md`.
+Five conditions, three models, 20 tasks, 300 sessions on 2026-11-09, no errors. Every arm was re-run the same day. Jobs for different conditions and models ran side by side. Full table with every call: `results/traces/traces2-public/summary.md`.
 
 | Condition | What the model has |
 | :-- | :-- |

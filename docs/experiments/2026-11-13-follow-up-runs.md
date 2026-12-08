@@ -6,16 +6,15 @@
 
 | | |
 | :-- | :-- |
-| Question | How many arm C misses were the loop's strictness? Does appending cost more on the full catalog or in long sessions? Where do endpoints put tools? |
-| Compared | Arm C's strict and tolerant wrapper. Arms B and C on the full catalog, B also with the listing in the first tool. Arms A, B and C in 30-turn sessions with both result sizes. A cache-count probe. |
-| Catalog | Subset. The full-catalog cells use the rewritten build, served locally. |
-| Tasks and samples | The same scenarios, 15 sessions per cell. 30-turn sessions: 2 per cell. The probe has no tasks. |
-| Models | Tolerant wrapper: GLM-5.3 Flash, Qwen3.6, Gemma 4. Otherwise DeepSeek V4.1 Flash and GLM-5.3 Flash. |
-| Measured | Phases done, cost, re-read after an open, first-token time, turn at which B passes A |
+| Question | How many of arm C's misses came from the loop's strict `call_tool` wrapper? Does appending tools on open cost more on the full catalog or in long sessions? Where do the endpoints put tools relative to the system prompt? |
+| Compared | [Client designs](../terms.md#open-model-runs): arm A sends all schemas up front, arm B appends a group's tools when it opens, and arm C keeps a fixed tool set, reads schemas as text and calls tools through `call_tool`. Arm C's strict wrapper, which rejects a tool name nested inside `arguments`, against the tolerant one, which accepts it. Arms B and C on the full catalog, B also with the group listing moved from the system prompt into the first tool's description. Arms A, B and C in 30-turn sessions with dry-run results (about 100 tokens) and padded results (about 2,000 tokens of filler added). A cache-count probe of tool placement. |
+| Catalog | The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Full-catalog cells: the rewritten groups build (`opt2-rec`) of all 3,036 tools in 271 groups, served locally. Tool calls are dry runs that return the API request they would send. |
+| Tasks and samples | The open-model run's 5 scenarios of 6 phases, one user turn each, 15 sessions per cell. 30-turn sessions: all 30 phases in one session, 2 per cell. The probe has no tasks. |
+| Models | Tolerant wrapper: GLM-5.3 Flash, Qwen3.6, Gemma 4. Otherwise DeepSeek V4.1 Flash and GLM-5.3 Flash. All through the Hugging Face router. |
+| Measured | Phases done, cost, tokens re-read after an open (prompt not read from cache), first-token time, turn at which arm B's cumulative cost passes arm A's |
 | Versions | The run files record `4f0a982`. They ran from the working tree that became `6e59282`. |
 | Plan | No plan in this repo |
 | Check | `npm run agent:score -- results/agent/<file>.jsonl`. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | No total recorded. Cost per session is a result. |
 | Raw data | [`results/agent/`](../results-files.md#resultsagent) |
 
 Results:

@@ -7,15 +7,14 @@
 | | |
 | :-- | :-- |
 | Question | How much does the number of tools a search returns change what it finds? |
-| Compared | Search limits 5, 10 and 20, and the limits the earlier runs used |
-| Catalog | Full, flat |
-| Tasks and samples | The third Haiku run's 185 queries at limit 20, and the 176 distinct queries of the Opus search run of 2026-11-24 at 5 and 10. 537 requests, no errors. |
-| Models | Haiku 5.5 passes each query word for word. The queries were written by Haiku 5.5 and Opus 5.5 in the earlier runs. |
-| Measured | Required steps, of 210, with a fitting tool among the tools returned for the trial's queries |
+| Compared | The limit on how many tools the Messages API's BM25 tool search returns per query: 5 (its default), 10 and 20. Against those, the limits the models chose in the earlier runs, inferred from the tools each trial loaded. |
+| Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, with no groups, each sent with `defer_loading` so only the search loads it. No tool was called. |
+| Tasks and samples | Search queries the models wrote in the [workflow-task runs](2026-11-24-workflow-tasks.md), 18 jobs of three or four calls in 54 trials. The 185 distinct queries of Haiku's third run at limit 20 (5 and 10 were sent in the [previous replay](2026-11-26-descriptions-with-tool-name.md)), and the 176 of the Opus run of 2026-11-24 at 5 and 10. 537 requests, no errors. |
+| Models | Each request runs Haiku 5.5, which passes the query to the search word for word. The queries were written by Haiku 5.5 and Opus 5.5 in the earlier runs. |
+| Measured | Of the 210 required steps (steps a job cannot be done without), how many had a fitting tool, one the answer key counts for the step, among the tools returned for the trial's queries |
 | Versions | Code and results first committed in `de14a85`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/search-rewrite.ts <workflow search jsonl> --score <rows jsonl>`, no model called. The scored output is the `.txt` files in `results/search/`. Rerun on 2026-12-07: the card's figures reproduce, except the 911 of 911, which no command prints. |
-| Cost | 8.2M input tokens for the limit-20 requests and 5.4M for the Opus replay. Together with the [three-server runs](2026-11-26-three-servers.md), the promotional credit fell $3.92, and the Cost page's total rose $1.41, which may not hold the last requests. |
 | Raw data | [`results/search/`](../results-files.md#resultssearch) |
 
 Results:
@@ -44,7 +43,7 @@ A smaller limit returned the first tools of a larger limit's results for the sam
 - Opus's searches are inferred to have returned five tools in 117 of 263, ten in 50, and between one and nine in the other 96. So Opus passed limits other than 5 and 10. Some counts below five may be queries that matched fewer tools. The inferred limits rebuild the tools each Opus trial loaded exactly in 53 of 54 trials.
 - For Haiku the inferred counts are 5 or 10 in 168 of 215 searches and other values in 47, where another search of the trial loaded the next tools.
 - At limit 5, Opus's queries reach a fitting tool for 192 of 210 steps and Haiku's for 156. The difference is in the queries.
-- The limit-20 requests used 8.2 million input tokens and the Opus replay 5.4 million. With the [three-server runs](2026-11-26-three-servers.md), they raised the Cost page's 30-day total from $74.97 to $76.38, read as of 9:54 PM UTC, which may not hold the last requests. The promotional credit on the billing page fell from $149.29 to $145.37 over the same requests.
+- The limit-20 requests used 8.2 million input tokens and the Opus replay 5.4 million.
 
 ## Limits
 

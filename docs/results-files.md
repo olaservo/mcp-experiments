@@ -67,7 +67,6 @@ The `npm run compare` output.
 
 - `2026-12-02-{haiku,opus}-{handbook,all}-{flat,groups,search}.jsonl`: one row per trial after a header, with the groups opened or queries sent, the units listed to the model, the units read and cited, tokens and cost. No answer text. `-judge.jsonl` beside each holds Sonnet 5.5's grade of each answer. `npx tsx scripts/bookshelf-run.ts --replay` prints the tables.
 - `2026-12-02-pilot-*`: five-task pilots of each arm, not in the write-up.
-- `spend.jsonl`: one line per paid request of the task writer, the runs and the grader, with the model and its cost. No content.
 - The model answers are in `.local.jsonl` files beside each trials file, which git ignores, since some quote the book at length. The reference answers are in `tasks/bookshelf-references.json` and the catalog's hashes in `tasks/bookshelf-catalog.json`.
 
 ## results/tasks/

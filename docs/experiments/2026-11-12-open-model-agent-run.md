@@ -6,16 +6,15 @@
 
 | | |
 | :-- | :-- |
-| Question | What do group opens cost when the client cannot load tools mid-session? Does a fixed tool set still finish the tasks? |
-| Compared | Arms A, B and C, cold and with the tool block shared. A probe of the chat templates' mid-session paths. |
-| Catalog | Subset |
-| Tasks and samples | 5 scenarios of 6 phases, 15 sessions per cell. The probe has no tasks. |
-| Models | GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten (A, B, C), Qwen3.6 and Gemma 4 on DeepInfra (B, C). Sonnet 5.5 through Claude Code as reference. |
-| Measured | Phases done, valid arguments, tokens re-read after an open, first-token time, cost |
+| Question | What do group opens cost when the client cannot load tools mid-session and must re-send a longer `tools` list? Does a fixed tool set still finish the tasks? |
+| Compared | Three [client designs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. Arm B starts with `list_groups`, `open_group` and `read_skill` against the rewritten groups server (`opt2-rec`), and appends a group's tools to `tools` when it opens. Arm C keeps those three plus `call_tool` fixed, and `open_group` returns the schemas as tool-result text. Each ran cold, with no cache shared between sessions, and again with the tool block shared. A probe of the chat templates' own paths for adding tools mid-session. |
+| Catalog | The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send, about 100 tokens. |
+| Tasks and samples | 5 scenarios of 6 phases. A phase is one user turn that needs one or two tools from one group. 15 sessions per cell. The probe has no tasks. |
+| Models | GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten (A, B, C), Qwen3.6 and Gemma 4 on DeepInfra (B, C), all through the Hugging Face router with thinking off. Sonnet 5.5 through Claude Code with the Groups plugin, as reference. |
+| Measured | Phases done, valid arguments (passing the tool's input schema), tokens re-read after an open (prompt not read from cache), first-token time, cost |
 | Versions | Tasks committed in `8d6e83f` before the runs. The runner changed after that, and the cold runs ran from an uncommitted tree. Results first committed in `227ce61`, the arm A reruns in `4f0a982`. |
 | Plan | Predictions and decisions written before the runs, in a plan outside this repo |
 | Check | `npm run agent:score -- results/agent/<file>.jsonl`. Add `--as-committed` for the rubric before the runs. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | No total recorded. Cost per session at list price is a result. |
 | Raw data | [`results/agent/`](../results-files.md#resultsagent) |
 
 Results:
@@ -23,7 +22,7 @@ Results:
 - Phases done, cold, of 90: DeepSeek 90, 87 and 90 and GLM 86, 88 and 81 in arms A, B and C.
 - Median re-read after an open: arm B 3.0k tokens on DeepSeek and 6.8k on GLM, arm C 110 and 151.
 - Arm B cost 1.34 times arm C on DeepSeek and 1.38 times on GLM over six phases. Cold arm A cost 3.9 and 5.2 times arm B.
-- The templates' mid-session paths did not work as sent.
+- The chat templates' mid-session paths did not work as sent through the router.
 
 Main limits:
 

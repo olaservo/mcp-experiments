@@ -7,15 +7,14 @@
 | | |
 | :-- | :-- |
 | Question | Does an agent finish the task, and at what cost? |
-| Compared | `groups`, `flat-toolsearch`, `flat-all-schemas`, in headless Claude Code |
-| Catalog | Subset (238 tools) |
-| Tasks and samples | The 20 v2 tasks reworded with concrete names, 1 session each, 180 sessions on 2026-11-08, no errors |
+| Compared | Each condition is a headless Claude Code session (`claude -p`) with its built-in file and shell tools off ([conditions](../terms.md#claude-code-conditions)). Groups (`groups`): this repo's Claude Code plugin (the mod) against the as-generated groups server (`opt2`), which lists 13 groups and 5 skills. An opened group's tools are deferred behind Claude Code's tool search, which loads a schema when the model searches for it. Flat with tool search (`flat-toolsearch`): the flat server's tools behind that tool search, with the mod supplying the skill list. All schemas (`flat-all-schemas`): the same with tool search off, so every schema is in the prompt. |
+| Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Calls are dry runs, never sent to Cloudflare. |
+| Tasks and samples | The 20 v2 selection tasks, which do not name the product, reworded with concrete names, 1 session each, 180 sessions on 2026-11-08, no errors |
 | Models | Claude Sonnet, Haiku and Opus 5.5 at default effort |
-| Measured | Done, first step, median turns, median wall time, cost, input tokens, share from cache |
+| Measured | Done (a per-task rubric over the calls made), first step (whether the first group, skill or tool fits the task), median turns, median wall time, cost, input tokens, share from cache |
 | Versions | Code and results first committed in `fcf93c4`. |
 | Plan | `drafts/traces-followup-plan-2026-11-08.md` set the conditions, models, session count and rubrics. It is in `fcf93c4`, committed after the runs, and was removed in `0d30f50`. |
 | Check | `npm run trace:score -- --label traces-public` scores the redacted sessions. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | 0.09 to 7.72 USD per condition and model, in the table below. `NOTES.md` in `fcf93c4` gives 21.84 USD for the batch and about 6 USD more for smoke and discarded runs. |
 | Raw data | [`results/traces/`](../results-files.md#resultstraces), `traces-public/` |
 
 Results:
@@ -28,7 +27,7 @@ Main limits:
 
 - The tasks need one or two tools each and ran only on the 238-tool subset. Multi-tool workflows are not tested.
 - One model family on one host, 20 tasks, one sample each. The sessions load this machine's user-level Claude Code plugins and hooks.
-- The mod inlines the SKILL.md on group open, never calls `skills/get` and checks no digests.
+- The mod inlines the SKILL.md on group open, never fetches it through the Skills extension (`skills/get`) and checks no file digests.
 
 ## Details
 

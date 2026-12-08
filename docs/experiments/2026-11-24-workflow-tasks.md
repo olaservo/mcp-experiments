@@ -7,20 +7,19 @@
 | | |
 | :-- | :-- |
 | Question | On a job of three or four calls, does tool search or a group listing get more of the steps done? Why did searches for a list or lookup tool come back without one? |
-| Compared | Search arm against groups arm on the Messages API, every tool deferred. A tally and a 20-query probe of what the search returned. |
-| Catalog | Full |
-| Tasks and samples | 18 tasks by Fable 5.2 and Gemini 3.6 Flash, 3 samples each, 54 trials per arm |
+| Compared | Both arms send every tool to the Messages API with `defer_loading`, so schemas stay out of the prompt until loaded. Search arm: the API's BM25 tool search tool finds and loads tools, and the model sees nothing about them first. Groups arm: the system prompt lists the 271 groups of the [rewritten build](../terms.md#server-variants) (`opt2-rec`), with task-vocabulary descriptions, and a client tool `open_group` loads a group's tools. Also a tally and a 20-query probe of what the search returned. |
+| Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server. No skills. Nothing is executed: each call gets a made-up result. From the second run, results are written per task, with the IDs later steps need. |
+| Tasks and samples | 18 jobs of three or four calls by Fable 5.2 and Gemini 3.6 Flash, 8 inside one product and 10 across products. 3 samples each, 54 trials per arm in each run. |
 | Models | Haiku 5.5 in three runs, Opus 5.5 in one, effort low |
-| Measured | Required steps called, stated and unsaid, tools loaded, input tokens, kinds of tool returned |
+| Measured | Required steps called: steps the job cannot be done without, scored by a [key](../terms.md#messages-api-runs) of the tools that count for each step. Stated steps are named in the task. Unsaid ones, such as looking up a zone's ID, are not. Also tools loaded, input tokens, kinds of tool returned. |
 | Versions | First run committed in `18b4eb6`. Second Haiku run `5ca4ee2`, Opus `17810e6`, tally and probe `c5302a4`, third Haiku run `3aca16a`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/workflow-run.ts --replay <search jsonl> <groups jsonl>` and `npx tsx scripts/search-returned.ts <search jsonl files>`, no model called. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | Opus about $17 for search and $14 for groups. Third Haiku run $5.29 over two attempts, probe $0.02. Not recorded for the first two Haiku runs. |
 | Raw data | [`results/workflow/`](../results-files.md#resultsworkflow), [`results/search/`](../results-files.md#resultssearch) |
 
 Results:
 
-- Under the final key, required steps called, search and groups, of 210: Haiku's second run 182 and 208, Opus 206 and 210, Haiku's third run 187 and 209.
+- Under the key as last revised, required steps called, search and groups, of 210: Haiku's second run 182 and 208, Opus 206 and 210, Haiku's third run 187 and 209.
 - Third Haiku run: every step called in 39 and 53 of 54 trials. Median input tokens per trial 146,310 and 340,221.
 
 Main limits:
@@ -138,7 +137,7 @@ The median and the mean give different answers on what groups cost.
 - In total the groups arm used 1.29 times the search arm's input tokens on Haiku and 0.98 times on Opus.
 - That near-parity rests on one task. Without the container task the groups arm used 1.73 times the search arm's input tokens on Haiku and 1.55 times on Opus.
 - Tokens that were not cache reads were lower for groups on both models: 2.72 million against 3.05 million on Haiku, and 1.98 million against 2.54 million on Opus.
-- Opus's arms were billed about $17 for search and $14 for groups, read from the console's credit balance before and after each.
+- Opus's search arm was billed about 1.2 times its groups arm, read from the account balance before and after each.
 
 ## Third Haiku run, with call arguments recorded, 2026-11-25
 
@@ -156,7 +155,7 @@ Under this key the earlier rows score 182 of 210 for Haiku's search arm and 208 
 - Groups used 1.31 times the input tokens of search in total, and 1.55 times with the container task left out.
 - None of the search arm's 236 calls passed a path ID the model had not read in the task, the system prompt or an earlier result. Nine of the 269 calls in the groups arm did, in nine trials. The values are "PLACEHOLDER", "example-zone-id" and the like as a zone ID. In the trials read, the call was sent in the same request as `zones_list` and made again with the ID that came back.
 - Five vector index trials still ended at `max_tokens` after the insert was called, with about 85,000 output tokens each. The runner then resent up to twice, at 16,000 and 64,000 tokens. It now resends once, at 16,000.
-- The two attempts cost $5.29 of promotional credit. The first attempt ran the search arm only and three of its trials ended in an SDK error, so it was run again.
+- The run took two attempts. The first attempt ran the search arm only and three of its trials ended in an SDK error, so it was run again.
 
 ## What the search returned, by kind of tool
 
@@ -191,7 +190,7 @@ Under this key the earlier rows score 182 of 210 for Haiku's search arm and 208 
 
 - Each query returned five tools, and a query that is a tool's name returned that tool alone. Five is the default when the model passes no `limit`, and the probe's instruction gave none. In the workflow runs Haiku passed `limit: 10` on some searches. See the 2026-11-26 run on descriptions below.
 - "list email sending subdomains" returned four tools of that resource and not its list tool. `emailSending_subdomains_list` is the shortest of the resource's tools, 97 characters of description and 229 of schema, so its absence is not explained by longer tools holding more matching words. The 2026-11-26 run below shows the search does not split hyphenated words, so its "sending-enabled" does not match "sending". The `alerting_policies_create` and `_update` tools returned for the policy queries have about 9,700 characters of schema each, and `alerting_policies_list` has 238.
-- The probe cost $0.02 of the account's promotional credit, 183,981 input tokens over 20 requests.
+- The probe used 183,981 input tokens over 20 requests.
 
 ## Limits
 

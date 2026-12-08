@@ -6,22 +6,21 @@
 
 | | |
 | :-- | :-- |
-| Question | Which endpoints load a deferred tool mid-session and keep the cache? What does loading a group by reference cost? |
-| Compared | Probes: each vendor's documented loading shape against appending to `tools`. Sessions: arms A, B, C and D. |
-| Catalog | Probes: 24 tools from two subset groups. Sessions: subset. |
-| Tasks and samples | Probes: no tasks, one to five runs per request. Sessions: 5 scenarios of 6 phases, 15 sessions per cell, 9 complete in arm A, and 6 thirty-turn sessions per cell for arm D. |
-| Models | Probes: GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten, GPT-6.1 Terra, Gemini 4 Hydrogen, Haiku 5.5. Sessions: DeepSeek on Baseten direct. |
-| Measured | Prompt and cached tokens, tool called, phases done, cost, re-read after an open |
+| Question | Which endpoints can load a [deferred](../terms.md#deferral-loading-and-search) tool, declared with its schema kept out of the prompt, mid-session and still read the earlier prompt from cache? What does a session cost when opening a group loads its tools by reference? |
+| Compared | Probes: each vendor's documented way to load a tool mid-session, such as Baseten's `tool_reference` blocks, against a control that appends the same tools to `tools`. Sessions: four client designs from the [open-model runs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. Arm B appends a group's tools to `tools` when it opens. Arm C keeps a fixed tool set, reads schemas as tool-result text and calls tools through `call_tool`. Arm D declares all 237 tools deferred, and opening a group returns `tool_reference` blocks that load its tools. |
+| Catalog | Probes: the 24 tools of the subset's KV and D1 groups. Sessions: the subset, 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send. |
+| Tasks and samples | Probes: no tasks, one to five runs per request. Sessions: 5 scenarios of 6 phases, a phase being one user turn, 15 sessions per cell, 9 complete in arm A, and 6 thirty-turn sessions per cell for arm D. |
+| Models | Probes: GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten, both on its own endpoint and through the Hugging Face router, GPT-6.1 Terra, Gemini 4 Hydrogen, Haiku 5.5. Sessions: DeepSeek on Baseten's own endpoint (Baseten direct). |
+| Measured | Prompt and cached tokens, tool called, phases done, cost, tokens re-read after an open (prompt not read from cache) |
 | Versions | The session files record `73d4f67` in their headers and ran from the working tree that became `433defe`. Probe files committed from `863be72` to `779ba7e`. |
 | Plan | No plan in this repo |
 | Check | `npm run agent:score -- results/agent/2026-11-20-agent-direct-<file>.jsonl`. The probes are text files. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | No total recorded. Cost per session is a result. |
 | Raw data | [`results/agent/`](../results-files.md#resultsagent) |
 
 Results:
 
 - On Baseten direct, a `tool_reference` load read the whole earlier prompt from cache. Appending the same tools read 0 to 4,608 tokens.
-- Through the router, after the second open neither model called a D1 tool.
+- Through the Hugging Face router, after the second open neither model called a D1 tool.
 - On Anthropic, OpenAI and Gemini, the append control read 0 from cache at every load.
 - Arm D did 87 of 90 phases at 0.0164 USD per session, 0.76 times arm B and 1.04 times arm C.
 

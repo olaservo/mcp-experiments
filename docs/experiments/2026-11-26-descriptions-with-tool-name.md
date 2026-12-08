@@ -6,23 +6,22 @@
 
 | | |
 | :-- | :-- |
-| Question | Would starting every description with the tool's name in words let the search find the list tools? |
-| Compared | The catalog as served against one rewritten so each description starts with the tool's name split into words, at search limits 5 and 10 |
-| Catalog | Full, as served and rewritten |
-| Tasks and samples | The third Haiku workflow run's 185 distinct queries, from 215 searches in 54 trials. 740 requests, no errors. |
+| Question | Would starting every tool description with the tool's name in words let the Messages API's tool search return the list tools it missed in the workflow runs? |
+| Compared | The catalog as served against one rewritten so each description starts with the tool's name split into words: `emailSending_subdomains_list` gets "email sending subdomains list. " first. Each at search limits 5 and 10, the number of tools a search returns. 5 is the default when the model passes no `limit`. Also each at the run's limits, the limit each search in the workflow run is inferred to have used. |
+| Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, searched by the API's BM25 tool search tool. The model was not run on the tasks. |
+| Tasks and samples | The 185 distinct queries from the search arm of the third Haiku run on the [workflow tasks](2026-11-24-workflow-tasks.md): 215 searches in 54 trials of 18 jobs. Each query is one request. 740 requests, no errors. |
 | Models | Haiku 5.5 passes each query word for word. The queries were written by Haiku 5.5 in the earlier run. |
-| Measured | Required steps, of 210, with a fitting tool among the tools returned for the trial's queries |
+| Measured | Required steps, of 210, with a fitting tool among the tools returned for the trial's queries. A required step is one the job cannot be done without, from the workflow runs' [key](../terms.md#messages-api-runs). |
 | Versions | Code and results first committed in `0654de5`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/search-rewrite.ts <workflow search jsonl> --score <rows jsonl>`, no model called. The scored output is the `.txt` files in `results/search/`. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | The kept rows hold 10.5 million input tokens. The promotional credit fell from $152.31 to $149.29, and other use of the account in that time is not ruled out. |
 | Raw data | [`results/search/`](../results-files.md#resultssearch) |
 
 Results:
 
 - At limit 5, 156 of 210 steps as served and 168 rewritten. At limit 10, 193 and 197.
 - At the run's limits, 192 of 210 on both catalogs. The rewrite gained seven steps and lost seven.
-- The groups arm of that run had a fitting tool loaded for 210 of 210 steps.
+- The groups arm of that run, where the model opens groups from a listing and does not search, had a fitting tool loaded for 210 of 210 steps.
 
 Main limits:
 
@@ -51,7 +50,7 @@ The search returns five tools unless the model passes `limit`. In one request on
 - At the run's limits the rewrite gained seven steps and lost seven. It gained the old sending subdomain in two trials and its DNS records in a third, the alert policy in one, and the container app, the namespace and the object count in one container trial. It lost four zone lookups, attaching the domain to a script, replacing a DNS record and adding a binding. Why each was lost was not traced.
 - Eleven of the 18 steps with no fitting tool in the run still had none under the rewrite. In one trial of the cache task the queries never mention Cache Reserve, the product of the three steps that trial missed.
 - The groups arm of that run had a fitting tool loaded for 210 of 210 steps. On this catalog and these queries, the rewrite does not narrow that gap.
-- A one-request check sent before the run, which showed the `limit`, is not kept. The promotional credit on the billing page fell from $152.31 to $149.29 over these requests. That includes the limit-10 batch on the rewritten catalog, which was sent twice because its first rows were overwritten. The kept rows hold 10.5 million input tokens. The fall is more than those tokens price at, and other use of the account in that time is not ruled out. The Cost page, as of 8:56 PM UTC, shows $1.62 of Haiku for 2026-11-26 UTC, which covers these requests and the run in the previous section.
+- A one-request check sent before the run, which showed the `limit`, is not kept. The limit-10 batch on the rewritten catalog was sent twice, because its first rows were overwritten. The kept rows hold 10.5 million input tokens.
 
 ## Limits
 

@@ -6,22 +6,21 @@
 
 | | |
 | :-- | :-- |
-| Question | Does a vendor's tool search find the tool on the full flat catalog? How much do the queries rest on product names in the tool text? |
-| Compared | All 3,036 tools deferred behind the Messages API's BM25 tool search, no groups arm. The run's 215 queries replayed on a local BM25 under three renamings. |
-| Catalog | Full, flat |
-| Tasks and samples | The 20 v3 tasks, 3 samples each, 120 trials, ended at the first tool call |
+| Question | Does a vendor's tool search find the tool on the full Cloudflare catalog with no groups? How much do the queries rest on product names in the tool text? |
+| Compared | One arm: every tool sent to the Messages API with `defer_loading`, so its schema stays out of the prompt, and the API's BM25 tool search tool finds and loads tools. The model sees nothing about the tools first. No groups arm. Then the run's 215 queries replayed with no model on a local BM25 over the catalog as served and under three renamings: `prefix` replaces each tool name's product prefix with an invented word, `label` also replaces the product's label in the description and argument text and removes "Cloudflare", and `brand` replaces "Cloudflare" and 28 coined product names such as R2 and Workers. |
+| Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, each listed on its own with no groups (`flat`). Nothing is executed. |
+| Tasks and samples | The v3 set: 20 held-out tasks written by two models the trials do not test. 3 samples each, 120 trials. A trial ends at the model's first call to a catalog tool. |
 | Models | Haiku 5.5 and Opus 5.5 at effort low. None for the replay. |
 | Measured | Search returned a tool for the task, tool called, input tokens. Replay: a tool for the task in the top 5 and top 10. |
 | Versions | Run code and results first committed in `3c68e6d`, the replay in `9de4e19`, the `brand` renaming in `37fe29c`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/search-run.ts --replay results/search/2026-11-24-search-v3-full.jsonl` and `npx tsx scripts/search-replay.ts results/search/2026-11-24-search-v3-full.jsonl`, no model called. Rerun on 2026-12-07: the card's figures reproduce, except the 47 of 48, which needs `search-overlap.ts`. |
-| Cost | No dollars recorded. Median input tokens per trial 16,933 for Haiku, 8,478 for Opus. |
 | Raw data | [`results/search/`](../results-files.md#resultssearch) |
 
 Results:
 
 - The search returned a tool for the task in 57 of 60 Haiku trials and 60 of 60 Opus trials. Haiku called one in 53 and Opus in 57.
-- On the eight tasks whose best local match is below rank 50, the API's search returned a needed tool in 47 of 48 trials.
+- On the eight tasks where a local BM25, with the task text as the query, puts the best match below rank 50, the API's search returned a needed tool in 47 of 48 trials.
 - In the replay, a tool for the task was in the top 10 for 113 of 120 trials as served, 112 under `prefix`, 96 under `label` and 109 under `brand`.
 
 Main limits:

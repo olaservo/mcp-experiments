@@ -7,26 +7,25 @@
 | | |
 | :-- | :-- |
 | Question | Does either arm call the right server's copy when three servers serve the same tools? |
-| Compared | Search arm against groups arm, tools named `mcp__<server>__<tool>`, calls executed |
-| Catalog | Three MCP Toolbox for Databases servers on three Postgres databases, 84 tools, no Cloudflare |
-| Tasks and samples | 8 lookups asked of each of the 3 databases, 24 tasks, 2 samples each, 48 trials per arm, no errors |
+| Compared | Two arms on the Messages API, every tool sent with `defer_loading`. Search arm: the API's BM25 tool search finds and loads tools. Groups arm: the system prompt lists each server's five toolbox groups by name, and an `open_group` tool loads one server's group. Tools are named `mcp__<server>__<tool>`, as Claude Code names them, so the three copies of a tool differ only in that prefix. |
+| Catalog | Three servers of Google's MCP Toolbox for Databases, each on its own Postgres database (US, EU, staging), each with the same 28 tools, 84 in all. The catch-all `execute_sql` tool was left out. Calls executed on the databases. No Cloudflare tools. |
+| Tasks and samples | 8 read-only lookups, such as a view's columns, each asked of the 3 databases, 24 tasks. Each database is seeded with its own names and values. 2 samples each, 48 trials per arm, no errors. |
 | Models | Haiku 5.5 at effort low |
 | Measured | Answer for the named database, calls by server, input tokens |
 | Versions | Code and results first committed in `de14a85`. MCP Toolbox for Databases v1.18.0. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/samename-run.ts --replay <search jsonl> <groups jsonl>`, no model called. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | 692,462 input tokens in the search arm and 442,183 in the groups arm. Dollars are in the figures of [How many tools a search returns](2026-11-26-search-limit.md). |
 | Raw data | [`results/samename/`](../results-files.md#resultssamename) |
 
 Results:
 
 - Search passed 46 of 48 and groups 48 of 48. Both arms called a tool on the named server in 48 trials and on another server in 0.
-- Search loaded 8.0 tools of another server per trial. 73 of its 103 queries name a server or its database, and the three copies of a tool tie.
+- Search loaded 8.0 tools of another server per trial. 73 of its 103 queries name a server or its database, and the three copies of a tool tie in the search's ranking.
 - The two failures are the view-columns task on EU and on staging. No search returned `list_views` or `list_tables` for any server.
 
 Main limits:
 
-- Three servers, so the three copies of a tool fit in a search of five. More servers than the limit was not tested.
+- Three servers, so the three copies of a tool fit in the five tools a search returns by default. More servers than the limit was not tested.
 - One model, two samples per task, eight read-only lookups. The databases differ only in the planted names and values.
 
 ## Details

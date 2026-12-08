@@ -6,16 +6,15 @@
 
 | | |
 | :-- | :-- |
-| Question | Do the arms differ with two servers attached and calls that run? Does either arm fail to find one narrow database tool among 3,064? |
-| Compared | Search arm against groups arm. Database calls are executed, Cloudflare calls are dry runs. The second run leaves out `execute_sql`. |
-| Catalog | Full, plus the 29 tools of Google's MCP Toolbox for Databases v1.18.0 on a local Postgres 18 |
-| Tasks and samples | 11 repair tasks scored on the database's end state, 1 sample each. 14 lookups, 3 samples each, 42 trials per arm. |
+| Question | Do the search and groups arms differ with two servers attached and calls that run? Does either arm fail to find one narrow database tool among 3,064? |
+| Compared | Both arms send every tool of both servers to the Messages API with `defer_loading`, so its schema stays out of the prompt until loaded. Search arm: the API's BM25 tool search tool finds and loads tools, and the model sees nothing about them first. Groups arm: the system prompt lists the 271 Cloudflare groups of the [rewritten build](../terms.md#server-variants) (`opt2-rec`) and the toolbox's own five groups, which have names and no descriptions. A client tool `open_group` loads a group's tools. The second run leaves out the toolbox's catch-all `execute_sql` tool. |
+| Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, as dry runs that return the API request and never send it. Plus the 29 tools of Google's MCP Toolbox for Databases v1.18.0, run locally on a Postgres 18 container, with calls executed on a small seeded shop database. |
+| Tasks and samples | Repair run: 11 tasks, each fixing a problem planted in the database, passed when its check query returns true afterwards. 1 sample each. Lookup run: 14 questions about the database, passed when a database tool was called and the answer holds the expected value. 3 samples each, 42 trials per arm. |
 | Models | Haiku 5.5 at effort low |
 | Measured | Check passed or answer correct, groups opened, tools loaded, input tokens |
 | Versions | Toolbox v1.18.0. Repair run code and results first committed in `5385557`, the lookup run in `3862cd1`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/db-run.ts --replay <search jsonl> <groups jsonl>`, no model called. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | $0.10 and $0.17 of promotional credit |
 | Raw data | [`results/db/`](../results-files.md#resultsdb) |
 
 Results:
@@ -46,7 +45,6 @@ Haiku 5.5 at effort low, one sample per task.
 - The groups arm opened two or more of the toolbox's groups in every trial, and `data`, which holds `execute_sql`, in all of them. It opened no Cloudflare group.
 - Groups used 2.6 times the input tokens of search. The listing of 271 Cloudflare groups is in the system prompt of every request.
 - The toolbox advertises `io.modelcontextprotocol/skills` and serves no skill with the prebuilt configuration. Its `skills-generate` command writes one skill per toolset that runs each tool as a Node script from a shell, which this harness does not have, so no skill was offered.
-- The run cost $0.10 of promotional credit.
 
 ## Lookups with `execute_sql` taken away
 
@@ -65,7 +63,6 @@ Haiku 5.5 at effort low, three samples per task, 42 trials per arm.
 - In 22 of the 42 groups trials the first group opened held a tool the task lists. With names and no descriptions, the model opened `monitor` first for the index, extension and trigger tasks, whose tools are in `data`, `health` and `view-config`.
 - Neither arm called a Cloudflare tool. The groups arm opened no Cloudflare group.
 - Groups used 4.9 times the input tokens of search. The listing of 271 Cloudflare groups is in every request, and a groups trial took 3.7 requests against 2.0.
-- The run cost $0.17 of promotional credit.
 
 ## Limits
 

@@ -6,16 +6,15 @@
 
 | | |
 | :-- | :-- |
-| Question | Does a model pick the right group at 13 and at 139 groups? |
-| Compared | `opt2` at 13 groups and at 139 groups, and flat controls of 238 and 3,036 tool names |
-| Catalog | Subset (238 tools) and full (3,036 tools) |
+| Question | Shown a list of tool groups, does a model pick the right group at 13 and at 139 groups? |
+| Compared | The model reads one listing and gives one pick: a group, a tool or none. Groups as generated (`opt2`): tools grouped by Cloudflare product in a two-level tree with generated descriptions, plus a workflow group for each of the three skills that have API tools. 13 top-level groups on the subset and 139 on the full catalog ([variants](../terms.md#server-variants)). Flat control: every tool's name and first description line, with no groups, 238 names on the subset and 3,036 on the full catalog. |
+| Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, served by this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, from a local build of the same server. No tool is called. |
 | Tasks and samples | 14 tasks that name the product, 12 tool tasks and 2 knowledge tasks. 5 samples each, 2 on the 3,036-name control. |
-| Models | Qwen 3.5 9B and Qwen3 14B through the Hugging Face router on deepinfra, thinking off. Claude Opus 5.5 at effort low. |
+| Models | Qwen 3.5 9B and Qwen3 14B through the Hugging Face router on DeepInfra, thinking off. Claude Opus 5.5 at effort low. |
 | Measured | Correct picks, and "right name", an answer whose value is correct under either JSON key |
 | Versions | Code and results first committed in `fcf93c4`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/select.ts --replay results/select/<file>.jsonl` prints a file's summary without calling a model. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | Not recorded in this file. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect), the `2026-11-07-select-*` files |
 
 Results:
@@ -26,7 +25,7 @@ Results:
 
 Main limits:
 
-- The v1 set ran before the prompt carried the skill index, so flat mode had no skill to answer the knowledge tasks with.
+- The v1 set ran before the prompt listed the five Cloudflare skills, so the flat control had no skill to answer the knowledge tasks with.
 - "Right name" counts a group name returned under the `tool` key, which a real client would send to `tools/call`.
 - The v1 set names the product, so it measures keyword routing ([index limits](../results.md#selection-trial)).
 

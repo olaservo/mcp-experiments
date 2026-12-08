@@ -6,16 +6,15 @@
 
 | | |
 | :-- | :-- |
-| Question | Does the rewritten build hold on tasks that weren't written to fit the tests? |
-| Compared | Rewritten build with 271 groups, as-generated build with 139 groups, 3,036 flat tool names |
-| Catalog | Full |
-| Tasks and samples | 20 v3 tasks written by Fable 5.2 and Gemini 3.6 Flash from a product name alone, 1 sample each |
-| Models | The 16 models of round two. Qwen3 14B skipped flat names (40k context). The Decisions API and Jev ran on the as-generated groups only. |
-| Measured | Correct picks. The flat arm is scored strictly and under a first-call rule decided after the results. |
+| Question | Does the rewritten groups build still lead on tasks written by models that never saw the groups or tools? |
+| Compared | Three listings of the full catalog, each shown with the index of the five skills. Groups rewritten (`opt2-rec`): one level of 271 groups with task-vocabulary descriptions. Groups as generated (`opt2`): 139 top-level groups by Cloudflare product, with generated descriptions. Flat names (`flat`): all 3,036 tool names with each tool's first description line, no groups. See [server variants](../terms.md#server-variants). |
+| Catalog | The full catalog: all 3,036 tools from 136 products of Cloudflare's API MCP server, plus five Cloudflare skills, served locally. No tool is called. |
+| Tasks and samples | 20 held-out tasks (v3), written by Fable 5.2 and Gemini 3.6 Flash from a product name alone. 1 sample each. |
+| Models | The 16 models of round two (2026-11-09): six open models with thinking off and ten hosted models at their lowest reasoning setting. Qwen3 14B skipped flat names (40k context). Two list classifiers that generate no text, the OpenAI Decisions API and TypeSafe's Jev, ran on the as-generated groups only. |
+| Measured | Correct picks out of 20. In this [selection trial](../terms.md#selection-trial) the model sees the listing and names one group, skill or tool. The flat arm is scored strictly, counting only tools that do the job, and under a first-call rule decided after the results, which also accepts a lookup the job starts with. |
 | Versions | Tasks first committed in `1f9777b`, and results in `c45f226`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/select.ts --replay results/select/2026-11-10-<file>.jsonl` prints a file's summary. Rerun on 2026-12-07: the card's figures reproduce, except the first-call rule, which comes from `scripts/v3-rescore.ts`. |
-| Cost | Not recorded in this file. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect) |
 
 Results:
@@ -28,8 +27,8 @@ Results:
 Main limits:
 
 - 20 tasks, 14 from one writer and 6 from the other, one sample each.
-- The near neighbours that count as misses were listed after the runs, and the flat first-call rule was decided after seeing the results.
-- The task rules forbid the product name, which is the only vocabulary the templated descriptions carry, so the as-generated gap on this set is partly by construction.
+- The near neighbours, groups close to the right one that count as misses, were listed after the runs, and the flat first-call rule was decided after seeing the results.
+- The task rules forbid the product name, which is the only vocabulary the as-generated build's templated descriptions carry, so the as-generated gap on this set is partly by construction.
 
 ## Details
 

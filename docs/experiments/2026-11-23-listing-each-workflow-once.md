@@ -6,27 +6,26 @@
 
 | | |
 | :-- | :-- |
-| Question | What changes when a host shows a workflow once, as its group, and drops the skill of the same name? |
-| Compared | Every skill listed against each workflow listed once (`--dedup-grouped-skills`) |
-| Catalog | Subset (13 groups) and full (139 groups), as-generated `opt2` |
-| Tasks and samples | v2 tasks, 5 samples each, 100 trials per cell |
+| Question | The server lists three Cloudflare skills twice: as a workflow group of the skill's tools and as a skill of the same name. What changes when a host shows each once, as the group? |
+| Compared | Every skill listed: the groups and all five skills. Each workflow listed once (`--dedup-grouped-skills`): the three skills that share a group's name are dropped, leaving `workers-best-practices` and `wrangler`. |
+| Catalog | Tools from Cloudflare's API MCP server in the [as-generated Groups build](../terms.md#server-variants) (`opt2`): tools grouped by product with generated descriptions, plus the workflow groups, and five Cloudflare skills. The subset is 237 tools from 10 products in 13 top-level groups. The full catalog is 3,036 tools from 136 products in 139. |
+| Tasks and samples | The v2 set: 20 tasks that describe the job without naming the product. Each trial shows the listing a client sees before it opens anything and asks for one pick: a group, a skill, a tool or none ([selection trial](../terms.md#selection-trial)). 5 samples each, 100 trials per model, catalog and listing. |
 | Models | Opus 5.5, Gemini 3.8 Flash, Kimi K3.1 Pro, DeepSeek V4.1 Flash. Qwen3.6, GLM-5.3 Flash and Qwen 3.5 9B ran on the subset and are left out of the table. |
-| Measured | Correct picks, skill-only answers, where those answers went |
+| Measured | Correct picks. Skill-only answers: a skill picked for a task whose answer is a group or tool. Where those answers went when the skill was dropped. |
 | Versions | Code and first results committed in `c1008b2`. The hosted-model and full-catalog results in `f89cd04`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/select.ts --replay results/select/<file>-s5.jsonl`, no model called. Rerun on 2026-12-07: the card's figures reproduce, except the same-named counts, which came from a one-off script. |
-| Cost | Not recorded in this file. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect) |
 
 Results:
 
-- On the 28 model and task pairs that had a same-named skill answer, with the workflow listed once, 129 of 140 answers were the group of the same name and 139 were accepted.
+- On the 28 model and task pairs that had a skill answer sharing a group's name, with the workflow listed once, 129 of 140 answers were the group of the same name and 139 were accepted.
 - The correct count stayed level or rose in seven of the eight cells. Gemini on the subset went from 100 to 99.
 - Skill-only answers fell in all eight cells, from 8 to 39 per 100 trials with every skill listed to 5 to 10 with each workflow listed once. Same-named skill answers fell to 0.
 
 Main limits:
 
-- One server, the as-generated `opt2`, and one task set. The rewritten build was not run.
+- One server, the as-generated `opt2`, and one task set. The rewritten build (`opt2-rec`), with one level of groups and task-vocabulary descriptions, was not run.
 - The same-named skill count was made by a one-off script that is not in the repository.
 - Qwen3.6, GLM-5.3 Flash and Qwen 3.5 9B returned an empty answer at the 200-token cap on 94 of 100, 45 of 100 and 38 of 94 trials with every skill listed.
 

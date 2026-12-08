@@ -209,7 +209,7 @@ GROUPS_TOP=chapters PORT=3013 MEMORY_ROOT=/tmp/bookshelf-eval npx tsx main.ts   
 PYTHONUTF8=1 uv run --project path/to/fast-agent python scripts/bookshelf_fast_agent.py --arm fa-groups --samples 3    # or --arm fa-flat; --arm fa-chapters --url http://127.0.0.1:3013/mcp; --reasoning off turns thinking off; --tag names a variant; --model hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research runs DeepSeek through the Hugging Face router (HF_TOKEN)
 ```
 
-Every paid request in these scripts adds a line to `results/bookshelf/spend.jsonl`, and each script stops when that file's total reaches `--cap` dollars (default 60).
+Every paid request in these scripts adds a line to `results/bookshelf/spend.jsonl`, and each script stops when that file's total reaches `--cap` dollars (default 60). The file is not committed.
 
 ## Database runs
 

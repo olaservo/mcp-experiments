@@ -6,16 +6,15 @@
 
 | | |
 | :-- | :-- |
-| Question | What does the API's search index, how does it split words, and how does it break ties? |
-| Compared | The API's results against a local BM25 |
-| Catalog | Full in three orders, and small made-up catalogs |
-| Tasks and samples | 44 requests, one query sent twice. No request failed. |
-| Models | Haiku 5.5 passes each query word for word |
+| Question | What does the Messages API's BM25 tool search index, how does it split words, and how does it break ties? |
+| Compared | The tools the API's search returned, against a BM25 word-match ranking run locally on the same tools (a local BM25) |
+| Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, sent in served, reversed and shuffled order. Small made-up catalogs that each test one case, such as eight tools with the same text under different names. Every tool sent with `defer_loading`, and none called. |
+| Tasks and samples | 44 requests, each with one query, such as a made-up word planted in one tool. One query sent twice. No request failed. |
+| Models | Each request runs Haiku 5.5, which passes the query to the search word for word |
 | Measured | Tools returned, and their order |
 | Versions | Code and results first committed in `50bcfb0`. |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/search-mechanics.ts --dump catalog.json`, then `python scripts/search-fit.py` over the catalog and two files in `results/search/`. Needs `bm25s` and `PyStemmer`. Not rerun: `search-fit.py` needs `bm25s`, which was not installed. |
-| Cost | 138,923 input tokens. The promotional credit on the billing page fell by $0.02. |
 | Raw data | [`results/search/`](../results-files.md#resultssearch) |
 
 Results:
@@ -32,7 +31,7 @@ Main limits:
 
 ## Details
 
-`scripts/search-mechanics.ts` sends 44 requests to the Messages API's BM25 tool search on Haiku 5.5, each with one tool list sent with `defer_loading` and one query that Haiku passed word for word. Some use the full catalog in served, reversed and shuffled order, or a single word as the query. Others use small made-up catalogs: a made-up word placed in one part of one tool, eight tools with the same text under different names, and one word repeated in tools of different lengths. `scripts/search-fit.py` compares the results with a local BM25. No request failed. The run used 138,923 input tokens, and the promotional credit on the billing page fell by $0.02.
+`scripts/search-mechanics.ts` sends 44 requests to the Messages API's BM25 tool search on Haiku 5.5, each with one tool list sent with `defer_loading` and one query that Haiku passed word for word. Some use the full catalog in served, reversed and shuffled order, or a single word as the query. Others use small made-up catalogs: a made-up word placed in one part of one tool, eight tools with the same text under different names, and one word repeated in tools of different lengths. `scripts/search-fit.py` compares the results with a local BM25. No request failed. The run used 138,923 input tokens.
 
 Where a word was found. Each made-up word was in one place in one tool, and the query was that word.
 

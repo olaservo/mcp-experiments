@@ -7,15 +7,14 @@
 | | |
 | :-- | :-- |
 | Question | Does a model still pick the right group when the task does not name the product? |
-| Compared | 13 groups, 139 groups, 238 flat names, 238 flat tools with schemas, 3,036 flat names. The 2026-11-08 run adds the skill index. |
-| Catalog | Subset (238 tools) and full (3,036 tools) |
-| Tasks and samples | 20 tasks that describe the job, 1 sample each. Run on 2026-11-07 and again on 2026-11-08. |
-| Models | 6 open models through the Hugging Face router, thinking off. 10 hosted models at their lowest reasoning setting. 2 classifiers, groups arms only. |
+| Compared | The model reads one listing and picks once. Groups as generated (`opt2`): tools grouped by Cloudflare product with generated descriptions, plus a workflow group for each of the three skills that have API tools, 13 top-level groups on the subset and 139 on the full catalog ([variants](../terms.md#server-variants)). Flat names: every tool's name and first description line, 238 or 3,036. Flat schemas: the 238 tools with input schemas. The 2026-11-08 run adds the skill index, the five skills' names and descriptions, to every prompt. |
+| Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, served locally. No tool is called. |
+| Tasks and samples | 20 tasks that describe the job without naming the product, 1 sample each. Run on 2026-11-07 and again on 2026-11-08. |
+| Models | 6 open models through the Hugging Face router, thinking off. 10 hosted models at their lowest reasoning setting. 2 classifiers, the OpenAI Decisions API and TypeSafe's Jev, which pick from the group list without generating text, groups listings only ([models](../terms.md#selection-trial)). |
 | Measured | Correct picks |
 | Versions | Code and results first committed in `fcf93c4`. |
 | Plan | `NOTES.md` section 6 planned it and section 9 reports it "run as planned". Both are in `fcf93c4`, committed after the runs, and were removed in `0d30f50`. |
 | Check | `npx tsx scripts/select.ts --replay results/select/<file>.jsonl`, which calls no model. Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | About a cent for both Decisions API runs. `NOTES.md` in `fcf93c4` gives under 3 USD for the five open-model runs. Not recorded for the hosted models. |
 | Raw data | [`results/select/`](../results-files.md#resultsselect), `2026-11-07-select2-*` and `2026-11-08-select2-*` |
 
 Results, from the 2026-11-08 run:
@@ -28,7 +27,7 @@ Results, from the 2026-11-08 run:
 Main limits:
 
 - One sample per task. Read each cell as tasks, not answers, and two cells that differ by one or two as the same result ([index limits](../results.md#selection-trial)).
-- `score()` accepts a skill wherever its group is accepted, so some correct workflow picks in groups mode are the skill alone.
+- The scorer (`score()`) accepts a skill wherever its same-named workflow group is accepted, so some correct workflow picks from the groups listings are the skill alone.
 
 ## Details
 
@@ -69,7 +68,7 @@ The same set with hosted models through their vendors' SDKs, each at its lowest 
 - Every hosted chat model scores 17 to 20 of 20 in every mode at both sizes, and no model moves by three or more between modes at the same catalog size. In the groups modes the models read 633 or 3,873 tokens before the task, against 6,911 or 81,605 in flat. With one run of 20 tasks per cell, a 95% interval on 19 of 20 spans 15 to 20, so a gap of one or two tasks is noise.
 - The misses at 139 groups repeat across models: `iam-api` for rotating an account token (Sonnet, Haiku, Terra and Argon; IAM has no token tools), `durable-objects` for retried background jobs (Luna and Kimi), `workers-best-practices` for the nightly schedule (Kimi and Flash), `hyperdrive-api` for relational tables (Luna), `pipelines-api` for the dead-letter destination (Flash). The flat misses are list-first picks (`turnstile_widgets_list` before rotating the secret, `r2_buckets_list` before a lifecycle rule, from Terra), `workers-best-practices` for a queue, deploy or schedule task (Astra, Sol, Terra, Haiku) and `demo_info` (Haiku, 3).
 - What the skill index changed for the hosted models, by three or more tasks in the flat modes and by more than one in groups mode: Haiku went from 7 to 18 at 238 names and from 1 to 17 at 3,036. At 238 names Opus, Sonnet and Luna each went from 17 to 20, and Luna went from 17 to 20 on the schema control. At 3,036 names Opus and Sonnet went from 16 to 20, Luna from 15 to 20, Flash from 17 to 20. Jev went from 13 to 16 at 139 groups and 18 to 20 at 13, and Gemini 3.8 Flash went from 20 to 18 at 139. Every other hosted groups cell moved by at most one. In the first run Haiku answered `demo_info`, the first tool listed, on most flat tasks. With the skill index it answered a skill on 7 and 10 of 20 and `demo_info` on 2 and 1. The first run's collapse came from a prompt with no non-tool answer for the knowledge tasks, not from the model. On the repeated schema control Haiku scored 17, against 4 before.
-- The classifiers: the Decisions API scored 19 and 20 of 20 at about 600 and 4,000 input tokens per call and no output tokens. Both runs together cost about a cent. Jev scored 20 at 13 groups and 16 at 139, where three of its four misses follow surface words: `pipelines-api` for "the orders pipeline", `sql-api` for SQL joins, `workflows-api` for a nightly schedule. The fourth is none for the stored-data task. Enumerated choices rule out the key confusion the small chat models show.
+- The classifiers: the Decisions API scored 19 and 20 of 20 at about 600 and 4,000 input tokens per call and no output tokens. Jev scored 20 at 13 groups and 16 at 139, where three of its four misses follow surface words: `pipelines-api` for "the orders pipeline", `sql-api` for SQL joins, `workflows-api` for a nightly schedule. The fourth is none for the stored-data task. Enumerated choices rule out the key confusion the small chat models show.
 - The 158k-token schema list with the skill index: Opus 19, Sonnet 20, Haiku 17, Sol 18, Terra 19, Luna 20, Argon 20, Flash 19, Kimi 18, each within two of its names-only score. Every miss on it is a skill answer for a tool task (`workers-best-practices` or `wrangler` for a queue, deploy or containers task) or a list-first pick. Anthropic, Kimi and Argon reported cache reads throughout (2.9M to 5.2M tokens per model on this control). The OpenAI chat completions API reported none even with a `prompt_cache_key`, so the GPT-6 input counts are uncached.
 - Where a task accepts either the workflow or the API group, Opus, Sonnet, the four GPT-6 models and the Decisions classifier all split 3 workflow to 4 API group at 13 groups, Haiku 6 to 1, Kimi 4 to 3. At 139 groups the hosted models lean to the workflow, 3 to 3 up to 6 to 0.
 - Some of those workflow picks are the skill alone. `opt2` lists `turnstile-spin`, `durable-objects` and `cloudflare-email-service` in both `groups/list` and `skills/list` under one name, and `score()` in `scripts/select.ts` accepts a skill wherever its group is accepted. Skill-only answers in groups mode on tasks that expect an `-api` group, out of 20:

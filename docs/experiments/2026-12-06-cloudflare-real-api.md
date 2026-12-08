@@ -6,16 +6,15 @@
 
 | | |
 | :-- | :-- |
-| Question | With a real #19 client and real API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ? |
-| Compared | `direct-groups`, `ptc-groups` and `ptc-search` in fast-agent with the draft Groups extension |
-| Catalog | Full, `opt2-rec` and flat, calls executed in an eval account |
+| Question | With a client that implements the working group's draft Groups extension (#19) and real Cloudflare API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ? |
+| Compared | Three arms in a fork of fast-agent with the draft Groups extension. Direct groups (`direct-groups`): a `get_group` tool opens a group, and its tools join the tool list on the next turn. Groups under programmatic tool calling (`ptc-groups`): the model calls `get_group` and the tools from code run in a sandbox. Search under programmatic tool calling (`ptc-search`): the same on the flat server, with fast-agent's `search_tools` in place of groups. |
+| Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, served by this repo's server. The groups arms get the [rewritten groups build](../terms.md#server-variants) (`opt2-rec`), 271 groups with task-vocabulary descriptions. `ptc-search` gets the flat server, every tool in `tools/list`. Calls go to the real Cloudflare API in a dedicated eval account. |
 | Tasks and samples | 20 one-message tasks and 6 three-turn conversations, 3 samples, 78 trials per arm and model, 468 in all |
-| Models | Haiku 5.5, and DeepSeek-V4.1-Flash-1017 on pearl-research through the Hugging Face router |
-| Measured | End-state checks, key steps, lookups and their spread across samples, input tokens, cost |
+| Models | Haiku 5.5, and DeepSeek-V4.1-Flash-1017 through the Hugging Face router (provider pearl-research) |
+| Measured | Code checks on the account's end state. Share of the answer key's steps done (key steps). Lookups, the `get_group` and `search_tools` calls, and their spread across samples. Input tokens, cost. |
 | Versions | Client olaservo/fast-agent `groups-extension` at `42ebf1e06`. Server from this repo at `772af55`. |
-| Plan | Metric, analysis and a $20 budget written before the runs, in a plan outside this repo. No predictions. The plan said 2 samples per task, and the run used 3. |
+| Plan | Metric and analysis written before the runs, in a plan outside this repo. No predictions. The plan said 2 samples per task, and the run used 3. |
 | Check | `python scripts/real-summary.py` over the six result files. It also reads per-trial histories that are not committed. Rerun on 2026-12-07 on the machine that ran the trials: the card's figures reproduce. The script does not print the legacy-tool column. |
-| Cost | $4.56 for the trials. The ledger, pilots included, totals $5.84 of the $20 budget. |
 | Raw data | [`results/real/`](../../results/real/) |
 
 Results:
@@ -28,7 +27,7 @@ Main limits:
 
 - One account, one client and two cheap models. Pass rate separates the arms only on the 6 conversations, and the paired intervals cannot show a difference of 2 or 3 tasks.
 - For 8 of its 115 steps the answer key credits only deprecated `workers_legacy_*` tools, so "Key steps done" favours ptc-search.
-- Under PTC, a tool result reaches the model only as what the code prints, so PTC input tokens are not like-for-like with direct-groups.
+- Under programmatic tool calling, a tool result reaches the model only as what the code prints, so its input tokens are not like-for-like with direct-groups.
 
 ## Details
 
@@ -47,7 +46,6 @@ Earlier Cloudflare runs used this repo's own loop with made-up tool results. In 
 - Tasks: 26 in [`tasks/real-tasks.json`](../../tasks/real-tasks.json), with the answer key in [`tasks/real-key.json`](../../tasks/real-key.json). 8 use one product, 12 use two, and 6 are three-turn conversations. 3 samples each, so 78 trials per arm and model, 468 in all.
 - Scoring: code checks on the account's end state, plus facts the reply must contain. Conversations also have checks after some turns. No model grader.
 - Results: [`results/real/2026-12-06-full-<model>-<arm>.jsonl`](../../results/real/), with the run script [`full-run.sh`](../../results/real/full-run.sh) and its log. Per-trial histories and the server's wire log are kept out of the repo (`.gitignore`). Agent traces are exported by [`scripts/real-traces.py`](../../scripts/real-traces.py) and not yet published.
-- Cost of the trials: $4.56. The merged ledger, pilots on both machines included, totals $5.84 of the $20 budget.
 
 ## Data
 

@@ -6,23 +6,22 @@
 
 | | |
 | :-- | :-- |
-| Question | Does a chapter listing reach the right resource among many, against a flat listing and a search? |
-| Compared | `flat`, `groups`, `search`, `fulltext`, `closed` and `given` on the Messages API, and fast-agent with the draft Groups extension |
-| Catalog | 124 sections of one book, 344 of four, and 1,677 parts of those, served by a local bookshelf server |
-| Tasks and samples | 39 questions written by Sonnet 5.5 and 39 by GPT-6.2 Sol, 3 samples (Opus 1) |
-| Models | Haiku 5.5, Opus 5.5, DeepSeek-V4.1-Flash-1017 on pearl-research |
-| Measured | Key section read, answer graded by Sonnet 5.5 and GPT-6.2 Sol, input tokens, cost, time |
+| Question | Does a chapter listing reach the right book section among many, against a flat listing and a search? |
+| Compared | Arms on the Messages API, all with a `read_resource` tool. `flat`: every section's title and description in the system prompt. `groups`: chapters listed, and `open_group` returns a chapter's sections. `search`: book titles only, and a BM25 search over section titles and descriptions. `fulltext`: the same search over titles and text. `closed`: no tools or listing. `given`: the key sections in the prompt. fast-agent with the working group's draft Groups extension (#19): `fa-flat` lists sections, `fa-groups` books with chapters inside, `fa-chapters` chapters. See [Bookshelf runs](../terms.md#bookshelf-runs). |
+| Catalog | Book sections served as MCP resources by a local bookshelf server: 124 sections of the *MCP Engineering Handbook*, 344 with three other books added as distractors, and 1,677 units when sections are cut into parts of at most 4,000 characters |
+| Tasks and samples | Questions each written from one Handbook section, its key section: 39 by Sonnet 5.5 (the first task set) and 39 by GPT-6.2 Sol (the second). 3 samples (Opus 1). |
+| Models | Haiku 5.5, Opus 5.5, DeepSeek-V4.1-Flash-1017 through the Hugging Face router (provider pearl-research) |
+| Measured | Key section, or a section checked to answer as well, read. Answer graded against a reference answer by Sonnet 5.5 and GPT-6.2 Sol. Input tokens, cost, time. |
 | Versions | Code and results first committed in `42ab164`. Bookshelf server at private `1991a85`, same code as public `547c75d`. The fast-agent cells' commits are under [fast-agent](#fast-agent-with-the-draft-groups-extension). |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/bookshelf-run.ts --replay` over the trials files, in the commands under [Check](#check). Rerun on 2026-12-07: the card's figures reproduce. |
-| Cost | $67.41 at list prices in `results/bookshelf/spend.jsonl` as committed: runs $42.03, grading $17.25, fast-agent $4.13, writing the tasks $4.00. The $37.97 under Reproducing it covers the first round only. |
 | Raw data | [`results/bookshelf/`](../results-files.md#resultsbookshelf) |
 
 Results:
 
 - Haiku 5.5 on four books, first task set, correct by Sonnet of 117: `flat` 91, `groups` 98, `search` 59, `fulltext` 96.
 - Opus 5.5 on four books, correct by Sonnet of 39: `flat` 36, `groups` 32, `search` 27.
-- fast-agent, Haiku on four books, correct by Sonnet of 117: `fa-flat` 84, `fa-groups` 74, `fa-chapters` 78. The harnesses sent different thinking settings. With thinking matched, neither grader separates them.
+- fast-agent, Haiku on four books, correct by Sonnet of 117: `fa-flat` 84, `fa-groups` 74, `fa-chapters` 78. fast-agent and this repo's runner sent different thinking settings. With thinking matched, neither grader separates them.
 - At 1,677 units, correct by Sonnet: `flat` 93, `groups` 91, `fulltext` 91, at median input tokens 492,889, 84,390 and 7,480.
 
 Main limits:
@@ -285,7 +284,7 @@ You need your own DRM-free copy of each book, the bookshelf at a pinned commit, 
 1. Clone [olaservo/personal-bookshelf](https://github.com/olaservo/personal-bookshelf) at `547c75d`, run `npm install`, and put the book files in its `books/`. The runs used its private predecessor at `1991a85`, which has the same code. The public commit moved one planning note out and changed docs.
 2. Start a second server on port 3011 with its own `MEMORY_ROOT`, as in [`docs/running.md`](../running.md#bookshelf-run).
 3. Any bookshelf script here compares the served catalog with [`tasks/bookshelf-catalog.json`](../../tasks/bookshelf-catalog.json), a hash of each unit's description and text, and prints `The catalog matches` or the units that differ. A different printing of a book, or a different loader, shows up there.
-4. Run the arms and the grader with the commands in `docs/running.md`. The tasks and reference answers are fixed, so `bookshelf-tasks.ts` does not need to run. The first round's runs, pilots and grading cost $37.97 at list prices, and writing the tasks $2.46. The whole spend log, `results/bookshelf/spend.jsonl`, totals $67.41 with the fast-agent cells, the follow-ups and the second task set.
+4. Run the arms and the grader with the commands in `docs/running.md`. The tasks and reference answers are fixed, so `bookshelf-tasks.ts` does not need to run.
 
 ## Check
 
