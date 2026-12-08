@@ -12,20 +12,6 @@ Agent runs: 5 files, 135 sessions, 2789 requests. A phase is done when its rubri
 | GLM-5.3-Flash | C lenient | 15 | 0 | 85/90 | 11/15 | 11/15 | 20 | 4.93 | 145 | 98% | 2% |
 | GLM-5.3-Flash | C lenient full catalog | 15 | 0 | 86/90 | 11/15 | 11/15 | 20 | 5.00 | 148 | 99% | 1% |
 
-Cumulative cost in USD at list price through each phase, mean over the sessions that ran all 6 phases:
-
-| Model | Arm | Sessions | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Phase 6 |
-| :-- | :-- | --: | --: | --: | --: | --: | --: | --: |
-| DeepSeek-V4.1-Flash | B full catalog | 15 | 0.0147 | 0.0218 | 0.0299 | 0.0390 | 0.0402 | 0.0557 |
-| DeepSeek-V4.1-Flash | B listing in tool full catalog | 15 | 0.0094 | 0.0130 | 0.0160 | 0.0200 | 0.0213 | 0.0301 |
-| DeepSeek-V4.1-Flash | C lenient full catalog | 15 | 0.0090 | 0.0121 | 0.0144 | 0.0177 | 0.0195 | 0.0237 |
-| gemma-4-26B-A4B-it | C lenient | 15 | 0.0027 | 0.0069 | 0.0116 | 0.0180 | 0.0238 | 0.0314 |
-| Qwen3.6-35B-A3B | C lenient | 15 | 0.0045 | 0.0113 | 0.0188 | 0.0285 | 0.0374 | 0.0506 |
-| GLM-5.3-Flash | B full catalog | 15 | 0.0101 | 0.0194 | 0.0293 | 0.0386 | 0.0445 | 0.0553 |
-| GLM-5.3-Flash | B listing in tool full catalog | 15 | 0.0081 | 0.0159 | 0.0218 | 0.0289 | 0.0336 | 0.0418 |
-| GLM-5.3-Flash | C lenient | 15 | 0.0023 | 0.0045 | 0.0068 | 0.0097 | 0.0113 | 0.0148 |
-| GLM-5.3-Flash | C lenient full catalog | 15 | 0.0067 | 0.0109 | 0.0159 | 0.0211 | 0.0239 | 0.0297 |
-
 Cumulative input tokens through each phase, mean over the sessions that ran all 6 phases:
 
 | Model | Arm | Sessions | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Phase 6 |

@@ -6,15 +6,15 @@
 
 | | |
 | :-- | :-- |
-| Question | Which endpoints can load a [deferred](../terms.md#deferral-loading-and-search) tool, declared with its schema kept out of the prompt, mid-session and still read the earlier prompt from cache? What does a session cost when opening a group loads its tools by reference? |
+| Question | Which endpoints can load a [deferred](../terms.md#deferral-loading-and-search) tool, declared with its schema kept out of the prompt, mid-session and still read the earlier prompt from cache? How many input tokens not read from cache does a session take when opening a group loads its tools by reference? |
 | Compared | Probes: each vendor's documented way to load a tool mid-session, such as Baseten's `tool_reference` blocks, against a control that appends the same tools to `tools`. Sessions: four client designs from the [open-model runs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. Arm B appends a group's tools to `tools` when it opens. Arm C keeps a fixed tool set, reads schemas as tool-result text and calls tools through `call_tool`. Arm D declares all 237 tools deferred, and opening a group returns `tool_reference` blocks that load its tools. |
 | Catalog | Probes: the 24 tools of the subset's KV and D1 groups. Sessions: the subset, 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send. |
 | Tasks and samples | Probes: no tasks, one to five runs per request. Sessions: 5 scenarios of 6 phases, a phase being one user turn, 15 sessions per cell, 9 complete in arm A, and 6 thirty-turn sessions per cell for arm D. |
 | Models | Probes: GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten, both on its own endpoint and through the Hugging Face router, GPT-6.1 Terra, Gemini 4 Hydrogen, Haiku 5.5. Sessions: DeepSeek on Baseten's own endpoint (Baseten direct). |
-| Measured | Prompt and cached tokens, tool called, phases done, cost, tokens re-read after an open (prompt not read from cache) |
+| Measured | Prompt and cached tokens, tool called, phases done, tokens re-read after an open (prompt not read from cache) |
 | Versions | The session files record `73d4f67` in their headers and ran from the working tree that became `433defe`. Probe files committed from `863be72` to `779ba7e`. |
 | Plan | No plan in this repo |
-| Check | `npm run agent:score -- results/agent/2026-11-20-agent-direct-<file>.jsonl`. The probes are text files. Rerun on 2026-12-07: the card's figures reproduce. |
+| Check | `npm run agent:score -- results/agent/2026-11-20-agent-direct-<file>.jsonl`. The probes are text files. Rerun on 2026-12-08: the card's figures reproduce. |
 | Raw data | [`results/agent/`](../results-files.md#resultsagent) |
 
 Results:
@@ -22,7 +22,7 @@ Results:
 - On Baseten direct, a `tool_reference` load read the whole earlier prompt from cache. Appending the same tools read 0 to 4,608 tokens.
 - Through the Hugging Face router, after the second open neither model called a D1 tool.
 - On Anthropic, OpenAI and Gemini, the append control read 0 from cache at every load.
-- Arm D did 87 of 90 phases at 0.0164 USD per session, 0.76 times arm B and 1.04 times arm C.
+- Arm D did 87 of 90 phases with 37.4k input tokens not read from cache per session, against 55.7k in arm B and 35.8k in arm C.
 
 Main limits:
 
@@ -58,19 +58,18 @@ The [open-model runs](2026-11-12-open-model-agent-run.md) assumed the Baseten en
 
 `agent-run.ts --arm D` puts all 237 tools in `tools` with `defer_loading` from the first request, and `open_group` answers with `tool_reference` blocks. `--base-url` and `--key-env` send any arm to a provider's own endpoint. DeepSeek V4.1 Flash on `https://inference.baseten.co/v1`, the same five scenarios, three samples, cold, on 2026-11-20 (`results/agent/2026-11-20-agent-summary-direct.md`). Arm C used the tolerant wrapper.
 
-| Arm | Complete sessions | Phases done | Valid arguments | Cost per session, USD | Input tokens not from cache | Median re-read after an open | Requests after an open re-reading over half |
-| :-- | --: | --: | --: | --: | --: | --: | --: |
-| A, all schemas up front | 9 | 67/67 | 98% | 0.0868 | 209.2k | | |
-| B, tools appended on open | 15 | 90/90 | 98% | 0.0215 | 55.7k | 3.0k | 18 of 75 |
-| C, fixed tool set | 15 | 90/90 | 98% | 0.0158 | 35.8k | 90 | 0 of 77 |
-| D, deferred and loaded by reference | 15 | 87/90 | 98% | 0.0164 | 37.4k | 33 | 0 of 74 |
+| Arm | Complete sessions | Phases done | Valid arguments | Input tokens not from cache | Median re-read after an open | Requests after an open re-reading over half |
+| :-- | --: | --: | --: | --: | --: | --: |
+| A, all schemas up front | 9 | 67/67 | 98% | 209.2k | | |
+| B, tools appended on open | 15 | 90/90 | 98% | 55.7k | 3.0k | 18 of 75 |
+| C, fixed tool set | 15 | 90/90 | 98% | 35.8k | 90 | 0 of 77 |
+| D, deferred and loaded by reference | 15 | 87/90 | 98% | 37.4k | 33 | 0 of 74 |
 
-- Arm D kept its cache across opens and cost 0.76 times arm B and 1.04 times arm C.
+- Arm D kept its cache across opens.
 - Arm D's three missed phases are in two sessions. In one the model used an `r2-buckets` tool it already had and never opened `r2-super-slurper`. In the other it sent a URL-encoded key name. Neither is a failed load.
-- Six of arm A's 15 sessions ended in HTTP 429, so its cost is a mean over nine sessions with an uneven mix of scenarios. The scorer leaves out an errored session that finished no phase, so its table shows 13 sessions and 4 errors.
-- Direct and router costs agree for the arms run both ways: arm A 0.0868 against 0.0871 USD, arm B 0.0215 against 0.0223.
-- With the tool block shared between sessions, arm B cost 0.0176 USD with 9 of 75 requests after an open re-reading over half, and arm D 0.0164 with 0 of 75. Each has 14 complete sessions (`results/agent/2026-11-20-agent-summary-direct-shared.md`).
-- Arm D in 30-turn sessions, six per cell, completed 178 of 180 phases with both result sizes and cost 0.091 USD with dry-run results and 0.155 with padded ones. No request after an open re-read over half, in 118 and 121 such requests (`results/agent/2026-11-20-agent-summary-chain30-d-direct.md`). Through the router on 2026-11-14, arm B cost 0.133 and 0.394 and arm C 0.104 and 0.150. Those cells differ from arm D's in endpoint and date.
+- Six of arm A's 15 sessions ended in HTTP 429, so its token figures are a mean over nine sessions with an uneven mix of scenarios. The scorer leaves out an errored session that finished no phase, so its table shows 13 sessions and 4 errors.
+- With the tool block shared between sessions, arm B had 42.0k input tokens not read from cache per session with 9 of 75 requests after an open re-reading over half, and arm D 37.5k with 0 of 75. Each has 14 complete sessions (`results/agent/2026-11-20-agent-summary-direct-shared.md`).
+- Arm D in 30-turn sessions, six per cell, completed 178 of 180 phases with both result sizes, with 107.0k input tokens not read from cache per session with dry-run results and 214.6k with padded ones. No request after an open re-read over half, in 118 and 121 such requests (`results/agent/2026-11-20-agent-summary-chain30-d-direct.md`). Through the router on 2026-11-14, arm B had 274.3k and 1.03M and arm C 146.8k and 231.0k ([30-turn sessions](2026-11-14-thirty-turn-deepseek.md)). Those cells differ from arm D's in endpoint and date.
 - GLM-5.3 Flash was not run in arm D. Both its smoke sessions ended in HTTP 429.
 
 ## Limits

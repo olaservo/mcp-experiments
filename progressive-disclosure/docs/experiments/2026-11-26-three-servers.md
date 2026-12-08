@@ -52,7 +52,6 @@ Haiku 5.5 at effort low, two samples per task, 48 trials per arm, no errors.
 - In three trials, all on staging, the search returned the US and EU copies of the fitting tool and not the staging copy. In each the model called `mcp__shop-staging__list_indexes` or `mcp__shop-staging__list_sequences` anyway, the API passed the call to the client, and the trial passed.
 - The two failures are the view-columns task on EU and on staging. The model searched for a way to run SQL, which was left out. No search returned `list_views` or `list_tables` for any server, and the model gave up.
 - The groups listing here is 15 group names, so the groups arm read fewer input tokens than search.
-- The cost of both arms is in the figures of [How many tools a search returns](2026-11-26-search-limit.md).
 
 ## Limits
 

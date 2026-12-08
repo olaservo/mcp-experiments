@@ -59,13 +59,13 @@ credited = {task: {tool for step in steps for tool in step["tools"]} for task, s
 multi = {t["id"] for t in json.loads((Path(__file__).resolve().parent.parent / "tasks" / "real-tasks.json").read_text(encoding="utf8")) if t["kind"] == "multi"}
 runs = [(Path(p), *load(Path(p))) for p in sys.argv[1:]]
 
-print("| Run | One-message tasks passed | Conversations passed | Key steps done | Requests per trial | Input tokens per trial | Cost per trial | Total cost | Stopped at the iteration cap |")
-print("| :-- | --: | --: | --: | --: | --: | --: | --: | --: |")
+print("| Run | One-message tasks passed | Conversations passed | Key steps done | Requests per trial | Input tokens per trial | Stopped at the iteration cap |")
+print("| :-- | --: | --: | --: | --: | --: | --: |")
 for path, header, trials, calls in runs:
     single = [t for t in trials if t["id"] not in multi]
     conv = [t for t in trials if t["id"] in multi]
     steps = sum(sum(t["steps"]) for t in trials) / sum(len(t["steps"]) for t in trials)
-    print(f"| {name(path)} | {sum(t['pass'] for t in single)}/{len(single)} | {sum(t['pass'] for t in conv)}/{len(conv)} | {steps:.0%} | {st.mean(t['requests'] for t in trials):.1f} | {st.mean(t['inputTokens'] for t in trials):,.0f} | ${st.mean(t['usd'] for t in trials):.4f} | ${sum(t['usd'] for t in trials):.2f} | {sum(t['stop'] == 'maxIterations' for t in trials)} |")
+    print(f"| {name(path)} | {sum(t['pass'] for t in single)}/{len(single)} | {sum(t['pass'] for t in conv)}/{len(conv)} | {steps:.0%} | {st.mean(t['requests'] for t in trials):.1f} | {st.mean(t['inputTokens'] for t in trials):,.0f} | {sum(t['stop'] == 'maxIterations' for t in trials)} |")
 
 print()
 print("| Run | Lookups per trial | Lookup spread | Same groups in every sample | Tool overlap | Request spread | Read-back 404s | Other 4xx | Calls outside the key |")

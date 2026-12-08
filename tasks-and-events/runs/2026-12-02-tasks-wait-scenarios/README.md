@@ -14,7 +14,7 @@ The runner and analysis scripts for [the experiment file](../../docs/experiments
 
 - `run_scenario.py`: one run. `jobs.py`: the training, validation and data-prep job scripts. `wake.py` and `fastagent.config.yaml`: copied from the tasks arm. `run.sh`: one run with the client's worktree on `PYTHONPATH`. `batch.txt`: the 48 runs in launch order.
 - `recover.py`: rebuilt every run's `summary.json` from fast-agent's saved session, the run log and the HF Jobs API, after the runner failed at its save step on labels that ended in a carriage return. Every summary here is a rebuilt one (`"recovered": true`).
-- `aggregate.py`: means per scenario, model and client, with each cell's model cost.
+- `aggregate.py`: means per scenario, model and client.
 - `runs/<label>/summary.json`: one per run, named `<model>-<scenario>-<client>-<repeat>`.
 
 ## Running

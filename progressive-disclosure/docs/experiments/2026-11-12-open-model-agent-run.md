@@ -6,12 +6,12 @@
 
 | | |
 | :-- | :-- |
-| Question | What do group opens cost when the client cannot load tools mid-session and must re-send a longer `tools` list? Does a fixed tool set still finish the tasks? |
+| Question | How many tokens do group opens re-read when the client cannot load tools mid-session and must re-send a longer `tools` list? Does a fixed tool set still finish the tasks? |
 | Compared | Three [client designs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. Arm B starts with `list_groups`, `open_group` and `read_skill` against the rewritten groups server (`opt2-rec`), and appends a group's tools to `tools` when it opens. Arm C keeps those three plus `call_tool` fixed, and `open_group` returns the schemas as tool-result text. Each ran cold, with no cache shared between sessions, and again with the tool block shared. A probe of the chat templates' own paths for adding tools mid-session. |
 | Catalog | The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send, about 100 tokens. |
 | Tasks and samples | 5 scenarios of 6 phases. A phase is one user turn that needs one or two tools from one group. 15 sessions per cell. The probe has no tasks. |
 | Models | GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten (A, B, C), Qwen3.6 and Gemma 4 on DeepInfra (B, C), all through the Hugging Face router with thinking off. Sonnet 5.5 through Claude Code with the Groups plugin, as reference. |
-| Measured | Phases done, valid arguments (passing the tool's input schema), tokens re-read after an open (prompt not read from cache), first-token time, cost |
+| Measured | Phases done, valid arguments (passing the tool's input schema), tokens re-read after an open (prompt not read from cache), input tokens not from cache, first-token time |
 | Versions | Tasks committed in `8d6e83f` before the runs. The runner changed after that, and the cold runs ran from an uncommitted tree. Results first committed in `227ce61`, the arm A reruns in `4f0a982`. |
 | Plan | Predictions and decisions written before the runs, in a plan outside this repo |
 | Check | `npm run agent:score -- results/agent/<file>.jsonl`. Add `--as-committed` for the rubric before the runs. Rerun on 2026-12-07: the card's figures reproduce. |
@@ -21,7 +21,7 @@ Results:
 
 - Phases done, cold, of 90: DeepSeek 90, 87 and 90 and GLM 86, 88 and 81 in arms A, B and C.
 - Median re-read after an open: arm B 3.0k tokens on DeepSeek and 6.8k on GLM, arm C 110 and 151.
-- Arm B cost 1.34 times arm C on DeepSeek and 1.38 times on GLM over six phases. Cold arm A cost 3.9 and 5.2 times arm B.
+- Input tokens not from cache over six phases: arm B 58.1k on DeepSeek and 90.6k on GLM, arm C 38.8k and 32.7k, cold arm A 212.6k and 213.9k.
 - The chat templates' mid-session paths did not work as sent through the router.
 
 Main limits:
@@ -31,7 +31,7 @@ Main limits:
 
 ## Details
 
-The [Claude Code completion runs](2026-11-08-claude-code-completion.md) used Claude models through Claude Code, which defers tool loading. This run asks what groups cost when the client has no way to load tools mid-session, as the number of group opens in a session grows, and whether a client that keeps a fixed tool set still completes the tasks. The question came from the 2026-11-11 WG meeting.
+The [Claude Code completion runs](2026-11-08-claude-code-completion.md) used Claude models through Claude Code, which defers tool loading. This run asks how many tokens groups use when the client has no way to load tools mid-session, as the number of group opens in a session grows, and whether a client that keeps a fixed tool set still completes the tasks. The question came from the 2026-11-11 WG meeting.
 
 ## Setup
 
@@ -39,7 +39,6 @@ The [Claude Code completion runs](2026-11-08-claude-code-completion.md) used Cla
 - `scripts/agent-run.ts` drives a model through the phases with its own loop, under three client designs. Arm A puts all 237 schemas of the flat Worker in `tools` from the first request. Arm B starts with `list_groups`, `open_group` and `read_skill` against `opt2-rec` and appends a group's tools to `tools` when it opens. Arm C keeps `tools` fixed at those three plus `call_tool(name, arguments)`, and `open_group` returns the schemas as tool-result text.
 - Models: GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten, Qwen3.6 35B-A3B and Gemma 4 26B on DeepInfra, all through the Hugging Face router with thinking off, temperature 0.2 and streamed responses. Three samples per scenario, 15 sessions per cell. Arm A ran on the two Baseten models only.
 - Reference: Claude Sonnet 5.5 through Claude Code with the mod against `opt2-rec`, scoped tools deferred, each phase a user turn in one process (`scripts/agent-ref.ts`).
-- Cost is list price on 2026-11-12: GLM-5.3 Flash 0.15 USD per million input tokens, 0.03 cached, 0.50 output; DeepSeek V4.1 Flash 0.30, 0.007, 1.20; Qwen3.6 0.10, 0.10, 0.95; Gemma 0.07 with no cached price, 0.34.
 - Full tables: `results/agent/2026-11-13-agent-summary.md`. The files are dated in UTC.
 
 ## The templates' mid-session paths did not work as sent
@@ -70,7 +69,7 @@ Phases done, cold runs, 15 sessions of 6 phases per cell:
 - The other misses on the Baseten models repeat: a URL-encoded key name (`config%3Amax_width`, GLM in arms A and C, and in arm B's shared run), a migration target without the bucket's EU jurisdiction (GLM, arm B), and the incremental-migration tools used for a bulk migration (DeepSeek, arm B).
 - Sonnet finished 30 of 30 phases in a pilot on the flat server behind the host's tool search and 90 of 90 with groups. The plan was to tune the tasks until a hosted model landed at 60 to 80 percent. That was not done: the tools are dry runs that return no data, and the tasks were left as first written.
 
-## Cache and cost after an open
+## Cache after an open
 
 Cold runs. Re-read tokens are the part of the previous request's prompt that the request did not get from cache.
 
@@ -84,33 +83,33 @@ Cold runs. Re-read tokens are the part of the previous request's prompt that the
 
 - Arm B lost part of its cache at every open, and the loss grew with the session. On DeepSeek the earlier tool block stayed cached and what followed it was re-read: a median 1.5k tokens at the first open, then 2.4k, 3.2k, 3.8k and 5.4k at the fifth. On GLM the median at opens two to five was 6.8k to 9.2k, and 15 of those 60 requests re-read at least 90% of the previous prompt. The claim under test predicted cached tokens near zero after every open. The observed loss is the conversation and system prompt on DeepSeek, and more than that on GLM.
 - Arm C kept its cache across opens: a median 110 and 151 tokens re-read. The Claude Code reference re-read a median 2 tokens after 72 opens and wrote a median 523 to cache.
-- On GLM, 13 of the 75 requests that came second after an open also re-read over half of the previous prompt. No later request in arm B did, and arms A and C had one such request each in over 220. These misses follow the tool change and are part of arm B's cost. The shared runs had misses at every position, 37 of 218 requests in arm B and 24 of 235 in arm C.
+- On GLM, 13 of the 75 requests that came second after an open also re-read over half of the previous prompt. No later request in arm B did, and arms A and C had one such request each in over 220. These misses follow the tool change. The shared runs had misses at every position, 37 of 218 requests in arm B and 24 of 235 in arm C.
 
-Mean cumulative cost per session in USD through each phase:
+Mean cumulative input tokens not read from cache per session through each phase:
 
-| Model | Arm | Sessions | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Phase 6 | Input tokens not from cache, 6 phases |
-| :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: |
-| DeepSeek V4.1 Flash | B | 15 | 0.0045 | 0.0079 | 0.0112 | 0.0151 | 0.0164 | 0.0223 | 58.1k |
-| DeepSeek V4.1 Flash | C | 15 | 0.0041 | 0.0070 | 0.0090 | 0.0116 | 0.0132 | 0.0167 | 38.8k |
-| GLM-5.3 Flash | B | 15 | 0.0036 | 0.0075 | 0.0117 | 0.0164 | 0.0182 | 0.0233 | 90.6k |
-| GLM-5.3 Flash | C | 15 | 0.0024 | 0.0049 | 0.0077 | 0.0109 | 0.0129 | 0.0169 | 32.7k |
-| DeepSeek V4.1 Flash | A | 15 | 0.0657 | 0.0703 | 0.0745 | 0.0795 | 0.0833 | 0.0871 | 212.6k |
-| DeepSeek V4.1 Flash | A, shared tool block | 15 | 0.0063 | 0.0106 | 0.0146 | 0.0194 | 0.0231 | 0.0269 | 9.6k |
-| GLM-5.3 Flash | A | 15 | 0.0436 | 0.0616 | 0.0760 | 0.0928 | 0.1073 | 0.1206 | 213.9k |
-| GLM-5.3 Flash | A, shared tool block | 13 | 0.0317 | 0.0483 | 0.0626 | 0.0793 | 0.0937 | 0.1067 | 95.0k |
-| Qwen3.6 35B-A3B | B | 15 | 0.0043 | 0.0116 | 0.0204 | 0.0311 | 0.0389 | 0.0532 | 182.2k |
-| Qwen3.6 35B-A3B | C | 15 | 0.0042 | 0.0110 | 0.0185 | 0.0282 | 0.0372 | 0.0512 | 273.0k |
-| Gemma 4 26B | B | 15 | 0.0018 | 0.0049 | 0.0083 | 0.0139 | 0.0169 | 0.0211 | 295.9k |
-| Gemma 4 26B | C | 15 | 0.0027 | 0.0062 | 0.0111 | 0.0181 | 0.0246 | 0.0327 | 461.0k |
-| Sonnet 5.5, Claude Code | deferred | 15 | 0.0419 | 0.0667 | 0.0929 | 0.1185 | 0.1399 | 0.1713 | 21.2k |
+| Model | Arm | Sessions | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Phase 6 |
+| :-- | :-- | --: | --: | --: | --: | --: | --: | --: |
+| DeepSeek V4.1 Flash | B | 15 | 13.1k | 22.0k | 30.1k | 40.0k | 41.5k | 58.1k |
+| DeepSeek V4.1 Flash | C | 15 | 11.5k | 18.6k | 22.5k | 27.9k | 30.7k | 38.8k |
+| GLM-5.3 Flash | B | 15 | 20.5k | 38.3k | 55.3k | 71.8k | 72.5k | 90.6k |
+| GLM-5.3 Flash | C | 15 | 10.2k | 16.1k | 21.1k | 24.9k | 25.6k | 32.7k |
+| DeepSeek V4.1 Flash | A | 15 | 206.2k | 207.3k | 208.3k | 210.6k | 211.6k | 212.6k |
+| DeepSeek V4.1 Flash | A, shared tool block | 15 | 3.6k | 4.6k | 5.5k | 7.8k | 8.6k | 9.6k |
+| GLM-5.3 Flash | A | 15 | 197.9k | 211.8k | 212.3k | 212.8k | 213.4k | 213.9k |
+| GLM-5.3 Flash | A, shared tool block | 13 | 92.3k | 92.9k | 93.5k | 94.0k | 94.6k | 95.0k |
+| Qwen3.6 35B-A3B | B | 15 | 22.5k | 50.8k | 77.1k | 109.5k | 124.3k | 182.2k |
+| Qwen3.6 35B-A3B | C | 15 | 31.0k | 83.9k | 122.7k | 169.4k | 202.6k | 273.0k |
+| Gemma 4 26B | B | 15 | 25.1k | 67.4k | 116.0k | 194.2k | 236.1k | 295.9k |
+| Gemma 4 26B | C | 15 | 36.8k | 86.1k | 154.6k | 254.4k | 346.0k | 461.0k |
+| Sonnet 5.5, Claude Code | deferred | 15 | 7.1k | 10.0k | 12.6k | 15.3k | 17.5k | 21.2k |
 
-- Arm B cost 1.34 times arm C on DeepSeek and 1.38 times on GLM over six phases.
-- Arm B's cumulative cost did not pass arm A's on either model in six turns with dry-run results. The [follow-up runs](2026-11-13-follow-up-runs.md) find where it does. A cold arm A session cost more after one phase (0.0657 USD on DeepSeek, 0.0436 on GLM) than arm B did after six (0.0223 and 0.0233). Over six phases cold arm A cost 3.9 times arm B on DeepSeek and 5.2 times on GLM. Each arm A request carried about 200k prompt tokens against about 20k in arm B.
-- A cold arm A session pays for the tool block once. The first request was 203k prompt tokens on DeepSeek and 197k on GLM with none from cache, and took a median 3.9 and 5.7 seconds to the first token. Later requests read all but about 100 tokens of the previous prompt from cache, with a median 1.0 and 1.3 seconds to the first token, against 0.3 and 0.7 in arm B.
-- With the tool block shared between sessions, arm A on DeepSeek cost 0.0269 USD over six phases, 1.2 times cold arm B, and stayed above it at every phase. DeepSeek's cached price is about 2% of its input price, and every shared session's first request read the tool block from cache. On GLM, whose cached price is a fifth of its input price, shared arm A cost 0.1067. Six of GLM's 15 shared sessions started with no cache read.
+- Over six phases arm B sent 58.1k input tokens not from cache on DeepSeek and 90.6k on GLM, against 38.8k and 32.7k in arm C.
+- A cold arm A session sent more input tokens not from cache in its first phase (206.2k on DeepSeek, 197.9k on GLM) than arm B did over six (58.1k and 90.6k). The [follow-up runs](2026-11-13-follow-up-runs.md) run 30-phase sessions. Each arm A request carried about 200k prompt tokens against about 20k in arm B.
+- A cold arm A session reads the tool block without cache once. The first request was 203k prompt tokens on DeepSeek and 197k on GLM with none from cache, and took a median 3.9 and 5.7 seconds to the first token. Later requests read all but about 100 tokens of the previous prompt from cache, with a median 1.0 and 1.3 seconds to the first token, against 0.3 and 0.7 in arm B.
+- With the tool block shared between sessions, arm A on DeepSeek sent 9.6k input tokens not from cache over six phases, and every shared session's first request read the tool block from cache. On GLM shared arm A sent 95.0k. Six of GLM's 15 shared sessions started with no cache read.
 - The Hugging Face account answered HTTP 402 partway through the first arm A runs. Arm A was run again in full after a top-up, later the same night. The first attempt's rows are kept in `arm-a.jsonl`, and two GLM sessions of the shared run were not repeated.
-- On DeepInfra the cache does not change the bill. Qwen3.6's cached price equals its input price, and Gemma reported no cache reads on any of its requests. There arm B and arm C differ by what they send: Gemma's arm C sessions sent 461k input tokens against 296k.
-- In the shared runs, arm B on DeepSeek cost 0.0148 USD against arm C's 0.0158, since tool blocks other sessions had opened in the same order came from cache. On GLM the shared runs cost 0.0273 and 0.0195.
+- On DeepInfra, Gemma reported no cache reads on any of its requests, so its arm B and arm C differ by what they send: Gemma's arm C sessions sent 461k input tokens against 296k.
+- In the shared runs, arm B on DeepSeek sent 33.0k input tokens not from cache over six phases against arm C's 36.3k, since tool blocks other sessions had opened in the same order came from cache. On GLM the shared runs sent 120.8k and 64.0k.
 
 ## Limits
 
@@ -118,7 +117,7 @@ Mean cumulative cost per session in USD through each phase:
 - The tasks and rubrics were written by a model with the group listing and schemas in view, which the held-out set avoided. The string-body fix to the rubric code was made after the results, and both scorings are committed.
 - Arm A ran on the two Baseten models only, and ran after arms B and C, later the same night, once the account had credit again. Its shared-tool-block run on GLM has 13 complete sessions.
 - Arm C's `call_tool` error message and its strictness about the wrapper shape are this loop's. One GLM session failed on them alone.
-- Arm C gives up the provider's typed tool calling and puts every opened schema in the conversation, where it is paid for again on a provider with no cache. Arm B never unloads a group. A batched open was not run: the phases are separate user turns, so the model cannot know the later groups in its first turn.
+- Arm C gives up the provider's typed tool calling and puts every opened schema in the conversation, where it is read again without cache on a provider with no cache. Arm B never unloads a group. A batched open was not run: the phases are separate user turns, so the model cannot know the later groups in its first turn.
 - The B and C runs for the Baseten models ran side by side, and arm A ran beside other jobs, so first-token times share load. Any other change to the `tools` array mid-session, such as a `list_changed` refresh or connecting a server, would be expected to have the same cache effect as an open. That was not run.
 - The reference is one Claude model on one host. Its sessions share the host's cached base prefix, as in round two.
 

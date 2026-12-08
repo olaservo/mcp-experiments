@@ -7,15 +7,6 @@ Agent runs: 4 files, 58 sessions, 1043 requests. A phase is done when its rubric
 | DeepSeek-V4.1-Flash | D direct | 15 | 0 | 87/90 | 13/15 | 13/15 | 19 | 4.93 | 146 | 98% | 0% |
 | DeepSeek-V4.1-Flash | C lenient direct | 15 | 0 | 90/90 | 15/15 | 15/15 | 20 | 5.13 | 146 | 98% | 0% |
 
-Cumulative cost in USD at list price through each phase, mean over the sessions that ran all 6 phases:
-
-| Model | Arm | Sessions | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Phase 6 |
-| :-- | :-- | --: | --: | --: | --: | --: | --: | --: |
-| DeepSeek-V4.1-Flash | A direct | 9 | 0.0659 | 0.0704 | 0.0744 | 0.0793 | 0.0831 | 0.0868 |
-| DeepSeek-V4.1-Flash | B direct | 15 | 0.0045 | 0.0081 | 0.0110 | 0.0148 | 0.0157 | 0.0215 |
-| DeepSeek-V4.1-Flash | D direct | 15 | 0.0041 | 0.0069 | 0.0089 | 0.0118 | 0.0127 | 0.0164 |
-| DeepSeek-V4.1-Flash | C lenient direct | 15 | 0.0039 | 0.0066 | 0.0085 | 0.0111 | 0.0124 | 0.0158 |
-
 Cumulative input tokens through each phase, mean over the sessions that ran all 6 phases:
 
 | Model | Arm | Sessions | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Phase 6 |

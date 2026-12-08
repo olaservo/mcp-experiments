@@ -6,7 +6,7 @@
 
 | | |
 | :-- | :-- |
-| Question | Does a groups server rebuilt to the guidance in the working group's draft Groups extension (#19) behave differently? What do groups cost without tool search? Does listing a workflow as both group and skill cost anything? |
+| Question | Does a groups server rebuilt to the guidance in the working group's draft Groups extension (#19) behave differently? How many tokens do groups use without tool search? Does listing a workflow as both group and skill cost anything? |
 | Compared | Selection, one pick: groups as generated (`opt2`): a two-level tree, 13 top-level groups on the subset, 139 on the full catalog. Rewritten groups (`opt2-rec`): one level with task-vocabulary descriptions, 22 and 271 groups, grouped skills left out of the skill list. The same with all 5 skills listed. Flat: tool names and first description lines. Completion, in headless Claude Code with this repo's plugin, the mod ([conditions](../terms.md#claude-code-conditions)). Rewritten, deferred (`groups-rec`): opened tools load through Claude Code's tool search. Resident (`groups-rec-resident`): tool search off, opened tools in the prompt. As generated (`groups`). Flat with and without tool search (`flat-toolsearch`, `flat-all-schemas`). |
 | Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Full: all 3,036 tools from 136 products, served locally for selection. Completion tool calls are never sent to Cloudflare. |
 | Tasks and samples | The 20 v2 tasks, which omit the product name, 1 sample or session each. 300 sessions, no errors. |
@@ -22,7 +22,7 @@ Results:
 - Upfront listing: 1,221 tokens for `opt2-rec` against 674 for `opt2`.
 - Full catalog: the rewritten build took Qwen 3.5 9B from 10 to 17 and Qwen3.6 35B-A3B from 15 to 20. Every hosted model scored 19 or 20 of 20 on it.
 - Subset: skill answers on tasks that accept a group fell to 0 with the grouped skills left out, against 8 with every skill listed.
-- Completion: 0.95 group opens per session on `groups-rec` against 1.85 to 1.90 on `opt2`. Without tool search, cost was 2.2 to 2.4 times the deferred arm's.
+- Completion: 0.95 group opens per session on `groups-rec` against 1.85 to 1.90 on `opt2`. Without tool search, cache writes were 2.6 to 2.9 times the deferred arm's and input tokens 1.4 to 1.8 times.
 
 Main limits:
 
@@ -31,7 +31,7 @@ Main limits:
 
 ## Details
 
-The second round tested three questions. A: does a groups server rebuilt to the guidance in #19 behave differently from the as-generated one, and how do both compare with flat behind host tool search? B: what do groups cost in a client without tool search? C: does listing a grouped workflow in both `groups/list` and `skills/list` cost anything?
+The second round tested three questions. A: does a groups server rebuilt to the guidance in #19 behave differently from the as-generated one, and how do both compare with flat behind host tool search? B: how many tokens do groups use in a client without tool search? C: does listing a grouped workflow in both `groups/list` and `skills/list` cost anything?
 
 ## What changed
 
@@ -97,7 +97,7 @@ Baseten's DeepSeek V4.1 Flash answered 503 or 429 to most calls on 2026-11-09. I
 | Rewritten, 271 groups (full catalog) | 20/20 | 20/20 | 19/20 | 20/20 | 20/20 | 20/20 | 19/20 | 20/20 | 20/20 | 20/20 | over 255 choices | too long |
 | 3,036 tool names, flat | 20/20 | 19/20 | 18/20 | 20/20 | 20/20 | 18/20 | 19/20 | 20/20 | 18/20 | 20/20 | | |
 
-- A: at the full catalog, the rewritten build raised the two open models the as-generated one had cost most: Qwen 3.5 9B from 10 to 17 and Qwen3.6 35B-A3B from 15 to 20. Qwen3 14B (16 to 18) and Gemma (18 to 20) moved by two, which is inside the noise. Every hosted model scored 19 or 20 of 20 on it. The price is the listing: 16,538 tokens against 3,856, about a fifth of the 81,586-token name list.
+- A: at the full catalog, the rewritten build raised the two open models the as-generated one had cost most: Qwen 3.5 9B from 10 to 17 and Qwen3.6 35B-A3B from 15 to 20. Qwen3 14B (16 to 18) and Gemma (18 to 20) moved by two, which is inside the noise. Every hosted model scored 19 or 20 of 20 on it. The listing is larger: 16,538 tokens against 3,856, about a fifth of the 81,586-token name list.
 - A: the largest group of misses at 271 groups is one confusion, `pipelines-api` for the dead-letter destination on "the orders pipeline" (3 models). Retried background jobs was missed by two models, and every other miss is a single model. At 139 as-generated groups the misses spread across `iam-api`, `sql-api`, `durable-objects`, `workers-best-practices` and others, as in round one.
 - A: on the subset every model scored 18 to 20 of 20 on the rewritten build, against 16 to 20 as-generated. Most of those gaps are inside one or two tasks, so the subset result is that the rewritten build does no harm.
 - C: on the subset, listing every skill as well cost no correct picks: each model is within one task of itself between the two rewritten arms. Skill answers on tasks that accept a group fell to 0 across all models with the grouped skills left out, against 3 open-model and 5 hosted-model answers with them listed (Gemini 3.8 Flash 2, Opus, Haiku, Kimi, GLM, DeepSeek, Qwen3.6 one each). All 8 are `skill:durable-objects` on the two Durable Objects tasks, 6 on the alarm review and 2 on the state holder, and all are scored correct. The completion run's rubric for both tasks requires reading that skill. Neither arm sent a task that needs a group to `wrangler` or `workers-best-practices`. On the as-generated server the same count was 18 for the open models and 17 for the hosted models, plus one from Jev, and 17 of those 36 were `wrangler` or `workers-best-practices`. The arm that still lists every skill has 8, so most of the drop came from the rest of the rewritten build, not from leaving grouped skills out of the listing. Counted as in the round-one table, a grouped skill on a task that accepts an `-api` group, the as-generated server's highest count in this round was 5 (Gemini 3.8 Flash, 139 groups), and the rewritten arm with every skill listed had 2 in total. Leaving grouped skills out of the as-generated server was not run.
@@ -115,27 +115,27 @@ Five conditions, three models, 20 tasks, 300 sessions on 2026-11-09, no errors. 
 | `flat-toolsearch` | As in round one. |
 | `flat-all-schemas` | As in round one. |
 
-| Condition | Model | Done | Median turns, 12 product tasks | p50 wall s | Cost USD | Input tokens | From cache | Cache writes | ToolSearch calls | Group opens per session |
-| :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| groups-rec | Haiku 5.5 | 17/20 | 5 | 19.1 | 0.08 | 1.75M | 85% | 270k | 18 | 0.95 |
-| groups-rec | Sonnet 5.5 | 20/20 | 5 | 16.6 | 1.26 | 1.59M | 85% | 244k | 18 | 0.95 |
-| groups-rec | Opus 5.5 | 20/20 | 5 | 23.7 | 2.59 | 1.54M | 84% | 243k | 16 | 0.95 |
-| groups-rec-resident | Haiku 5.5 | 16/20 | 4 | 18.4 | 0.18 | 2.51M | 71% | 729k | 0 | 0.90 |
-| groups-rec-resident | Sonnet 5.5 | 20/20 | 4 | 15.2 | 2.91 | 2.68M | 76% | 643k | 0 | 1.05 |
-| groups-rec-resident | Opus 5.5 | 20/20 | 4 | 20.9 | 6.32 | 2.81M | 75% | 695k | 0 | 0.95 |
-| groups | Haiku 5.5 | 18/20 | 6 | 20.6 | 0.09 | 1.93M | 85% | 290k | 28 | 1.90 |
-| groups | Sonnet 5.5 | 20/20 | 5 | 20.7 | 1.26 | 1.53M | 84% | 241k | 18 | 1.90 |
-| groups | Opus 5.5 | 20/20 | 6 | 24.2 | 2.64 | 1.68M | 86% | 241k | 19 | 1.85 |
-| flat-toolsearch | Haiku 5.5 | 20/20 | 3 | 19.0 | 0.11 | 1.60M | 76% | 392k | 18 | |
-| flat-toolsearch | Sonnet 5.5 | 20/20 | 4 | 15.3 | 1.72 | 1.51M | 76% | 362k | 16 | |
-| flat-toolsearch | Opus 5.5 | 19/20 | 4 | 21.5 | 3.53 | 1.54M | 76% | 367k | 18 | |
-| flat-all-schemas | Haiku 5.5 | 20/20 | 3 | 17.5 | 1.31 | 15.9M | 97% | 474k | 0 | |
-| flat-all-schemas | Sonnet 5.5 | 20/20 | 3 | 15.9 | 3.62 | 16.5M | 97% | 471k | 0 | |
-| flat-all-schemas | Opus 5.5 | 20/20 | 3 | 21.1 | 7.63 | 17.4M | 97% | 489k | 0 | |
+| Condition | Model | Done | Median turns, 12 product tasks | p50 wall s | Input tokens | From cache | Cache writes | ToolSearch calls | Group opens per session |
+| :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| groups-rec | Haiku 5.5 | 17/20 | 5 | 19.1 | 1.75M | 85% | 270k | 18 | 0.95 |
+| groups-rec | Sonnet 5.5 | 20/20 | 5 | 16.6 | 1.59M | 85% | 244k | 18 | 0.95 |
+| groups-rec | Opus 5.5 | 20/20 | 5 | 23.7 | 1.54M | 84% | 243k | 16 | 0.95 |
+| groups-rec-resident | Haiku 5.5 | 16/20 | 4 | 18.4 | 2.51M | 71% | 729k | 0 | 0.90 |
+| groups-rec-resident | Sonnet 5.5 | 20/20 | 4 | 15.2 | 2.68M | 76% | 643k | 0 | 1.05 |
+| groups-rec-resident | Opus 5.5 | 20/20 | 4 | 20.9 | 2.81M | 75% | 695k | 0 | 0.95 |
+| groups | Haiku 5.5 | 18/20 | 6 | 20.6 | 1.93M | 85% | 290k | 28 | 1.90 |
+| groups | Sonnet 5.5 | 20/20 | 5 | 20.7 | 1.53M | 84% | 241k | 18 | 1.90 |
+| groups | Opus 5.5 | 20/20 | 6 | 24.2 | 1.68M | 86% | 241k | 19 | 1.85 |
+| flat-toolsearch | Haiku 5.5 | 20/20 | 3 | 19.0 | 1.60M | 76% | 392k | 18 | |
+| flat-toolsearch | Sonnet 5.5 | 20/20 | 4 | 15.3 | 1.51M | 76% | 362k | 16 | |
+| flat-toolsearch | Opus 5.5 | 19/20 | 4 | 21.5 | 1.54M | 76% | 367k | 18 | |
+| flat-all-schemas | Haiku 5.5 | 20/20 | 3 | 17.5 | 15.9M | 97% | 474k | 0 | |
+| flat-all-schemas | Sonnet 5.5 | 20/20 | 3 | 15.9 | 16.5M | 97% | 471k | 0 | |
+| flat-all-schemas | Opus 5.5 | 20/20 | 3 | 21.1 | 17.4M | 97% | 489k | 0 | |
 
 - A: the rewritten build halved the group opens, 0.95 per session against 1.85 to 1.90, and every other measure moved by less than the noise: the same completion, the same median turns on the 12 product tasks except Haiku and Opus at 5 against 6, and p50 wall 0.5 to 4 seconds lower. The second open in round one came from the two-level tree, and the one-level tree removes it.
-- A: the host's tool search still finishes in fewer turns, a median of 3 or 4 on the product tasks against 5. The deferred rewritten arm cost less, 1.26 against 1.72 USD on Sonnet and 2.59 against 3.53 on Opus, with input tokens within 15% of each other.
-- B: without tool search, sessions took fewer turns and more tokens. Every model took one fewer median turn on the product tasks (4 against 5), made no ToolSearch calls, and ran 0.7 to 2.8 seconds faster at p50. But each resident open rewrites the cached prefix: cache writes were 2.6 to 2.9 times the deferred arm's, input tokens 1.4 to 1.8 times, and cost 2.2 to 2.4 times. On Opus the turn after a resident open read a median of nothing from cache and wrote a median 30k tokens. After a deferred open every model read the whole prefix from cache and wrote a median under 1k. Part of the prefix did come from cache on 8 of 18 resident opens on Sonnet, 7 of 18 on Opus and 3 of 15 on Haiku. The likely source is prefixes other sessions in the batch had written, so a single cold session would cost more. This is the case the SEP's prompt-caching section describes for clients that keep tool definitions in the cached prefix. Appending tools after the prefix, which it describes for providers that support it, was not tested in this round, and neither was any open model. Both are in the open-model agent run below. In the smoke run one `r2-buckets` open took the prefix from 25.7k to 48.7k tokens as the provider renders it, 23k for a group that measures 13.4k in o200k.
+- A: the host's tool search still finishes in fewer turns, a median of 3 or 4 on the product tasks against 5. The deferred rewritten arm wrote less to cache, 244k against 362k tokens on Sonnet and 243k against 367k on Opus, with input tokens within 15% of each other.
+- B: without tool search, sessions took fewer turns and more tokens. Every model took one fewer median turn on the product tasks (4 against 5), made no ToolSearch calls, and ran 0.7 to 2.8 seconds faster at p50. But each resident open rewrites the cached prefix: cache writes were 2.6 to 2.9 times the deferred arm's and input tokens 1.4 to 1.8 times. On Opus the turn after a resident open read a median of nothing from cache and wrote a median 30k tokens. After a deferred open every model read the whole prefix from cache and wrote a median under 1k. Part of the prefix did come from cache on 8 of 18 resident opens on Sonnet, 7 of 18 on Opus and 3 of 15 on Haiku. The likely source is prefixes other sessions in the batch had written, so a single cold session would read less from cache. This is the case the SEP's prompt-caching section describes for clients that keep tool definitions in the cached prefix. Appending tools after the prefix, which it describes for providers that support it, was not tested in this round, and neither was any open model. Both are in the open-model agent run below. In the smoke run one `r2-buckets` open took the prefix from 25.7k to 48.7k tokens as the provider renders it, 23k for a group that measures 13.4k in o200k.
 - Opening a group no longer loads its skill, and Sonnet and Opus read the skill anyway in every session that opened a workflow group, 4 to 6 of the 8 workflow tasks per model and arm. They completed all 8 in both rewritten arms and made 8 to 10 `read_skill` calls per model over the 20 tasks. Haiku answered the two Durable Objects knowledge tasks and the fetch-handler question from its own knowledge in one turn in several groups arms, which the rubric now scores as a miss. In round one the same answers counted, because the group open had already put the SKILL.md in context.
 - `read_skill` in mod 0.2.0 has one path, `skills/get` and then a digest check, and none of round two's 139 calls returned an error. The redacted traces do not record the `skills/get` requests.
 - Haiku's `nightly` miss in the resident arm planned to use `CronCreate`, a host built-in that `trace-run.ts` does not disallow. Its one call was a Bash `date`, which was refused, and it stopped to ask for a timezone.

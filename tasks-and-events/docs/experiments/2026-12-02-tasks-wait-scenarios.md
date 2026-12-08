@@ -6,12 +6,12 @@
 
 | | |
 | :-- | :-- |
-| Question | In cases where not every update matters, what does it cost when fast-agent's `tasks wait` returns early on any background update, against returning only on the waited task's events and against no early return? |
+| Question | In cases where not every update matters, how do tokens, model calls and latency change when fast-agent's `tasks wait` returns early on any background update, against returning only on the waited task's events and against no early return? |
 | Compared | Three fast-agent clients that differ in when `tasks wait`, the model's call that blocks on a task for up to `wait_sec`, returns. `base`: at `wait_sec` or when the task ends. `narrow`: also when the waited task's event source (`eventSource`, its log lines) delivers. `general`: on any background update, as in evalstate/fast-agent#1141. Every client follows the task's event source and wakes an idle model on new events. |
 | Server and client | Fork of hf-mcp-server with Events, Tasks and `eventSource: job.log_lines` on. fast-agent worktrees at three commits. |
 | Tasks and samples | Three scenarios with a training job that always converges. `progress`: report its final loss and run token. `unrelated`: the same, while subscribed to a teammate's job that prints every 5 s. `two_tasks`: also report a 70 s validation job's token as soon as it is in. `narrow` was not run on `progress`. 3 runs per cell, 48 runs. |
 | Models | DeepSeek-V4-Flash-0731 and GLM-5.3-Flash through the Hugging Face router |
-| Measured | A script judge's pass or fail. Latency: seconds from the job's end on HF to the first reply with its token. Tokens, model calls, turns, `tasks wait` calls, and model cost per cell. |
+| Measured | A script judge's pass or fail. Latency: seconds from the job's end on HF to the first reply with its token. Tokens, model calls, turns and `tasks wait` calls. |
 | Versions | Server `exp/job-tasks` at `0b0d183`. Clients on `exp/task-event-source-on-1141` at `56045c7b2` (`base`) and `02cb42e9d` (`general`), and on `exp/task-event-source` at `b2c3b9854` (`narrow`). All on GitHub. See [Versions](#versions). |
 | Plan | No written plan. Candidate cases and expectations for four comparisons were written in a session message before the runs. |
 | Check | `python aggregate.py` in the runs folder. Rerun on 2026-12-08: every figure on the card reproduces. |
@@ -53,26 +53,26 @@ Run on 2026-12-02, one HF account and one machine. Follows [the tasks arm](2026-
 
 ### Data
 
-From `python aggregate.py`. Means per run, except latencies, which are per run, and cost, which is the cell's three runs at fast-agent's recorded usage.
+From `python aggregate.py`. Means per run, except latencies, which are per run.
 
-| Scenario | Model | Client | Passed | Tokens | Model calls | Turns | `tasks wait` calls | Ended early | Training latency (s) | Validation latency (s) | Cost |
-| :-- | :-- | :-- | --: | --: | --: | --: | --: | --: | :-- | :-- | --: |
-| progress | DeepSeek | base | 3/3 | 41,727 | 5.0 | 1.0 | 1.7 | 0 | 6.6, 5.9, 3.1 | | $0.004 |
-| progress | DeepSeek | general | 3/3 | 120,190 | 13.7 | 1.0 | 11.3 | 10.3 | 3.6, 8.4, 3.1 | | $0.009 |
-| progress | GLM | base | 3/3 | 79,690 | 10.3 | 9.0 | 0.3 | 0 | 3.6, 4.3, 2.9 | | $0.018 |
-| progress | GLM | general | 3/3 | 106,211 | 13.7 | 12.7 | 0 | 0 | 8.0, 3.0, 4.8 | | $0.019 |
-| unrelated | DeepSeek | base | 3/3 | 32,246 | 3.7 | 1.0 | 1.0 | 0 | 3.4, 2.8, 7.2 | | $0.003 |
-| unrelated | DeepSeek | narrow | 3/3 | 149,573 | 14.3 | 1.0 | 12.0 | 0 | 2.1, 4.3, 4.6 | | $0.014 |
-| unrelated | DeepSeek | general | 3/3 | 490,269 | 37.3 | 10.7 | 24.7 | 24.0 | 3.8, 6.5, 5.4 | | $0.034 |
-| unrelated | GLM | base | 3/3 | 253,885 | 24.3 | 21.7 | 0.7 | 0 | 2.8, 5.4, 6.3 | | $0.033 |
-| unrelated | GLM | narrow | 3/3 | 353,739 | 35.3 | 34.0 | 0 | 0 | 0.5, 5.7, 4.0 | | $0.041 |
-| unrelated | GLM | general | 3/3 | 387,335 | 36.7 | 35.3 | 0 | 0 | 5.6, 4.9, 7.4 | | $0.045 |
-| two_tasks | DeepSeek | base | 3/3 | 37,309 | 4.3 | 1.0 | 2.0 | 0 | 4.8, 7.4, 5.8 | 8.9, 10.6, 9.9 | $0.004 |
-| two_tasks | DeepSeek | narrow | 3/3 | 134,605 | 13.7 | 1.0 | 11.0 | 0 | 4.9, 5.2, 5.7 | 2.5, 1.4, 3.8 | $0.009 |
-| two_tasks | DeepSeek | general | 3/3 | 170,548 | 16.3 | 1.0 | 13.3 | 12.7 | 5.6, 4.4, 4.9 | 2.6, 3.8, 1.1 | $0.012 |
-| two_tasks | GLM | base | 3/3 | 113,156 | 13.0 | 10.0 | 1.7 | 0 | 6.8, 3.6, 0.7 | 7.3, 9.4, 3.4 | $0.022 |
-| two_tasks | GLM | narrow | 3/3 | 128,068 | 14.3 | 9.0 | 4.0 | 0 | 7.0, 4.7, 6.2 | 1.2, 1.2, 2.2 | $0.020 |
-| two_tasks | GLM | general | 3/3 | 133,628 | 14.7 | 5.0 | 8.3 | 7.7 | 5.5, 5.1, 4.1 | 1.8, -0.2, 2.0 | $0.020 |
+| Scenario | Model | Client | Passed | Tokens | Model calls | Turns | `tasks wait` calls | Ended early | Training latency (s) | Validation latency (s) |
+| :-- | :-- | :-- | --: | --: | --: | --: | --: | --: | :-- | :-- |
+| progress | DeepSeek | base | 3/3 | 41,727 | 5.0 | 1.0 | 1.7 | 0 | 6.6, 5.9, 3.1 | |
+| progress | DeepSeek | general | 3/3 | 120,190 | 13.7 | 1.0 | 11.3 | 10.3 | 3.6, 8.4, 3.1 | |
+| progress | GLM | base | 3/3 | 79,690 | 10.3 | 9.0 | 0.3 | 0 | 3.6, 4.3, 2.9 | |
+| progress | GLM | general | 3/3 | 106,211 | 13.7 | 12.7 | 0 | 0 | 8.0, 3.0, 4.8 | |
+| unrelated | DeepSeek | base | 3/3 | 32,246 | 3.7 | 1.0 | 1.0 | 0 | 3.4, 2.8, 7.2 | |
+| unrelated | DeepSeek | narrow | 3/3 | 149,573 | 14.3 | 1.0 | 12.0 | 0 | 2.1, 4.3, 4.6 | |
+| unrelated | DeepSeek | general | 3/3 | 490,269 | 37.3 | 10.7 | 24.7 | 24.0 | 3.8, 6.5, 5.4 | |
+| unrelated | GLM | base | 3/3 | 253,885 | 24.3 | 21.7 | 0.7 | 0 | 2.8, 5.4, 6.3 | |
+| unrelated | GLM | narrow | 3/3 | 353,739 | 35.3 | 34.0 | 0 | 0 | 0.5, 5.7, 4.0 | |
+| unrelated | GLM | general | 3/3 | 387,335 | 36.7 | 35.3 | 0 | 0 | 5.6, 4.9, 7.4 | |
+| two_tasks | DeepSeek | base | 3/3 | 37,309 | 4.3 | 1.0 | 2.0 | 0 | 4.8, 7.4, 5.8 | 8.9, 10.6, 9.9 |
+| two_tasks | DeepSeek | narrow | 3/3 | 134,605 | 13.7 | 1.0 | 11.0 | 0 | 4.9, 5.2, 5.7 | 2.5, 1.4, 3.8 |
+| two_tasks | DeepSeek | general | 3/3 | 170,548 | 16.3 | 1.0 | 13.3 | 12.7 | 5.6, 4.4, 4.9 | 2.6, 3.8, 1.1 |
+| two_tasks | GLM | base | 3/3 | 113,156 | 13.0 | 10.0 | 1.7 | 0 | 6.8, 3.6, 0.7 | 7.3, 9.4, 3.4 |
+| two_tasks | GLM | narrow | 3/3 | 128,068 | 14.3 | 9.0 | 4.0 | 0 | 7.0, 4.7, 6.2 | 1.2, 1.2, 2.2 |
+| two_tasks | GLM | general | 3/3 | 133,628 | 14.7 | 5.0 | 8.3 | 7.7 | 5.5, 5.1, 4.1 | 1.8, -0.2, 2.0 |
 
 "Ended early" counts `tasks wait` results that say "background updates arrived". Only `general` writes that text, so it is 0 on `narrow` whether or not a wait returned on the task's events.
 
@@ -109,7 +109,6 @@ Checked on 2026-12-08 with `git branch -r --contains` against the local clones' 
 - Six runs saw one to four 429 responses: `deepseek-two_tasks-base-2`, `deepseek-unrelated-narrow-1` and `-3`, `glm-two_tasks-narrow-1`, `glm-unrelated-base-1`, `glm-unrelated-narrow-3`.
 - `narrow` differs from `base` and `general` in its #1129 base as well as in the wait. Each early-return client also changes the `tasks` tool's description to say when the wait returns.
 - `unrelated` differs from `progress` in the subscription and in the sentences added to the prompt about it.
-- Costs are from fast-agent's usage records. Which price table fast-agent used was not checked.
 
 ### Check
 

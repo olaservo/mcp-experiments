@@ -5,13 +5,6 @@ Agent runs: 6 files, 12 sessions, 1621 requests. A phase is done when its rubric
 | DeepSeek-V4.1-Flash | D direct | 6 | 0 | 178/180 | 4/6 | 4/6 | 94 | 19.67 | 289 | 98% | 0% |
 | DeepSeek-V4.1-Flash | D pad 2000 direct | 6 | 0 | 178/180 | 5/6 | 4/6 | 89 | 20.33 | 289 | 98% | 0% |
 
-Cumulative cost in USD at list price through each phase, mean over the sessions that ran all 30 phases:
-
-| Model | Arm | Sessions | Phase 6 | Phase 12 | Phase 18 | Phase 24 | Phase 30 |
-| :-- | :-- | --: | --: | --: | --: | --: | --: |
-| DeepSeek-V4.1-Flash | D direct | 6 | 0.0206 | 0.0373 | 0.0541 | 0.0742 | 0.0912 |
-| DeepSeek-V4.1-Flash | D pad 2000 direct | 6 | 0.0295 | 0.0561 | 0.0850 | 0.1202 | 0.1545 |
-
 Cumulative input tokens through each phase, mean over the sessions that ran all 30 phases:
 
 | Model | Arm | Sessions | Phase 6 | Phase 12 | Phase 18 | Phase 24 | Phase 30 |
@@ -25,11 +18,6 @@ Cumulative input tokens not read from cache through each phase, mean over the se
 | :-- | :-- | --: | --: | --: | --: | --: | --: |
 | DeepSeek-V4.1-Flash | D direct | 6 | 47.2k | 67.9k | 83.6k | 101.4k | 107.0k |
 | DeepSeek-V4.1-Flash | D pad 2000 direct | 6 | 71.8k | 112.4k | 148.1k | 185.9k | 214.6k |
-
-Where arm B's cumulative cost passes arm A's. A pair is an arm B session and the arm A session of the same model, scenario and sample. Its phase is the first from which arm B stays above arm A.
-
-| Model | Arm B | Arm A | Pairs | Phase, per pair | Arm B cost over arm A's at phase 30, paired sessions |
-| :-- | :-- | :-- | --: | :-- | --: |
 
 The request after a group open against a session's other requests. Re-read tokens are the part of the previous request's prompt not served from cache. The first request of a session is left out.
 

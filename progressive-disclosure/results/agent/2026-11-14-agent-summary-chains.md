@@ -17,25 +17,6 @@ Agent runs: 15 files, 56 sessions, 5008 requests. A phase is done when its rubri
 | GLM-5.3-Flash | C lenient | 2 | 0 | 58/60 | 1/2 | 0/2 | 92 | 16.00 | 96 | 99% | 0% |
 | GLM-5.3-Flash | C lenient pad 2000 | 2 | 0 | 58/60 | 1/2 | 0/2 | 93 | 16.00 | 96 | 97% | 1% |
 
-Cumulative cost in USD at list price through each phase, mean over the sessions that ran all 30 phases:
-
-| Model | Arm | Sessions | Phase 6 | Phase 12 | Phase 18 | Phase 24 | Phase 30 |
-| :-- | :-- | --: | --: | --: | --: | --: | --: |
-| DeepSeek-V4.1-Flash | A | 2 | 0.0851 | 0.1105 | 0.1352 | 0.1604 | 0.1880 |
-| DeepSeek-V4.1-Flash | B | 6 | 0.0255 | 0.0527 | 0.0788 | 0.1141 | 0.1330 |
-| DeepSeek-V4.1-Flash | A shared | 6 | 0.0297 | 0.0592 | 0.0858 | 0.1153 | 0.1463 |
-| DeepSeek-V4.1-Flash | A pad 2000 | 6 | 0.0943 | 0.1290 | 0.1636 | 0.2019 | 0.2437 |
-| DeepSeek-V4.1-Flash | A shared pad 2000 | 6 | 0.0362 | 0.0734 | 0.1105 | 0.1517 | 0.1984 |
-| DeepSeek-V4.1-Flash | B pad 2000 | 6 | 0.0512 | 0.1320 | 0.2113 | 0.3420 | 0.3935 |
-| DeepSeek-V4.1-Flash | C lenient | 6 | 0.0210 | 0.0372 | 0.0583 | 0.0807 | 0.1040 |
-| DeepSeek-V4.1-Flash | C lenient pad 2000 | 6 | 0.0277 | 0.0531 | 0.0818 | 0.1163 | 0.1500 |
-| GLM-5.3-Flash | A | 2 | 0.1258 | 0.2169 | 0.3090 | 0.4021 | 0.5056 |
-| GLM-5.3-Flash | B | 2 | 0.0339 | 0.0869 | 0.1438 | 0.2154 | 0.2741 |
-| GLM-5.3-Flash | A pad 2000 | 2 | 0.1656 | 0.4116 | 0.6019 | 0.8031 | 1.0737 |
-| GLM-5.3-Flash | B pad 2000 | 2 | 0.0463 | 0.1301 | 0.2222 | 0.3563 | 0.4625 |
-| GLM-5.3-Flash | C lenient | 2 | 0.0185 | 0.0470 | 0.0843 | 0.1376 | 0.1772 |
-| GLM-5.3-Flash | C lenient pad 2000 | 2 | 0.0363 | 0.1156 | 0.2275 | 0.3315 | 0.4347 |
-
 Cumulative input tokens through each phase, mean over the sessions that ran all 30 phases:
 
 | Model | Arm | Sessions | Phase 6 | Phase 12 | Phase 18 | Phase 24 | Phase 30 |
@@ -73,17 +54,6 @@ Cumulative input tokens not read from cache through each phase, mean over the se
 | GLM-5.3-Flash | B pad 2000 | 2 | 191.9k | 437.0k | 653.6k | 1.01M | 1.10M |
 | GLM-5.3-Flash | C lenient | 2 | 37.9k | 52.4k | 100.2k | 220.6k | 225.3k |
 | GLM-5.3-Flash | C lenient pad 2000 | 2 | 116.3k | 382.7k | 805.7k | 986.5k | 1.11M |
-
-Where arm B's cumulative cost passes arm A's. A pair is an arm B session and the arm A session of the same model, scenario and sample. Its phase is the first from which arm B stays above arm A.
-
-| Model | Arm B | Arm A | Pairs | Phase, per pair | Arm B cost over arm A's at phase 30, paired sessions |
-| :-- | :-- | :-- | --: | :-- | --: |
-| DeepSeek-V4.1-Flash | B | A | 2 | not in 30, not in 30 | 0.71 |
-| DeepSeek-V4.1-Flash | B | A shared | 6 | 18, 19, not in 30, not in 30, not in 30, not in 30 | 0.91 |
-| DeepSeek-V4.1-Flash | B pad 2000 | A pad 2000 | 6 | 10, 10, 12, 12, 12, 13 | 1.62 |
-| DeepSeek-V4.1-Flash | B pad 2000 | A shared pad 2000 | 6 | 1, 1, 2, 3, 3, 3 | 1.98 |
-| GLM-5.3-Flash | B | A | 2 | not in 30, not in 30 | 0.54 |
-| GLM-5.3-Flash | B pad 2000 | A pad 2000 | 2 | not in 30, not in 30 | 0.43 |
 
 The request after a group open against a session's other requests. Re-read tokens are the part of the previous request's prompt not served from cache. The first request of a session is left out.
 

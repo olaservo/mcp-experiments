@@ -11,7 +11,7 @@
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, served by this repo's server. The groups arms get the [rewritten groups build](../terms.md#server-variants) (`opt2-rec`), 271 groups with task-vocabulary descriptions. `ptc-search` gets the flat server, every tool in `tools/list`. Calls go to the real Cloudflare API in a dedicated eval account. |
 | Tasks and samples | 20 one-message tasks and 6 three-turn conversations, 3 samples, 78 trials per arm and model, 468 in all |
 | Models | Haiku 5.5, and DeepSeek-V4.1-Flash-1017 through the Hugging Face router (provider pearl-research) |
-| Measured | Code checks on the account's end state. Share of the answer key's steps done (key steps). Lookups, the `get_group` and `search_tools` calls, and their spread across samples. Input tokens, cost. |
+| Measured | Code checks on the account's end state. Share of the answer key's steps done (key steps). Lookups, the `get_group` and `search_tools` calls, and their spread across samples. Input tokens. |
 | Versions | Client olaservo/fast-agent `groups-extension` at `42ebf1e06`. Server from this repo at `772af55`. |
 | Plan | Metric and analysis written before the runs, in a plan outside this repo. No predictions. The plan said 2 samples per task, and the run used 3. |
 | Check | `python scripts/real-summary.py` over the six result files. It also reads per-trial histories that are not committed. Rerun on 2026-12-07 on the machine that ran the trials: the card's figures reproduce. The script does not print the legacy-tool column. |
@@ -21,17 +21,17 @@ Results:
 
 - One-message tasks passed in 359 of 360 trials. 12 of the 13 failed trials are conversations.
 - No difference in pass rate between arms is shown for either model.
-- Cost per trial on Haiku: ptc-groups 55% of direct-groups, ptc-search 14%. On DeepSeek: 70% and 25%.
+- Input tokens per trial on Haiku: 295,728 direct-groups, 242,968 ptc-groups, 48,692 ptc-search. On DeepSeek: 358,618, 237,457 and 79,954.
 
 Main limits:
 
-- One account, one client and two cheap models. Pass rate separates the arms only on the 6 conversations, and the paired intervals cannot show a difference of 2 or 3 tasks.
+- One account, one client and two models. Pass rate separates the arms only on the 6 conversations, and the paired intervals cannot show a difference of 2 or 3 tasks.
 - For 8 of its 115 steps the answer key credits only deprecated `workers_legacy_*` tools, so "Key steps done" favours ptc-search.
 - Under programmatic tool calling, a tool result reaches the model only as what the code prints, so its input tokens are not like-for-like with direct-groups.
 
 ## Details
 
-Earlier Cloudflare runs used this repo's own loop with made-up tool results. In this run, a #19 client, the fast-agent fork with the draft Groups extension, called the real Cloudflare API in a dedicated eval account. It ran three arms on two cheap models. Trials ran 2026-12-06 01:01 to 05:10 UTC, one at a time. A skeptical reviewer checked this write-up against the raw results before it was published, and its corrections are folded in.
+Earlier Cloudflare runs used this repo's own loop with made-up tool results. In this run, a #19 client, the fast-agent fork with the draft Groups extension, called the real Cloudflare API in a dedicated eval account. It ran three arms on two models. Trials ran 2026-12-06 01:01 to 05:10 UTC, one at a time. A skeptical reviewer checked this write-up against the raw results before it was published, and its corrections are folded in.
 
 ## Setup
 
@@ -49,14 +49,14 @@ Earlier Cloudflare runs used this repo's own loop with made-up tool results. In 
 
 ## Data
 
-| Model and arm | One-message tasks passed | Conversations passed | Key steps done | Requests per trial | Input tokens per trial | Cost per trial |
-| :-- | --: | --: | --: | --: | --: | --: |
-| Haiku direct-groups | 60/60 | 14/18 | 88% | 6.1 | 295,728 | $0.0147 |
-| Haiku ptc-groups | 60/60 | 16/18 | 90% | 6.3 | 242,968 | $0.0081 |
-| Haiku ptc-search | 60/60 | 15/18 | 93% | 6.6 | 48,692 | $0.0020 |
-| DeepSeek direct-groups | 60/60 | 18/18 | 92% | 8.3 | 358,618 | $0.0172 |
-| DeepSeek ptc-groups | 59/60 | 16/18 | 93% | 8.8 | 237,457 | $0.0121 |
-| DeepSeek ptc-search | 60/60 | 17/18 | 95% | 9.2 | 79,954 | $0.0043 |
+| Model and arm | One-message tasks passed | Conversations passed | Key steps done | Requests per trial | Input tokens per trial |
+| :-- | --: | --: | --: | --: | --: |
+| Haiku direct-groups | 60/60 | 14/18 | 88% | 6.1 | 295,728 |
+| Haiku ptc-groups | 60/60 | 16/18 | 90% | 6.3 | 242,968 |
+| Haiku ptc-search | 60/60 | 15/18 | 93% | 6.6 | 48,692 |
+| DeepSeek direct-groups | 60/60 | 18/18 | 92% | 8.3 | 358,618 |
+| DeepSeek ptc-groups | 59/60 | 16/18 | 93% | 8.8 | 237,457 |
+| DeepSeek ptc-search | 60/60 | 17/18 | 95% | 9.2 | 79,954 |
 
 "Key steps done" understates arms that used the current Workers API. See Limits.
 
@@ -86,8 +86,8 @@ Earlier Cloudflare runs used this repo's own loop with made-up tool results. In 
      - Haiku ptc-search created the production namespace but wrote no values. Its reply said the staging namespace had nothing about limits.
      - DeepSeek ptc-groups read `limit:free` back while KV still showed the old value, and wrote it 4 times. It then wrote `probe:free` and `probe:test` keys to the production namespace and left them there.
    - `newsletter-domain-cutover`: Haiku direct-groups added no SIGNUPS queue binding to the producer Worker.
-6. Cost per trial on Haiku: ptc-groups 55% of direct-groups, ptc-search 14%. On DeepSeek: 70% and 25%. Under PTC, a tool result reaches the model only as what the code prints, so PTC input tokens are not like-for-like with direct-groups. The costs are what the run paid.
-7. On the conversations, input tokens per trial were 656k (direct-groups), 501k (ptc-groups) and 125k (ptc-search) on Haiku, and 1,015k, 517k and 242k on DeepSeek. Cost per conversation on Haiku: $0.042, $0.016 and $0.004.
+6. Input tokens per trial on Haiku: 295,728 direct-groups, 242,968 ptc-groups, 48,692 ptc-search. On DeepSeek: 358,618, 237,457 and 79,954. Under PTC, a tool result reaches the model only as what the code prints, so PTC input tokens are not like-for-like with direct-groups.
+7. On the conversations, input tokens per trial were 656k (direct-groups), 501k (ptc-groups) and 125k (ptc-search) on Haiku, and 1,015k, 517k and 242k on DeepSeek.
 
 | Model and arm | Lookups per trial | Lookup spread | Same groups in every sample | Tool overlap | Request spread | Trials calling a `legacy` tool |
 | :-- | --: | --: | --: | --: | --: | --: |
@@ -123,7 +123,7 @@ Earlier Cloudflare runs used this repo's own loop with made-up tool results. In 
 
 ## Limits
 
-- One account and one catalog (Cloudflare, free-plan products only), one client (the fast-agent fork) and two cheap models. 3 samples per task.
+- One account and one catalog (Cloudflare, free-plan products only), one client (the fast-agent fork) and two models. 3 samples per task.
 - Most tasks are passed by every arm, so pass rate separates the arms only on the conversations, and those are 6 tasks. The paired intervals cannot show a difference of 2 or 3 tasks (finding 3).
 - The answer key was written before the run and has not been revised. For 8 of its 115 steps it credits only deprecated `workers_legacy_*` tools: the orders-api upload, the newsletter Worker list and bindings read and write, the digest-mailer workers.dev check and enable, and the chat-core bindings read and write. Trials that did these steps with the current API (`workers_versions_create`, `workers_edit`, `workers_versions_latest_edit`) get no credit for them, and those calls count as outside the key. "Key steps done" therefore favours the arm that calls legacy tools most, ptc-search.
 - The stripe note check was widened after the run, as above.

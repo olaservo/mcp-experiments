@@ -122,7 +122,7 @@ A second reader went through the rows of the second run and the Opus run on 2026
 
 ## Input tokens in the second run and the Opus run
 
-The median and the mean give different answers on what groups cost.
+The median and the mean give different answers on how many input tokens groups take.
 
 | | Haiku, search | Haiku, groups | Opus, search | Opus, groups |
 | :-- | --: | --: | --: | --: |
@@ -195,7 +195,7 @@ Under this key the earlier rows score 182 of 210 for Haiku's search arm and 208 
 ## Limits
 
 - Two models from one vendor, one vendor's search, one catalog. Samples of a task mostly agree, so the sample is 18 tasks.
-- Input tokens are summed over a trial's requests, cached or not, and most were cache reads. The comparison between arms depends on the cache price and on whether the mean or the median is taken.
+- Input tokens are summed over a trial's requests, cached or not, and most were cache reads. The comparison between arms depends on whether the mean or the median is taken.
 - In the first run the made-up results stopped some trials. A list returned the resources the key said exist, whatever was listed, and a get returned a new ID. Its "called" counts are lowered by this in both arms. Its "loaded" counts are not.
 - In every run a made-up result accepts any ID. A call made with an ID that was never looked up gets a success, where the API would return an error. The rows of the first two Haiku runs and the Opus run do not record call arguments, so how often this happened in them is not known. The third Haiku run records them. A call made with an invented ID counts as done, which favours whichever arm does it more.
 - The check for a path value not read before compares text. It passes over `account_or_zone` and `ruleset_phase`, which take a fixed word, and it does not look at IDs in a request body.

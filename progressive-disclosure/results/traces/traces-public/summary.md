@@ -1,16 +1,16 @@
 Trace runs: traces-public, 180 sessions. "Done" is the task's completion rubric over the calls the session made; "First step" is whether the first group opened, skill read or tool called fits the task, as in the selection trial.
 
-| Condition | Model | Done | First step | Errors | Median turns | Median wall s | Total cost USD | Input tokens (incl. cache) | Cache read share | Output tokens | ToolSearch calls |
-| :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| groups | claude-sonnet-5-5 | 20/20 | 20/20 | 0 | 5 | 16 | 1.18 | 2,368,064 | 92% | 16,273 | 21 |
-| groups | claude-haiku-5-5 | 16/20 | 17/20 | 0 | 5 | 16 | 0.09 | 2,356,878 | 88% | 32,403 | 21 |
-| flat-toolsearch | claude-sonnet-5-5 | 20/20 | 18/20 | 0 | 3 | 13 | 1.67 | 1,957,480 | 83% | 15,418 | 16 |
-| flat-all-schemas | claude-sonnet-5-5 | 20/20 | 19/20 | 0 | 3 | 12 | 3.53 | 16,535,598 | 97% | 12,851 | 0 |
-| flat-all-schemas | claude-haiku-5-5 | 19/20 | 20/20 | 0 | 3 | 13 | 1.33 | 16,593,037 | 97% | 26,571 | 0 |
-| groups | claude-opus-5-5 | 20/20 | 20/20 | 0 | 5 | 19 | 2.66 | 2,320,690 | 90% | 20,922 | 19 |
-| flat-toolsearch | claude-haiku-5-5 | 18/20 | 19/20 | 0 | 4 | 13 | 0.10 | 2,151,871 | 84% | 32,349 | 19 |
-| flat-all-schemas | claude-opus-5-5 | 20/20 | 20/20 | 0 | 3 | 15 | 7.72 | 18,426,638 | 97% | 17,153 | 0 |
-| flat-toolsearch | claude-opus-5-5 | 20/20 | 20/20 | 0 | 4 | 16 | 3.56 | 2,216,122 | 84% | 20,160 | 17 |
+| Condition | Model | Done | First step | Errors | Median turns | Median wall s | Input tokens (incl. cache) | Cache read share | Output tokens | ToolSearch calls |
+| :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| groups | claude-sonnet-5-5 | 20/20 | 20/20 | 0 | 5 | 16 | 2,368,064 | 92% | 16,273 | 21 |
+| groups | claude-haiku-5-5 | 16/20 | 17/20 | 0 | 5 | 16 | 2,356,878 | 88% | 32,403 | 21 |
+| flat-toolsearch | claude-sonnet-5-5 | 20/20 | 18/20 | 0 | 3 | 13 | 1,957,480 | 83% | 15,418 | 16 |
+| flat-all-schemas | claude-sonnet-5-5 | 20/20 | 19/20 | 0 | 3 | 12 | 16,535,598 | 97% | 12,851 | 0 |
+| flat-all-schemas | claude-haiku-5-5 | 19/20 | 20/20 | 0 | 3 | 13 | 16,593,037 | 97% | 26,571 | 0 |
+| groups | claude-opus-5-5 | 20/20 | 20/20 | 0 | 5 | 19 | 2,320,690 | 90% | 20,922 | 19 |
+| flat-toolsearch | claude-haiku-5-5 | 18/20 | 19/20 | 0 | 4 | 13 | 2,151,871 | 84% | 32,349 | 19 |
+| flat-all-schemas | claude-opus-5-5 | 20/20 | 20/20 | 0 | 3 | 15 | 18,426,638 | 97% | 17,153 | 0 |
+| flat-toolsearch | claude-opus-5-5 | 20/20 | 20/20 | 0 | 4 | 16 | 2,216,122 | 84% | 20,160 | 17 |
 
 Per task (done ✓/✗, first step, then the calls in order; ! marks a tool error):
 

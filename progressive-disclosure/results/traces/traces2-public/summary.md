@@ -1,22 +1,22 @@
 Trace runs: traces2-public, 300 sessions. "Done" is the task's completion rubric over the calls the session made; "First step" is whether the first group opened, skill read or tool called fits the task, as in the selection trial. Wall is the session's duration_ms; turn latency runs from the last user row (prompt or tool result) to the next assistant row. Group opens count every groups/get the mod made, including those read_skill made, where the session has a GROUPS_LOG; otherwise open_group calls.
 
-| Condition | Model | Done | First step | Errors | Median turns | p50 wall s | p90 wall s | p50 turn latency s | Total cost USD | Input tokens (incl. cache) | Cache read share | Cache write tokens | Output tokens | ToolSearch calls | Group opens per session | read_skill calls |
-| :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| groups-rec | claude-haiku-5-5 | 17/20 | 18/20 | 0 | 5 | 19.1 | 24.2 | 2.4 | 0.08 | 1,752,514 | 85% | 270,174 | 26,429 | 18 | 0.95 | 5 |
-| groups-rec | claude-sonnet-5-5 | 20/20 | 20/20 | 0 | 4 | 16.6 | 23.6 | 2.6 | 1.26 | 1,585,773 | 85% | 243,984 | 15,410 | 18 | 0.95 | 9 |
-| groups-rec | claude-opus-5-5 | 20/20 | 20/20 | 0 | 5 | 23.7 | 30.9 | 2.9 | 2.59 | 1,541,004 | 84% | 243,178 | 19,134 | 16 | 0.95 | 8 |
-| groups-rec-resident | claude-haiku-5-5 | 16/20 | 17/20 | 0 | 4 | 18.4 | 25.2 | 2.8 | 0.18 | 2,508,303 | 71% | 728,871 | 27,809 | 0 | 0.90 | 5 |
-| groups-rec-resident | claude-sonnet-5-5 | 20/20 | 20/20 | 0 | 4 | 15.2 | 21.1 | 2.5 | 2.91 | 2,675,087 | 76% | 642,768 | 13,792 | 0 | 1.05 | 10 |
-| groups-rec-resident | claude-opus-5-5 | 20/20 | 20/20 | 0 | 4 | 20.9 | 28.5 | 3.3 | 6.32 | 2,807,241 | 75% | 695,471 | 16,903 | 0 | 0.95 | 9 |
-| groups | claude-haiku-5-5 | 18/20 | 17/20 | 0 | 6 | 20.6 | 27.0 | 2.3 | 0.09 | 1,934,025 | 85% | 289,595 | 30,487 | 28 | 1.90 | 7 |
-| groups | claude-sonnet-5-5 | 20/20 | 20/20 | 0 | 5 | 20.7 | 24.7 | 2.8 | 1.26 | 1,530,016 | 84% | 241,429 | 16,770 | 18 | 1.90 | 9 |
-| groups | claude-opus-5-5 | 20/20 | 20/20 | 0 | 5 | 24.2 | 30.5 | 3.0 | 2.64 | 1,684,464 | 86% | 241,388 | 21,056 | 19 | 1.85 | 7 |
-| flat-toolsearch | claude-haiku-5-5 | 20/20 | 20/20 | 0 | 3 | 19.0 | 27.7 | 2.6 | 0.11 | 1,602,166 | 76% | 391,874 | 32,155 | 18 | 0.00 | 13 |
-| flat-toolsearch | claude-sonnet-5-5 | 20/20 | 20/20 | 0 | 3 | 15.3 | 18.6 | 2.6 | 1.72 | 1,511,041 | 76% | 362,040 | 15,698 | 16 | 0.00 | 13 |
-| flat-toolsearch | claude-opus-5-5 | 19/20 | 20/20 | 0 | 3 | 21.5 | 27.9 | 3.4 | 3.53 | 1,539,121 | 76% | 367,331 | 18,059 | 18 | 0.00 | 12 |
-| flat-all-schemas | claude-haiku-5-5 | 20/20 | 19/20 | 0 | 3 | 17.5 | 26.7 | 3.6 | 1.31 | 15,918,316 | 97% | 473,717 | 26,915 | 0 | 0.00 | 9 |
-| flat-all-schemas | claude-sonnet-5-5 | 20/20 | 19/20 | 0 | 3 | 15.9 | 25.6 | 3.1 | 3.62 | 16,479,295 | 97% | 470,995 | 13,172 | 0 | 0.00 | 10 |
-| flat-all-schemas | claude-opus-5-5 | 20/20 | 20/20 | 0 | 3 | 21.1 | 30.6 | 4.6 | 7.63 | 17,401,022 | 97% | 489,402 | 16,698 | 0 | 0.00 | 13 |
+| Condition | Model | Done | First step | Errors | Median turns | p50 wall s | p90 wall s | p50 turn latency s | Input tokens (incl. cache) | Cache read share | Cache write tokens | Output tokens | ToolSearch calls | Group opens per session | read_skill calls |
+| :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| groups-rec | claude-haiku-5-5 | 17/20 | 18/20 | 0 | 5 | 19.1 | 24.2 | 2.4 | 1,752,514 | 85% | 270,174 | 26,429 | 18 | 0.95 | 5 |
+| groups-rec | claude-sonnet-5-5 | 20/20 | 20/20 | 0 | 4 | 16.6 | 23.6 | 2.6 | 1,585,773 | 85% | 243,984 | 15,410 | 18 | 0.95 | 9 |
+| groups-rec | claude-opus-5-5 | 20/20 | 20/20 | 0 | 5 | 23.7 | 30.9 | 2.9 | 1,541,004 | 84% | 243,178 | 19,134 | 16 | 0.95 | 8 |
+| groups-rec-resident | claude-haiku-5-5 | 16/20 | 17/20 | 0 | 4 | 18.4 | 25.2 | 2.8 | 2,508,303 | 71% | 728,871 | 27,809 | 0 | 0.90 | 5 |
+| groups-rec-resident | claude-sonnet-5-5 | 20/20 | 20/20 | 0 | 4 | 15.2 | 21.1 | 2.5 | 2,675,087 | 76% | 642,768 | 13,792 | 0 | 1.05 | 10 |
+| groups-rec-resident | claude-opus-5-5 | 20/20 | 20/20 | 0 | 4 | 20.9 | 28.5 | 3.3 | 2,807,241 | 75% | 695,471 | 16,903 | 0 | 0.95 | 9 |
+| groups | claude-haiku-5-5 | 18/20 | 17/20 | 0 | 6 | 20.6 | 27.0 | 2.3 | 1,934,025 | 85% | 289,595 | 30,487 | 28 | 1.90 | 7 |
+| groups | claude-sonnet-5-5 | 20/20 | 20/20 | 0 | 5 | 20.7 | 24.7 | 2.8 | 1,530,016 | 84% | 241,429 | 16,770 | 18 | 1.90 | 9 |
+| groups | claude-opus-5-5 | 20/20 | 20/20 | 0 | 5 | 24.2 | 30.5 | 3.0 | 1,684,464 | 86% | 241,388 | 21,056 | 19 | 1.85 | 7 |
+| flat-toolsearch | claude-haiku-5-5 | 20/20 | 20/20 | 0 | 3 | 19.0 | 27.7 | 2.6 | 1,602,166 | 76% | 391,874 | 32,155 | 18 | 0.00 | 13 |
+| flat-toolsearch | claude-sonnet-5-5 | 20/20 | 20/20 | 0 | 3 | 15.3 | 18.6 | 2.6 | 1,511,041 | 76% | 362,040 | 15,698 | 16 | 0.00 | 13 |
+| flat-toolsearch | claude-opus-5-5 | 19/20 | 20/20 | 0 | 3 | 21.5 | 27.9 | 3.4 | 1,539,121 | 76% | 367,331 | 18,059 | 18 | 0.00 | 12 |
+| flat-all-schemas | claude-haiku-5-5 | 20/20 | 19/20 | 0 | 3 | 17.5 | 26.7 | 3.6 | 15,918,316 | 97% | 473,717 | 26,915 | 0 | 0.00 | 9 |
+| flat-all-schemas | claude-sonnet-5-5 | 20/20 | 19/20 | 0 | 3 | 15.9 | 25.6 | 3.1 | 16,479,295 | 97% | 470,995 | 13,172 | 0 | 0.00 | 10 |
+| flat-all-schemas | claude-opus-5-5 | 20/20 | 20/20 | 0 | 3 | 21.1 | 30.6 | 4.6 | 17,401,022 | 97% | 489,402 | 16,698 | 0 | 0.00 | 13 |
 
 Workflow tasks (the 8 whose skill shares a group's name) against the other 12:
 

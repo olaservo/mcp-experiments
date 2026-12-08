@@ -69,8 +69,8 @@ function summary(trials: Trial[], verdicts: Verdict[]): void {
   const ok = trials.filter((trial) => !trial.error)
   const judged = new Map(verdicts.map((row) => [trialKey(row), row.verdict]))
   const cells = [...new Set(ok.map((trial) => `${trial.books}\t${trial.arm}\t${trial.model}`))]
-  console.log('\n| Books | Arm | Model | Trials | Read a key section | First read was one | Cited one | Correct | Partial | Reads | Opens or searches | Requests | Median input tokens | Cost |')
-  console.log('| :-- | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |')
+  console.log('\n| Books | Arm | Model | Trials | Read a key section | First read was one | Cited one | Correct | Partial | Reads | Opens or searches | Requests | Median input tokens |')
+  console.log('| :-- | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |')
   for (const cell of cells) {
     const [books, arm, model] = cell.split('\t')
     const rows = ok.filter((trial) => trial.books === books && trial.arm === arm && trial.model === model)
@@ -78,7 +78,7 @@ function summary(trials: Trial[], verdicts: Verdict[]): void {
     const grades = rows.map((trial) => judged.get(trialKey(trial)))
     const graded = grades.filter(Boolean).length
     console.log(
-      `| ${books} | ${arm} | ${model} | ${rows.length} | ${rows.filter((t) => hit(t, t.reads)).length} | ${rows.filter((t) => hit(t, t.reads.slice(0, 1))).length} | ${rows.filter((t) => hit(t, t.cited)).length} | ${graded ? `${grades.filter((g) => g === 'correct').length} of ${graded}` : ''} | ${graded ? grades.filter((g) => g === 'partial').length : ''} | ${mean(rows.map((t) => t.reads.length))} | ${mean(rows.map((t) => t.finds.length))} | ${mean(rows.map((t) => t.requests))} | ${median(rows.map((t) => t.inputTokens))} | $${rows.reduce((sum, t) => sum + t.usd, 0).toFixed(2)} |`
+      `| ${books} | ${arm} | ${model} | ${rows.length} | ${rows.filter((t) => hit(t, t.reads)).length} | ${rows.filter((t) => hit(t, t.reads.slice(0, 1))).length} | ${rows.filter((t) => hit(t, t.cited)).length} | ${graded ? `${grades.filter((g) => g === 'correct').length} of ${graded}` : ''} | ${graded ? grades.filter((g) => g === 'partial').length : ''} | ${mean(rows.map((t) => t.reads.length))} | ${mean(rows.map((t) => t.finds.length))} | ${mean(rows.map((t) => t.requests))} | ${median(rows.map((t) => t.inputTokens))} |`
     )
   }
   // Where a miss happened: the key section never shown to the model, shown and not read, or read and not cited.
@@ -303,7 +303,7 @@ if (replayAt >= 0) {
         appendFileSync(out, JSON.stringify(trial) + '\n')
         appendFileSync(answersOut, JSON.stringify({ key: trialKey(trial), said }) + '\n')
         const hit = trial.reads.some((uri) => accepted(job.task).has(uri))
-        process.stderr.write(`${trial.model} #${trial.sample} ${trial.id}: ${trial.error ?? `${hit ? 'read a key section' : 'missed'}, ${trial.reads.length} reads, ${trial.requests} requests, $${trial.usd.toFixed(3)}`} (total $${spent().toFixed(2)})\n`)
+        process.stderr.write(`${trial.model} #${trial.sample} ${trial.id}: ${trial.error ?? `${hit ? 'read a key section' : 'missed'}, ${trial.reads.length} reads, ${trial.requests} requests`}\n`)
         if (trial.error?.includes('spend cap')) queue.length = 0
       }
     })

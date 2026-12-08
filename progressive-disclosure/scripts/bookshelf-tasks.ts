@@ -152,8 +152,8 @@ for (const unit of picks) {
   const listed = new Set(tokens(`${unit.title} ${unit.description}`))
   tasks.push({ id, isbn: unit.isbn, key: [unit.uri], also, question: written.question, writer: model, shared_with_section: runs.length, terms_in_listing: Number(([...terms].filter((term) => listed.has(term)).length / Math.max(terms.size, 1)).toFixed(2)) })
   references[id] = written.reference_answer
-  process.stderr.write(`${id}: ${also.length} alternates, ${runs.length} shared runs, spent $${spent().toFixed(2)}\n`)
+  process.stderr.write(`${id}: ${also.length} alternates, ${runs.length} shared runs\n`)
 }
 writeFileSync(`${outPrefix}-tasks.json`, JSON.stringify(tasks, null, 2) + '\n')
 writeFileSync(`${outPrefix}-references.json`, JSON.stringify(references, null, 2) + '\n')
-process.stderr.write(`${tasks.length} tasks written, spent $${spent().toFixed(2)} in all\n`)
+process.stderr.write(`${tasks.length} tasks written\n`)

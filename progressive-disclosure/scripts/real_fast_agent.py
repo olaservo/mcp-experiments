@@ -208,8 +208,8 @@ async def main() -> None:
                 with out.open("a", encoding="utf8") as handle:
                     handle.write(json.dumps(trial) + "\n")
                 (local / f"{trial_id}.json").write_text(json.dumps({"replies": replies, "calls": calls, "checks": result["checks"], "history": [m.model_dump(mode="json") for m in agent.message_history]}, default=str), encoding="utf8")
-                print(f"{task['id']} s{sample} {'PASS' if trial['pass'] else 'fail'} steps={sum(trial['steps'])}/{len(trial['steps'])} groups={len(trial['groups'])} searches={trial['searches']} calls={len(calls)} requests={trial['requests']} ${trial['usd']:.4f}{' ERROR ' + trial['error'] if 'error' in trial else ''}", flush=True)
-    print(f"wrote {out.relative_to(ROOT)}; ledger total ${spent():.2f}")
+                print(f"{task['id']} s{sample} {'PASS' if trial['pass'] else 'fail'} steps={sum(trial['steps'])}/{len(trial['steps'])} groups={len(trial['groups'])} searches={trial['searches']} calls={len(calls)} requests={trial['requests']}{' ERROR ' + trial['error'] if 'error' in trial else ''}", flush=True)
+    print(f"wrote {out.relative_to(ROOT)}")
 
 
 asyncio.run(main())

@@ -130,14 +130,14 @@ const byCondition = new Map(
 )
 
 console.log(`Trace runs: ${label}, ${scored.length} sessions. "Done" is the task's completion rubric over the calls the session made; "First step" is whether the first group opened, skill read or tool called fits the task, as in the selection trial. Wall is the session's duration_ms; turn latency runs from the last user row (prompt or tool result) to the next assistant row. Group opens count every groups/get the mod made, including those read_skill made, where the session has a GROUPS_LOG; otherwise open_group calls.\n`)
-console.log('| Condition | Model | Done | First step | Errors | Median turns | p50 wall s | p90 wall s | p50 turn latency s | Total cost USD | Input tokens (incl. cache) | Cache read share | Cache write tokens | Output tokens | ToolSearch calls | Group opens per session | read_skill calls |')
-console.log('| :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |')
+console.log('| Condition | Model | Done | First step | Errors | Median turns | p50 wall s | p90 wall s | p50 turn latency s | Input tokens (incl. cache) | Cache read share | Cache write tokens | Output tokens | ToolSearch calls | Group opens per session | read_skill calls |')
+console.log('| :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |')
 for (const [key, mine] of byCondition) {
   const [condition, model] = key.split('|')
   const tokens = mine.reduce((a, s) => a + s.tokensIn, 0)
   const cache = mine.reduce((a, s) => a + s.cacheRead, 0)
   const walls = mine.map((s) => s.durationMs ?? 0)
-  console.log(`| ${condition} | ${model} | ${mine.filter((s) => s.done).length}/${mine.length} | ${mine.filter((s) => s.first).length}/${mine.length} | ${mine.filter((s) => s.isError).length} | ${median(mine.map((s) => s.turns))} | ${secs(median(walls))} | ${secs(quantile(walls, 0.9))} | ${secs(median(mine.flatMap((s) => s.turnLatencies)))} | ${mine.reduce((a, s) => a + (s.costUsd ?? 0), 0).toFixed(2)} | ${tokens.toLocaleString()} | ${tokens ? Math.round((100 * cache) / tokens) : 0}% | ${mine.reduce((a, s) => a + s.cacheWrite, 0).toLocaleString()} | ${mine.reduce((a, s) => a + s.out, 0).toLocaleString()} | ${mine.reduce((a, s) => a + s.toolSearch, 0)} | ${mean(mine.map((s) => s.opens)).toFixed(2)} | ${mine.reduce((a, s) => a + s.skillReads, 0)} |`)
+  console.log(`| ${condition} | ${model} | ${mine.filter((s) => s.done).length}/${mine.length} | ${mine.filter((s) => s.first).length}/${mine.length} | ${mine.filter((s) => s.isError).length} | ${median(mine.map((s) => s.turns))} | ${secs(median(walls))} | ${secs(quantile(walls, 0.9))} | ${secs(median(mine.flatMap((s) => s.turnLatencies)))} | ${tokens.toLocaleString()} | ${tokens ? Math.round((100 * cache) / tokens) : 0}% | ${mine.reduce((a, s) => a + s.cacheWrite, 0).toLocaleString()} | ${mine.reduce((a, s) => a + s.out, 0).toLocaleString()} | ${mine.reduce((a, s) => a + s.toolSearch, 0)} | ${mean(mine.map((s) => s.opens)).toFixed(2)} | ${mine.reduce((a, s) => a + s.skillReads, 0)} |`)
 }
 
 console.log(`\nWorkflow tasks (the ${TRACE_TASKS.filter((t) => isWorkflowTask(t.id)).length} whose skill shares a group's name) against the other ${TRACE_TASKS.filter((t) => !isWorkflowTask(t.id)).length}:\n`)

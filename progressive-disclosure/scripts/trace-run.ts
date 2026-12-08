@@ -154,7 +154,7 @@ for (const model of models) {
       answer: result.result, stderr: run.stderr?.slice(0, 500) || undefined
     }
     appendFileSync(index, JSON.stringify(row) + '\n')
-    console.error(`${modelShort(model)} ${task.id}: ${row.isError ? 'ERROR' : 'ok'} turns=${row.numTurns} ${Math.round(wall / 1000)}s $${(row.costUsd ?? 0).toFixed(3)} ${copied ? '' : '(no session file)'}`)
+    console.error(`${modelShort(model)} ${task.id}: ${row.isError ? 'ERROR' : 'ok'} turns=${row.numTurns} ${Math.round(wall / 1000)}s ${copied ? '' : '(no session file)'}`)
   }
 }
 console.error(`index: ${index} (${readFileSync(index, 'utf8').split('\n').filter(Boolean).length} rows)`)

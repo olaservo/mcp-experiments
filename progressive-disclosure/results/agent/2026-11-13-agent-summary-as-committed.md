@@ -21,29 +21,6 @@ Agent runs: 13 files, 260 sessions, 5205 requests. A phase is done when its rubr
 | GLM-5.3-Flash | B shared | 15 | 0 | 85/90 | 10/15 | 10/15 | 21 | 5.00 | 153 | 95% | 2% |
 | GLM-5.3-Flash | C shared | 15 | 0 | 87/90 | 12/15 | 12/15 | 22 | 5.00 | 164 | 97% | 9% |
 
-Cumulative cost in USD at list price through each phase, mean over the sessions that ran all 6 phases:
-
-| Model | Arm | Sessions | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Phase 6 |
-| :-- | :-- | --: | --: | --: | --: | --: | --: | --: |
-| sonnet-5-5 | ref-groups-rec | 15 | 0.0419 | 0.0667 | 0.0929 | 0.1185 | 0.1399 | 0.1713 |
-| sonnet-5-5 | ref-flat-toolsearch | 5 | 0.0714 | 0.0935 | 0.1168 | 0.1473 | 0.1665 | 0.2081 |
-| DeepSeek-V4.1-Flash | A | 15 | 0.0657 | 0.0703 | 0.0745 | 0.0795 | 0.0833 | 0.0871 |
-| DeepSeek-V4.1-Flash | B | 15 | 0.0045 | 0.0079 | 0.0112 | 0.0151 | 0.0164 | 0.0223 |
-| DeepSeek-V4.1-Flash | C | 15 | 0.0041 | 0.0070 | 0.0090 | 0.0116 | 0.0132 | 0.0167 |
-| DeepSeek-V4.1-Flash | A shared | 15 | 0.0063 | 0.0106 | 0.0146 | 0.0194 | 0.0231 | 0.0269 |
-| DeepSeek-V4.1-Flash | B shared | 15 | 0.0022 | 0.0045 | 0.0069 | 0.0099 | 0.0108 | 0.0148 |
-| DeepSeek-V4.1-Flash | C shared | 15 | 0.0039 | 0.0066 | 0.0086 | 0.0113 | 0.0123 | 0.0158 |
-| gemma-4-26B-A4B-it | B | 15 | 0.0018 | 0.0049 | 0.0083 | 0.0139 | 0.0169 | 0.0211 |
-| gemma-4-26B-A4B-it | C | 15 | 0.0027 | 0.0062 | 0.0111 | 0.0181 | 0.0246 | 0.0327 |
-| Qwen3.6-35B-A3B | B | 15 | 0.0043 | 0.0116 | 0.0204 | 0.0311 | 0.0389 | 0.0532 |
-| Qwen3.6-35B-A3B | C | 15 | 0.0042 | 0.0110 | 0.0185 | 0.0282 | 0.0372 | 0.0512 |
-| GLM-5.3-Flash | A | 15 | 0.0436 | 0.0616 | 0.0760 | 0.0928 | 0.1073 | 0.1206 |
-| GLM-5.3-Flash | B | 15 | 0.0036 | 0.0075 | 0.0117 | 0.0164 | 0.0182 | 0.0233 |
-| GLM-5.3-Flash | C | 15 | 0.0024 | 0.0049 | 0.0077 | 0.0109 | 0.0129 | 0.0169 |
-| GLM-5.3-Flash | A shared | 13 | 0.0317 | 0.0483 | 0.0626 | 0.0793 | 0.0937 | 0.1067 |
-| GLM-5.3-Flash | B shared | 15 | 0.0036 | 0.0079 | 0.0125 | 0.0183 | 0.0210 | 0.0273 |
-| GLM-5.3-Flash | C shared | 15 | 0.0030 | 0.0063 | 0.0091 | 0.0123 | 0.0149 | 0.0195 |
-
 Cumulative input tokens through each phase, mean over the sessions that ran all 6 phases:
 
 | Model | Arm | Sessions | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5 | Phase 6 |

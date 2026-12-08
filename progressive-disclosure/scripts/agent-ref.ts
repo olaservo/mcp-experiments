@@ -150,7 +150,7 @@ async function runSession(model: string, scenario: (typeof SCENARIOS)[number], s
   child.stdin.end()
   await exited
   appendFileSync(out, JSON.stringify({ kind: 'session', ...base, requests: index, done, costUsd: costSoFar, error }) + '\n')
-  console.error(`${arm} ${model} ${scenario.id} #${sample}: ${error ? `ERROR ${error.slice(0, 160)} ` : ''}${done.map((d) => (d ? '✓' : '✗')).join('')} ${index} requests $${costSoFar.toFixed(2)}`)
+  console.error(`${arm} ${model} ${scenario.id} #${sample}: ${error ? `ERROR ${error.slice(0, 160)} ` : ''}${done.map((d) => (d ? '✓' : '✗')).join('')} ${index} requests`)
 }
 
 for (const model of models) for (const scenario of scenarios) for (let sample = 1; sample <= samples; sample++) await runSession(model, scenario, sample)

@@ -7,20 +7,9 @@ import { CHAINS, SCENARIOS, rubricOptions, type AgentCall } from './agent-tasks.
 
 type Call = AgentCall & { via?: string; valid?: boolean; added?: number }
 type Request = { kind: 'request'; session: string; arm: string; model: string; scenario: string; sample: number; phase: number; turn: number; index: number; afterOpen: boolean; promptTokens?: number; cachedTokens?: number; cacheWriteTokens?: number; completionTokens?: number; ttftMs?: number; totalMs?: number; retries?: number; calls: Call[] }
-type PhaseRow = { kind: 'phase'; session: string; phase: number; costUsd: number }
 type SessionRow = { kind: 'session'; session: string; arm: string; model: string; scenario: string; sample: number; done?: boolean[]; error?: string }
-type Row = Request | PhaseRow | SessionRow | { kind: 'header' }
+type Row = Request | SessionRow | { kind: 'header' }
 
-/**
- * USD per million tokens, from baseten.co/pricing and DeepInfra's model pages on 2026-11-12. DeepInfra lists Qwen3.6's
- * cached input at the input price and no cached price for Gemma. The reference rows carry the host's own cost.
- */
-const PRICES: Record<string, { input: number; cached: number; output: number }> = {
-  'zai-org/GLM-5.3-Flash:baseten': { input: 0.15, cached: 0.03, output: 0.5 },
-  'deepseek-ai/DeepSeek-V4.1-Flash:baseten': { input: 0.3, cached: 0.007, output: 1.2 },
-  'Qwen/Qwen3.6-35B-A3B:deepinfra': { input: 0.1, cached: 0.1, output: 0.95 },
-  'google/gemma-4-26B-A4B-it:deepinfra': { input: 0.07, cached: 0.07, output: 0.34 }
-}
 const HELPERS = new Set(['list_groups', 'open_group', 'read_skill', 'call_tool', 'ToolSearch'])
 
 rubricOptions.asCommitted = process.argv.includes('--as-committed')
@@ -36,18 +25,14 @@ const rows = files.flatMap((file) => {
   return suffix ? parsed.map((r) => ('arm' in r ? { ...r, arm: `${r.arm}${suffix}` } : r)) : parsed
 })
 const requests = rows.filter((r): r is Request => r.kind === 'request')
-const phaseCost = new Map(rows.filter((r): r is PhaseRow => r.kind === 'phase').map((r) => [`${r.session}|${r.phase}`, r.costUsd]))
 
-type Scored = { arm: string; model: string; scenario: string; sample: number; error?: string; requests: Request[]; done: boolean[]; /** Cumulative through each phase. */ cost: number[]; input: number[]; uncached: number[] }
+type Scored = { arm: string; model: string; scenario: string; sample: number; error?: string; requests: Request[]; done: boolean[]; /** Cumulative through each phase. */ input: number[]; uncached: number[] }
 const everySession: Scored[] = rows.filter((r): r is SessionRow => r.kind === 'session').map((s) => {
   const mine = requests.filter((r) => r.session === s.session).sort((a, b) => a.index - b.index)
   const scenario = [...SCENARIOS, ...CHAINS].find((x) => x.id === s.scenario)!
-  const price = PRICES[s.model]
   const done: boolean[] = []
-  const cost: number[] = []
   const input: number[] = []
   const uncached: number[] = []
-  let c = 0
   let i = 0
   let u = 0
   for (const [p, phase] of scenario.phases.entries()) {
@@ -60,14 +45,11 @@ const everySession: Scored[] = rows.filter((r): r is SessionRow => r.kind === 's
       const cached = r.cachedTokens ?? 0
       i += prompt
       u += prompt - cached
-      if (price) c += ((prompt - cached) * price.input + cached * price.cached + (r.completionTokens ?? 0) * price.output) / 1e6
     }
-    if (!price) c += phaseCost.get(`${s.session}|${p + 1}`) ?? 0
-    cost.push(c)
     input.push(i)
     uncached.push(u)
   }
-  return { arm: s.arm, model: s.model, scenario: s.scenario, sample: s.sample, error: s.error, requests: mine, done, cost, input, uncached }
+  return { arm: s.arm, model: s.model, scenario: s.scenario, sample: s.sample, error: s.error, requests: mine, done, input, uncached }
 })
 
 // A session that ended in an error is listed at the end. It is left out of the tables when it finished no phase, or
@@ -108,7 +90,7 @@ for (const cell of cells) {
   console.log(`| ${name(cell)} | ${mine.length} | ${mine.filter((s) => s.error).length} | ${phases.filter(Boolean).length}/${phases.length} | ${full(3)} | ${full(PHASES)} | ${median(mine.map((s) => s.requests.length))} | ${mean(opens).toFixed(2)} | ${calls.length} | ${checked.length ? pct(checked.filter((call) => call.valid).length, checked.length) : '-'} | ${pct(calls.filter((call) => call.isError).length, calls.length)} |`)
 }
 
-const complete = (cell: string) => of(cell).filter((s) => s.cost.length === PHASES)
+const complete = (cell: string) => of(cell).filter((s) => s.input.length === PHASES)
 /** Every phase of a six-phase scenario, every sixth of a chained one. */
 const shown = PHASES <= 6 ? Array.from({ length: PHASES }, (_, p) => p) : Array.from({ length: PHASES / 6 }, (_, i) => 6 * i + 5)
 const through = (title: string, pick: (s: Scored) => number[], show: (n: number) => string) => {
@@ -121,28 +103,8 @@ const through = (title: string, pick: (s: Scored) => number[], show: (n: number)
     console.log(`| ${name(cell)} | ${mine.length} | ${shown.map((p) => show(mean(mine.map((s) => pick(s)[p]!)))).join(' | ')} |`)
   }
 }
-through('Cumulative cost in USD at list price through each phase', (s) => s.cost, (n) => n.toFixed(4))
 through('Cumulative input tokens through each phase', (s) => s.input, k)
 through('Cumulative input tokens not read from cache through each phase', (s) => s.uncached, k)
-
-// Chained sessions only: where appending passes all schemas up front. A pair is an arm B session and the arm A session of
-// the same model, scenario and sample. Its phase is the first from which arm B's cumulative cost stays above arm A's.
-if (PHASES > 6) {
-  console.log(`\nWhere arm B's cumulative cost passes arm A's. A pair is an arm B session and the arm A session of the same model, scenario and sample. Its phase is the first from which arm B stays above arm A.\n`)
-  console.log(`| Model | Arm B | Arm A | Pairs | Phase, per pair | Arm B cost over arm A's at phase ${PHASES}, paired sessions |`)
-  console.log('| :-- | :-- | :-- | --: | :-- | --: |')
-  for (const cell of cells) {
-    const [arm, model] = cell.split('|') as [string, string]
-    if (!/^B( |$)/.test(arm)) continue
-    for (const other of [`A${arm.slice(1)}`, `A shared${arm.slice(1)}`]) {
-      const pairs = complete(cell).flatMap((b) => complete(`${other}|${model}`).filter((a) => a.scenario === b.scenario && a.sample === b.sample).slice(0, 1).map((a) => ({ a, b })))
-      if (pairs.length === 0) continue
-      const from = pairs.map(({ a, b }) => b.cost.map((c, p) => c > a.cost[p]!).lastIndexOf(false) + 2).sort((x, y) => x - y)
-      const ratio = mean(pairs.map(({ b }) => b.cost[PHASES - 1]!)) / mean(pairs.map(({ a }) => a.cost[PHASES - 1]!))
-      console.log(`| ${short(model)} | ${arm} | ${other} | ${pairs.length} | ${from.map((p) => (p > PHASES ? `not in ${PHASES}` : String(p))).join(', ')} | ${ratio.toFixed(2)} |`)
-    }
-  }
-}
 
 // "Re-read" is the part of the previous request's prompt that this request did not get from cache: what a tool change costs,
 // apart from the new content any request adds.

@@ -310,10 +310,10 @@ async def main() -> None:
                     handle.write(json.dumps(trial) + "\n")
                 with answers_out.open("a", encoding="utf8") as handle:
                     handle.write(json.dumps({"key": key, "said": said}) + "\n")
-                print(f"{task['id']} s{sample} reads={len(trial['reads'])} finds={len(trial['finds'])} requests={trial['requests']} ${trial['usd']:.4f}{' ERROR ' + trial['error'] if 'error' in trial else ''}", flush=True)
+                print(f"{task['id']} s{sample} reads={len(trial['reads'])} finds={len(trial['finds'])} requests={trial['requests']}{' ERROR ' + trial['error'] if 'error' in trial else ''}", flush=True)
 
         await asyncio.gather(*(worker(slot) for slot in range(args.parallel)))
-    print(f"wrote {out.relative_to(ROOT)}; ledger total ${spent():.2f}")
+    print(f"wrote {out.relative_to(ROOT)}")
 
 
 asyncio.run(main())
