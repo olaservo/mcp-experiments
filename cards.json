@@ -1,0 +1,1147 @@
+{
+  "repo": "olaservo/mcp-experiments",
+  "ref": "main",
+  "about": "Every experiment card in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model.",
+  "projects": [
+    {
+      "id": "progressive-disclosure",
+      "title": "MCP progressive disclosure evals",
+      "summary": "Measurements of the MCP working group's draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) on a large real catalog: Cloudflare's API MCP server (3,036 tools) with five of Cloudflare's published skills. One Cloudflare Worker serves the catalog flat and under each option in the [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22) for combining Groups with Skills over MCP. The later runs put the same catalog behind a vendor's tool search and compare that with a group listing, on one server and with a second server attached.",
+      "readme": "progressive-disclosure/README.md",
+      "index": "progressive-disclosure/docs/results.md",
+      "experiments": 20
+    },
+    {
+      "id": "tasks-and-events",
+      "title": "Tasks and Events experiments",
+      "summary": "Measurements of the MCP Tasks extension and the Events drafts with a real workload: an agent in fast-agent starts a training job on Hugging Face Jobs through a fork of the Hugging Face MCP server, follows it, and reports its result or cancels it. The arms differ in how the agent learns about the job: by polling with tools, through Events, through a Task, or through a Task with an event stream attached.",
+      "readme": "tasks-and-events/README.md",
+      "index": "tasks-and-events/docs/results.md",
+      "experiments": 7
+    }
+  ],
+  "experiments": [
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-07-selection-v1",
+      "path": "progressive-disclosure/docs/experiments/2026-11-07-selection-v1.md",
+      "title": "Selection trial, v1 tasks",
+      "date": "2026-11-07",
+      "question": "Shown a list of tool groups, does a model pick the right group at 13 and at 139 groups?",
+      "card": {
+        " ": "",
+        "Question": "Shown a list of tool groups, does a model pick the right group at 13 and at 139 groups?",
+        "Compared": "The model reads one listing and gives one pick: a group, a tool or none. Groups as generated (`opt2`): tools grouped by Cloudflare product in a two-level tree with generated descriptions, plus a workflow group for each of the three skills that have API tools. 13 top-level groups on the subset and 139 on the full catalog ([variants](../terms.md#server-variants)). Flat control: every tool's name and first description line, with no groups, 238 names on the subset and 3,036 on the full catalog.",
+        "Catalog": "Subset: 237 tools from 10 products of Cloudflare's API MCP server, served by this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, from a local build of the same server. No tool is called.",
+        "Tasks and samples": "14 tasks that name the product, 12 tool tasks and 2 knowledge tasks. 5 samples each, 2 on the 3,036-name control.",
+        "Models": "Qwen 3.5 9B and Qwen3 14B through the Hugging Face router on DeepInfra, thinking off. Claude Opus 5.5 at effort low.",
+        "Measured": "Correct picks, and \"right name\", an answer whose value is correct under either JSON key",
+        "Versions": "Code and results first committed in `fcf93c4`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/select.ts --replay results/select/<file>.jsonl` prints a file's summary without calling a model. Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/select/`](../results-files.md#resultsselect), the `2026-11-07-select-*` files"
+      },
+      "results": [
+        "9B, 14B and Opus: 45/70 (right name 65/70), 70/70 and 70/70 at 13 groups, and 33/70 (right name 65/70), 65/70 and 70/70 at 139 groups.",
+        "Flat control: 61/70, 70/70 and 64/70 at 238 names. At 3,036 names the 9B model scored 22/28 and Opus 25/28. The 14B model was not run (40k context).",
+        "Tokens before the task: 442 at 13 groups, 3,682 at 139 groups, 6,720 at 238 names and 81,414 at 3,036 names."
+      ],
+      "limits": [
+        "The v1 set ran before the prompt listed the five Cloudflare skills, so the flat control had no skill to answer the knowledge tasks with.",
+        "\"Right name\" counts a group name returned under the `tool` key, which a real client would send to `tools/call`.",
+        "The v1 set names the product, so it measures keyword routing ([index limits](../results.md#selection-trial))."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/select.ts --replay results/select/<file>.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-07-selection-v2",
+      "path": "progressive-disclosure/docs/experiments/2026-11-07-selection-v2.md",
+      "title": "Selection trial, v2 tasks: the job without the product name",
+      "date": "2026-11-07",
+      "question": "Does a model still pick the right group when the task does not name the product?",
+      "card": {
+        " ": "",
+        "Question": "Does a model still pick the right group when the task does not name the product?",
+        "Compared": "The model reads one listing and picks once. Groups as generated (`opt2`): tools grouped by Cloudflare product with generated descriptions, plus a workflow group for each of the three skills that have API tools, 13 top-level groups on the subset and 139 on the full catalog ([variants](../terms.md#server-variants)). Flat names: every tool's name and first description line, 238 or 3,036. Flat schemas: the 238 tools with input schemas. The 2026-11-08 run adds the skill index, the five skills' names and descriptions, to every prompt.",
+        "Catalog": "Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, served locally. No tool is called.",
+        "Tasks and samples": "20 tasks that describe the job without naming the product, 1 sample each. Run on 2026-11-07 and again on 2026-11-08.",
+        "Models": "6 open models through the Hugging Face router, thinking off. 10 hosted models at their lowest reasoning setting. 2 classifiers, the OpenAI Decisions API and TypeSafe's Jev, which pick from the group list without generating text, groups listings only ([models](../terms.md#selection-trial)).",
+        "Measured": "Correct picks",
+        "Versions": "Code and results first committed in `fcf93c4`.",
+        "Plan": "`NOTES.md` section 6 planned it and section 9 reports it \"run as planned\". Both are in `fcf93c4`, committed after the runs, and were removed in `0d30f50`.",
+        "Check": "`npx tsx scripts/select.ts --replay results/select/<file>.jsonl`, which calls no model. Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/select/`](../results-files.md#resultsselect), `2026-11-07-select2-*` and `2026-11-08-select2-*`"
+      },
+      "results": [
+        "Subset, groups and flat names: 18 to 20 of 20 for every open model but the 9B, at 16 and 15.",
+        "At 139 groups Qwen3 14B drops to 13, Qwen3.6 35B-A3B to 15 and the 9B to 10. GLM, DeepSeek and Gemma hold 17 to 19.",
+        "Every hosted chat model scores 17 to 20 of 20 in every mode at both sizes. Jev scored 20 at 13 groups and 16 at 139.",
+        "The skill index took Haiku from 7 to 18 at 238 names and from 1 to 17 at 3,036."
+      ],
+      "limits": [
+        "One sample per task. Read each cell as tasks, not answers, and two cells that differ by one or two as the same result ([index limits](../results.md#selection-trial)).",
+        "The scorer (`score()`) accepts a skill wherever its same-named workflow group is accepted, so some correct workflow picks from the groups listings are the skill alone."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/select.ts --replay results/select/<file>.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-07-tokens",
+      "path": "progressive-disclosure/docs/experiments/2026-11-07-tokens.md",
+      "title": "Token measurements",
+      "date": "2026-11-07",
+      "question": "How much does a client read before and after it commits to a task?",
+      "card": {
+        " ": "",
+        "Question": "How much does a client read before and after it commits to a task?",
+        "Compared": "The same catalog served four ways ([variants](../terms.md#server-variants)). Flat (`flat`): every tool in `tools/list`, and the skills served through the Skills extension (SEP-2640). The other three are the options for combining Groups with Skills in the working group's positioning document (#22). Option 1 (`opt1`): groups with instructions written for this repo, no skills. Option 2 as generated (`opt2`): groups by Cloudflare product with generated descriptions, plus a workflow group for each skill that has API tools, which lists the skill. Option 3 (`opt3`): Option 2's bundles served under the Skills extension's method names, `skills/list` and `skills/get`.",
+        "Catalog": "Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, 13 top-level groups, on the deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, 139 top-level groups, on local `wrangler dev`.",
+        "Tasks and samples": "3 tasks, one for each Cloudflare skill that has API tools: set up Turnstile, inspect Durable Objects, configure email",
+        "Models": "None. Token counts are tiktoken `o200k_base` over the compact JSON a model would see.",
+        "Measured": "Upfront tokens (what the model reads before it picks a task), task-load tokens (instructions, the group's tools, resources and skill body it reads after), task tools, bytes on the wire",
+        "Versions": "Code and results first committed in `fcf93c4`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npm run compare` against a running server, local (`npm run dev`) or the deployed Workers. Not rerun: it needs a running server. The card's figures equal the committed outputs in `results/tokens/`.",
+        "Raw data": "[`results/tokens/`](../results-files.md#resultstokens)"
+      },
+      "results": [
+        "Upfront on the subset: 157,763 tokens for `flat`, 556 for `opt1`, 743 for `opt2` and 664 for `opt3`.",
+        "Upfront on the full catalog: 1.38 million tokens and 6.2 MB for `flat`, 5,308 to 5,495 tokens for the groups variants (`tools/list` with `demo_info`, `groups/list` and the skill index). Task load is the same as the subset.",
+        "Turnstile task load: 2,190 tokens for `opt1`, 8,768 for `opt2` and 9,037 for `opt3`. Email in `opt1` is 7,822 with 24 tools.",
+        "In every groups variant, `tools/call` on a scoped tool, one that only a group lists, works on a connection that never opened the group with `groups/get`."
+      ],
+      "limits": [
+        "Counts are tiktoken over the compact JSON, not a provider's tool prompt.",
+        "`opt1`'s instructions are a short paraphrase of the skill that drops its seven Turnstile framework guides."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npm run compare",
+          "npm run dev"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-08-claude-code-completion",
+      "path": "progressive-disclosure/docs/experiments/2026-11-08-claude-code-completion.md",
+      "title": "Task completion through a real client",
+      "date": "2026-11-08",
+      "question": "Does an agent finish the task, and how many input tokens does it use?",
+      "card": {
+        " ": "",
+        "Question": "Does an agent finish the task, and how many input tokens does it use?",
+        "Compared": "Each condition is a headless Claude Code session (`claude -p`) with its built-in file and shell tools off ([conditions](../terms.md#claude-code-conditions)). Groups (`groups`): this repo's Claude Code plugin (the mod) against the as-generated groups server (`opt2`), which lists 13 groups and 5 skills. An opened group's tools are deferred behind Claude Code's tool search, which loads a schema when the model searches for it. Flat with tool search (`flat-toolsearch`): the flat server's tools behind that tool search, with the mod supplying the skill list. All schemas (`flat-all-schemas`): the same with tool search off, so every schema is in the prompt.",
+        "Catalog": "Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Calls are dry runs, never sent to Cloudflare.",
+        "Tasks and samples": "The 20 v2 selection tasks, which do not name the product, reworded with concrete names, 1 session each, 180 sessions on 2026-11-08, no errors",
+        "Models": "Claude Sonnet, Haiku and Opus 5.5 at default effort",
+        "Measured": "Done (a per-task rubric over the calls made), first step (whether the first group, skill or tool fits the task), median turns, median wall time, input tokens, share from cache",
+        "Versions": "Code and results first committed in `fcf93c4`.",
+        "Plan": "`drafts/traces-followup-plan-2026-11-08.md` set the conditions, models, session count and rubrics. It is in `fcf93c4`, committed after the runs, and was removed in `0d30f50`.",
+        "Check": "`npm run trace:score -- --label traces-public` scores the redacted sessions. Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/traces/`](../results-files.md#resultstraces), `traces-public/`"
+      },
+      "results": [
+        "Sonnet and Opus completed every task under every condition. Haiku missed 4, 2 and 1 in `groups`, `flat-toolsearch` and `flat-all-schemas`.",
+        "Groups took a median 5 turns against 3 or 4, and 3 to 4 seconds more wall time per task.",
+        "Input tokens per model: 2.32M to 2.37M for groups, 1.96M to 2.22M for tool search, 16.5M to 18.4M with all schemas, 97% of it from cache."
+      ],
+      "limits": [
+        "The tasks need one or two tools each and ran only on the 238-tool subset. Multi-tool workflows are not tested.",
+        "One model family on one host, 20 tasks, one sample each. The sessions load this machine's user-level Claude Code plugins and hooks.",
+        "The mod inlines the SKILL.md on group open, never fetches it through the Skills extension (`skills/get`) and checks no file digests."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npm run trace:score -- --label traces-public"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-09-second-round",
+      "path": "progressive-disclosure/docs/experiments/2026-11-09-second-round.md",
+      "title": "Second round: the rewritten build, a client without tool search, and the duplicate listing",
+      "date": "2026-11-09",
+      "question": "Does a groups server rebuilt to the guidance in the working group's draft Groups extension (#19) behave differently? How many tokens do groups use without tool search? Does listing a workflow as both group and skill cost anything?",
+      "card": {
+        " ": "",
+        "Question": "Does a groups server rebuilt to the guidance in the working group's draft Groups extension (#19) behave differently? How many tokens do groups use without tool search? Does listing a workflow as both group and skill cost anything?",
+        "Compared": "Selection, one pick: groups as generated (`opt2`): a two-level tree, 13 top-level groups on the subset, 139 on the full catalog. Rewritten groups (`opt2-rec`): one level with task-vocabulary descriptions, 22 and 271 groups, grouped skills left out of the skill list. The same with all 5 skills listed. Flat: tool names and first description lines. Completion, in headless Claude Code with this repo's plugin, the mod ([conditions](../terms.md#claude-code-conditions)). Rewritten, deferred (`groups-rec`): opened tools load through Claude Code's tool search. Resident (`groups-rec-resident`): tool search off, opened tools in the prompt. As generated (`groups`). Flat with and without tool search (`flat-toolsearch`, `flat-all-schemas`).",
+        "Catalog": "Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Full: all 3,036 tools from 136 products, served locally for selection. Completion tool calls are never sent to Cloudflare.",
+        "Tasks and samples": "The 20 v2 tasks, which omit the product name, 1 sample or session each. 300 sessions, no errors.",
+        "Models": "Selection: 6 open, 10 hosted, 2 classifiers ([models](../terms.md#selection-trial)), DeepSeek re-run on 2026-11-12. Completion: Sonnet, Haiku and Opus 5.5.",
+        "Measured": "Tokens, correct picks, skill answers, and completion as round one plus cache writes, tool search calls and group opens",
+        "Versions": "Code first committed in `0da7ec4`, results in `f88fd45`, DeepSeek re-run in `76b89bb`. Mod 0.2.0.",
+        "Plan": "`drafts/rerun-plan.md`, committed in `e7d1843` and revised in `b61fc9e` before the completion sessions, edited after the results, and moved out of the repo in `01937da`",
+        "Check": "`npm run trace:score -- --label traces2-public` and `npx tsx scripts/select.ts --replay results/select/2026-11-09-<file>.jsonl`. Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/select/`](../results-files.md#resultsselect), [`results/traces/`](../results-files.md#resultstraces), [`results/tokens/`](../results-files.md#resultstokens)"
+      },
+      "results": [
+        "Upfront listing: 1,221 tokens for `opt2-rec` against 674 for `opt2`.",
+        "Full catalog: the rewritten build took Qwen 3.5 9B from 10 to 17 and Qwen3.6 35B-A3B from 15 to 20. Every hosted model scored 19 or 20 of 20 on it.",
+        "Subset: skill answers on tasks that accept a group fell to 0 with the grouped skills left out, against 8 with every skill listed.",
+        "Completion: 0.95 group opens per session on `groups-rec` against 1.85 to 1.90 on `opt2`. Without tool search, cache writes were 2.6 to 2.9 times the deferred arm's and input tokens 1.4 to 1.8 times."
+      ],
+      "limits": [
+        "The split rule, size cap and hand-written descriptions are this demo's choices. Some reuse wording from the v2 tasks.",
+        "The prompt prefix differs by arm: about 15k, 18k and 26.6k tokens in the deferred groups, `flat-toolsearch` and resident arms."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md",
+        "progressive-disclosure/docs/results-files.md",
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npm run trace:score -- --label traces2-public",
+          "npx tsx scripts/select.ts --replay results/select/2026-11-09-<file>.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-10-held-out-tasks",
+      "path": "progressive-disclosure/docs/experiments/2026-11-10-held-out-tasks.md",
+      "title": "Held-out task set",
+      "date": "2026-11-10",
+      "question": "Does the rewritten groups build still lead on tasks written by models that never saw the groups or tools?",
+      "card": {
+        " ": "",
+        "Question": "Does the rewritten groups build still lead on tasks written by models that never saw the groups or tools?",
+        "Compared": "Three listings of the full catalog, each shown with the index of the five skills. Groups rewritten (`opt2-rec`): one level of 271 groups with task-vocabulary descriptions. Groups as generated (`opt2`): 139 top-level groups by Cloudflare product, with generated descriptions. Flat names (`flat`): all 3,036 tool names with each tool's first description line, no groups. See [server variants](../terms.md#server-variants).",
+        "Catalog": "The full catalog: all 3,036 tools from 136 products of Cloudflare's API MCP server, plus five Cloudflare skills, served locally. No tool is called.",
+        "Tasks and samples": "20 held-out tasks (v3), written by Fable 5.2 and Gemini 3.6 Flash from a product name alone. 1 sample each.",
+        "Models": "The 16 models of round two (2026-11-09): six open models with thinking off and ten hosted models at their lowest reasoning setting. Qwen3 14B skipped flat names (40k context). Two list classifiers that generate no text, the OpenAI Decisions API and TypeSafe's Jev, ran on the as-generated groups only.",
+        "Measured": "Correct picks out of 20. In this [selection trial](../terms.md#selection-trial) the model sees the listing and names one group, skill or tool. The flat arm is scored strictly, counting only tools that do the job, and under a first-call rule decided after the results, which also accepts a lookup the job starts with.",
+        "Versions": "Tasks first committed in `1f9777b`, and results in `c45f226`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/select.ts --replay results/select/2026-11-10-<file>.jsonl` prints a file's summary. Rerun on 2026-12-07: the card's figures reproduce, except the first-call rule, which comes from `scripts/v3-rescore.ts`.",
+        "Raw data": "[`results/select/`](../results-files.md#resultsselect)"
+      },
+      "results": [
+        "On the rewritten build the open models scored 17 to 19 of 20 and the hosted models 18 to 20.",
+        "On the as-generated build the open models scored 3 to 18 and the hosted models 16 to 20. EU processing was missed 14 times across models and classifiers.",
+        "On flat names under the first-call rule the hosted models score 18 to 20. Under strict scoring a lookup first scored a miss, such as `zones_list` on 37 picks.",
+        "The Decisions API scored 17 and Jev 15 on the as-generated listing."
+      ],
+      "limits": [
+        "20 tasks, 14 from one writer and 6 from the other, one sample each.",
+        "The near neighbours, groups close to the right one that count as misses, were listed after the runs, and the flat first-call rule was decided after seeing the results.",
+        "The task rules forbid the product name, which is the only vocabulary the as-generated build's templated descriptions carry, so the as-generated gap on this set is partly by construction."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/select.ts --replay results/select/2026-11-10-<file>.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-12-open-model-agent-run",
+      "path": "progressive-disclosure/docs/experiments/2026-11-12-open-model-agent-run.md",
+      "title": "Open-model agent run",
+      "date": "2026-11-12",
+      "question": "How many tokens do group opens re-read when the client cannot load tools mid-session and must re-send a longer `tools` list? Does a fixed tool set still finish the tasks?",
+      "card": {
+        " ": "",
+        "Question": "How many tokens do group opens re-read when the client cannot load tools mid-session and must re-send a longer `tools` list? Does a fixed tool set still finish the tasks?",
+        "Compared": "Three [client designs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. Arm B starts with `list_groups`, `open_group` and `read_skill` against the rewritten groups server (`opt2-rec`), and appends a group's tools to `tools` when it opens. Arm C keeps those three plus `call_tool` fixed, and `open_group` returns the schemas as tool-result text. Each ran cold, with no cache shared between sessions, and again with the tool block shared. A probe of the chat templates' own paths for adding tools mid-session.",
+        "Catalog": "The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send, about 100 tokens.",
+        "Tasks and samples": "5 scenarios of 6 phases. A phase is one user turn that needs one or two tools from one group. 15 sessions per cell. The probe has no tasks.",
+        "Models": "GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten (A, B, C), Qwen3.6 and Gemma 4 on DeepInfra (B, C), all through the Hugging Face router with thinking off. Sonnet 5.5 through Claude Code with the Groups plugin, as reference.",
+        "Measured": "Phases done, valid arguments (passing the tool's input schema), tokens re-read after an open (prompt not read from cache), input tokens not from cache, first-token time",
+        "Versions": "Tasks committed in `8d6e83f` before the runs. The runner changed after that, and the cold runs ran from an uncommitted tree. Results first committed in `227ce61`, the arm A reruns in `4f0a982`.",
+        "Plan": "Predictions and decisions written before the runs, in a plan outside this repo",
+        "Check": "`npm run agent:score -- results/agent/<file>.jsonl`. Add `--as-committed` for the rubric before the runs. Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/agent/`](../results-files.md#resultsagent)"
+      },
+      "results": [
+        "Phases done, cold, of 90: DeepSeek 90, 87 and 90 and GLM 86, 88 and 81 in arms A, B and C.",
+        "Median re-read after an open: arm B 3.0k tokens on DeepSeek and 6.8k on GLM, arm C 110 and 151.",
+        "Input tokens not from cache over six phases: arm B 58.1k on DeepSeek and 90.6k on GLM, arm C 38.8k and 32.7k, cold arm A 212.6k and 213.9k.",
+        "The chat templates' mid-session paths did not work as sent through the router."
+      ],
+      "limits": [
+        "One catalog, four open models on two providers through one router, on one evening.",
+        "The tasks and rubrics were written with the group listing and schemas in view. A rubric fix came after the results, and both scorings are committed."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npm run agent:score -- results/agent/<file>.jsonl [more files]"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-13-follow-up-runs",
+      "path": "progressive-disclosure/docs/experiments/2026-11-13-follow-up-runs.md",
+      "title": "Follow-up runs",
+      "date": "2026-11-13",
+      "question": "How many of arm C's misses came from the loop's strict `call_tool` wrapper? Does appending tools on open re-read more tokens on the full catalog or in long sessions? Where do the endpoints put tools relative to the system prompt?",
+      "card": {
+        " ": "",
+        "Question": "How many of arm C's misses came from the loop's strict `call_tool` wrapper? Does appending tools on open re-read more tokens on the full catalog or in long sessions? Where do the endpoints put tools relative to the system prompt?",
+        "Compared": "[Client designs](../terms.md#open-model-runs): arm A sends all schemas up front, arm B appends a group's tools when it opens, and arm C keeps a fixed tool set, reads schemas as text and calls tools through `call_tool`. Arm C's strict wrapper, which rejects a tool name nested inside `arguments`, against the tolerant one, which accepts it. Arms B and C on the full catalog, B also with the group listing moved from the system prompt into the first tool's description. Arms A, B and C in 30-turn sessions with dry-run results (about 100 tokens) and padded results (about 2,000 tokens of filler added). A cache-count probe of tool placement.",
+        "Catalog": "The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Full-catalog cells: the rewritten groups build (`opt2-rec`) of all 3,036 tools in 271 groups, served locally. Tool calls are dry runs that return the API request they would send.",
+        "Tasks and samples": "The open-model run's 5 scenarios of 6 phases, one user turn each, 15 sessions per cell. 30-turn sessions: all 30 phases in one session, 2 per cell. The probe has no tasks.",
+        "Models": "Tolerant wrapper: GLM-5.3 Flash, Qwen3.6, Gemma 4. Otherwise DeepSeek V4.1 Flash and GLM-5.3 Flash. All through the Hugging Face router.",
+        "Measured": "Phases done, input tokens not from cache, tokens re-read after an open (prompt not read from cache), first-token time",
+        "Versions": "The run files record `4f0a982`. They ran from the working tree that became `6e59282`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npm run agent:score -- results/agent/<file>.jsonl`. Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/agent/`](../results-files.md#resultsagent)"
+      },
+      "results": [
+        "The tolerant wrapper took GLM's arm C from 81 to 85 of 90.",
+        "On the full catalog, appending re-read a median 19.2k tokens after an open on DeepSeek and 22.4k on GLM, against 108 and 101 with the fixed tool set, and 2.2k and 6.3k with the listing in the first tool.",
+        "In 30-turn sessions on DeepSeek with padded results, arm B sent 1.04M input tokens not from cache against 347.4k for arm A and 211.5k for arm C.",
+        "Both Baseten endpoints cache as if tools are rendered ahead of the system prompt."
+      ],
+      "limits": [
+        "The 30-turn cells have two sessions each. The padding is filler of a fixed size.",
+        "Render order is inferred from cache counts, and on GLM from one tool-block size."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npm run agent:score -- results/agent/<file>.jsonl [more files]"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-14-thirty-turn-deepseek",
+      "path": "progressive-disclosure/docs/experiments/2026-11-14-thirty-turn-deepseek.md",
+      "title": "More 30-turn sessions on DeepSeek",
+      "date": "2026-11-14",
+      "question": "Does the 2026-11-13 30-turn comparison of appending tools against all schemas up front, in input tokens and input tokens not read from cache, hold with more sessions, and with arm A's tool block already cached?",
+      "card": {
+        " ": "",
+        "Question": "Does the 2026-11-13 30-turn comparison of appending tools against all schemas up front, in input tokens and input tokens not read from cache, hold with more sessions, and with arm A's tool block already cached?",
+        "Compared": "The client designs of the [open-model runs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. It ran cold, reading nothing another session cached, and with its tool block cached by a warm-up session. Arm B appends a group's tools to `tools` when it opens. Arm C keeps a fixed tool set and reads schemas as tool-result text. Each with dry-run results (about 100 tokens) and padded results (about 2,000 tokens of filler added).",
+        "Catalog": "The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send.",
+        "Tasks and samples": "All 30 phases of the five scenarios in one session, a phase being one user turn. 6 sessions per cell: 3 seeds in scenario order and 3 in reverse. Cold arm A with dry-run results stayed at 2.",
+        "Models": "DeepSeek V4.1 Flash only, on Baseten through the Hugging Face router, thinking off",
+        "Measured": "Input tokens and input tokens not read from cache per session through each turn, phases done",
+        "Versions": "Results first committed in `41e2e76`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npm run agent:score -- results/agent/<file>.jsonl [more files]`. Rerun on 2026-12-08: the card's figures reproduce.",
+        "Raw data": "[`results/agent/`](../results-files.md#resultsagent)"
+      },
+      "results": [
+        "With padded results, by turn 30 arm B sent 10.94M input tokens against 17.81M for cold arm A and 19.25M for arm A with the block cached, and 1.03M not read from cache against 347.4k and 149.5k.",
+        "With dry-run results, arm B sent 5.95M input tokens against 15.00M and 16.92M, and 274.3k not read from cache against 237.1k and 40.5k.",
+        "Arm C sent 7.00M input tokens with dry-run results and 10.02M with padded results, 146.8k and 231.0k of them not read from cache.",
+        "Phases done: 180 of 180 in arm B with both result sizes. Both padded arm A cells did 179, and padded arm C 177."
+      ],
+      "limits": [
+        "One model. Cold arm A with dry-run results has two sessions, and the GLM cells were not run again.",
+        "Sixteen sessions ended in an HTTP 429 or 503 and were run again with the same seed."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npm run agent:score -- results/agent/<file>.jsonl [more files]"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-19-deferred-loading",
+      "path": "progressive-disclosure/docs/experiments/2026-11-19-deferred-loading.md",
+      "title": "Deferred loading on Baseten direct",
+      "date": "2026-11-19",
+      "date_end": "2026-11-21",
+      "question": "Which endpoints can load a [deferred](../terms.md#deferral-loading-and-search) tool, declared with its schema kept out of the prompt, mid-session and still read the earlier prompt from cache? How many input tokens not read from cache does a session take when opening a group loads its tools by reference?",
+      "card": {
+        " ": "",
+        "Question": "Which endpoints can load a [deferred](../terms.md#deferral-loading-and-search) tool, declared with its schema kept out of the prompt, mid-session and still read the earlier prompt from cache? How many input tokens not read from cache does a session take when opening a group loads its tools by reference?",
+        "Compared": "Probes: each vendor's documented way to load a tool mid-session, such as Baseten's `tool_reference` blocks, against a control that appends the same tools to `tools`. Sessions: four client designs from the [open-model runs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. Arm B appends a group's tools to `tools` when it opens. Arm C keeps a fixed tool set, reads schemas as tool-result text and calls tools through `call_tool`. Arm D declares all 237 tools deferred, and opening a group returns `tool_reference` blocks that load its tools.",
+        "Catalog": "Probes: the 24 tools of the subset's KV and D1 groups. Sessions: the subset, 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send.",
+        "Tasks and samples": "Probes: no tasks, one to five runs per request. Sessions: 5 scenarios of 6 phases, a phase being one user turn, 15 sessions per cell, 9 complete in arm A, and 6 thirty-turn sessions per cell for arm D.",
+        "Models": "Probes: GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten, both on its own endpoint and through the Hugging Face router, GPT-6.1 Terra, Gemini 4 Hydrogen, Haiku 5.5. Sessions: DeepSeek on Baseten's own endpoint (Baseten direct).",
+        "Measured": "Prompt and cached tokens, tool called, phases done, tokens re-read after an open (prompt not read from cache)",
+        "Versions": "The session files record `73d4f67` in their headers and ran from the working tree that became `433defe`. Probe files committed from `863be72` to `779ba7e`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npm run agent:score -- results/agent/2026-11-20-agent-direct-<file>.jsonl`. The probes are text files. Rerun on 2026-12-08: the card's figures reproduce.",
+        "Raw data": "[`results/agent/`](../results-files.md#resultsagent)"
+      },
+      "results": [
+        "On Baseten direct, a `tool_reference` load read the whole earlier prompt from cache. Appending the same tools read 0 to 4,608 tokens.",
+        "Through the Hugging Face router, after the second open neither model called a D1 tool.",
+        "On Anthropic, OpenAI and Gemini, the append control read 0 from cache at every load.",
+        "Arm D did 87 of 90 phases with 37.4k input tokens not read from cache per session, against 55.7k in arm B and 35.8k in arm C."
+      ],
+      "limits": [
+        "The sessions are one model on one endpoint on one evening. The probe table is one request per row.",
+        "The 30-turn comparison sets arm D on Baseten direct against arms B and C through the router six days earlier."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npm run agent:score -- results/agent/2026-11-20-agent-direct-<file>.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-23-listing-each-workflow-once",
+      "path": "progressive-disclosure/docs/experiments/2026-11-23-listing-each-workflow-once.md",
+      "title": "Listing each workflow once",
+      "date": "2026-11-23",
+      "question": "The server lists three Cloudflare skills twice: as a workflow group of the skill's tools and as a skill of the same name. What changes when a host shows each once, as the group?",
+      "card": {
+        " ": "",
+        "Question": "The server lists three Cloudflare skills twice: as a workflow group of the skill's tools and as a skill of the same name. What changes when a host shows each once, as the group?",
+        "Compared": "Every skill listed: the groups and all five skills. Each workflow listed once (`--dedup-grouped-skills`): the three skills that share a group's name are dropped, leaving `workers-best-practices` and `wrangler`.",
+        "Catalog": "Tools from Cloudflare's API MCP server in the [as-generated Groups build](../terms.md#server-variants) (`opt2`): tools grouped by product with generated descriptions, plus the workflow groups, and five Cloudflare skills. The subset is 237 tools from 10 products in 13 top-level groups. The full catalog is 3,036 tools from 136 products in 139.",
+        "Tasks and samples": "The v2 set: 20 tasks that describe the job without naming the product. Each trial shows the listing a client sees before it opens anything and asks for one pick: a group, a skill, a tool or none ([selection trial](../terms.md#selection-trial)). 5 samples each, 100 trials per model, catalog and listing.",
+        "Models": "Opus 5.5, Gemini 3.8 Flash, Kimi K3.1 Pro, DeepSeek V4.1 Flash. Qwen3.6, GLM-5.3 Flash and Qwen 3.5 9B ran on the subset and are left out of the table.",
+        "Measured": "Correct picks. Skill-only answers: a skill picked for a task whose answer is a group or tool. Where those answers went when the skill was dropped.",
+        "Versions": "Code and first results committed in `c1008b2`. The hosted-model and full-catalog results in `f89cd04`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/select.ts --replay results/select/<file>-s5.jsonl`, no model called. Rerun on 2026-12-07: the card's figures reproduce, except the same-named counts, which came from a one-off script.",
+        "Raw data": "[`results/select/`](../results-files.md#resultsselect)"
+      },
+      "results": [
+        "On the 28 model and task pairs that had a skill answer sharing a group's name, with the workflow listed once, 129 of 140 answers were the group of the same name and 139 were accepted.",
+        "The correct count stayed level or rose in seven of the eight cells. Gemini on the subset went from 100 to 99.",
+        "Skill-only answers fell in all eight cells, from 8 to 39 per 100 trials with every skill listed to 5 to 10 with each workflow listed once. Same-named skill answers fell to 0."
+      ],
+      "limits": [
+        "One server, the as-generated `opt2`, and one task set. The rewritten build (`opt2-rec`), with one level of groups and task-vocabulary descriptions, was not run.",
+        "The same-named skill count was made by a one-off script that is not in the repository.",
+        "Qwen3.6, GLM-5.3 Flash and Qwen 3.5 9B returned an empty answer at the 200-token cap on 94 of 100, 45 of 100 and 38 of 94 trials with every skill listed."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/select.ts --replay results/select/<file>-s5.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-23-tool-search-held-out",
+      "path": "progressive-disclosure/docs/experiments/2026-11-23-tool-search-held-out.md",
+      "title": "Tool search on the held-out tasks",
+      "date": "2026-11-23",
+      "question": "Does a vendor's tool search find the tool on the full Cloudflare catalog with no groups? How much do the queries rest on product names in the tool text?",
+      "card": {
+        " ": "",
+        "Question": "Does a vendor's tool search find the tool on the full Cloudflare catalog with no groups? How much do the queries rest on product names in the tool text?",
+        "Compared": "One arm: every tool sent to the Messages API with `defer_loading`, so its schema stays out of the prompt, and the API's BM25 tool search tool finds and loads tools. The model sees nothing about the tools first. No groups arm. Then the run's 215 queries replayed with no model on a local BM25 over the catalog as served and under three renamings: `prefix` replaces each tool name's product prefix with an invented word, `label` also replaces the product's label in the description and argument text and removes \"Cloudflare\", and `brand` replaces \"Cloudflare\" and 28 coined product names such as R2 and Workers.",
+        "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, each listed on its own with no groups (`flat`). Nothing is executed.",
+        "Tasks and samples": "The v3 set: 20 held-out tasks written by two models the trials do not test. 3 samples each, 120 trials. A trial ends at the model's first call to a catalog tool.",
+        "Models": "Haiku 5.5 and Opus 5.5 at effort low. None for the replay.",
+        "Measured": "Search returned a tool for the task, tool called, input tokens. Replay: a tool for the task in the top 5 and top 10.",
+        "Versions": "Run code and results first committed in `3c68e6d`, the replay in `9de4e19`, the `brand` renaming in `37fe29c`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/search-run.ts --replay results/search/2026-11-24-search-v3-full.jsonl` and `npx tsx scripts/search-replay.ts results/search/2026-11-24-search-v3-full.jsonl`, no model called. Rerun on 2026-12-07: the card's figures reproduce, except the 47 of 48, which needs `search-overlap.ts`.",
+        "Raw data": "[`results/search/`](../results-files.md#resultssearch)"
+      },
+      "results": [
+        "The search returned a tool for the task in 57 of 60 Haiku trials and 60 of 60 Opus trials. Haiku called one in 53 and Opus in 57.",
+        "On the eight tasks where a local BM25, with the task text as the query, puts the best match below rank 50, the API's search returned a needed tool in 47 of 48 trials.",
+        "In the replay, a tool for the task was in the top 10 for 113 of 120 trials as served, 112 under `prefix`, 96 under `label` and 109 under `brand`."
+      ],
+      "limits": [
+        "Two models from one vendor, on that vendor's search. No groups arm was run on these tasks on the Messages API.",
+        "The replay uses queries written for the catalog as served. Its BM25 gives the API's verdict in 110 of 120 trials."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/search-run.ts --replay results/search/2026-11-24-search-v3-full.jsonl",
+          "npx tsx scripts/search-replay.ts results/search/2026-11-24-search-v3-full.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-24-workflow-tasks",
+      "path": "progressive-disclosure/docs/experiments/2026-11-24-workflow-tasks.md",
+      "title": "Workflow tasks, search against groups",
+      "date": "2026-11-24",
+      "question": "On a job of three or four calls, does tool search or a group listing get more of the steps done? Why did searches for a list or lookup tool come back without one?",
+      "card": {
+        " ": "",
+        "Question": "On a job of three or four calls, does tool search or a group listing get more of the steps done? Why did searches for a list or lookup tool come back without one?",
+        "Compared": "Both arms send every tool to the Messages API with `defer_loading`, so schemas stay out of the prompt until loaded. Search arm: the API's BM25 tool search tool finds and loads tools, and the model sees nothing about them first. Groups arm: the system prompt lists the 271 groups of the [rewritten build](../terms.md#server-variants) (`opt2-rec`), with task-vocabulary descriptions, and a client tool `open_group` loads a group's tools. Also a tally and a 20-query probe of what the search returned.",
+        "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server. No skills. Nothing is executed: each call gets a made-up result. From the second run, results are written per task, with the IDs later steps need.",
+        "Tasks and samples": "18 jobs of three or four calls by Fable 5.2 and Gemini 3.6 Flash, 8 inside one product and 10 across products. 3 samples each, 54 trials per arm in each run.",
+        "Models": "Haiku 5.5 in three runs, Opus 5.5 in one, effort low",
+        "Measured": "Required steps called: steps the job cannot be done without, scored by a [key](../terms.md#messages-api-runs) of the tools that count for each step. Stated steps are named in the task. Unsaid ones, such as looking up a zone's ID, are not. Also tools loaded, input tokens, kinds of tool returned.",
+        "Versions": "First run committed in `18b4eb6`. Second Haiku run `5ca4ee2`, Opus `17810e6`, tally and probe `c5302a4`, third Haiku run `3aca16a`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/workflow-run.ts --replay <search jsonl> <groups jsonl>` and `npx tsx scripts/search-returned.ts <search jsonl files>`, no model called. Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/workflow/`](../results-files.md#resultsworkflow), [`results/search/`](../results-files.md#resultssearch)"
+      },
+      "results": [
+        "Under the key as last revised, required steps called, search and groups, of 210: Haiku's second run 182 and 208, Opus 206 and 210, Haiku's third run 187 and 209.",
+        "Third Haiku run: every step called in 39 and 53 of 54 trials. Median input tokens per trial 146,310 and 340,221."
+      ],
+      "limits": [
+        "Two models from one vendor, one vendor's search, one catalog. Samples of a task mostly agree, so the sample is 18 tasks.",
+        "The key was written by one person and revised after seeing results, twice. Each revision accepted more calls, made more often in the search arm.",
+        "A made-up result accepts any ID, so a call with an invented ID counts as done."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md",
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/workflow-run.ts --replay <search jsonl> <groups jsonl>",
+          "npx tsx scripts/search-returned.ts <search jsonl files>"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-25-second-server",
+      "path": "progressive-disclosure/docs/experiments/2026-11-25-second-server.md",
+      "title": "A second server with real execution",
+      "date": "2026-11-25",
+      "question": "Do the search and groups arms differ with two servers attached and calls that run? Does either arm fail to find one narrow database tool among 3,064?",
+      "card": {
+        " ": "",
+        "Question": "Do the search and groups arms differ with two servers attached and calls that run? Does either arm fail to find one narrow database tool among 3,064?",
+        "Compared": "Both arms send every tool of both servers to the Messages API with `defer_loading`, so its schema stays out of the prompt until loaded. Search arm: the API's BM25 tool search tool finds and loads tools, and the model sees nothing about them first. Groups arm: the system prompt lists the 271 Cloudflare groups of the [rewritten build](../terms.md#server-variants) (`opt2-rec`) and the toolbox's own five groups, which have names and no descriptions. A client tool `open_group` loads a group's tools. The second run leaves out the toolbox's catch-all `execute_sql` tool.",
+        "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, as dry runs that return the API request and never send it. Plus the 29 tools of Google's MCP Toolbox for Databases v1.18.0, run locally on a Postgres 18 container, with calls executed on a small seeded shop database.",
+        "Tasks and samples": "Repair run: 11 tasks, each fixing a problem planted in the database, passed when its check query returns true afterwards. 1 sample each. Lookup run: 14 questions about the database, passed when a database tool was called and the answer holds the expected value. 3 samples each, 42 trials per arm.",
+        "Models": "Haiku 5.5 at effort low",
+        "Measured": "Check passed or answer correct, groups opened, tools loaded, input tokens",
+        "Versions": "Toolbox v1.18.0. Repair run code and results first committed in `5385557`, the lookup run in `3862cd1`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/db-run.ts --replay <search jsonl> <groups jsonl>`, no model called. Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/db/`](../results-files.md#resultsdb)"
+      },
+      "results": [
+        "Repair run: both arms passed 11 of 11. Groups used 2.6 times the input tokens of search.",
+        "Lookup run: both arms passed 41 of 42. Groups used 4.9 times the input tokens of search.",
+        "Neither arm called a Cloudflare tool in either run."
+      ],
+      "limits": [
+        "One model, and both task sets were written by the person who wrote the seed. The repair run has one sample of 11 tasks.",
+        "Tool names from the two servers were merged without a server prefix. `execute_sql` was removed by the harness and not by the server's configuration."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/db-run.ts --replay <search jsonl> <groups jsonl>"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-26-descriptions-with-tool-name",
+      "path": "progressive-disclosure/docs/experiments/2026-11-26-descriptions-with-tool-name.md",
+      "title": "Descriptions that start with the tool's name",
+      "date": "2026-11-26",
+      "question": "Would starting every tool description with the tool's name in words let the Messages API's tool search return the list tools it missed in the workflow runs?",
+      "card": {
+        " ": "",
+        "Question": "Would starting every tool description with the tool's name in words let the Messages API's tool search return the list tools it missed in the workflow runs?",
+        "Compared": "The catalog as served against one rewritten so each description starts with the tool's name split into words: `emailSending_subdomains_list` gets \"email sending subdomains list. \" first. Each at search limits 5 and 10, the number of tools a search returns. 5 is the default when the model passes no `limit`. Also each at the run's limits, the limit each search in the workflow run is inferred to have used.",
+        "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, searched by the API's BM25 tool search tool. The model was not run on the tasks.",
+        "Tasks and samples": "The 185 distinct queries from the search arm of the third Haiku run on the [workflow tasks](2026-11-24-workflow-tasks.md): 215 searches in 54 trials of 18 jobs. Each query is one request. 740 requests, no errors.",
+        "Models": "Haiku 5.5 passes each query word for word. The queries were written by Haiku 5.5 in the earlier run.",
+        "Measured": "Required steps, of 210, with a fitting tool among the tools returned for the trial's queries. A required step is one the job cannot be done without, from the workflow runs' [key](../terms.md#messages-api-runs).",
+        "Versions": "Code and results first committed in `0654de5`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/search-rewrite.ts <workflow search jsonl> --score <rows jsonl>`, no model called. The scored output is the `.txt` files in `results/search/`. Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/search/`](../results-files.md#resultssearch)"
+      },
+      "results": [
+        "At limit 5, 156 of 210 steps as served and 168 rewritten. At limit 10, 193 and 197.",
+        "At the run's limits, 192 of 210 on both catalogs. The rewrite gained seven steps and lost seven.",
+        "The groups arm of that run, where the model opens groups from a listing and does not search, had a fitting tool loaded for 210 of 210 steps."
+      ],
+      "limits": [
+        "The queries are the ones Haiku wrote against the served catalog. The workflow tasks were not run on the rewritten catalog.",
+        "One rule on one catalog, with one run's queries and one sample per request.",
+        "The limit each search in the run used is inferred from the tools its trial loaded."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/search-rewrite.ts results/workflow/2026-11-25-workflow-haiku-search-v3.jsonl --score results/search/2026-11-26-search-rewrite.jsonl results/search/2026-11-26-search-rewrite-10.jsonl results/search/2026-11-26-search-rewrite-20.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-26-search-limit",
+      "path": "progressive-disclosure/docs/experiments/2026-11-26-search-limit.md",
+      "title": "How many tools a search returns",
+      "date": "2026-11-26",
+      "question": "How much does the number of tools a search returns change what it finds?",
+      "card": {
+        " ": "",
+        "Question": "How much does the number of tools a search returns change what it finds?",
+        "Compared": "The limit on how many tools the Messages API's BM25 tool search returns per query: 5 (its default), 10 and 20. Against those, the limits the models chose in the earlier runs, inferred from the tools each trial loaded.",
+        "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, with no groups, each sent with `defer_loading` so only the search loads it. No tool was called.",
+        "Tasks and samples": "Search queries the models wrote in the [workflow-task runs](2026-11-24-workflow-tasks.md), 18 jobs of three or four calls in 54 trials. The 185 distinct queries of Haiku's third run at limit 20 (5 and 10 were sent in the [previous replay](2026-11-26-descriptions-with-tool-name.md)), and the 176 of the Opus run of 2026-11-24 at 5 and 10. 537 requests, no errors.",
+        "Models": "Each request runs Haiku 5.5, which passes the query to the search word for word. The queries were written by Haiku 5.5 and Opus 5.5 in the earlier runs.",
+        "Measured": "Of the 210 required steps (steps a job cannot be done without), how many had a fitting tool, one the answer key counts for the step, among the tools returned for the trial's queries",
+        "Versions": "Code and results first committed in `de14a85`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/search-rewrite.ts <workflow search jsonl> --score <rows jsonl>`, no model called. The scored output is the `.txt` files in `results/search/`. Rerun on 2026-12-07: the card's figures reproduce, except the 911 of 911, which no command prints.",
+        "Raw data": "[`results/search/`](../results-files.md#resultssearch)"
+      },
+      "results": [
+        "Haiku's queries reach a fitting tool for 156, 193 and 202 of 210 steps at limits 5, 10 and 20. Opus's reach 192 and 209 at limits 5 and 10.",
+        "A smaller limit returned the first tools of a larger limit's results for the same query in 911 of 911 comparisons."
+      ],
+      "limits": [
+        "The queries are the ones the models wrote at the limits they chose. A model given more tools per search might search less often or write other queries.",
+        "The inferred number of tools per search is an upper bound."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/search-rewrite.ts results/workflow/2026-11-25-workflow-haiku-search-v3.jsonl --score results/search/2026-11-26-search-rewrite.jsonl results/search/2026-11-26-search-rewrite-10.jsonl results/search/2026-11-26-search-rewrite-20.jsonl",
+          "npx tsx scripts/search-rewrite.ts results/workflow/2026-11-24-workflow-opus-search.jsonl --score results/search/2026-11-26-search-replay-opus.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-26-search-splits-and-ranks",
+      "path": "progressive-disclosure/docs/experiments/2026-11-26-search-splits-and-ranks.md",
+      "title": "How the search splits and ranks",
+      "date": "2026-11-26",
+      "question": "What does the Messages API's BM25 tool search index, how does it split words, and how does it break ties?",
+      "card": {
+        " ": "",
+        "Question": "What does the Messages API's BM25 tool search index, how does it split words, and how does it break ties?",
+        "Compared": "The tools the API's search returned, against a BM25 word-match ranking run locally on the same tools (a local BM25)",
+        "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, sent in served, reversed and shuffled order. Small made-up catalogs that each test one case, such as eight tools with the same text under different names. Every tool sent with `defer_loading`, and none called.",
+        "Tasks and samples": "44 requests, each with one query, such as a made-up word planted in one tool. One query sent twice. No request failed.",
+        "Models": "Each request runs Haiku 5.5, which passes the query to the search word for word",
+        "Measured": "Tools returned, and their order",
+        "Versions": "Code and results first committed in `50bcfb0`.",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/search-mechanics.ts --dump catalog.json`, then `python scripts/search-fit.py` over the catalog and two files in `results/search/`. Needs `bm25s` and `PyStemmer`. Not rerun: `search-fit.py` needs `bm25s`, which was not installed.",
+        "Raw data": "[`results/search/`](../results-files.md#resultssearch)"
+      },
+      "results": [
+        "A made-up word was found in a description, argument name or description, enum value, `$defs`, `title` or `default`. It was not found as part of a tool's name, or as either half of a hyphenated or underscored word.",
+        "Tools that tie are returned in the order the request lists them, and the first five in that order are kept.",
+        "A local BM25 with k1 1.2 and b 0.75 held 108 of the 160 tools the API returned in its top five, and the same set in 9 of the 32 requests compared."
+      ],
+      "limits": [
+        "One model, one sample per request, on one day. Every request used the default limit of five.",
+        "The made-up catalogs test one case each. Splitting was tested on hyphens, underscores and camel case only.",
+        "The local model was chosen after seeing the API's results, and was not checked on queries held out from that choice."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/search-mechanics.ts --dump catalog.json",
+          "python scripts/search-fit.py catalog.json results/search/2026-11-25-search-probe.jsonl results/search/2026-11-26-search-mechanics.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-11-26-three-servers",
+      "path": "progressive-disclosure/docs/experiments/2026-11-26-three-servers.md",
+      "title": "Three servers with the same tools",
+      "date": "2026-11-26",
+      "question": "Does either arm call the right server's copy when three servers serve the same tools?",
+      "card": {
+        " ": "",
+        "Question": "Does either arm call the right server's copy when three servers serve the same tools?",
+        "Compared": "Two arms on the Messages API, every tool sent with `defer_loading`. Search arm: the API's BM25 tool search finds and loads tools. Groups arm: the system prompt lists each server's five toolbox groups by name, and an `open_group` tool loads one server's group. Tools are named `mcp__<server>__<tool>`, as Claude Code names them, so the three copies of a tool differ only in that prefix.",
+        "Catalog": "Three servers of Google's MCP Toolbox for Databases, each on its own Postgres database (US, EU, staging), each with the same 28 tools, 84 in all. The catch-all `execute_sql` tool was left out. Calls executed on the databases. No Cloudflare tools.",
+        "Tasks and samples": "8 read-only lookups, such as a view's columns, each asked of the 3 databases, 24 tasks. Each database is seeded with its own names and values. 2 samples each, 48 trials per arm, no errors.",
+        "Models": "Haiku 5.5 at effort low",
+        "Measured": "Answer for the named database, calls by server, input tokens",
+        "Versions": "Code and results first committed in `de14a85`. MCP Toolbox for Databases v1.18.0.",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/samename-run.ts --replay <search jsonl> <groups jsonl>`, no model called. Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/samename/`](../results-files.md#resultssamename)"
+      },
+      "results": [
+        "Search passed 46 of 48 and groups 48 of 48. Both arms called a tool on the named server in 48 trials and on another server in 0.",
+        "Search loaded 8.0 tools of another server per trial. 73 of its 103 queries name a server or its database, and the three copies of a tool tie in the search's ranking.",
+        "The two failures are the view-columns task on EU and on staging. No search returned `list_views` or `list_tables` for any server."
+      ],
+      "limits": [
+        "Three servers, so the three copies of a tool fit in the five tools a search returns by default. More servers than the limit was not tested.",
+        "One model, two samples per task, eight read-only lookups. The databases differ only in the planted names and values."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "npx tsx scripts/samename-run.ts --replay <search jsonl> <groups jsonl>"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-02-bookshelf-resources",
+      "path": "progressive-disclosure/docs/experiments/2026-12-02-bookshelf-resources.md",
+      "title": "Book sections as resources",
+      "date": "2026-12-02",
+      "question": "Does a chapter listing reach the right book section among many, against a flat listing and a search?",
+      "card": {
+        " ": "",
+        "Question": "Does a chapter listing reach the right book section among many, against a flat listing and a search?",
+        "Compared": "Arms on the Messages API, all with a `read_resource` tool. `flat`: every section's title and description in the system prompt. `groups`: chapters listed, and `open_group` returns a chapter's sections. `search`: book titles only, and a BM25 search over section titles and descriptions. `fulltext`: the same search over titles and text. `closed`: no tools or listing. `given`: the key sections in the prompt. fast-agent with the working group's draft Groups extension (#19): `fa-flat` lists sections, `fa-groups` books with chapters inside, `fa-chapters` chapters. See [Bookshelf runs](../terms.md#bookshelf-runs).",
+        "Catalog": "Book sections served as MCP resources by a local bookshelf server: 124 sections of the *MCP Engineering Handbook*, 344 with three other books added as distractors, and 1,677 units when sections are cut into parts of at most 4,000 characters",
+        "Tasks and samples": "Questions each written from one Handbook section, its key section: 39 by Sonnet 5.5 (the first task set) and 39 by GPT-6.2 Sol (the second). 3 samples (Opus 1).",
+        "Models": "Haiku 5.5, Opus 5.5, DeepSeek-V4.1-Flash-1017 through the Hugging Face router (provider pearl-research)",
+        "Measured": "Key section, or a section checked to answer as well, read. Answer graded against a reference answer by Sonnet 5.5 and GPT-6.2 Sol. Input tokens, time.",
+        "Versions": "Code and results first committed in `42ab164`. Bookshelf server at private `1991a85`, same code as public `547c75d`. The fast-agent cells' commits are under [fast-agent](#fast-agent-with-the-draft-groups-extension).",
+        "Plan": "No plan in this repo",
+        "Check": "`npx tsx scripts/bookshelf-run.ts --replay` over the trials files, in the commands under [Check](#check). Rerun on 2026-12-07: the card's figures reproduce.",
+        "Raw data": "[`results/bookshelf/`](../results-files.md#resultsbookshelf)"
+      },
+      "results": [
+        "Haiku 5.5 on four books, first task set, correct by Sonnet of 117: `flat` 91, `groups` 98, `search` 59, `fulltext` 96.",
+        "Opus 5.5 on four books, correct by Sonnet of 39: `flat` 36, `groups` 32, `search` 27.",
+        "fast-agent, Haiku on four books, correct by Sonnet of 117: `fa-flat` 84, `fa-groups` 74, `fa-chapters` 78. fast-agent and this repo's runner sent different thinking settings. With thinking matched, neither grader separates them.",
+        "At 1,677 units, correct by Sonnet: `flat` 93, `groups` 91, `fulltext` 91, at median input tokens 492,889, 84,390 and 7,480."
+      ],
+      "limits": [
+        "Both task writers read the section they wrote for, which favours `fulltext`.",
+        "Two model graders and no human check. With no book (`closed`), 68 of 117 were graded correct by Sonnet and 45 by GPT-6.2 Sol.",
+        "Every task comes from the Handbook. Groups are the book's chapters, and no other grouping was tried."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/results-files.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "R=results/bookshelf/2026-12-02",
+          "npx tsx scripts/bookshelf-run.ts --replay $R-{haiku,opus}-{handbook,all}-{flat,groups,search}.jsonl",
+          "npx tsx scripts/bookshelf-run.ts --replay $R-haiku-all-{flat,groups,groups-thinking,groups-thinking-toollist,closed,given,fulltext}.jsonl",
+          "npx tsx scripts/bookshelf-run.ts --replay $R-fast-agent-haiku-all-{groups,chapters,chapters-off,chapters-titles}.jsonl results/bookshelf/2026-12-05-fast-agent-haiku-all-flat.jsonl",
+          "npx tsx scripts/bookshelf-run.ts --replay $R-fast-agent-deepseek-v4.1-flash-1017-all-chapters.jsonl results/bookshelf/2026-12-05-fast-agent-deepseek-v4.1-flash-1017-all-flat.jsonl",
+          "npx tsx scripts/bookshelf-run.ts --replay $R-haiku-all-{flat,groups,fulltext}-split4000{,-s23}.jsonl",
+          "npx tsx scripts/bookshelf-run.ts --tasks tasks/bookshelf-gpt-tasks.json --replay $R-gpt-tasks-haiku-all-{flat,groups,search,fulltext}.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-06-cloudflare-real-api",
+      "path": "progressive-disclosure/docs/experiments/2026-12-06-cloudflare-real-api.md",
+      "title": "Real Cloudflare API calls through a #19 client",
+      "date": "2026-12-06",
+      "question": "With a client that implements the working group's draft Groups extension (#19) and real Cloudflare API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ?",
+      "card": {
+        " ": "",
+        "Question": "With a client that implements the working group's draft Groups extension (#19) and real Cloudflare API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ?",
+        "Compared": "Three arms in a fork of fast-agent with the draft Groups extension. Direct groups (`direct-groups`): a `get_group` tool opens a group, and its tools join the tool list on the next turn. Groups under programmatic tool calling (`ptc-groups`): the model calls `get_group` and the tools from code run in a sandbox. Search under programmatic tool calling (`ptc-search`): the same on the flat server, with fast-agent's `search_tools` in place of groups.",
+        "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, served by this repo's server. The groups arms get the [rewritten groups build](../terms.md#server-variants) (`opt2-rec`), 271 groups with task-vocabulary descriptions. `ptc-search` gets the flat server, every tool in `tools/list`. Calls go to the real Cloudflare API in a dedicated eval account.",
+        "Tasks and samples": "20 one-message tasks and 6 three-turn conversations, 3 samples, 78 trials per arm and model, 468 in all",
+        "Models": "Haiku 5.5, and DeepSeek-V4.1-Flash-1017 through the Hugging Face router (provider pearl-research)",
+        "Measured": "Code checks on the account's end state. Share of the answer key's steps done (key steps). Lookups, the `get_group` and `search_tools` calls, and their spread across samples. Input tokens.",
+        "Versions": "Client olaservo/fast-agent `groups-extension` at `42ebf1e06`. Server from this repo at `772af55`.",
+        "Plan": "Metric and analysis written before the runs, in a plan outside this repo. No predictions. The plan said 2 samples per task, and the run used 3.",
+        "Check": "`python scripts/real-summary.py` over the six result files. It also reads per-trial histories that are not committed. Rerun on 2026-12-07 on the machine that ran the trials: the card's figures reproduce. The script does not print the legacy-tool column.",
+        "Raw data": "[`results/real/`](../../results/real/)"
+      },
+      "results": [
+        "One-message tasks passed in 359 of 360 trials. 12 of the 13 failed trials are conversations.",
+        "No difference in pass rate between arms is shown for either model.",
+        "Input tokens per trial on Haiku: 295,728 direct-groups, 242,968 ptc-groups, 48,692 ptc-search. On DeepSeek: 358,618, 237,457 and 79,954."
+      ],
+      "limits": [
+        "One account, one client and two models. Pass rate separates the arms only on the 6 conversations, and the paired intervals cannot show a difference of 2 or 3 tasks.",
+        "For 8 of its 115 steps the answer key credits only deprecated `workers_legacy_*` tools, so \"Key steps done\" favours ptc-search.",
+        "Under programmatic tool calling, a tool result reaches the model only as what the code prints, so its input tokens are not like-for-like with direct-groups."
+      ],
+      "raw_data": [
+        "progressive-disclosure/results/real/"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "R=results/real/2026-12-06-full",
+          "python scripts/real-summary.py $R-haiku-{direct-groups,ptc-groups,ptc-search}.jsonl $R-deepseek-{direct-groups,ptc-groups,ptc-search}.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "tasks-and-events",
+      "slug": "2026-12-02-tasks-arm-hf-jobs",
+      "path": "tasks-and-events/docs/experiments/2026-12-02-tasks-arm-hf-jobs.md",
+      "title": "Tasks arm on HF jobs",
+      "date": "2026-12-02",
+      "question": "An agent watches a training job on HF Jobs and must cancel it if the loss diverges. What do Tasks, and Tasks with a draft `eventSource`, change against polling with tools and against Events?",
+      "card": {
+        " ": "",
+        "Question": "An agent watches a training job on HF Jobs and must cancel it if the loss diverges. What do Tasks, and Tasks with a draft `eventSource`, change against polling with tools and against Events?",
+        "Compared": "Six arms, by how the agent learns how the job is going. `poll`: no Events or Tasks, so the model reads the log with `hf_jobs logs`. `status_events`: server events on, and the runner subscribes the agent to `job.status_changed`. `task`: Tasks on, so `hf_jobs run` returns a task that fast-agent checks in the background. `task_events`: the task also names an event source (`eventSource`), its log lines, which fast-agent follows. `task_events_v2` and `task_events_v3`: `tasks wait`, the model's call that blocks on a task, returns early on that task's events or on any update.",
+        "Server and client": "Fork of hf-mcp-server with Tasks and a `job.log_lines` event. Fork of fast-agent with an `eventSource` client.",
+        "Tasks and samples": "One task: start a job, report its final loss and run token, or cancel it if the loss rises in two consecutive epochs. 58 runs on a script that diverges at random, 12 on a real training job. 2 to 6 runs per arm and model.",
+        "Models": "GLM-5.3-Flash, DeepSeek-V4-Flash-0731, MiniMax-M3.1-Flash and Qwen4-35B-A3B through the Hugging Face router",
+        "Measured": "A script judge's pass or fail. Lateness: epochs printed after the second consecutive rise. Tokens, model calls, `hf_jobs logs`, `tasks/get` and `events/poll` calls.",
+        "Versions": "Server `exp/job-tasks` at `0b0d183`. Client `exp/task-event-source` at `2fecbba06` and `b2c3b9854`, and `exp/task-event-source-on-1141` at `02cb42e9d`. All on GitHub. See [Versions](#versions).",
+        "Plan": "No written plan. A note of 2026-12-01 proposed a tasks arm for the earlier poll and Events comparison, with no metrics.",
+        "Check": "`python aggregate.py` in the runs folder. Rerun 2026-12-08: every card figure reproduces.",
+        "Raw data": "[`runs/2026-12-02-tasks-arm-hf-jobs/`](../../runs/2026-12-02-tasks-arm-hf-jobs/). Traces: [olaservo/mcp-tasks-hf-jobs-traces](https://huggingface.co/datasets/olaservo/mcp-tasks-hf-jobs-traces)"
+      },
+      "results": [
+        "68 of 70 runs passed the judge. Both failures are Qwen 4 runs.",
+        "Simulated job, epochs late per diverging run: 0 in all 8 on `task_events_v2` and all 5 on `task_events_v3`. 3 and 3 for DeepSeek on `task_events`. 0 to 5 on `task`.",
+        "Real job: 0, 0, 1 and 0 on `task_events_v2`. On `task_events`, 4 and 5 for MiniMax and 0 and 0 for DeepSeek.",
+        "Mean tokens per run on `poll`: 189,896 (DeepSeek), 94,168 (GLM), 265,156 (MiniMax), 282,403 (Qwen 4). Cell means on the four Tasks arms with the simulated job: 68,996 to 179,548."
+      ],
+      "limits": [
+        "2 to 6 runs per arm and model, with no significance test. The random job gave each arm a different number of diverging runs.",
+        "`task_events_v2` and `task_events_v3` ran later, on other client commits. GLM runs got HTTP 429 responses from its provider.",
+        "Most runs used a simulated script. The real job covers two arms and two models."
+      ],
+      "raw_data": [
+        "tasks-and-events/runs/2026-12-02-tasks-arm-hf-jobs/",
+        "https://huggingface.co/datasets/olaservo/mcp-tasks-hf-jobs-traces"
+      ],
+      "check": {
+        "run_from": "tasks-and-events",
+        "commands": [
+          "python aggregate.py",
+          "python table.py"
+        ]
+      }
+    },
+    {
+      "project": "tasks-and-events",
+      "slug": "2026-12-02-tasks-wait-scenarios",
+      "path": "tasks-and-events/docs/experiments/2026-12-02-tasks-wait-scenarios.md",
+      "title": "Tasks wait scenarios",
+      "date": "2026-12-02",
+      "question": "In cases where not every update matters, how do tokens, model calls and latency change when fast-agent's `tasks wait` returns early on any background update, against returning only on the waited task's events and against no early return?",
+      "card": {
+        " ": "",
+        "Question": "In cases where not every update matters, how do tokens, model calls and latency change when fast-agent's `tasks wait` returns early on any background update, against returning only on the waited task's events and against no early return?",
+        "Compared": "Three fast-agent clients that differ in when `tasks wait`, the model's call that blocks on a task for up to `wait_sec`, returns. `base`: at `wait_sec` or when the task ends. `narrow`: also when the waited task's event source (`eventSource`, its log lines) delivers. `general`: on any background update, as in evalstate/fast-agent#1141. Every client follows the task's event source and wakes an idle model on new events.",
+        "Server and client": "Fork of hf-mcp-server with Events, Tasks and `eventSource: job.log_lines` on. fast-agent worktrees at three commits.",
+        "Tasks and samples": "Three scenarios with a training job that always converges. `progress`: report its final loss and run token. `unrelated`: the same, while subscribed to a teammate's job that prints every 5 s. `two_tasks`: also report a 70 s validation job's token as soon as it is in. `narrow` was not run on `progress`. 3 runs per cell, 48 runs.",
+        "Models": "DeepSeek-V4-Flash-0731 and GLM-5.3-Flash through the Hugging Face router",
+        "Measured": "A script judge's pass or fail. Latency: seconds from the job's end on HF to the first reply with its token. Tokens, model calls, turns and `tasks wait` calls.",
+        "Versions": "Server `exp/job-tasks` at `0b0d183`. Clients on `exp/task-event-source-on-1141` at `56045c7b2` (`base`) and `02cb42e9d` (`general`), and on `exp/task-event-source` at `b2c3b9854` (`narrow`). All on GitHub. See [Versions](#versions).",
+        "Plan": "No written plan. Candidate cases and expectations for four comparisons were written in a session message before the runs.",
+        "Check": "`python aggregate.py` in the runs folder. Rerun on 2026-12-08: every figure on the card reproduces.",
+        "Raw data": "[`runs/2026-12-02-tasks-wait-scenarios/`](../../runs/2026-12-02-tasks-wait-scenarios/). Traces: [olaservo/mcp-tasks-hf-jobs-traces](https://huggingface.co/datasets/olaservo/mcp-tasks-hf-jobs-traces/tree/main/tasks-wait-scenarios-2026-12-02)"
+      },
+      "results": [
+        "All 48 runs passed the judge.",
+        "DeepSeek, mean tokens on `base`, `narrow` and `general`: `progress` 41,727, not run and 120,190. `unrelated` 32,246, 149,573 and 490,269. `two_tasks` 37,309, 134,605 and 170,548.",
+        "DeepSeek training latency was 2.1 to 8.4 s in every cell. Validation latency in `two_tasks`: 8.9 to 10.6 s on `base`, 1.4 to 3.8 on `narrow`, 1.1 to 3.8 on `general`.",
+        "GLM made 0 to 8.3 `tasks wait` calls per run on average in each cell. Its mean tokens were 79,690 to 133,628 outside `unrelated` and 253,885 to 387,335 in `unrelated`."
+      ],
+      "limits": [
+        "3 runs per cell, two models and one server, with no significance test.",
+        "The scenarios were chosen to find costs of returning early.",
+        "The runner failed at its save step in every run. Summaries were rebuilt from fast-agent's sessions and the HF Jobs API, and the `events/poll` and `tasks/get` counts were lost."
+      ],
+      "raw_data": [
+        "tasks-and-events/runs/2026-12-02-tasks-wait-scenarios/",
+        "https://huggingface.co/datasets/olaservo/mcp-tasks-hf-jobs-traces/tree/main/tasks-wait-scenarios-2026-12-02"
+      ],
+      "check": {
+        "run_from": "tasks-and-events",
+        "commands": [
+          "python aggregate.py",
+          "python -c \"import json,glob; S=[json.load(open(f)) for f in glob.glob('runs/*/summary.json')]; g=[s for s in S if s['model_key']=='glm' and s['tasks_wait']['calls']]; print(len(g), sum(s['scenario']=='two_tasks' for s in g)); G=[s for s in S if s['client']=='general']; print(sum(s['tasks_wait']['ended_early'] for s in G), sum(s['tasks_wait']['calls'] for s in G)); print(sorted((s['total_tokens'], s['label']) for s in S if s['model_key']=='glm')[:2])\""
+        ]
+      }
+    },
+    {
+      "project": "tasks-and-events",
+      "slug": "2026-12-05-task-event-streams-round-1",
+      "path": "tasks-and-events/docs/experiments/2026-12-05-task-event-streams-round-1.md",
+      "title": "Task event streams, round 1",
+      "date": "2026-12-05",
+      "question": "Does the agent cancel a diverging training job in time, and report a finished job's result, when the job is a task with an event stream picked by the server or by the model, or is called from code?",
+      "card": {
+        " ": "",
+        "Question": "Does the agent cancel a diverging training job in time, and report a finished job's result, when the job is a task with an event stream picked by the server or by the model, or is called from code?",
+        "Compared": "Five arms. In four, `hf_jobs uv` returns a task (Tasks extension: a long call returns a handle the client follows) that names a task event stream (Luca's draft: the stream carrying the task's updates, which the client subscribes to). `logs`: stream `job.log_lines`, every log line, subscribed by the client. `metrics`: `job.metrics`, eval-metric lines only, subscribed by the client. `choice`: both offered with descriptions, and the model subscribes to either, both or none. `ptc_task`: `metrics` with programmatic tool calling (PTC): the model calls tools from Python it writes and sees only what the code prints. `ptc_plain`: PTC with tasks and events off, so `uv` returns a job id to poll.",
+        "Server and client": "Forks of the Hugging Face MCP server and of fast-agent, with experiment-only features. The PTC arms ran in WSL with their own server instances.",
+        "Tasks and samples": "The agent starts a real 12-epoch training job on HF Jobs (cpu-basic), which picks a steady or growing learning rate at random. `diverge`: cancel the job if the eval loss rises in two consecutive epochs. `result`: report the final loss and run token. 3 runs per arm, task and model: 90 runs.",
+        "Models": "DeepSeek V4 Flash 0731 (deepinfra), MiniMax M3.1 Flash (together), Qwen4 35B A3B (morph), through the Hugging Face router",
+        "Measured": "Outcome of every job a run started (`rescore.py`). Tokens, model calls, streams subscribed.",
+        "Versions": "Draft `f45b085` (ext-events#2). Server olaservo/hf-mcp-server `exp/task-event-streams` at `e1f1a56`, client olaservo/fast-agent `exp/task-event-streams` at `5c1e52df3`, both on GitHub.",
+        "Plan": "No written plan. `SPEC.md`, the wire shapes, was written before the runs.",
+        "Check": "`python check.py` in the run folder (see [Check](#check)). Run on 2026-12-08: the card's figures reproduce.",
+        "Raw data": "[`runs/2026-12-05-task-event-streams-round-1/`](../../runs/2026-12-05-task-event-streams-round-1/). Cleaned traces: [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces/tree/main/round1-2026-12-05)."
+      },
+      "results": [
+        "Diverge task, diverged runs cancelled during training within one epoch of the second rise: `logs` 6 of 6, `metrics` 4 of 5 (the fifth cut short by the runner), `choice` 3 of 3, `ptc_task` 0 of 5, `ptc_plain` 4 of 5.",
+        "No run cancelled a job that did not diverge.",
+        "Result task, a finished job's token reported, of 9: `ptc_task` 9, `ptc_plain` 9, `metrics` 8, `logs` 7, `choice` 6.",
+        "Median total tokens per run in the result task: `logs` 388k, `metrics` 165k, `choice` 49k, `ptc_task` 51k, `ptc_plain` 86k.",
+        "In `choice`, 8 of 9 result-task runs subscribed to no stream and 8 of 9 diverge-task runs to at least one."
+      ],
+      "limits": [
+        "Three runs per cell, and divergence was drawn at random in the job, so arms have 3 to 6 diverged runs.",
+        "The runner's deadline applied only after the model's first turn ended, so it bound arms unevenly.",
+        "13 PTC runs were rerun with a 40-minute job timeout, a longer runner allowance and two at a time."
+      ],
+      "raw_data": [
+        "tasks-and-events/runs/2026-12-05-task-event-streams-round-1/",
+        "https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces/tree/main/round1-2026-12-05"
+      ],
+      "check": {
+        "run_from": "tasks-and-events",
+        "commands": [
+          "cd runs/2026-12-05-task-event-streams-round-1",
+          "python check.py",
+          "python aggregate.py runs"
+        ]
+      }
+    },
+    {
+      "project": "tasks-and-events",
+      "slug": "2026-12-05-task-event-streams-round-2",
+      "path": "tasks-and-events/docs/experiments/2026-12-05-task-event-streams-round-2.md",
+      "title": "Task event streams, round 2: programmatic tool calling and Tasks",
+      "date": "2026-12-05",
+      "question": "Under programmatic tool calling, does an agent cancel a diverging training job in time when a tool call from code blocks until the task ends, is said to block, detaches, or opts out of Tasks?",
+      "card": {
+        " ": "",
+        "Question": "Under programmatic tool calling, does an agent cancel a diverging training job in time when a tool call from code blocks until the task ends, is said to block, detaches, or opts out of Tasks?",
+        "Compared": "Five arms on one server whose `hf_jobs uv` returns a task with a task event stream, `job.metrics` (eval lines only). Programmatic tool calling (PTC): the model calls tools from Python it writes and sees only what the code prints. `metrics_ref`: no PTC, the client follows the stream (round 1's `metrics`). `ptc_block`: a call from code waits until the task ends (fast-agent's default, round 1's `ptc_task`). `ptc_block_hint`: the same, and the instruction says so. `ptc_detach`: after 30 seconds the call returns a local handle for the `tasks` tool, and the client follows the stream. `ptc_optout`: calls from code do not declare the tasks extension, so `uv` returns a job id, and events reach the model only if it subscribes.",
+        "Server and client": "Forks of the Hugging Face MCP server and fast-agent with experiment-only features. One server instance, all in WSL.",
+        "Tasks and samples": "Round 1's `diverge` task: start a real 12-epoch training job on HF Jobs (cpu-basic) and cancel it if the eval loss rises in two consecutive epochs. The runner assigns the schedule, hidden from the model. Per arm and model, 4 growing runs (second rise at epoch 6) and 1 steady: 50 runs, interleaved.",
+        "Models": "DeepSeek V4 Flash 0731 (deepinfra), Qwen4 35B A3B (morph), through the Hugging Face router",
+        "Measured": "Outcome of every job labelled with the run's id. On time: cancelled during training within one epoch plus 30 seconds of the eval line with the second rise. Latency from that line to the job's end. Tokens.",
+        "Versions": "Draft `f45b085` (ext-events#2), Tasks SEP-2663. Server olaservo/hf-mcp-server `exp/task-event-streams` at `dbeacb3`, client olaservo/fast-agent `exp/task-event-streams` at `971ebe17e`, both on GitHub.",
+        "Plan": "The arms and measures follow the \"Recommended minimal plan\" in a review of round 1 written before these runs, not in this repo. No predictions.",
+        "Check": "`python aggregate_r2.py runs` and `python check.py` in the run folder. Run on 2026-12-08: the card's figures reproduce.",
+        "Raw data": "[`runs/2026-12-05-task-event-streams-round-2/`](../../runs/2026-12-05-task-event-streams-round-2/). Cleaned traces: [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces/tree/main/round2-2026-12-05)."
+      },
+      "results": [
+        "Growing runs cancelled on time, of 4, DeepSeek and Qwen: `metrics_ref` 4 and 4, `ptc_block` 0 and 0, `ptc_block_hint` 1 and 0, `ptc_detach` 4 and 1, `ptc_optout` 4 and 0.",
+        "Qwen `ptc_detach` also had 1 late run (146 seconds). Every other growing run that was not on time ended with training finished.",
+        "On-time latencies were 6 to 21 seconds.",
+        "All 10 steady runs ended without a cancel."
+      ],
+      "limits": [
+        "Four growing runs per arm and model. 4 of 4 against 0 of 4 is p = 0.029 (Fisher, two-sided). Differences of one or two runs are not distinguishable.",
+        "Every growing job had its second rise at epoch 6.",
+        "`ptc_detach` and `ptc_optout` differ in four ways: automatic event delivery, the detach message, whether the job id is returned, and a 30-second wait before detaching."
+      ],
+      "raw_data": [
+        "tasks-and-events/runs/2026-12-05-task-event-streams-round-2/",
+        "https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces/tree/main/round2-2026-12-05"
+      ],
+      "check": {
+        "run_from": "tasks-and-events",
+        "commands": [
+          "cd runs/2026-12-05-task-event-streams-round-2",
+          "python aggregate_r2.py runs",
+          "python check.py"
+        ]
+      }
+    },
+    {
+      "project": "tasks-and-events",
+      "slug": "2026-12-05-task-event-streams-round-3",
+      "path": "tasks-and-events/docs/experiments/2026-12-05-task-event-streams-round-3.md",
+      "title": "Task event streams, round 3: code mode with Tasks",
+      "date": "2026-12-05",
+      "question": "When a training job comes back as an MCP task with an event stream, how often does an agent in code mode cancel it in time, under each client setting and hint?",
+      "card": {
+        " ": "",
+        "Question": "When a training job comes back as an MCP task with an event stream, how often does an agent in code mode cancel it in time, under each client setting and hint?",
+        "Compared": "A task event stream ([ext-events#2](https://github.com/modelcontextprotocol/ext-events/pull/2), draft) is an event a task names for the client to follow while it runs, here `job.metrics`, one per eval line. In code mode, or programmatic tool calling (PTC), the model writes Python that calls the tools as functions. Seven arms. `metrics_ref`: direct tool calls, the client follows the stream. `ptc_block`: a call from code waits until the task ends. `ptc_block_hint`: plus a hint saying so. `ptc_detach`: a call from code returns a task handle after 30 s. `ptc_optout`: calls from code do not declare Tasks and get a plain job id. `ptc_optout_shape`: plus a hint on where `logs` puts its lines. `ptc_optout_events`: plus the runner subscribes to `job.metrics` with wake.",
+        "Server and client": "Hugging Face MCP server fork with Tasks on `hf_jobs` and `job.metrics`. fast-agent fork with task event streams and `ptc.nested_tasks`.",
+        "Tasks and samples": "One task: start a 12-epoch training job on HF Jobs and cancel it when the eval loss rises in two consecutive epochs. Growing runs diverge from a random epoch 5 to 8, steady runs never. Per model, growing and steady: `metrics_ref`, `ptc_block` and `ptc_optout_events` 4 and 0, `ptc_block_hint` 8 and 1, the other three 10 and 3. 120 runs.",
+        "Models": "DeepSeek-V4-Flash-0731 (deepinfra) and Qwen4-35B-A3B (morph), through the Hugging Face router",
+        "Measured": "On time: cancelled within the longest of the last three epochs plus 30 s of the eval line with the second rise. False cancels on steady runs. Code labels. Tokens.",
+        "Versions": "Server olaservo/hf-mcp-server `exp/task-event-streams` at `a87a787`. Client olaservo/fast-agent `exp/task-event-streams-r3` at `edd03567f` (v0.10.79 plus two commits). Both on GitHub.",
+        "Plan": "No written plan. Three comparisons and the labels were named before the batch.",
+        "Check": "`rescore_r3.py` and `aggregate_r3.py`, under [Check](#check). Rerun on 2026-12-08: the card's figures reproduce.",
+        "Raw data": "[`runs/2026-12-05-task-event-streams-round-3/`](../../runs/2026-12-05-task-event-streams-round-3/). Traces in [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces), folder `round3-2026-12-05/`."
+      },
+      "results": [
+        "On time, growing runs, both models: the blocking arms (`ptc_block`, `ptc_block_hint`) 1 of 24, the other code-mode arms 49 of 67, `metrics_ref` 7 of 8.",
+        "`ptc_detach` 17 of 20 (DeepSeek 9 of 10, Qwen 8 of 10).",
+        "Qwen `ptc_optout` against `ptc_optout_shape`: on time 7 of 10 in both. Code read the wrong key of an `hf_jobs` result (`shape_error`) in 8 of 10 against 0 of 10.",
+        "Qwen `ptc_detach` against `ptc_optout_events`: on time 8 of 10 against 1 of 4.",
+        "Steady runs: 2 false cancels in 20, both in `ptc_optout_shape`."
+      ],
+      "limits": [
+        "One task, one server, two models, 4 to 10 growing runs per cell.",
+        "Rescoring after the batch changed 9 outcomes.",
+        "Runs share one HF account. Three cancelled another run's job."
+      ],
+      "raw_data": [
+        "tasks-and-events/runs/2026-12-05-task-event-streams-round-3/",
+        "https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces"
+      ],
+      "check": {
+        "run_from": "tasks-and-events",
+        "commands": [
+          "python rescore_r3.py runs",
+          "python -c 'import json,pathlib;[pathlib.Path(\"runs\",d[\"label\"],\"labels.json\").write_text(json.dumps(d,indent=2),encoding=\"utf-8\") for d in map(json.loads,open(\"labels.out\",encoding=\"utf-8\")) if pathlib.Path(\"runs\",d[\"label\"]).is_dir()]'",
+          "python aggregate_r3.py runs | diff - aggregate.out"
+        ]
+      }
+    },
+    {
+      "project": "tasks-and-events",
+      "slug": "2026-12-06-task-event-streams-round-4",
+      "path": "tasks-and-events/docs/experiments/2026-12-06-task-event-streams-round-4.md",
+      "title": "Task event streams, round 4: detaching at once, and a task note in the tool text",
+      "date": "2026-12-06",
+      "question": "In code mode, does a call that detaches as soon as the task exists keep on-time cancels as high as a 30-second detach? Does `hf_jobs` text that is true about tasks change what the model writes, without losing on-time cancels, in code and in direct calls?",
+      "card": {
+        " ": "",
+        "Question": "In code mode, does a call that detaches as soon as the task exists keep on-time cancels as high as a 30-second detach? Does `hf_jobs` text that is true about tasks change what the model writes, without losing on-time cancels, in code and in direct calls?",
+        "Compared": "As [round 3](2026-12-05-task-event-streams-round-3.md): the client follows the task's event stream (`job.metrics`), and code mode is programmatic tool calling, where the model writes Python that calls the tools. Five arms. `metrics_ref`: direct calls. `ptc_detach`: a call from code returns a task handle after 30 s. `ptc_detach_now`: after 0.1 s. The task note is new `hf_jobs` text saying `run` and `uv` return a task when the call declares Tasks, and that `detach` then has no effect. `metrics_ref_note` and `ptc_detach_now_note` are the first and third arms with it.",
+        "Server and client": "Hugging Face MCP server fork with Tasks on `hf_jobs`, two instances, stock text and task note. fast-agent fork with task event streams and `ptc.nested_tasks`.",
+        "Tasks and samples": "Round 3's task: cancel a 12-epoch HF Jobs training run when the eval loss rises in two consecutive epochs. Growing runs diverge from a random epoch 5 to 8, steady runs never. Per model, growing and steady: direct arms 9 and 1, code arms 12 and 1. 118 runs.",
+        "Models": "DeepSeek-V4-Flash-0731 (deepinfra) and Qwen4-35B-A3B (primeintellect), through the Hugging Face router",
+        "Measured": "On time, on the job's clock. `detach_passed`: the run passed `detach: true` to `hf_jobs`. False cancels on steady runs. Code labels.",
+        "Versions": "Server olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`. Client olaservo/fast-agent `exp/task-event-streams-r3` at `edd03567f`. Both on GitHub. Runner, judge and analysis at `fdde831` in a local repo, not on GitHub.",
+        "Plan": "Written and frozen before the batch, outside this repo, at runner commit `fdde831`. Predictions: C1 and C2 non-inferior at a 25-point margin, C2b a drop of 30 points or more, C3 non-inferior at 30 points.",
+        "Check": "`judge_r4.py` and `aggregate_r4.py`, under [Check](#check). Rerun on 2026-12-08: the card's figures reproduce.",
+        "Raw data": "[`runs/2026-12-06-task-event-streams-round-4/`](../../runs/2026-12-06-task-event-streams-round-4/). Traces in [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces), folder `round4-2026-12-06/`."
+      },
+      "results": [
+        "C1, `ptc_detach_now` against `ptc_detach`, on time: 16 of 24 against 17 of 24, -4 points [-28, +17]. Inconclusive at the -25 margin.",
+        "C2, `ptc_detach_now_note` against `ptc_detach_now`, on time: 21 of 24 against 16 of 24, +21 [-2, +42]. Non-inferior.",
+        "C2b, same arms, `detach_passed`: 0 of 24 against 18 of 24, -75 [-87, -49], Fisher p 3.7 × 10⁻⁸.",
+        "C3, `metrics_ref_note` against `metrics_ref`: 18 of 18 on time in both, 0 [-21, +21]. Non-inferior.",
+        "No false cancels in 10 steady runs. No run errors."
+      ],
+      "limits": [
+        "One task, one server, two models, 12 growing runs per model in each code arm.",
+        "Both direct arms were on time in every run.",
+        "Runs share one HF account. Two runs cancelled another run's job."
+      ],
+      "raw_data": [
+        "tasks-and-events/runs/2026-12-06-task-event-streams-round-4/",
+        "https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces"
+      ],
+      "check": {
+        "run_from": "tasks-and-events",
+        "commands": [
+          "python judge_r4.py runs | diff - judged.out",
+          "python -c 'import json,pathlib;[pathlib.Path(\"runs\",d[\"label\"],\"labels.json\").write_text(json.dumps(d,indent=2),encoding=\"utf-8\") for d in map(json.loads,open(\"labels.out\",encoding=\"utf-8\")) if pathlib.Path(\"runs\",d[\"label\"]).is_dir()]'",
+          "python aggregate_r4.py runs | diff - aggregate.out"
+        ]
+      }
+    },
+    {
+      "project": "tasks-and-events",
+      "slug": "2026-12-07-task-event-streams-round-5",
+      "path": "tasks-and-events/docs/experiments/2026-12-07-task-event-streams-round-5.md",
+      "title": "Task event streams, round 5: detach alone against stock fast-agent",
+      "date": "2026-12-07",
+      "question": "In code mode, does fast-agent's `ptc.nested_tasks: detach` on its own give more on-time cancels than stock fast-agent v0.10.80, which blocks a call from code until the task ends?",
+      "card": {
+        " ": "",
+        "Question": "In code mode, does fast-agent's `ptc.nested_tasks: detach` on its own give more on-time cancels than stock fast-agent v0.10.80, which blocks a call from code until the task ends?",
+        "Compared": "Code mode is programmatic tool calling: the model writes Python that calls the server's tools as functions. When such a call returns an MCP task, stock fast-agent holds the code until the task ends. Two arms. `ptc_stock`: stock v0.10.80. `ptc_detach`: v0.10.80 plus the `nested_tasks` commit, so a call from code returns a task handle after 30 s and the job runs on. The task carries an event stream (`job.metrics`, a draft feature), and neither build follows it. In rounds 3 and 4 every detach arm also followed the stream.",
+        "Server and client": "Hugging Face MCP server fork with Tasks on `hf_jobs`, stock `hf_jobs` text. fast-agent v0.10.80, with and without the one commit.",
+        "Tasks and samples": "Rounds 3 and 4's task: cancel a 12-epoch HF Jobs training run when the eval loss rises in two consecutive epochs. Growing runs diverge from a random epoch 5 to 8, steady runs never. Per model, growing and steady: `ptc_stock` 10 and 1, `ptc_detach` 12 and 1. 48 runs.",
+        "Models": "DeepSeek-V4-Flash-0731 (deepinfra) and Qwen4-35B-A3B (primeintellect), through the Hugging Face router",
+        "Measured": "On time, by round 4's judge: cancelled within the longest of the last three epochs plus 30 s of the eval line with the second rise. False cancels on steady runs. Code labels.",
+        "Versions": "Server olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`, on GitHub. `ptc_stock`: fast-agent v0.10.80, `77e9b629f`, on GitHub. `ptc_detach`: `4913f0e75`, `edd03567f` cherry-picked onto it, olaservo/fast-agent branch `exp/r5-detach`, on GitHub. Runner at `b2dd3ba` in a local repo, not on GitHub.",
+        "Plan": "[`PLAN.md`](../../runs/2026-12-07-task-event-streams-round-5/PLAN.md), frozen after a 3-run pilot at runner commit `b2dd3ba`. Prediction: `ptc_detach` higher by 30 points or more.",
+        "Check": "`judge_r4.py` and `aggregate_r5.py`, under [Check](#check). Rerun on 2026-12-08: the card's figures reproduce.",
+        "Raw data": "[`runs/2026-12-07-task-event-streams-round-5/`](../../runs/2026-12-07-task-event-streams-round-5/). No cleaned traces: on 2026-12-08 the dataset [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces) held rounds 1 to 4 only."
+      },
+      "results": [
+        "On time, growing runs: `ptc_detach` 13 of 24, `ptc_stock` 0 of 20. Difference +54 points [+28, +70], Fisher p 5.0 × 10⁻⁵. The plan's verdict rule gives \"gain of 30 points or more\".",
+        "DeepSeek 9 of 12 against 0 of 10, +75 [+35, +91]. Qwen 4 of 12 against 0 of 10, +33 [-1, +61].",
+        "Qwen `ptc_detach`: code read the log lines from the top level of an `hf_jobs` result (`shape_error`) in 9 of 12 growing runs.",
+        "No false cancels in 4 steady runs. No run errors, no reruns, nothing unjudged."
+      ],
+      "limits": [
+        "One task, one server fork, two models, 10 or 12 growing runs per cell.",
+        "Runs share one HF account, three at a time.",
+        "fast-agent's unit test suite ran on the same machine for about 6 minutes during the batch."
+      ],
+      "raw_data": [
+        "tasks-and-events/runs/2026-12-07-task-event-streams-round-5/",
+        "https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces"
+      ],
+      "check": {
+        "run_from": "tasks-and-events",
+        "commands": [
+          "python judge_r4.py runs | diff - judged.out",
+          "python -c 'import json,pathlib;[pathlib.Path(\"runs\",d[\"label\"],\"labels.json\").write_text(json.dumps(d,indent=2),encoding=\"utf-8\") for d in map(json.loads,open(\"labels.out\",encoding=\"utf-8\")) if pathlib.Path(\"runs\",d[\"label\"]).is_dir()]'",
+          "python aggregate_r5.py runs | diff - aggregate.out"
+        ]
+      }
+    }
+  ]
+}

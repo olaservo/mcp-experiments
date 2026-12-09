@@ -1,0 +1,139 @@
+// Builds cards.json and llms.txt at the repo root from every <project>/docs/experiments/*.md.
+// node scripts/build-index.mjs writes them. --check exits 1 if either is out of date.
+import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs'
+import { join, dirname, normalize, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const REPO = 'olaservo/mcp-experiments'
+const REF = 'main'
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const raw = (p) => `https://raw.githubusercontent.com/${REPO}/${REF}/${p}`
+const posix = (p) => p.split('\\').join('/')
+
+const projects = readdirSync(root)
+  .filter((d) => !d.startsWith('.') && statSync(join(root, d)).isDirectory() && existsSync(join(root, d, 'docs', 'experiments')))
+  .sort()
+
+// Lines of one section: from its heading to the next heading of the same or a higher level.
+function section(lines, heading) {
+  const level = heading.match(/^#+/)[0].length
+  const start = lines.findIndex((l) => l.trim() === heading)
+  if (start < 0) return []
+  const out = []
+  for (const l of lines.slice(start + 1)) {
+    const m = l.match(/^(#+)\s/)
+    if (m && m[1].length <= level) break
+    out.push(l)
+  }
+  return out
+}
+
+function bullets(lines, label) {
+  const start = lines.findIndex((l) => l.trim().startsWith(label) && l.trim().endsWith(':'))
+  if (start < 0) return []
+  const out = []
+  for (const l of lines.slice(start + 1)) {
+    if (l.startsWith('- ')) out.push(l.slice(2).trim())
+    else if (l.trim() && !l.startsWith('  ')) break
+  }
+  return out
+}
+
+// Links in a row, with relative paths resolved to repo paths.
+function links(text, fileDir) {
+  return [...text.matchAll(/\[(?:[^\[\]`]|`[^`]*`)+\]\(([^)\s]+)\)/g)].map((m) => {
+    const href = m[1]
+    if (/^[a-z]+:/i.test(href)) return href
+    const [p] = href.split('#')
+    return posix(normalize(join(fileDir, p))).replace(/\/$/, '') + (p.endsWith('/') ? '/' : '')
+  })
+}
+
+function parse(project, name) {
+  const path = `${project}/docs/experiments/${name}`
+  const text = readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n')
+  const lines = text.split('\n')
+  const heading = (lines[0] || '').replace(/^#\s+/, '')
+  const dates = heading.match(/(\d{4}-\d{2}-\d{2})(?: to (\d{4}-\d{2}-\d{2}))?/)
+  const title = heading.replace(/,? \d{4}-\d{2}-\d{2}(?: to \d{4}-\d{2}-\d{2})?/, '').trim()
+  const card = section(lines, '## Card')
+  const rows = {}
+  for (const l of card) {
+    const r = l.match(/^\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*$/)
+    if (r && r[1] && !/^:?-+:?$/.test(r[1])) rows[r[1]] = r[2]
+  }
+  const fileDir = dirname(path)
+  const check = (lines.some((l) => l.trim() === '## Check') ? section(lines, '## Check') : section(lines, '### Check')).join('\n')
+  // Commands in code blocks, else inline code that starts with a command.
+  let commands = [...check.matchAll(/```(?:bash|sh)?\n([\s\S]*?)```/g)].flatMap((b) => b[1].split('\n').filter((c) => c.trim()))
+  if (!commands.length) commands = [...check.matchAll(/`((?:npx|npm|node|python|uv|bash|cd) [^`]+)`/g)].map((c) => c[1])
+  return {
+    project,
+    slug: name.replace(/\.md$/, ''),
+    path,
+    title,
+    date: dates ? dates[1] : name.slice(0, 10),
+    ...(dates && dates[2] ? { date_end: dates[2] } : {}),
+    question: rows.Question || '',
+    card: rows,
+    results: bullets(card, 'Results'),
+    limits: bullets(card, 'Main limits'),
+    raw_data: links(rows['Raw data'] || '', fileDir),
+    check: { run_from: project, commands },
+  }
+}
+
+const experiments = projects.flatMap((p) =>
+  readdirSync(join(root, p, 'docs', 'experiments')).filter((f) => f.endsWith('.md')).sort().map((f) => parse(p, f)))
+
+const projectInfo = projects.map((p) => {
+  const readme = readFileSync(join(root, p, 'README.md'), 'utf8').replace(/\r\n/g, '\n')
+  const title = (readme.match(/^#\s+(.*)$/m) || [, p])[1]
+  const summary = (readme.split('\n').find((l) => l.trim() && !l.startsWith('#')) || '').trim()
+  return { id: p, title, summary, readme: `${p}/README.md`, index: `${p}/docs/results.md`, experiments: experiments.filter((e) => e.project === p).length }
+})
+
+const index = {
+  repo: REPO,
+  ref: REF,
+  about: 'Every experiment card in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model.',
+  projects: projectInfo,
+  experiments,
+}
+const json = JSON.stringify(index, null, 2) + '\n'
+
+const llms = [
+  '# MCP experiments',
+  '',
+  '> Measurements of Model Context Protocol extensions and drafts, and of the clients, harnesses and gateways that implement them. One folder per project. Each experiment is one Markdown file that opens with a card.',
+  '',
+  'Each experiment file opens with `## Card`: a two-column table (Question, what was compared, on what, models, what was measured, versions, plan, check, raw data), then `Results:` and `Main limits:` bullets. The setup, tables, notes, full limits and the Check command follow under `## Details`. The Check commands recompute the figures from the committed results without calling a model.',
+  '',
+  `- [cards.json](${raw('cards.json')}): every card's rows, results, limits, raw data paths and Check commands, as one JSON file`,
+  `- [README](${raw('README.md')})`,
+  '',
+  ...projectInfo.flatMap((p) => [
+    `## ${p.title}`,
+    '',
+    p.summary,
+    '',
+    `- [README](${raw(p.readme)})`,
+    `- [Index of experiments](${raw(p.index)})`,
+    ...experiments.filter((e) => e.project === p.id).slice().reverse()
+      .map((e) => `- [${e.title}, ${e.date}](${raw(e.path)})${e.question ? ': ' + e.question.replace(/\s+/g, ' ') : ''}`),
+    '',
+  ]),
+].join('\n')
+
+const outputs = { 'cards.json': json, 'llms.txt': llms }
+if (process.argv.includes('--check')) {
+  const stale = Object.entries(outputs).filter(([f, body]) => !existsSync(join(root, f)) || readFileSync(join(root, f), 'utf8').replace(/\r\n/g, '\n') !== body)
+  if (stale.length) {
+    console.error(`Out of date: ${stale.map(([f]) => f).join(', ')}. Run node scripts/build-index.mjs and commit.`)
+    process.exit(1)
+  }
+  console.log(`cards.json and llms.txt are current: ${experiments.length} experiments in ${projects.length} projects.`)
+} else {
+  for (const [f, body] of Object.entries(outputs)) writeFileSync(join(root, f), body)
+  console.log(`Wrote cards.json and llms.txt: ${experiments.length} experiments in ${projects.length} projects.`)
+}
