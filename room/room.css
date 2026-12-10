@@ -45,7 +45,6 @@ h1 { margin: 0; font-size: clamp(2.8rem, 5.8vw, 5.55rem); line-height: .99; lett
 .station:is(:hover, :focus-visible) .furniture { transform: translateY(-3px); }
 @media (prefers-reduced-motion: reduce) { .station .furniture { transition: none; transform: none !important; } }
 .caption { justify-content: space-between; margin: .85rem 0 0; color: #484c51; }
-.caption i { display: inline-block; width: .6rem; height: .6rem; border: 1px solid var(--ink); border-radius: 50%; background: #91b7a2; }
 .mobile-topics { display: none; }
 .latest { margin: clamp(2rem, 4vw, 3.5rem) 0 3rem; }
 .section-head { justify-content: space-between; align-items: baseline; border-bottom: var(--line); gap: 1rem; }
@@ -119,3 +118,86 @@ code { font: .94em var(--mono); }
 .test-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .55rem; list-style: none; margin: 0; padding: 0; }
 .record .test-paths li { display: flex; flex-direction: column; min-width: 0; margin: 0; }
 .test-paths .test-condition { flex: 1; }
+
+/* One short bit of slapstick at a time. The drawing owns the props and hit areas. */
+#mishap-button {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .35rem .75rem; border: 1.5px solid var(--ink); border-radius: 2rem;
+  background: #fff3cf; color: var(--ink); font: bold .8rem/1.3 var(--mono); cursor: pointer;
+}
+#mishap-button:hover { background: #f7df92; }
+#mishap-button span { font-size: 1.2rem; line-height: 1; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.calendar-mark, .receipt-bird, .pencil-dust { opacity: 0; }
+.stamp-hand, .stamp-body, .receipt-slip, .receipt-bird, .receipt-wing, .snail-passenger {
+  transform-box: fill-box; transform-origin: center;
+}
+.stamp-body, .receipt-slip { transform-origin: center bottom; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-mishap="stamp"] .stamp-hand { animation: stamp-flight 2.7s ease-in-out; }
+  [data-mishap="stamp"] .stamp-body { animation: stamp-recoil 2.7s ease-in-out; }
+  [data-mishap="stamp"] .calendar-mark { animation: date-stamped 2.7s linear; }
+  [data-mishap="receipt"] .receipt-slip { animation: receipt-fold 2.7s ease-in-out; }
+  [data-mishap="receipt"] .receipt-bird { animation: receipt-flight 2.7s ease-in-out; }
+  [data-mishap="receipt"] .receipt-wing { animation: paper-flap .32s ease-in-out 8 alternate; }
+  [data-mishap="pencil"] .pencil-ride { animation: pencil-dash 2.5s ease-in-out; }
+  [data-mishap="pencil"] .snail-passenger { animation: snail-brake 2.5s ease-in-out; }
+  [data-mishap="pencil"] .pencil-dust { animation: pencil-streaks 2.5s linear; }
+}
+@keyframes stamp-flight {
+  0%, 12%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 2px) rotate(-12deg); }
+  38% { transform: translate(132px, -171px) rotate(-40deg); }
+  48% { transform: translate(261px, -150px) rotate(8deg); }
+  54%, 60% { transform: translate(263px, -125px); }
+  72% { transform: translate(215px, -155px) rotate(-18deg); }
+  90% { transform: translate(0, 0); }
+  94% { transform: translate(-3px, 0); }
+}
+@keyframes stamp-recoil {
+  0%, 16%, 42%, 86%, 100% { transform: rotate(0); }
+  20% { transform: rotate(6deg); } 29% { transform: rotate(-13deg); }
+  34%, 92% { transform: rotate(5deg); }
+}
+@keyframes date-stamped { 0%, 53%, 100% { opacity: 0; } 55%, 90% { opacity: 1; } }
+@keyframes receipt-fold {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  12% { transform: translateY(3px); }
+  22% { transform: translateY(-5px) scale(.9, .7); opacity: 1; }
+  29%, 84% { transform: scale(.3, .15); opacity: 0; }
+  92% { transform: scale(.85, .75); opacity: 1; }
+}
+@keyframes receipt-flight {
+  0%, 20%, 94%, 100% { opacity: 0; transform: translate(0, 0) scale(.5); }
+  28% { opacity: 1; transform: translate(-4px, -9px) rotate(-9deg); }
+  48% { opacity: 1; transform: translate(65px, -76px) rotate(-18deg); }
+  60% { opacity: 1; transform: translate(52px, -101px) rotate(-24deg) scaleX(-1); }
+  77% { opacity: 1; transform: translate(-30px, -68px) rotate(7deg) scaleX(-1); }
+  88% { opacity: 1; transform: translate(0, -7px) rotate(15deg) scale(.75); }
+}
+@keyframes paper-flap { from { transform: scaleY(.45); } to { transform: scaleY(1) rotate(-9deg); } }
+@keyframes pencil-dash {
+  0%, 12%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-12px); }
+  42%, 59% { transform: translateX(215px); }
+  88% { transform: translateX(-6px); }
+}
+@keyframes snail-brake {
+  0%, 16%, 59%, 100% { transform: translate(0, 0); }
+  32% { transform: translate(-13px, 0) rotate(-12deg); }
+  47% { transform: translate(16px, -22px) rotate(21deg); }
+  54% { transform: translate(5px, 1px) scaleY(.88); }
+  88% { transform: translate(-8px, -4px) rotate(-10deg); }
+}
+@keyframes pencil-streaks { 0%, 20%, 49%, 100% { opacity: 0; } 25%, 38% { opacity: 1; } }
+
+/* A button press can reveal a still punchline when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+  [data-mishap="stamp"] .stamp-hand { transform: translate(263px, -157px) rotate(8deg); }
+  [data-mishap="stamp"] .calendar-mark, [data-mishap="pencil"] .pencil-dust { opacity: 1; }
+  [data-mishap="receipt"] .receipt-slip { opacity: 0; }
+  [data-mishap="receipt"] .receipt-bird { opacity: 1; transform: translate(49px, -81px) rotate(-12deg); }
+  [data-mishap="pencil"] .pencil-ride { transform: translateX(215px); }
+  [data-mishap="pencil"] .snail-passenger { transform: translate(16px, -22px) rotate(21deg); }
+}

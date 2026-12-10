@@ -231,6 +231,58 @@ function showCard(group, card, project, query) {
   return view;
 }
 
+// Keep idle motion on the illustrated home view. A deliberate press also works
+// with reduced motion, where the punchline is a still illustration.
+function setupMishaps(home) {
+  const scene = home.querySelector('.room-art');
+  const button = home.querySelector('#mishap-button');
+  const note = home.querySelector('#mishap-note');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const descriptions = {
+    stamp: 'The desk robot’s hand flies off to stamp the calendar.',
+    receipt: 'The printer receipt folds into a bird and flies back into the slot.',
+    pencil: 'The pencil races across the floor. Its snail nearly misses the ride.'
+  };
+  let remaining = [];
+  let previous;
+  let timer;
+  let inView = false;
+
+  function reset() {
+    clearTimeout(timer);
+    delete scene.dataset.mishap;
+    note.textContent = '';
+    if (home.hidden || document.hidden || !inView || reduced.matches) return;
+    const delay = previous ? 18000 + Math.random() * 14000 : 1700 + Math.random() * 1500;
+    timer = setTimeout(() => play(false), delay);
+  }
+
+  function play(manual) {
+    clearTimeout(timer);
+    if (home.hidden || document.hidden || (!manual && (!inView || reduced.matches))) return;
+    if (!remaining.length) remaining = Object.keys(descriptions);
+    const choices = remaining.filter(name => name !== previous);
+    const next = choices[Math.floor(Math.random() * choices.length)];
+    remaining = remaining.filter(name => name !== next);
+    previous = next;
+    scene.dataset.mishap = next;
+    if (manual) note.textContent = descriptions[next];
+    if (!reduced.matches) timer = setTimeout(reset, 3000);
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting && entry.intersectionRatio >= 0.1;
+      reset();
+    }, { threshold: [0, 0.1] }).observe(scene);
+  }
+  document.addEventListener('visibilitychange', reset);
+  reduced.addEventListener('change', reset);
+  button.addEventListener('click', () => play(true));
+  button.hidden = false;
+  return reset;
+}
+
 function start() {
   const cards = [...catalog.experiments].sort((a, b) =>
     b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
@@ -242,6 +294,7 @@ function start() {
     location.hash = '/index';
   });
   const home = document.querySelector('#home');
+  const resetMishaps = setupMishaps(home);
   document.querySelector('#total').textContent = cards.length + ' cards / ' + projects.size + ' projects';
   renderRows(document.querySelector('#recent'), cards.slice(0, 3), 'index');
 
@@ -259,6 +312,7 @@ function start() {
     for (const section of [home, document.querySelector('#collection'), document.querySelector('#reader')]) {
       section.hidden = section !== view;
     }
+    resetMishaps();
     for (const [selector, active] of [['#room-nav', view === home], ['#index-nav', group === 'index' && view !== home]]) {
       const nav = document.querySelector(selector);
       if (active) nav.setAttribute('aria-current', 'page');
