@@ -6,6 +6,8 @@
 
 | | |
 | :-- | :-- |
+| Topic | Client behavior |
+| Context | Tests the [draft Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) with a client calling the real Cloudflare API. |
 | Question | With a client that implements the working group's draft Groups extension (#19) and real Cloudflare API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ? |
 | Compared | Three arms in a fork of fast-agent with the draft Groups extension. Direct groups (`direct-groups`): a `get_group` tool opens a group, and its tools join the tool list on the next turn. Groups under programmatic tool calling (`ptc-groups`): the model calls `get_group` and the tools from code run in a sandbox. Search under programmatic tool calling (`ptc-search`): the same on the flat server, with fast-agent's `search_tools` in place of groups. |
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, served by this repo's server. The groups arms get the [rewritten groups build](../terms.md#server-variants) (`opt2-rec`), 271 groups with task-vocabulary descriptions. `ptc-search` gets the flat server, every tool in `tools/list`. Calls go to the real Cloudflare API in a dedicated eval account. |

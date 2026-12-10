@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | Does a chapter listing reach the right book section among many, against a flat listing and a search? |
 | Compared | Arms on the Messages API, all with a `read_resource` tool. `flat`: every section's title and description in the system prompt. `groups`: chapters listed, and `open_group` returns a chapter's sections. `search`: book titles only, and a BM25 search over section titles and descriptions. `fulltext`: the same search over titles and text. `closed`: no tools or listing. `given`: the key sections in the prompt. fast-agent with the working group's draft Groups extension (#19): `fa-flat` lists sections, `fa-groups` books with chapters inside, `fa-chapters` chapters. See [Bookshelf runs](../terms.md#bookshelf-runs). |
 | Catalog | Book sections served as MCP resources by a local bookshelf server: 124 sections of the *MCP Engineering Handbook*, 344 with three other books added as distractors, and 1,677 units when sections are cut into parts of at most 4,000 characters |

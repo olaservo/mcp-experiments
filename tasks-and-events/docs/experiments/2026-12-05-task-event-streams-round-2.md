@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tasks and events |
 | Question | Under programmatic tool calling, does an agent cancel a diverging training job in time when a tool call from code blocks until the task ends, is said to block, detaches, or opts out of Tasks? |
 | Compared | Five arms on one server whose `hf_jobs uv` returns a task with a task event stream, `job.metrics` (eval lines only). Programmatic tool calling (PTC): the model calls tools from Python it writes and sees only what the code prints. `metrics_ref`: no PTC, the client follows the stream (round 1's `metrics`). `ptc_block`: a call from code waits until the task ends (fast-agent's default, round 1's `ptc_task`). `ptc_block_hint`: the same, and the instruction says so. `ptc_detach`: after 30 seconds the call returns a local handle for the `tasks` tool, and the client follows the stream. `ptc_optout`: calls from code do not declare the tasks extension, so `uv` returns a job id, and events reach the model only if it subscribes. |
 | Server and client | Forks of the Hugging Face MCP server and fast-agent with experiment-only features. One server instance, all in WSL. |

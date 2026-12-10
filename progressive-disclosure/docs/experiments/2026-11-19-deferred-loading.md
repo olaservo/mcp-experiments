@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Client behavior |
 | Question | Which endpoints can load a [deferred](../terms.md#deferral-loading-and-search) tool, declared with its schema kept out of the prompt, mid-session and still read the earlier prompt from cache? How many input tokens not read from cache does a session take when opening a group loads its tools by reference? |
 | Compared | Probes: each vendor's documented way to load a tool mid-session, such as Baseten's `tool_reference` blocks, against a control that appends the same tools to `tools`. Sessions: four client designs from the [open-model runs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. Arm B appends a group's tools to `tools` when it opens. Arm C keeps a fixed tool set, reads schemas as tool-result text and calls tools through `call_tool`. Arm D declares all 237 tools deferred, and opening a group returns `tool_reference` blocks that load its tools. |
 | Catalog | Probes: the 24 tools of the subset's KV and D1 groups. Sessions: the subset, 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send. |

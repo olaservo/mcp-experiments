@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Client behavior |
 | Question | How many tokens do group opens re-read when the client cannot load tools mid-session and must re-send a longer `tools` list? Does a fixed tool set still finish the tasks? |
 | Compared | Three [client designs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. Arm B starts with `list_groups`, `open_group` and `read_skill` against the rewritten groups server (`opt2-rec`), and appends a group's tools to `tools` when it opens. Arm C keeps those three plus `call_tool` fixed, and `open_group` returns the schemas as tool-result text. Each ran cold, with no cache shared between sessions, and again with the tool block shared. A probe of the chat templates' own paths for adding tools mid-session. |
 | Catalog | The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send, about 100 tokens. |

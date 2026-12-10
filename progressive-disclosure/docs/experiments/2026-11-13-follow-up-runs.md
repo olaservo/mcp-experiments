@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Client behavior |
 | Question | How many of arm C's misses came from the loop's strict `call_tool` wrapper? Does appending tools on open re-read more tokens on the full catalog or in long sessions? Where do the endpoints put tools relative to the system prompt? |
 | Compared | [Client designs](../terms.md#open-model-runs): arm A sends all schemas up front, arm B appends a group's tools when it opens, and arm C keeps a fixed tool set, reads schemas as text and calls tools through `call_tool`. Arm C's strict wrapper, which rejects a tool name nested inside `arguments`, against the tolerant one, which accepts it. Arms B and C on the full catalog, B also with the group listing moved from the system prompt into the first tool's description. Arms A, B and C in 30-turn sessions with dry-run results (about 100 tokens) and padded results (about 2,000 tokens of filler added). A cache-count probe of tool placement. |
 | Catalog | The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Full-catalog cells: the rewritten groups build (`opt2-rec`) of all 3,036 tools in 271 groups, served locally. Tool calls are dry runs that return the API request they would send. |

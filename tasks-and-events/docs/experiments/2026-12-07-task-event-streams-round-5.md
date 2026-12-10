@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tasks and events |
 | Question | In code mode, does fast-agent's `ptc.nested_tasks: detach` on its own give more on-time cancels than stock fast-agent v0.10.80, which blocks a call from code until the task ends? |
 | Compared | Code mode is programmatic tool calling: the model writes Python that calls the server's tools as functions. When such a call returns an MCP task, stock fast-agent holds the code until the task ends. Two arms. `ptc_stock`: stock v0.10.80. `ptc_detach`: v0.10.80 plus the `nested_tasks` commit, so a call from code returns a task handle after 30 s and the job runs on. The task carries an event stream (`job.metrics`, a draft feature), and neither build follows it. In rounds 3 and 4 every detach arm also followed the stream. |
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`, stock `hf_jobs` text. fast-agent v0.10.80, with and without the one commit. |

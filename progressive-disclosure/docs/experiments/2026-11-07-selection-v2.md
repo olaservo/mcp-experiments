@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | Does a model still pick the right group when the task does not name the product? |
 | Compared | The model reads one listing and picks once. Groups as generated (`opt2`): tools grouped by Cloudflare product with generated descriptions, plus a workflow group for each of the three skills that have API tools, 13 top-level groups on the subset and 139 on the full catalog ([variants](../terms.md#server-variants)). Flat names: every tool's name and first description line, 238 or 3,036. Flat schemas: the 238 tools with input schemas. The 2026-11-08 run adds the skill index, the five skills' names and descriptions, to every prompt. |
 | Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, served locally. No tool is called. |

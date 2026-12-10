@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | Does either arm call the right server's copy when three servers serve the same tools? |
 | Compared | Two arms on the Messages API, every tool sent with `defer_loading`. Search arm: the API's BM25 tool search finds and loads tools. Groups arm: the system prompt lists each server's five toolbox groups by name, and an `open_group` tool loads one server's group. Tools are named `mcp__<server>__<tool>`, as Claude Code names them, so the three copies of a tool differ only in that prefix. |
 | Catalog | Three servers of Google's MCP Toolbox for Databases, each on its own Postgres database (US, EU, staging), each with the same 28 tools, 84 in all. The catch-all `execute_sql` tool was left out. Calls executed on the databases. No Cloudflare tools. |

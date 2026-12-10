@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tasks and events |
 | Question | Does the agent cancel a diverging training job in time, and report a finished job's result, when the job is a task with an event stream picked by the server or by the model, or is called from code? |
 | Compared | Five arms. In four, `hf_jobs uv` returns a task (Tasks extension: a long call returns a handle the client follows) that names a task event stream (Luca's draft: the stream carrying the task's updates, which the client subscribes to). `logs`: stream `job.log_lines`, every log line, subscribed by the client. `metrics`: `job.metrics`, eval-metric lines only, subscribed by the client. `choice`: both offered with descriptions, and the model subscribes to either, both or none. `ptc_task`: `metrics` with programmatic tool calling (PTC): the model calls tools from Python it writes and sees only what the code prints. `ptc_plain`: PTC with tasks and events off, so `uv` returns a job id to poll. |
 | Server and client | Forks of the Hugging Face MCP server and of fast-agent, with experiment-only features. The PTC arms ran in WSL with their own server instances. |

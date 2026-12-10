@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | What does the Messages API's BM25 tool search index, how does it split words, and how does it break ties? |
 | Compared | The tools the API's search returned, against a BM25 word-match ranking run locally on the same tools (a local BM25) |
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, sent in served, reversed and shuffled order. Small made-up catalogs that each test one case, such as eight tools with the same text under different names. Every tool sent with `defer_loading`, and none called. |

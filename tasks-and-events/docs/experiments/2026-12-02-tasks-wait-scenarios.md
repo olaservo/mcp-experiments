@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tasks and events |
 | Question | In cases where not every update matters, how do tokens, model calls and latency change when fast-agent's `tasks wait` returns early on any background update, against returning only on the waited task's events and against no early return? |
 | Compared | Three fast-agent clients that differ in when `tasks wait`, the model's call that blocks on a task for up to `wait_sec`, returns. `base`: at `wait_sec` or when the task ends. `narrow`: also when the waited task's event source (`eventSource`, its log lines) delivers. `general`: on any background update, as in evalstate/fast-agent#1141. Every client follows the task's event source and wakes an idle model on new events. |
 | Server and client | Fork of hf-mcp-server with Events, Tasks and `eventSource: job.log_lines` on. fast-agent worktrees at three commits. |

@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tasks and events |
 | Question | When a training job comes back as an MCP task with an event stream, how often does an agent in code mode cancel it in time, under each client setting and hint? |
 | Compared | A task event stream ([ext-events#2](https://github.com/modelcontextprotocol/ext-events/pull/2), draft) is an event a task names for the client to follow while it runs, here `job.metrics`, one per eval line. In code mode, or programmatic tool calling (PTC), the model writes Python that calls the tools as functions. Seven arms. `metrics_ref`: direct tool calls, the client follows the stream. `ptc_block`: a call from code waits until the task ends. `ptc_block_hint`: plus a hint saying so. `ptc_detach`: a call from code returns a task handle after 30 s. `ptc_optout`: calls from code do not declare Tasks and get a plain job id. `ptc_optout_shape`: plus a hint on where `logs` puts its lines. `ptc_optout_events`: plus the runner subscribes to `job.metrics` with wake. |
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs` and `job.metrics`. fast-agent fork with task event streams and `ptc.nested_tasks`. |

@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | Does the rewritten groups build still lead on tasks written by models that never saw the groups or tools? |
 | Compared | Three listings of the full catalog, each shown with the index of the five skills. Groups rewritten (`opt2-rec`): one level of 271 groups with task-vocabulary descriptions. Groups as generated (`opt2`): 139 top-level groups by Cloudflare product, with generated descriptions. Flat names (`flat`): all 3,036 tool names with each tool's first description line, no groups. See [server variants](../terms.md#server-variants). |
 | Catalog | The full catalog: all 3,036 tools from 136 products of Cloudflare's API MCP server, plus five Cloudflare skills, served locally. No tool is called. |

@@ -7,6 +7,10 @@
       "id": "progressive-disclosure",
       "title": "MCP progressive disclosure evals",
       "summary": "Measurements of the MCP working group's draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) on a large real catalog: Cloudflare's API MCP server (3,036 tools) with five of Cloudflare's published skills. One Cloudflare Worker serves the catalog flat and under each option in the [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22) for combining Groups with Skills over MCP. The later runs put the same catalog behind a vendor's tool search and compare that with a group listing, on one server and with a second server attached.",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19",
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
+      ],
       "readme": "progressive-disclosure/README.md",
       "index": "progressive-disclosure/docs/results.md",
       "experiments": 20
@@ -15,6 +19,7 @@
       "id": "tasks-and-events",
       "title": "Tasks and Events experiments",
       "summary": "Measurements of the MCP Tasks extension and the Events drafts with a real workload: an agent in fast-agent starts a training job on Hugging Face Jobs through a fork of the Hugging Face MCP server, follows it, and reports its result or cancels it. The arms differ in how the agent learns about the job: by polling with tools, through Events, through a Task, or through a Task with an event stream attached.",
+      "threads": [],
       "readme": "tasks-and-events/README.md",
       "index": "tasks-and-events/docs/results.md",
       "experiments": 7
@@ -27,9 +32,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-07-selection-v1.md",
       "title": "Selection trial, v1 tasks",
       "date": "2026-11-07",
+      "threads": [],
       "question": "Shown a list of tool groups, does a model pick the right group at 13 and at 139 groups?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "Shown a list of tool groups, does a model pick the right group at 13 and at 139 groups?",
         "Compared": "The model reads one listing and gives one pick: a group, a tool or none. Groups as generated (`opt2`): tools grouped by Cloudflare product in a two-level tree with generated descriptions, plus a workflow group for each of the three skills that have API tools. 13 top-level groups on the subset and 139 on the full catalog ([variants](../terms.md#server-variants)). Flat control: every tool's name and first description line, with no groups, 238 names on the subset and 3,036 on the full catalog.",
         "Catalog": "Subset: 237 tools from 10 products of Cloudflare's API MCP server, served by this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, from a local build of the same server. No tool is called.",
@@ -67,9 +74,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-07-selection-v2.md",
       "title": "Selection trial, v2 tasks: the job without the product name",
       "date": "2026-11-07",
+      "threads": [],
       "question": "Does a model still pick the right group when the task does not name the product?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "Does a model still pick the right group when the task does not name the product?",
         "Compared": "The model reads one listing and picks once. Groups as generated (`opt2`): tools grouped by Cloudflare product with generated descriptions, plus a workflow group for each of the three skills that have API tools, 13 top-level groups on the subset and 139 on the full catalog ([variants](../terms.md#server-variants)). Flat names: every tool's name and first description line, 238 or 3,036. Flat schemas: the 238 tools with input schemas. The 2026-11-08 run adds the skill index, the five skills' names and descriptions, to every prompt.",
         "Catalog": "Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, served locally. No tool is called.",
@@ -107,9 +116,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-07-tokens.md",
       "title": "Token measurements",
       "date": "2026-11-07",
+      "threads": [],
       "question": "How much does a client read before and after it commits to a task?",
       "card": {
         " ": "",
+        "Topic": "Client behavior",
         "Question": "How much does a client read before and after it commits to a task?",
         "Compared": "The same catalog served four ways ([variants](../terms.md#server-variants)). Flat (`flat`): every tool in `tools/list`, and the skills served through the Skills extension (SEP-2640). The other three are the options for combining Groups with Skills in the working group's positioning document (#22). Option 1 (`opt1`): groups with instructions written for this repo, no skills. Option 2 as generated (`opt2`): groups by Cloudflare product with generated descriptions, plus a workflow group for each skill that has API tools, which lists the skill. Option 3 (`opt3`): Option 2's bundles served under the Skills extension's method names, `skills/list` and `skills/get`.",
         "Catalog": "Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, 13 top-level groups, on the deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, 139 top-level groups, on local `wrangler dev`.",
@@ -148,9 +159,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-08-claude-code-completion.md",
       "title": "Task completion through a real client",
       "date": "2026-11-08",
+      "threads": [],
       "question": "Does an agent finish the task, and how many input tokens does it use?",
       "card": {
         " ": "",
+        "Topic": "Client behavior",
         "Question": "Does an agent finish the task, and how many input tokens does it use?",
         "Compared": "Each condition is a headless Claude Code session (`claude -p`) with its built-in file and shell tools off ([conditions](../terms.md#claude-code-conditions)). Groups (`groups`): this repo's Claude Code plugin (the mod) against the as-generated groups server (`opt2`), which lists 13 groups and 5 skills. An opened group's tools are deferred behind Claude Code's tool search, which loads a schema when the model searches for it. Flat with tool search (`flat-toolsearch`): the flat server's tools behind that tool search, with the mod supplying the skill list. All schemas (`flat-all-schemas`): the same with tool search off, so every schema is in the prompt.",
         "Catalog": "Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Calls are dry runs, never sent to Cloudflare.",
@@ -188,9 +201,14 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-09-second-round.md",
       "title": "Second round: the rewritten build, a client without tool search, and the duplicate listing",
       "date": "2026-11-09",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
       "question": "Does a groups server rebuilt to the guidance in the working group's draft Groups extension (#19) behave differently? How many tokens do groups use without tool search? Does listing a workflow as both group and skill cost anything?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Tests a server rebuilt against the [Groups draft](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19), including the tokens a client reads.",
         "Question": "Does a groups server rebuilt to the guidance in the working group's draft Groups extension (#19) behave differently? How many tokens do groups use without tool search? Does listing a workflow as both group and skill cost anything?",
         "Compared": "Selection, one pick: groups as generated (`opt2`): a two-level tree, 13 top-level groups on the subset, 139 on the full catalog. Rewritten groups (`opt2-rec`): one level with task-vocabulary descriptions, 22 and 271 groups, grouped skills left out of the skill list. The same with all 5 skills listed. Flat: tool names and first description lines. Completion, in headless Claude Code with this repo's plugin, the mod ([conditions](../terms.md#claude-code-conditions)). Rewritten, deferred (`groups-rec`): opened tools load through Claude Code's tool search. Resident (`groups-rec-resident`): tool search off, opened tools in the prompt. As generated (`groups`). Flat with and without tool search (`flat-toolsearch`, `flat-all-schemas`).",
         "Catalog": "Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Full: all 3,036 tools from 136 products, served locally for selection. Completion tool calls are never sent to Cloudflare.",
@@ -231,9 +249,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-10-held-out-tasks.md",
       "title": "Held-out task set",
       "date": "2026-11-10",
+      "threads": [],
       "question": "Does the rewritten groups build still lead on tasks written by models that never saw the groups or tools?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "Does the rewritten groups build still lead on tasks written by models that never saw the groups or tools?",
         "Compared": "Three listings of the full catalog, each shown with the index of the five skills. Groups rewritten (`opt2-rec`): one level of 271 groups with task-vocabulary descriptions. Groups as generated (`opt2`): 139 top-level groups by Cloudflare product, with generated descriptions. Flat names (`flat`): all 3,036 tool names with each tool's first description line, no groups. See [server variants](../terms.md#server-variants).",
         "Catalog": "The full catalog: all 3,036 tools from 136 products of Cloudflare's API MCP server, plus five Cloudflare skills, served locally. No tool is called.",
@@ -272,9 +292,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-12-open-model-agent-run.md",
       "title": "Open-model agent run",
       "date": "2026-11-12",
+      "threads": [],
       "question": "How many tokens do group opens re-read when the client cannot load tools mid-session and must re-send a longer `tools` list? Does a fixed tool set still finish the tasks?",
       "card": {
         " ": "",
+        "Topic": "Client behavior",
         "Question": "How many tokens do group opens re-read when the client cannot load tools mid-session and must re-send a longer `tools` list? Does a fixed tool set still finish the tasks?",
         "Compared": "Three [client designs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. Arm B starts with `list_groups`, `open_group` and `read_skill` against the rewritten groups server (`opt2-rec`), and appends a group's tools to `tools` when it opens. Arm C keeps those three plus `call_tool` fixed, and `open_group` returns the schemas as tool-result text. Each ran cold, with no cache shared between sessions, and again with the tool block shared. A probe of the chat templates' own paths for adding tools mid-session.",
         "Catalog": "The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send, about 100 tokens.",
@@ -312,9 +334,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-13-follow-up-runs.md",
       "title": "Follow-up runs",
       "date": "2026-11-13",
+      "threads": [],
       "question": "How many of arm C's misses came from the loop's strict `call_tool` wrapper? Does appending tools on open re-read more tokens on the full catalog or in long sessions? Where do the endpoints put tools relative to the system prompt?",
       "card": {
         " ": "",
+        "Topic": "Client behavior",
         "Question": "How many of arm C's misses came from the loop's strict `call_tool` wrapper? Does appending tools on open re-read more tokens on the full catalog or in long sessions? Where do the endpoints put tools relative to the system prompt?",
         "Compared": "[Client designs](../terms.md#open-model-runs): arm A sends all schemas up front, arm B appends a group's tools when it opens, and arm C keeps a fixed tool set, reads schemas as text and calls tools through `call_tool`. Arm C's strict wrapper, which rejects a tool name nested inside `arguments`, against the tolerant one, which accepts it. Arms B and C on the full catalog, B also with the group listing moved from the system prompt into the first tool's description. Arms A, B and C in 30-turn sessions with dry-run results (about 100 tokens) and padded results (about 2,000 tokens of filler added). A cache-count probe of tool placement.",
         "Catalog": "The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Full-catalog cells: the rewritten groups build (`opt2-rec`) of all 3,036 tools in 271 groups, served locally. Tool calls are dry runs that return the API request they would send.",
@@ -352,9 +376,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-14-thirty-turn-deepseek.md",
       "title": "More 30-turn sessions on DeepSeek",
       "date": "2026-11-14",
+      "threads": [],
       "question": "Does the 2026-11-13 30-turn comparison of appending tools against all schemas up front, in input tokens and input tokens not read from cache, hold with more sessions, and with arm A's tool block already cached?",
       "card": {
         " ": "",
+        "Topic": "Client behavior",
         "Question": "Does the 2026-11-13 30-turn comparison of appending tools against all schemas up front, in input tokens and input tokens not read from cache, hold with more sessions, and with arm A's tool block already cached?",
         "Compared": "The client designs of the [open-model runs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. It ran cold, reading nothing another session cached, and with its tool block cached by a warm-up session. Arm B appends a group's tools to `tools` when it opens. Arm C keeps a fixed tool set and reads schemas as tool-result text. Each with dry-run results (about 100 tokens) and padded results (about 2,000 tokens of filler added).",
         "Catalog": "The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send.",
@@ -393,9 +419,11 @@
       "title": "Deferred loading on Baseten direct",
       "date": "2026-11-19",
       "date_end": "2026-11-21",
+      "threads": [],
       "question": "Which endpoints can load a [deferred](../terms.md#deferral-loading-and-search) tool, declared with its schema kept out of the prompt, mid-session and still read the earlier prompt from cache? How many input tokens not read from cache does a session take when opening a group loads its tools by reference?",
       "card": {
         " ": "",
+        "Topic": "Client behavior",
         "Question": "Which endpoints can load a [deferred](../terms.md#deferral-loading-and-search) tool, declared with its schema kept out of the prompt, mid-session and still read the earlier prompt from cache? How many input tokens not read from cache does a session take when opening a group loads its tools by reference?",
         "Compared": "Probes: each vendor's documented way to load a tool mid-session, such as Baseten's `tool_reference` blocks, against a control that appends the same tools to `tools`. Sessions: four client designs from the [open-model runs](../terms.md#open-model-runs). Arm A sends all 237 schemas up front. Arm B appends a group's tools to `tools` when it opens. Arm C keeps a fixed tool set, reads schemas as tool-result text and calls tools through `call_tool`. Arm D declares all 237 tools deferred, and opening a group returns `tool_reference` blocks that load its tools.",
         "Catalog": "Probes: the 24 tools of the subset's KV and D1 groups. Sessions: the subset, 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send.",
@@ -433,9 +461,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-23-listing-each-workflow-once.md",
       "title": "Listing each workflow once",
       "date": "2026-11-23",
+      "threads": [],
       "question": "The server lists three Cloudflare skills twice: as a workflow group of the skill's tools and as a skill of the same name. What changes when a host shows each once, as the group?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "The server lists three Cloudflare skills twice: as a workflow group of the skill's tools and as a skill of the same name. What changes when a host shows each once, as the group?",
         "Compared": "Every skill listed: the groups and all five skills. Each workflow listed once (`--dedup-grouped-skills`): the three skills that share a group's name are dropped, leaving `workers-best-practices` and `wrangler`.",
         "Catalog": "Tools from Cloudflare's API MCP server in the [as-generated Groups build](../terms.md#server-variants) (`opt2`): tools grouped by product with generated descriptions, plus the workflow groups, and five Cloudflare skills. The subset is 237 tools from 10 products in 13 top-level groups. The full catalog is 3,036 tools from 136 products in 139.",
@@ -473,9 +503,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-23-tool-search-held-out.md",
       "title": "Tool search on the held-out tasks",
       "date": "2026-11-23",
+      "threads": [],
       "question": "Does a vendor's tool search find the tool on the full Cloudflare catalog with no groups? How much do the queries rest on product names in the tool text?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "Does a vendor's tool search find the tool on the full Cloudflare catalog with no groups? How much do the queries rest on product names in the tool text?",
         "Compared": "One arm: every tool sent to the Messages API with `defer_loading`, so its schema stays out of the prompt, and the API's BM25 tool search tool finds and loads tools. The model sees nothing about the tools first. No groups arm. Then the run's 215 queries replayed with no model on a local BM25 over the catalog as served and under three renamings: `prefix` replaces each tool name's product prefix with an invented word, `label` also replaces the product's label in the description and argument text and removes \"Cloudflare\", and `brand` replaces \"Cloudflare\" and 28 coined product names such as R2 and Workers.",
         "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, each listed on its own with no groups (`flat`). Nothing is executed.",
@@ -513,9 +545,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-24-workflow-tasks.md",
       "title": "Workflow tasks, search against groups",
       "date": "2026-11-24",
+      "threads": [],
       "question": "On a job of three or four calls, does tool search or a group listing get more of the steps done? Why did searches for a list or lookup tool come back without one?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "On a job of three or four calls, does tool search or a group listing get more of the steps done? Why did searches for a list or lookup tool come back without one?",
         "Compared": "Both arms send every tool to the Messages API with `defer_loading`, so schemas stay out of the prompt until loaded. Search arm: the API's BM25 tool search tool finds and loads tools, and the model sees nothing about them first. Groups arm: the system prompt lists the 271 groups of the [rewritten build](../terms.md#server-variants) (`opt2-rec`), with task-vocabulary descriptions, and a client tool `open_group` loads a group's tools. Also a tally and a 20-query probe of what the search returned.",
         "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server. No skills. Nothing is executed: each call gets a made-up result. From the second run, results are written per task, with the IDs later steps need.",
@@ -554,9 +588,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-25-second-server.md",
       "title": "A second server with real execution",
       "date": "2026-11-25",
+      "threads": [],
       "question": "Do the search and groups arms differ with two servers attached and calls that run? Does either arm fail to find one narrow database tool among 3,064?",
       "card": {
         " ": "",
+        "Topic": "Client behavior",
         "Question": "Do the search and groups arms differ with two servers attached and calls that run? Does either arm fail to find one narrow database tool among 3,064?",
         "Compared": "Both arms send every tool of both servers to the Messages API with `defer_loading`, so its schema stays out of the prompt until loaded. Search arm: the API's BM25 tool search tool finds and loads tools, and the model sees nothing about them first. Groups arm: the system prompt lists the 271 Cloudflare groups of the [rewritten build](../terms.md#server-variants) (`opt2-rec`) and the toolbox's own five groups, which have names and no descriptions. A client tool `open_group` loads a group's tools. The second run leaves out the toolbox's catch-all `execute_sql` tool.",
         "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, as dry runs that return the API request and never send it. Plus the 29 tools of Google's MCP Toolbox for Databases v1.18.0, run locally on a Postgres 18 container, with calls executed on a small seeded shop database.",
@@ -593,9 +629,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-26-descriptions-with-tool-name.md",
       "title": "Descriptions that start with the tool's name",
       "date": "2026-11-26",
+      "threads": [],
       "question": "Would starting every tool description with the tool's name in words let the Messages API's tool search return the list tools it missed in the workflow runs?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "Would starting every tool description with the tool's name in words let the Messages API's tool search return the list tools it missed in the workflow runs?",
         "Compared": "The catalog as served against one rewritten so each description starts with the tool's name split into words: `emailSending_subdomains_list` gets \"email sending subdomains list. \" first. Each at search limits 5 and 10, the number of tools a search returns. 5 is the default when the model passes no `limit`. Also each at the run's limits, the limit each search in the workflow run is inferred to have used.",
         "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, searched by the API's BM25 tool search tool. The model was not run on the tasks.",
@@ -633,9 +671,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-26-search-limit.md",
       "title": "How many tools a search returns",
       "date": "2026-11-26",
+      "threads": [],
       "question": "How much does the number of tools a search returns change what it finds?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "How much does the number of tools a search returns change what it finds?",
         "Compared": "The limit on how many tools the Messages API's BM25 tool search returns per query: 5 (its default), 10 and 20. Against those, the limits the models chose in the earlier runs, inferred from the tools each trial loaded.",
         "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, with no groups, each sent with `defer_loading` so only the search loads it. No tool was called.",
@@ -672,9 +712,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-26-search-splits-and-ranks.md",
       "title": "How the search splits and ranks",
       "date": "2026-11-26",
+      "threads": [],
       "question": "What does the Messages API's BM25 tool search index, how does it split words, and how does it break ties?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "What does the Messages API's BM25 tool search index, how does it split words, and how does it break ties?",
         "Compared": "The tools the API's search returned, against a BM25 word-match ranking run locally on the same tools (a local BM25)",
         "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, sent in served, reversed and shuffled order. Small made-up catalogs that each test one case, such as eight tools with the same text under different names. Every tool sent with `defer_loading`, and none called.",
@@ -713,9 +755,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-11-26-three-servers.md",
       "title": "Three servers with the same tools",
       "date": "2026-11-26",
+      "threads": [],
       "question": "Does either arm call the right server's copy when three servers serve the same tools?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "Does either arm call the right server's copy when three servers serve the same tools?",
         "Compared": "Two arms on the Messages API, every tool sent with `defer_loading`. Search arm: the API's BM25 tool search finds and loads tools. Groups arm: the system prompt lists each server's five toolbox groups by name, and an `open_group` tool loads one server's group. Tools are named `mcp__<server>__<tool>`, as Claude Code names them, so the three copies of a tool differ only in that prefix.",
         "Catalog": "Three servers of Google's MCP Toolbox for Databases, each on its own Postgres database (US, EU, staging), each with the same 28 tools, 84 in all. The catch-all `execute_sql` tool was left out. Calls executed on the databases. No Cloudflare tools.",
@@ -752,9 +796,11 @@
       "path": "progressive-disclosure/docs/experiments/2026-12-02-bookshelf-resources.md",
       "title": "Book sections as resources",
       "date": "2026-12-02",
+      "threads": [],
       "question": "Does a chapter listing reach the right book section among many, against a flat listing and a search?",
       "card": {
         " ": "",
+        "Topic": "Tool discovery",
         "Question": "Does a chapter listing reach the right book section among many, against a flat listing and a search?",
         "Compared": "Arms on the Messages API, all with a `read_resource` tool. `flat`: every section's title and description in the system prompt. `groups`: chapters listed, and `open_group` returns a chapter's sections. `search`: book titles only, and a BM25 search over section titles and descriptions. `fulltext`: the same search over titles and text. `closed`: no tools or listing. `given`: the key sections in the prompt. fast-agent with the working group's draft Groups extension (#19): `fa-flat` lists sections, `fa-groups` books with chapters inside, `fa-chapters` chapters. See [Bookshelf runs](../terms.md#bookshelf-runs).",
         "Catalog": "Book sections served as MCP resources by a local bookshelf server: 124 sections of the *MCP Engineering Handbook*, 344 with three other books added as distractors, and 1,677 units when sections are cut into parts of at most 4,000 characters",
@@ -799,9 +845,14 @@
       "path": "progressive-disclosure/docs/experiments/2026-12-06-cloudflare-real-api.md",
       "title": "Real Cloudflare API calls through a #19 client",
       "date": "2026-12-06",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
       "question": "With a client that implements the working group's draft Groups extension (#19) and real Cloudflare API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ?",
       "card": {
         " ": "",
+        "Topic": "Client behavior",
+        "Context": "Tests the [draft Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) with a client calling the real Cloudflare API.",
         "Question": "With a client that implements the working group's draft Groups extension (#19) and real Cloudflare API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ?",
         "Compared": "Three arms in a fork of fast-agent with the draft Groups extension. Direct groups (`direct-groups`): a `get_group` tool opens a group, and its tools join the tool list on the next turn. Groups under programmatic tool calling (`ptc-groups`): the model calls `get_group` and the tools from code run in a sandbox. Search under programmatic tool calling (`ptc-search`): the same on the flat server, with fast-agent's `search_tools` in place of groups.",
         "Catalog": "All 3,036 tools from 136 products of Cloudflare's API MCP server, served by this repo's server. The groups arms get the [rewritten groups build](../terms.md#server-variants) (`opt2-rec`), 271 groups with task-vocabulary descriptions. `ptc-search` gets the flat server, every tool in `tools/list`. Calls go to the real Cloudflare API in a dedicated eval account.",
@@ -840,9 +891,16 @@
       "path": "tasks-and-events/docs/experiments/2026-12-02-tasks-arm-hf-jobs.md",
       "title": "Tasks arm on HF jobs",
       "date": "2026-12-02",
+      "threads": [
+        "https://github.com/modelcontextprotocol/ext-events/pull/2",
+        "https://github.com/evalstate/fast-agent/issues/1141",
+        "https://github.com/evalstate/fast-agent/issues/1129",
+        "https://github.com/evalstate/fast-agent/issues/1140"
+      ],
       "question": "An agent watches a training job on HF Jobs and must cancel it if the loss diverges. What do Tasks, and Tasks with a draft `eventSource`, change against polling with tools and against Events?",
       "card": {
         " ": "",
+        "Topic": "Tasks and events",
         "Question": "An agent watches a training job on HF Jobs and must cancel it if the loss diverges. What do Tasks, and Tasks with a draft `eventSource`, change against polling with tools and against Events?",
         "Compared": "Six arms, by how the agent learns how the job is going. `poll`: no Events or Tasks, so the model reads the log with `hf_jobs logs`. `status_events`: server events on, and the runner subscribes the agent to `job.status_changed`. `task`: Tasks on, so `hf_jobs run` returns a task that fast-agent checks in the background. `task_events`: the task also names an event source (`eventSource`), its log lines, which fast-agent follows. `task_events_v2` and `task_events_v3`: `tasks wait`, the model's call that blocks on a task, returns early on that task's events or on any update.",
         "Server and client": "Fork of hf-mcp-server with Tasks and a `job.log_lines` event. Fork of fast-agent with an `eventSource` client.",
@@ -883,9 +941,15 @@
       "path": "tasks-and-events/docs/experiments/2026-12-02-tasks-wait-scenarios.md",
       "title": "Tasks wait scenarios",
       "date": "2026-12-02",
+      "threads": [
+        "https://github.com/modelcontextprotocol/ext-events/pull/2",
+        "https://github.com/evalstate/fast-agent/issues/1141",
+        "https://github.com/evalstate/fast-agent/issues/1129"
+      ],
       "question": "In cases where not every update matters, how do tokens, model calls and latency change when fast-agent's `tasks wait` returns early on any background update, against returning only on the waited task's events and against no early return?",
       "card": {
         " ": "",
+        "Topic": "Tasks and events",
         "Question": "In cases where not every update matters, how do tokens, model calls and latency change when fast-agent's `tasks wait` returns early on any background update, against returning only on the waited task's events and against no early return?",
         "Compared": "Three fast-agent clients that differ in when `tasks wait`, the model's call that blocks on a task for up to `wait_sec`, returns. `base`: at `wait_sec` or when the task ends. `narrow`: also when the waited task's event source (`eventSource`, its log lines) delivers. `general`: on any background update, as in evalstate/fast-agent#1141. Every client follows the task's event source and wakes an idle model on new events.",
         "Server and client": "Fork of hf-mcp-server with Events, Tasks and `eventSource: job.log_lines` on. fast-agent worktrees at three commits.",
@@ -926,9 +990,13 @@
       "path": "tasks-and-events/docs/experiments/2026-12-05-task-event-streams-round-1.md",
       "title": "Task event streams, round 1",
       "date": "2026-12-05",
+      "threads": [
+        "https://github.com/modelcontextprotocol/ext-events/pull/2"
+      ],
       "question": "Does the agent cancel a diverging training job in time, and report a finished job's result, when the job is a task with an event stream picked by the server or by the model, or is called from code?",
       "card": {
         " ": "",
+        "Topic": "Tasks and events",
         "Question": "Does the agent cancel a diverging training job in time, and report a finished job's result, when the job is a task with an event stream picked by the server or by the model, or is called from code?",
         "Compared": "Five arms. In four, `hf_jobs uv` returns a task (Tasks extension: a long call returns a handle the client follows) that names a task event stream (Luca's draft: the stream carrying the task's updates, which the client subscribes to). `logs`: stream `job.log_lines`, every log line, subscribed by the client. `metrics`: `job.metrics`, eval-metric lines only, subscribed by the client. `choice`: both offered with descriptions, and the model subscribes to either, both or none. `ptc_task`: `metrics` with programmatic tool calling (PTC): the model calls tools from Python it writes and sees only what the code prints. `ptc_plain`: PTC with tasks and events off, so `uv` returns a job id to poll.",
         "Server and client": "Forks of the Hugging Face MCP server and of fast-agent, with experiment-only features. The PTC arms ran in WSL with their own server instances.",
@@ -971,9 +1039,13 @@
       "path": "tasks-and-events/docs/experiments/2026-12-05-task-event-streams-round-2.md",
       "title": "Task event streams, round 2: programmatic tool calling and Tasks",
       "date": "2026-12-05",
+      "threads": [
+        "https://github.com/modelcontextprotocol/ext-events/pull/2"
+      ],
       "question": "Under programmatic tool calling, does an agent cancel a diverging training job in time when a tool call from code blocks until the task ends, is said to block, detaches, or opts out of Tasks?",
       "card": {
         " ": "",
+        "Topic": "Tasks and events",
         "Question": "Under programmatic tool calling, does an agent cancel a diverging training job in time when a tool call from code blocks until the task ends, is said to block, detaches, or opts out of Tasks?",
         "Compared": "Five arms on one server whose `hf_jobs uv` returns a task with a task event stream, `job.metrics` (eval lines only). Programmatic tool calling (PTC): the model calls tools from Python it writes and sees only what the code prints. `metrics_ref`: no PTC, the client follows the stream (round 1's `metrics`). `ptc_block`: a call from code waits until the task ends (fast-agent's default, round 1's `ptc_task`). `ptc_block_hint`: the same, and the instruction says so. `ptc_detach`: after 30 seconds the call returns a local handle for the `tasks` tool, and the client follows the stream. `ptc_optout`: calls from code do not declare the tasks extension, so `uv` returns a job id, and events reach the model only if it subscribes.",
         "Server and client": "Forks of the Hugging Face MCP server and fast-agent with experiment-only features. One server instance, all in WSL.",
@@ -1015,9 +1087,13 @@
       "path": "tasks-and-events/docs/experiments/2026-12-05-task-event-streams-round-3.md",
       "title": "Task event streams, round 3: code mode with Tasks",
       "date": "2026-12-05",
+      "threads": [
+        "https://github.com/modelcontextprotocol/ext-events/pull/2"
+      ],
       "question": "When a training job comes back as an MCP task with an event stream, how often does an agent in code mode cancel it in time, under each client setting and hint?",
       "card": {
         " ": "",
+        "Topic": "Tasks and events",
         "Question": "When a training job comes back as an MCP task with an event stream, how often does an agent in code mode cancel it in time, under each client setting and hint?",
         "Compared": "A task event stream ([ext-events#2](https://github.com/modelcontextprotocol/ext-events/pull/2), draft) is an event a task names for the client to follow while it runs, here `job.metrics`, one per eval line. In code mode, or programmatic tool calling (PTC), the model writes Python that calls the tools as functions. Seven arms. `metrics_ref`: direct tool calls, the client follows the stream. `ptc_block`: a call from code waits until the task ends. `ptc_block_hint`: plus a hint saying so. `ptc_detach`: a call from code returns a task handle after 30 s. `ptc_optout`: calls from code do not declare Tasks and get a plain job id. `ptc_optout_shape`: plus a hint on where `logs` puts its lines. `ptc_optout_events`: plus the runner subscribes to `job.metrics` with wake.",
         "Server and client": "Hugging Face MCP server fork with Tasks on `hf_jobs` and `job.metrics`. fast-agent fork with task event streams and `ptc.nested_tasks`.",
@@ -1060,9 +1136,11 @@
       "path": "tasks-and-events/docs/experiments/2026-12-06-task-event-streams-round-4.md",
       "title": "Task event streams, round 4: detaching at once, and a task note in the tool text",
       "date": "2026-12-06",
+      "threads": [],
       "question": "In code mode, does a call that detaches as soon as the task exists keep on-time cancels as high as a 30-second detach? Does `hf_jobs` text that is true about tasks change what the model writes, without losing on-time cancels, in code and in direct calls?",
       "card": {
         " ": "",
+        "Topic": "Tasks and events",
         "Question": "In code mode, does a call that detaches as soon as the task exists keep on-time cancels as high as a 30-second detach? Does `hf_jobs` text that is true about tasks change what the model writes, without losing on-time cancels, in code and in direct calls?",
         "Compared": "As [round 3](2026-12-05-task-event-streams-round-3.md): the client follows the task's event stream (`job.metrics`), and code mode is programmatic tool calling, where the model writes Python that calls the tools. Five arms. `metrics_ref`: direct calls. `ptc_detach`: a call from code returns a task handle after 30 s. `ptc_detach_now`: after 0.1 s. The task note is new `hf_jobs` text saying `run` and `uv` return a task when the call declares Tasks, and that `detach` then has no effect. `metrics_ref_note` and `ptc_detach_now_note` are the first and third arms with it.",
         "Server and client": "Hugging Face MCP server fork with Tasks on `hf_jobs`, two instances, stock text and task note. fast-agent fork with task event streams and `ptc.nested_tasks`.",
@@ -1105,9 +1183,11 @@
       "path": "tasks-and-events/docs/experiments/2026-12-07-task-event-streams-round-5.md",
       "title": "Task event streams, round 5: detach alone against stock fast-agent",
       "date": "2026-12-07",
+      "threads": [],
       "question": "In code mode, does fast-agent's `ptc.nested_tasks: detach` on its own give more on-time cancels than stock fast-agent v0.10.80, which blocks a call from code until the task ends?",
       "card": {
         " ": "",
+        "Topic": "Tasks and events",
         "Question": "In code mode, does fast-agent's `ptc.nested_tasks: detach` on its own give more on-time cancels than stock fast-agent v0.10.80, which blocks a call from code until the task ends?",
         "Compared": "Code mode is programmatic tool calling: the model writes Python that calls the server's tools as functions. When such a call returns an MCP task, stock fast-agent holds the code until the task ends. Two arms. `ptc_stock`: stock v0.10.80. `ptc_detach`: v0.10.80 plus the `nested_tasks` commit, so a call from code returns a task handle after 30 s and the job runs on. The task carries an event stream (`job.metrics`, a draft feature), and neither build follows it. In rounds 3 and 4 every detach arm also followed the stream.",
         "Server and client": "Hugging Face MCP server fork with Tasks on `hf_jobs`, stock `hf_jobs` text. fast-agent v0.10.80, with and without the one commit.",

@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | The server lists three Cloudflare skills twice: as a workflow group of the skill's tools and as a skill of the same name. What changes when a host shows each once, as the group? |
 | Compared | Every skill listed: the groups and all five skills. Each workflow listed once (`--dedup-grouped-skills`): the three skills that share a group's name are dropped, leaving `workers-best-practices` and `wrangler`. |
 | Catalog | Tools from Cloudflare's API MCP server in the [as-generated Groups build](../terms.md#server-variants) (`opt2`): tools grouped by product with generated descriptions, plus the workflow groups, and five Cloudflare skills. The subset is 237 tools from 10 products in 13 top-level groups. The full catalog is 3,036 tools from 136 products in 139. |

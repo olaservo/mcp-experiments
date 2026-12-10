@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | Shown a list of tool groups, does a model pick the right group at 13 and at 139 groups? |
 | Compared | The model reads one listing and gives one pick: a group, a tool or none. Groups as generated (`opt2`): tools grouped by Cloudflare product in a two-level tree with generated descriptions, plus a workflow group for each of the three skills that have API tools. 13 top-level groups on the subset and 139 on the full catalog ([variants](../terms.md#server-variants)). Flat control: every tool's name and first description line, with no groups, 238 names on the subset and 3,036 on the full catalog. |
 | Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, served by this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, from a local build of the same server. No tool is called. |

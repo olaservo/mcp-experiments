@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tasks and events |
 | Question | In code mode, does a call that detaches as soon as the task exists keep on-time cancels as high as a 30-second detach? Does `hf_jobs` text that is true about tasks change what the model writes, without losing on-time cancels, in code and in direct calls? |
 | Compared | As [round 3](2026-12-05-task-event-streams-round-3.md): the client follows the task's event stream (`job.metrics`), and code mode is programmatic tool calling, where the model writes Python that calls the tools. Five arms. `metrics_ref`: direct calls. `ptc_detach`: a call from code returns a task handle after 30 s. `ptc_detach_now`: after 0.1 s. The task note is new `hf_jobs` text saying `run` and `uv` return a task when the call declares Tasks, and that `detach` then has no effect. `metrics_ref_note` and `ptc_detach_now_note` are the first and third arms with it. |
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`, two instances, stock text and task note. fast-agent fork with task event streams and `ptc.nested_tasks`. |

@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | How much does the number of tools a search returns change what it finds? |
 | Compared | The limit on how many tools the Messages API's BM25 tool search returns per query: 5 (its default), 10 and 20. Against those, the limits the models chose in the earlier runs, inferred from the tools each trial loaded. |
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, with no groups, each sent with `defer_loading` so only the search loads it. No tool was called. |

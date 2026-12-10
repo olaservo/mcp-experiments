@@ -2,6 +2,20 @@
 
 Measurements of Model Context Protocol extensions and drafts, and of the clients, harnesses and gateways that implement them. Each project has its own folder with its code, tasks, results and one Markdown file per experiment in `docs/experiments/`. Each experiment file opens with a card: a fixed table of what was compared, on what, how it was measured and how to check it, then the headline results and main limits. The setup, tables and full limits follow under `## Details`.
 
+## Browse the lab
+
+Browse [the experiment room](https://www.olahungerford.com/experiments/) or open [the offline room](room/index.html) from this checkout. Click the bookshelf for tool discovery, the workbench for client behavior, or the signal console for tasks and events. The searchable card index includes every experiment. Results, limits and method rows work offline, with links back to the source files.
+
+### Find evidence and propose a run from an agent
+
+Run `node scripts/experiments.mjs search --report "your question or discussion excerpt"` for a coverage assessment and the closest five cards. Each match includes the passage that retrieved it, the source and the card’s limits. Add `--all` to see the full list. Without `--report`, stdout is the original JSON array and stderr carries the coverage message. The room uses the same assessment and ranking within the selected collection.
+
+Search weighs an experiment’s question, comparison, measurements and results. For a discussion with several sentences it also considers which parts earlier cards on the shortlist already cover. A verified match requires the recorded question, a comparison and a result on one card. Background links and proposed work can help locate related runs. A wording change can leave a direct test unverified. If named conditions are missing from the indexed setup and results, search identifies the gap and still returns nearby evidence.
+
+A GitHub thread URL or `owner/repo#123` alone retrieves citations. The short form `repo#123` works when the catalog identifies a unique target. Paste the decision text to check what the experiments tested.
+
+To propose a follow-up, read the closest runs and their limits. Supply JSON on standard input to `node scripts/experiments.mjs propose`. Required strings are `project`, `title`, `statement` (testable hypothesis), `context` (source discussion and pending decision), and `outcome` (what result would change the decision). Optional fields are `related` (an array of exact card paths returned by search) and `setup` (the comparison and measure). The command prints the exact issue title and Markdown body for review. To file the reviewed input, run the same command with `propose --submit` and an authenticated GitHub CLI. It opens a `hypothesis` issue in `olaservo/mcp-experiments`.
+
 ## Projects
 
 - [progressive-disclosure](progressive-disclosure/): the working group's draft Groups extension against flat tool lists, host tool search and Skills over MCP, mostly on Cloudflare's API MCP server. Index: [`docs/results.md`](progressive-disclosure/docs/results.md).

@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | Would starting every tool description with the tool's name in words let the Messages API's tool search return the list tools it missed in the workflow runs? |
 | Compared | The catalog as served against one rewritten so each description starts with the tool's name split into words: `emailSending_subdomains_list` gets "email sending subdomains list. " first. Each at search limits 5 and 10, the number of tools a search returns. 5 is the default when the model passes no `limit`. Also each at the run's limits, the limit each search in the workflow run is inferred to have used. |
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, searched by the API's BM25 tool search tool. The model was not run on the tasks. |

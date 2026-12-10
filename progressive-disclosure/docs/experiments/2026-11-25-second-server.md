@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Client behavior |
 | Question | Do the search and groups arms differ with two servers attached and calls that run? Does either arm fail to find one narrow database tool among 3,064? |
 | Compared | Both arms send every tool of both servers to the Messages API with `defer_loading`, so its schema stays out of the prompt until loaded. Search arm: the API's BM25 tool search tool finds and loads tools, and the model sees nothing about them first. Groups arm: the system prompt lists the 271 Cloudflare groups of the [rewritten build](../terms.md#server-variants) (`opt2-rec`) and the toolbox's own five groups, which have names and no descriptions. A client tool `open_group` loads a group's tools. The second run leaves out the toolbox's catch-all `execute_sql` tool. |
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, as dry runs that return the API request and never send it. Plus the 29 tools of Google's MCP Toolbox for Databases v1.18.0, run locally on a Postgres 18 container, with calls executed on a small seeded shop database. |

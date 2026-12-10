@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | On a job of three or four calls, does tool search or a group listing get more of the steps done? Why did searches for a list or lookup tool come back without one? |
 | Compared | Both arms send every tool to the Messages API with `defer_loading`, so schemas stay out of the prompt until loaded. Search arm: the API's BM25 tool search tool finds and loads tools, and the model sees nothing about them first. Groups arm: the system prompt lists the 271 groups of the [rewritten build](../terms.md#server-variants) (`opt2-rec`), with task-vocabulary descriptions, and a client tool `open_group` loads a group's tools. Also a tally and a 20-query probe of what the search returned. |
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server. No skills. Nothing is executed: each call gets a made-up result. From the second run, results are written per task, with the IDs later steps need. |

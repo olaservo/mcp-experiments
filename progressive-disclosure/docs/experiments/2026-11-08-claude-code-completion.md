@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Client behavior |
 | Question | Does an agent finish the task, and how many input tokens does it use? |
 | Compared | Each condition is a headless Claude Code session (`claude -p`) with its built-in file and shell tools off ([conditions](../terms.md#claude-code-conditions)). Groups (`groups`): this repo's Claude Code plugin (the mod) against the as-generated groups server (`opt2`), which lists 13 groups and 5 skills. An opened group's tools are deferred behind Claude Code's tool search, which loads a schema when the model searches for it. Flat with tool search (`flat-toolsearch`): the flat server's tools behind that tool search, with the mod supplying the skill list. All schemas (`flat-all-schemas`): the same with tool search off, so every schema is in the prompt. |
 | Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Calls are dry runs, never sent to Cloudflare. |

@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tool discovery |
 | Question | Does a vendor's tool search find the tool on the full Cloudflare catalog with no groups? How much do the queries rest on product names in the tool text? |
 | Compared | One arm: every tool sent to the Messages API with `defer_loading`, so its schema stays out of the prompt, and the API's BM25 tool search tool finds and loads tools. The model sees nothing about the tools first. No groups arm. Then the run's 215 queries replayed with no model on a local BM25 over the catalog as served and under three renamings: `prefix` replaces each tool name's product prefix with an invented word, `label` also replaces the product's label in the description and argument text and removes "Cloudflare", and `brand` replaces "Cloudflare" and 28 coined product names such as R2 and Workers. |
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, each listed on its own with no groups (`flat`). Nothing is executed. |

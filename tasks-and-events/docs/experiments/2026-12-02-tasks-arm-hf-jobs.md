@@ -6,6 +6,7 @@
 
 | | |
 | :-- | :-- |
+| Topic | Tasks and events |
 | Question | An agent watches a training job on HF Jobs and must cancel it if the loss diverges. What do Tasks, and Tasks with a draft `eventSource`, change against polling with tools and against Events? |
 | Compared | Six arms, by how the agent learns how the job is going. `poll`: no Events or Tasks, so the model reads the log with `hf_jobs logs`. `status_events`: server events on, and the runner subscribes the agent to `job.status_changed`. `task`: Tasks on, so `hf_jobs run` returns a task that fast-agent checks in the background. `task_events`: the task also names an event source (`eventSource`), its log lines, which fast-agent follows. `task_events_v2` and `task_events_v3`: `tasks wait`, the model's call that blocks on a task, returns early on that task's events or on any update. |
 | Server and client | Fork of hf-mcp-server with Tasks and a `job.log_lines` event. Fork of fast-agent with an `eventSource` client. |
