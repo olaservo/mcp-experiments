@@ -231,18 +231,10 @@ function showCard(group, card, project, query) {
   return view;
 }
 
-// Keep idle motion on the illustrated home view. A deliberate press also works
-// with reduced motion, where the punchline is a still illustration.
+// Run occasional mishaps while the room illustration is in view.
 function setupMishaps(home) {
   const scene = home.querySelector('.room-art');
-  const button = home.querySelector('#mishap-button');
-  const note = home.querySelector('#mishap-note');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const descriptions = {
-    stamp: 'The desk robot’s hand flies off to stamp the calendar.',
-    receipt: 'The printer receipt folds into a bird and flies back into the slot.',
-    pencil: 'The pencil races across the floor. Its snail nearly misses the ride.'
-  };
   let remaining = [];
   let previous;
   let timer;
@@ -251,23 +243,20 @@ function setupMishaps(home) {
   function reset() {
     clearTimeout(timer);
     delete scene.dataset.mishap;
-    note.textContent = '';
     if (home.hidden || document.hidden || !inView || reduced.matches) return;
     const delay = previous ? 18000 + Math.random() * 14000 : 1700 + Math.random() * 1500;
-    timer = setTimeout(() => play(false), delay);
+    timer = setTimeout(play, delay);
   }
 
-  function play(manual) {
-    clearTimeout(timer);
-    if (home.hidden || document.hidden || (!manual && (!inView || reduced.matches))) return;
-    if (!remaining.length) remaining = Object.keys(descriptions);
+  function play() {
+    if (home.hidden || document.hidden || !inView || reduced.matches) return;
+    if (!remaining.length) remaining = ['stamp', 'receipt', 'pencil'];
     const choices = remaining.filter(name => name !== previous);
     const next = choices[Math.floor(Math.random() * choices.length)];
     remaining = remaining.filter(name => name !== next);
     previous = next;
     scene.dataset.mishap = next;
-    if (manual) note.textContent = descriptions[next];
-    if (!reduced.matches) timer = setTimeout(reset, 3000);
+    timer = setTimeout(reset, 3000);
   }
 
   if ('IntersectionObserver' in window) {
@@ -278,8 +267,6 @@ function setupMishaps(home) {
   }
   document.addEventListener('visibilitychange', reset);
   reduced.addEventListener('change', reset);
-  button.addEventListener('click', () => play(true));
-  button.hidden = false;
   return reset;
 }
 
