@@ -2,6 +2,16 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Give Claude Code the same 20 requests with the product names omitted."]
+    setup --> test1["Open groups, then search their tools"] --> measure["Grade the first step and completion from the calls. Count turns, time and input tokens."]
+    setup --> test2["Search across the flat tool catalog"] --> measure
+    setup --> test3["Put every tool schema in the prompt"] --> measure
+```
+
 ## Card
 
 | | |

@@ -2,6 +2,16 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Replay tool-use scenarios to investigate missed calls and repeated input."]
+    setup --> test1["Try strict and tolerant parsers for calls through the fixed wrapper."] --> measure1["Count completed phases."]
+    setup --> test2["Change how tools are supplied on a full catalog or across 30 turns with short or padded replies."] --> measure2["Count completed phases and tokens read again."]
+    setup --> test3["Probe where the endpoint places tools relative to the system prompt."] --> measure3["Inspect cached-token counts."]
+```
+
 ## Card
 
 | | |

@@ -26,6 +26,19 @@ const roomCatalog = {
       "date": "2026-11-07",
       "threads": [],
       "question": "Shown a list of tool groups, does a model pick the right group at 13 and at 139 groups?",
+      "diagram": {
+        "setup": "A request names a Cloudflare product. The model gets one pick.",
+        "paths": [
+          {
+            "condition": "Show 13 or 139 product groups",
+            "measure": "Score the first pick against the key, including “none”. Also check the name regardless of answer format."
+          },
+          {
+            "condition": "Show 238 or 3,036 tool names",
+            "measure": "Score the first pick against the key, including “none”. Also check the name regardless of answer format."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -59,6 +72,23 @@ const roomCatalog = {
       "date": "2026-11-07",
       "threads": [],
       "question": "Does a model still pick the right group when the task does not name the product?",
+      "diagram": {
+        "setup": "A request describes the job and leaves out the product name.",
+        "paths": [
+          {
+            "condition": "Show 13 or 139 groups",
+            "measure": "Score the model’s first pick. The repeat adds a skill list to every prompt."
+          },
+          {
+            "condition": "Show 238 or 3,036 tool names",
+            "measure": "Score the model’s first pick. The repeat adds a skill list to every prompt."
+          },
+          {
+            "condition": "Show 238 tools with their input schemas",
+            "measure": "Score the model’s first pick. The repeat adds a skill list to every prompt."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -92,6 +122,27 @@ const roomCatalog = {
       "date": "2026-11-07",
       "threads": [],
       "question": "How much does a client read before and after it commits to a task?",
+      "diagram": {
+        "setup": "A client looks up tools and instructions for three Cloudflare workflows.",
+        "paths": [
+          {
+            "condition": "List all tools and serve skills separately",
+            "measure": "Count tokens before choosing a workflow and when loading it. Also count tools and bytes."
+          },
+          {
+            "condition": "List groups with written instructions",
+            "measure": "Count tokens before choosing a workflow and when loading it. Also count tools and bytes."
+          },
+          {
+            "condition": "List generated groups linked to skills",
+            "measure": "Count tokens before choosing a workflow and when loading it. Also count tools and bytes."
+          },
+          {
+            "condition": "Serve those bundles through the Skills interface",
+            "measure": "Count tokens before choosing a workflow and when loading it. Also count tools and bytes."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Client behavior",
@@ -125,6 +176,23 @@ const roomCatalog = {
       "date": "2026-11-08",
       "threads": [],
       "question": "Does an agent finish the task, and how many input tokens does it use?",
+      "diagram": {
+        "setup": "Give Claude Code the same 20 requests with the product names omitted.",
+        "paths": [
+          {
+            "condition": "Open groups, then search their tools",
+            "measure": "Grade the first step and completion from the calls. Count turns, time and input tokens."
+          },
+          {
+            "condition": "Search across the flat tool catalog",
+            "measure": "Grade the first step and completion from the calls. Count turns, time and input tokens."
+          },
+          {
+            "condition": "Put every tool schema in the prompt",
+            "measure": "Grade the first step and completion from the calls. Count turns, time and input tokens."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Client behavior",
@@ -160,6 +228,19 @@ const roomCatalog = {
         "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
       ],
       "question": "Does a groups server rebuilt to the guidance in the working group's draft Groups extension (#19) behave differently? How many tokens do groups use without tool search? Does listing a workflow as both group and skill cost anything?",
+      "diagram": {
+        "setup": "Rebuild the Cloudflare groups and try the product-name-free tasks again.",
+        "paths": [
+          {
+            "condition": "Show generated groups, rewritten groups or flat names. Vary duplicate skill listings.",
+            "measure": "Score the first pick and count skill-only answers."
+          },
+          {
+            "condition": "Run Claude Code with groups or a flat list. Vary when schemas enter the prompt.",
+            "measure": "Score completion and count tokens, searches and group opens."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -194,6 +275,23 @@ const roomCatalog = {
       "date": "2026-11-10",
       "threads": [],
       "question": "Does the rewritten groups build still lead on tasks written by models that never saw the groups or tools?",
+      "diagram": {
+        "setup": "20 new requests were written from product names without seeing the catalog.",
+        "paths": [
+          {
+            "condition": "List 139 generated groups",
+            "measure": "Ask for one pick per task and score it against the answer key."
+          },
+          {
+            "condition": "List 271 rewritten groups",
+            "measure": "Ask for one pick per task and score it against the answer key."
+          },
+          {
+            "condition": "List 3,036 individual tool names",
+            "measure": "Ask for one pick per task and score it against the answer key."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -228,6 +326,23 @@ const roomCatalog = {
       "date": "2026-11-12",
       "threads": [],
       "question": "How many tokens do group opens re-read when the client cannot load tools mid-session and must re-send a longer `tools` list? Does a fixed tool set still finish the tasks?",
+      "diagram": {
+        "setup": "An open model works through six user turns using a catalog of 237 tools.",
+        "paths": [
+          {
+            "condition": "Send all schemas at the start",
+            "measure": "Count completed phases, valid arguments and tokens read again after opening a group."
+          },
+          {
+            "condition": "Add tools to the list when a group opens",
+            "measure": "Count completed phases, valid arguments and tokens read again after opening a group."
+          },
+          {
+            "condition": "Return schemas as text and call tools through a fixed wrapper",
+            "measure": "Count completed phases, valid arguments and tokens read again after opening a group."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Client behavior",
@@ -261,6 +376,23 @@ const roomCatalog = {
       "date": "2026-11-13",
       "threads": [],
       "question": "How many of arm C's misses came from the loop's strict `call_tool` wrapper? Does appending tools on open re-read more tokens on the full catalog or in long sessions? Where do the endpoints put tools relative to the system prompt?",
+      "diagram": {
+        "setup": "Replay tool-use scenarios to investigate missed calls and repeated input.",
+        "paths": [
+          {
+            "condition": "Try strict and tolerant parsers for calls through the fixed wrapper.",
+            "measure": "Count completed phases."
+          },
+          {
+            "condition": "Change how tools are supplied on a full catalog or across 30 turns with short or padded replies.",
+            "measure": "Count completed phases and tokens read again."
+          },
+          {
+            "condition": "Probe where the endpoint places tools relative to the system prompt.",
+            "measure": "Inspect cached-token counts."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Client behavior",
@@ -294,6 +426,23 @@ const roomCatalog = {
       "date": "2026-11-14",
       "threads": [],
       "question": "Does the 2026-11-13 30-turn comparison of appending tools against all schemas up front, in input tokens and input tokens not read from cache, hold with more sessions, and with arm A's tool block already cached?",
+      "diagram": {
+        "setup": "DeepSeek handles 30 turns with short or padded tool replies.",
+        "paths": [
+          {
+            "condition": "Send all schemas up front, with the tool block cold or already cached",
+            "measure": "Track total and uncached input tokens through the turns, and count completed phases."
+          },
+          {
+            "condition": "Append tools after a group opens",
+            "measure": "Track total and uncached input tokens through the turns, and count completed phases."
+          },
+          {
+            "condition": "Keep a fixed tool set and return schemas as text",
+            "measure": "Track total and uncached input tokens through the turns, and count completed phases."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Client behavior",
@@ -328,6 +477,19 @@ const roomCatalog = {
       "date_end": "2026-11-21",
       "threads": [],
       "question": "Which endpoints can load a [deferred](../terms.md#deferral-loading-and-search) tool, declared with its schema kept out of the prompt, mid-session and still read the earlier prompt from cache? How many input tokens not read from cache does a session take when opening a group loads its tools by reference?",
+      "diagram": {
+        "setup": "A client needs tool schemas partway through a conversation.",
+        "paths": [
+          {
+            "condition": "Probe each endpoint’s deferred loading against appending the same tools.",
+            "measure": "Check whether the tool can be called and the earlier prompt stays cached."
+          },
+          {
+            "condition": "Run tasks with all schemas up front, appended tools, schemas as text or tools loaded by reference.",
+            "measure": "Count completed phases and input tokens read again after an open."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Client behavior",
@@ -361,6 +523,19 @@ const roomCatalog = {
       "date": "2026-11-23",
       "threads": [],
       "question": "The server lists three Cloudflare skills twice: as a workflow group of the skill's tools and as a skill of the same name. What changes when a host shows each once, as the group?",
+      "diagram": {
+        "setup": "A model gets one pick for a task from the same set of 20 requests.",
+        "paths": [
+          {
+            "condition": "Show three workflows twice, as both a group and a skill",
+            "measure": "Count correct picks and cases where the model chose only a skill for a tool task."
+          },
+          {
+            "condition": "Show each of those workflows once, as a group",
+            "measure": "Count correct picks and cases where the model chose only a skill for a tool task."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -394,6 +569,19 @@ const roomCatalog = {
       "date": "2026-11-23",
       "threads": [],
       "question": "Does a vendor's tool search find the tool on the full Cloudflare catalog with no groups? How much do the queries rest on product names in the tool text?",
+      "diagram": {
+        "setup": "Use 20 held-out requests with a flat catalog of 3,036 deferred tools.",
+        "paths": [
+          {
+            "condition": "Let the model search, then stop at its first catalog tool call.",
+            "measure": "Did search return a suitable tool, and did the model call one?"
+          },
+          {
+            "condition": "Replay the saved queries against original and renamed catalog text in a local search.",
+            "measure": "Does a suitable tool appear in the first five or ten results?"
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -426,6 +614,19 @@ const roomCatalog = {
       "date": "2026-11-24",
       "threads": [],
       "question": "On a job of three or four calls, does tool search or a group listing get more of the steps done? Why did searches for a list or lookup tool come back without one?",
+      "diagram": {
+        "setup": "Give a model 18 jobs that each need three or four tool calls.",
+        "paths": [
+          {
+            "condition": "Search the flat catalog to load matching tools",
+            "measure": "Count required steps called, including prerequisite lookups the request leaves implicit."
+          },
+          {
+            "condition": "Choose from 271 groups and load a group’s tools",
+            "measure": "Count required steps called, including prerequisite lookups the request leaves implicit."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -458,6 +659,19 @@ const roomCatalog = {
       "date": "2026-11-25",
       "threads": [],
       "question": "Do the search and groups arms differ with two servers attached and calls that run? Does either arm fail to find one narrow database tool among 3,064?",
+      "diagram": {
+        "setup": "Attach a seeded shop database alongside the Cloudflare catalog.",
+        "paths": [
+          {
+            "condition": "Find tools across both servers by search",
+            "measure": "Check repaired database state, then score lookup answers in a run without the catch-all SQL tool."
+          },
+          {
+            "condition": "Open tool groups listed by each server",
+            "measure": "Check repaired database state, then score lookup answers in a run without the catch-all SQL tool."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Client behavior",
@@ -490,6 +704,19 @@ const roomCatalog = {
       "date": "2026-11-26",
       "threads": [],
       "question": "Would starting every tool description with the tool's name in words let the Messages API's tool search return the list tools it missed in the workflow runs?",
+      "diagram": {
+        "setup": "Replay saved workflow queries against the same tool catalog.",
+        "paths": [
+          {
+            "condition": "Keep the original tool descriptions",
+            "measure": "At matched search limits, count required steps for which a suitable tool was returned."
+          },
+          {
+            "condition": "Prefix each description with the tool name split into words",
+            "measure": "At matched search limits, count required steps for which a suitable tool was returned."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -523,6 +750,23 @@ const roomCatalog = {
       "date": "2026-11-26",
       "threads": [],
       "question": "How much does the number of tools a search returns change what it finds?",
+      "diagram": {
+        "setup": "Replay the queries models wrote for multi-step workflows.",
+        "paths": [
+          {
+            "condition": "Return 5 or 10 tools per query",
+            "measure": "For each required step, did the returned tools include one that could do it?"
+          },
+          {
+            "condition": "Also try 20 for the Haiku queries",
+            "measure": "For each required step, did the returned tools include one that could do it?"
+          },
+          {
+            "condition": "Compare with the inferred limits in the original runs",
+            "measure": "For each required step, did the returned tools include one that could do it?"
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -554,6 +798,19 @@ const roomCatalog = {
       "date": "2026-11-26",
       "threads": [],
       "question": "What does the Messages API's BM25 tool search index, how does it split words, and how does it break ties?",
+      "diagram": {
+        "setup": "Send targeted word and tie-breaking queries to controlled tool catalogs.",
+        "paths": [
+          {
+            "condition": "Inspect the API’s tool-search results",
+            "measure": "Compare which tools are returned and in what order as text or catalog order changes."
+          },
+          {
+            "condition": "Rank the same tools with a local BM25 word matcher",
+            "measure": "Compare which tools are returned and in what order as text or catalog order changes."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -587,6 +844,19 @@ const roomCatalog = {
       "date": "2026-11-26",
       "threads": [],
       "question": "Does either arm call the right server's copy when three servers serve the same tools?",
+      "diagram": {
+        "setup": "Ask for data from one named database. Three servers offer the same tools.",
+        "paths": [
+          {
+            "condition": "Search across all three servers’ tools",
+            "measure": "Check the answer against the named database and record which server was called."
+          },
+          {
+            "condition": "Open one server’s named tool group",
+            "measure": "Check the answer against the named database and record which server was called."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -619,6 +889,19 @@ const roomCatalog = {
       "date": "2026-12-02",
       "threads": [],
       "question": "Does a chapter listing reach the right book section among many, against a flat listing and a search?",
+      "diagram": {
+        "setup": "Answer a handbook question written from a known section.",
+        "paths": [
+          {
+            "condition": "In the API, list sections, open chapters or search titles or text. Also test no tools and the key text supplied.",
+            "measure": "Check the section read and grade the answer against a reference."
+          },
+          {
+            "condition": "In fast-agent, list sections, list chapters or navigate books then chapters.",
+            "measure": "Check retrieval and answer quality on the fast-agent runs."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
@@ -655,6 +938,23 @@ const roomCatalog = {
         "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
       ],
       "question": "With a client that implements the working group's draft Groups extension (#19) and real Cloudflare API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ?",
+      "diagram": {
+        "setup": "A client performs single-message tasks and three-turn conversations on a real Cloudflare account.",
+        "paths": [
+          {
+            "condition": "Open groups and call tools directly",
+            "measure": "Check the account’s final state and required steps. Count lookups and input tokens."
+          },
+          {
+            "condition": "Open groups and call tools from code",
+            "measure": "Check the account’s final state and required steps. Count lookups and input tokens."
+          },
+          {
+            "condition": "Search for tools and call them from code",
+            "measure": "Check the account’s final state and required steps. Count lookups and input tokens."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Client behavior",
@@ -694,6 +994,23 @@ const roomCatalog = {
         "https://github.com/evalstate/fast-agent/issues/1140"
       ],
       "question": "An agent watches a training job on HF Jobs and must cancel it if the loss diverges. What do Tasks, and Tasks with a draft `eventSource`, change against polling with tools and against Events?",
+      "diagram": {
+        "setup": "Monitor a training job. Report its result or cancel after two consecutive loss increases.",
+        "paths": [
+          {
+            "condition": "Poll the logs or receive job-status events",
+            "measure": "Score the report or cancellation, count extra epochs, and record tokens and calls."
+          },
+          {
+            "condition": "Follow a Task, alone or with a log stream",
+            "measure": "Score the report or cancellation, count extra epochs, and record tokens and calls."
+          },
+          {
+            "condition": "Let a waiting Task return early on its own events or any update",
+            "measure": "Score the report or cancellation, count extra epochs, and record tokens and calls."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tasks and events",
@@ -732,6 +1049,23 @@ const roomCatalog = {
         "https://github.com/evalstate/fast-agent/issues/1129"
       ],
       "question": "In cases where not every update matters, how do tokens, model calls and latency change when fast-agent's `tasks wait` returns early on any background update, against returning only on the waited task's events and against no early return?",
+      "diagram": {
+        "setup": "Wait for a training result with ordinary progress, unrelated updates or a second task. Idle wake is on throughout.",
+        "paths": [
+          {
+            "condition": "Return on timeout or completion",
+            "measure": "Measure how long the report takes after completion, plus model calls and tokens."
+          },
+          {
+            "condition": "Also return on the waited task’s events",
+            "measure": "Measure how long the report takes after completion, plus model calls and tokens."
+          },
+          {
+            "condition": "Also return on any background update",
+            "measure": "Measure how long the report takes after completion, plus model calls and tokens."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tasks and events",
@@ -768,6 +1102,23 @@ const roomCatalog = {
         "https://github.com/modelcontextprotocol/ext-events/pull/2"
       ],
       "question": "Does the agent cancel a diverging training job in time, and report a finished job's result, when the job is a task with an event stream picked by the server or by the model, or is called from code?",
+      "diagram": {
+        "setup": "Monitor a training job for rising loss, or just report the final result.",
+        "paths": [
+          {
+            "condition": "Client subscribes to all log lines or metrics only",
+            "measure": "Check each job’s outcome, subscriptions, model calls and tokens."
+          },
+          {
+            "condition": "Model chooses logs, metrics, both or neither",
+            "measure": "Check each job’s outcome, subscriptions, model calls and tokens."
+          },
+          {
+            "condition": "Call from code with a metrics Task, or poll a plain job ID",
+            "measure": "Check each job’s outcome, subscriptions, model calls and tokens."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tasks and events",
@@ -805,6 +1156,23 @@ const roomCatalog = {
         "https://github.com/modelcontextprotocol/ext-events/pull/2"
       ],
       "question": "Under programmatic tool calling, does an agent cancel a diverging training job in time when a tool call from code blocks until the task ends, is said to block, detaches, or opts out of Tasks?",
+      "diagram": {
+        "setup": "Cancel an HF training job when evaluation loss rises twice in a row.",
+        "paths": [
+          {
+            "condition": "Call directly and follow metrics",
+            "measure": "Use the job clock to score on-time cancellation and latency. Count tokens."
+          },
+          {
+            "condition": "Call from code and block until completion, with or without a hint",
+            "measure": "Use the job clock to score on-time cancellation and latency. Count tokens."
+          },
+          {
+            "condition": "Return a Task handle after 30 seconds, or opt out of Tasks for a job ID",
+            "measure": "Use the job clock to score on-time cancellation and latency. Count tokens."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tasks and events",
@@ -841,6 +1209,23 @@ const roomCatalog = {
         "https://github.com/modelcontextprotocol/ext-events/pull/2"
       ],
       "question": "When a training job comes back as an MCP task with an event stream, how often does an agent in code mode cancel it in time, under each client setting and hint?",
+      "diagram": {
+        "setup": "Run jobs with a hidden loss schedule and cancel when loss rises twice.",
+        "paths": [
+          {
+            "condition": "Call directly and follow metrics",
+            "measure": "Score on-time cancels and false cancels on steady jobs. Inspect code and token use."
+          },
+          {
+            "condition": "Call from code, blocking with or without a hint, or detach after 30 seconds",
+            "measure": "Score on-time cancels and false cancels on steady jobs. Inspect code and token use."
+          },
+          {
+            "condition": "Use a plain job ID, alone, with a log-format hint, or with a metrics subscription",
+            "measure": "Score on-time cancels and false cancels on steady jobs. Inspect code and token use."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tasks and events",
@@ -876,6 +1261,23 @@ const roomCatalog = {
       "date": "2026-12-06",
       "threads": [],
       "question": "In code mode, does a call that detaches as soon as the task exists keep on-time cancels as high as a 30-second detach? Does `hf_jobs` text that is true about tasks change what the model writes, without losing on-time cancels, in code and in direct calls?",
+      "diagram": {
+        "setup": "A training job streams metrics. Cancel after two consecutive loss increases.",
+        "paths": [
+          {
+            "condition": "Use direct calls, with or without a note explaining Tasks",
+            "measure": "Score on-time and false cancels, and check whether the model passed the detach flag."
+          },
+          {
+            "condition": "Call from code and return a handle after 30 seconds",
+            "measure": "Score on-time and false cancels, and check whether the model passed the detach flag."
+          },
+          {
+            "condition": "Return a handle after 0.1 seconds, with or without the same note",
+            "measure": "Score on-time and false cancels, and check whether the model passed the detach flag."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tasks and events",
@@ -911,6 +1313,19 @@ const roomCatalog = {
       "date": "2026-12-07",
       "threads": [],
       "question": "In code mode, does fast-agent's `ptc.nested_tasks: detach` on its own give more on-time cancels than stock fast-agent v0.10.80, which blocks a call from code until the task ends?",
+      "diagram": {
+        "setup": "Python starts a training Task. Neither client subscribes to its metrics stream.",
+        "paths": [
+          {
+            "condition": "Stock fast-agent blocks the code until the Task finishes",
+            "measure": "When loss rises twice, does the agent cancel on time? Count false cancels on steady jobs."
+          },
+          {
+            "condition": "Patched fast-agent returns a handle after 30 seconds while the job continues",
+            "measure": "When loss rises twice, does the agent cancel on time? Count false cancels on steady jobs."
+          }
+        ]
+      },
       "card": {
         " ": "",
         "Topic": "Tasks and events",

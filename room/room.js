@@ -157,6 +157,33 @@ function proposalUrl(card, context = '') {
   return url.href;
 }
 
+function testDiagram(diagram) {
+  const figure = el('figure', undefined, 'test-diagram');
+  figure.append(el('figcaption', 'What was tested'));
+  const node = (label, text, style) => {
+    const box = el('div', undefined, 'test-node ' + style);
+    box.append(el('b', label), document.createTextNode(text));
+    return box;
+  };
+  const arrow = () => {
+    const mark = el('span', '↓', 'test-arrow');
+    mark.setAttribute('aria-hidden', 'true');
+    return mark;
+  };
+  figure.append(node('Setup', diagram.setup, 'test-setup'), arrow());
+  const branches = el('ul', undefined, 'test-paths');
+  const sameMeasure = diagram.paths.every(path => path.measure === diagram.paths[0].measure);
+  for (const path of diagram.paths) {
+    const branch = el('li');
+    branch.append(node('Test', path.condition, 'test-condition'));
+    if (!sameMeasure) branch.append(arrow(), node('Measure', path.measure, 'test-measure'));
+    branches.append(branch);
+  }
+  figure.append(branches);
+  if (sameMeasure) figure.append(arrow(), node('Measure', diagram.paths[0].measure, 'test-measure'));
+  return figure;
+}
+
 function showCard(group, card, project, query) {
   const view = document.querySelector('#reader');
   const record = el('div', undefined, 'record');
@@ -164,6 +191,7 @@ function showCard(group, card, project, query) {
   const question = el('p', undefined, 'question');
   question.append(inline(card.question, card));
   record.append(question);
+  if (card.diagram) record.append(testDiagram(card.diagram));
   if (card.card.Context) {
     const p = el('p');
     p.append(inline(card.card.Context, card));

@@ -1,6 +1,6 @@
 # MCP experiments
 
-Measurements of Model Context Protocol extensions and drafts, and of the clients, harnesses and gateways that implement them. Each project has its own folder with its code, tasks, results and one Markdown file per experiment in `docs/experiments/`. Each experiment file opens with a card: a fixed table of what was compared, on what, how it was measured and how to check it, then the headline results and main limits. The setup, tables and full limits follow under `## Details`.
+Measurements of Model Context Protocol extensions and drafts, and of the clients, harnesses and gateways that implement them. Each project has its own folder with its code, tasks, results and one Markdown file per experiment in `docs/experiments/`. Each recap opens with a diagram of its setup, comparisons and measurements. The card follows with a fixed table of what was compared, on what, how it was measured and how to check it, then the headline results and main limits. The setup, tables and full limits follow under `## Details`.
 
 ## Browse the lab
 

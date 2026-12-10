@@ -2,6 +2,16 @@
 
 [All experiments](../results.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Wait for a training result with ordinary progress, unrelated updates or a second task. Idle wake is on throughout."]
+    setup --> test1["Return on timeout or completion"] --> measure["Measure how long the report takes after completion, plus model calls and tokens."]
+    setup --> test2["Also return on the waited task’s events"] --> measure
+    setup --> test3["Also return on any background update"] --> measure
+```
+
 ## Card
 
 | | |

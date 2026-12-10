@@ -2,6 +2,16 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Replay the queries models wrote for multi-step workflows."]
+    setup --> test1["Return 5 or 10 tools per query"] --> measure["For each required step, did the returned tools include one that could do it?"]
+    setup --> test2["Also try 20 for the Haiku queries"] --> measure
+    setup --> test3["Compare with the inferred limits in the original runs"] --> measure
+```
+
 ## Card
 
 | | |

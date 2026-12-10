@@ -2,6 +2,16 @@
 
 [All experiments](../results.md) · Follows [round 3](2026-12-05-task-event-streams-round-3.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["A training job streams metrics. Cancel after two consecutive loss increases."]
+    setup --> test1["Use direct calls, with or without a note explaining Tasks"] --> measure["Score on-time and false cancels, and check whether the model passed the detach flag."]
+    setup --> test2["Call from code and return a handle after 30 seconds"] --> measure
+    setup --> test3["Return a handle after 0.1 seconds, with or without the same note"] --> measure
+```
+
 ## Card
 
 | | |

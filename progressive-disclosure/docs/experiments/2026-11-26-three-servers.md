@@ -2,6 +2,15 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Ask for data from one named database. Three servers offer the same tools."]
+    setup --> test1["Search across all three servers’ tools"] --> measure["Check the answer against the named database and record which server was called."]
+    setup --> test2["Open one server’s named tool group"] --> measure
+```
+
 ## Card
 
 | | |

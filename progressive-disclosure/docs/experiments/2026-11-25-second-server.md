@@ -2,6 +2,15 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Attach a seeded shop database alongside the Cloudflare catalog."]
+    setup --> test1["Find tools across both servers by search"] --> measure["Check repaired database state, then score lookup answers in a run without the catch-all SQL tool."]
+    setup --> test2["Open tool groups listed by each server"] --> measure
+```
+
 ## Card
 
 | | |

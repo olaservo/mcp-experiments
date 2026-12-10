@@ -2,6 +2,16 @@
 
 [All experiments](../results.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Monitor a training job. Report its result or cancel after two consecutive loss increases."]
+    setup --> test1["Poll the logs or receive job-status events"] --> measure["Score the report or cancellation, count extra epochs, and record tokens and calls."]
+    setup --> test2["Follow a Task, alone or with a log stream"] --> measure
+    setup --> test3["Let a waiting Task return early on its own events or any update"] --> measure
+```
+
 ## Card
 
 | | |

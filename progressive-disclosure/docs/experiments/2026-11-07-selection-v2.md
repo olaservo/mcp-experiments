@@ -2,6 +2,16 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["A request describes the job and leaves out the product name."]
+    setup --> test1["Show 13 or 139 groups"] --> measure["Score the model’s first pick. The repeat adds a skill list to every prompt."]
+    setup --> test2["Show 238 or 3,036 tool names"] --> measure
+    setup --> test3["Show 238 tools with their input schemas"] --> measure
+```
+
 ## Card
 
 | | |

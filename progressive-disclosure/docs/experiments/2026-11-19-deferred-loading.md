@@ -2,6 +2,15 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["A client needs tool schemas partway through a conversation."]
+    setup --> test1["Probe each endpoint’s deferred loading against appending the same tools."] --> measure1["Check whether the tool can be called and the earlier prompt stays cached."]
+    setup --> test2["Run tasks with all schemas up front, appended tools, schemas as text or tools loaded by reference."] --> measure2["Count completed phases and input tokens read again after an open."]
+```
+
 ## Card
 
 | | |

@@ -2,6 +2,16 @@
 
 [All experiments](../results.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Monitor a training job for rising loss, or just report the final result."]
+    setup --> test1["Client subscribes to all log lines or metrics only"] --> measure["Check each job’s outcome, subscriptions, model calls and tokens."]
+    setup --> test2["Model chooses logs, metrics, both or neither"] --> measure
+    setup --> test3["Call from code with a metrics Task, or poll a plain job ID"] --> measure
+```
+
 ## Card
 
 | | |

@@ -2,6 +2,15 @@
 
 [All experiments](../results.md) · Follows [round 4](2026-12-06-task-event-streams-round-4.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Python starts a training Task. Neither client subscribes to its metrics stream."]
+    setup --> test1["Stock fast-agent blocks the code until the Task finishes"] --> measure["When loss rises twice, does the agent cancel on time? Count false cancels on steady jobs."]
+    setup --> test2["Patched fast-agent returns a handle after 30 seconds while the job continues"] --> measure
+```
+
 ## Card
 
 | | |

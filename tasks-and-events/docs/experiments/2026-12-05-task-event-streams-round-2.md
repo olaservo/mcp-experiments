@@ -2,6 +2,16 @@
 
 [All experiments](../results.md) · [Round 1](2026-12-05-task-event-streams-round-1.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Cancel an HF training job when evaluation loss rises twice in a row."]
+    setup --> test1["Call directly and follow metrics"] --> measure["Use the job clock to score on-time cancellation and latency. Count tokens."]
+    setup --> test2["Call from code and block until completion, with or without a hint"] --> measure
+    setup --> test3["Return a Task handle after 30 seconds, or opt out of Tasks for a job ID"] --> measure
+```
+
 ## Card
 
 | | |

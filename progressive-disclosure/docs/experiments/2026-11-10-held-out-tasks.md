@@ -2,6 +2,16 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["20 new requests were written from product names without seeing the catalog."]
+    setup --> test1["List 139 generated groups"] --> measure["Ask for one pick per task and score it against the answer key."]
+    setup --> test2["List 271 rewritten groups"] --> measure
+    setup --> test3["List 3,036 individual tool names"] --> measure
+```
+
 ## Card
 
 | | |

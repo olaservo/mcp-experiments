@@ -2,6 +2,15 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Answer a handbook question written from a known section."]
+    setup --> test1["In the API, list sections, open chapters or search titles or text. Also test no tools and the key text supplied."] --> measure1["Check the section read and grade the answer against a reference."]
+    setup --> test2["In fast-agent, list sections, list chapters or navigate books then chapters."] --> measure2["Check retrieval and answer quality on the fast-agent runs."]
+```
+
 ## Card
 
 | | |

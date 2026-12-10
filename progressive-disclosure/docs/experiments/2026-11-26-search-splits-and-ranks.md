@@ -2,6 +2,15 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Send targeted word and tie-breaking queries to controlled tool catalogs."]
+    setup --> test1["Inspect the API’s tool-search results"] --> measure["Compare which tools are returned and in what order as text or catalog order changes."]
+    setup --> test2["Rank the same tools with a local BM25 word matcher"] --> measure
+```
+
 ## Card
 
 | | |

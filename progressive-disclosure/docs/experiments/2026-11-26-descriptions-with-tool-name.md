@@ -2,6 +2,15 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Replay saved workflow queries against the same tool catalog."]
+    setup --> test1["Keep the original tool descriptions"] --> measure["At matched search limits, count required steps for which a suitable tool was returned."]
+    setup --> test2["Prefix each description with the tool name split into words"] --> measure
+```
+
 ## Card
 
 | | |

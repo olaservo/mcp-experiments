@@ -2,6 +2,16 @@
 
 [All experiments](../results.md) · Follows [round 2](2026-12-05-task-event-streams-round-2.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Run jobs with a hidden loss schedule and cancel when loss rises twice."]
+    setup --> test1["Call directly and follow metrics"] --> measure["Score on-time cancels and false cancels on steady jobs. Inspect code and token use."]
+    setup --> test2["Call from code, blocking with or without a hint, or detach after 30 seconds"] --> measure
+    setup --> test3["Use a plain job ID, alone, with a log-format hint, or with a metrics subscription"] --> measure
+```
+
 ## Card
 
 | | |

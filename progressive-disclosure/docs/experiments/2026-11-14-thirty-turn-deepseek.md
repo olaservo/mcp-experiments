@@ -2,6 +2,16 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["DeepSeek handles 30 turns with short or padded tool replies."]
+    setup --> test1["Send all schemas up front, with the tool block cold or already cached"] --> measure["Track total and uncached input tokens through the turns, and count completed phases."]
+    setup --> test2["Append tools after a group opens"] --> measure
+    setup --> test3["Keep a fixed tool set and return schemas as text"] --> measure
+```
+
 ## Card
 
 | | |

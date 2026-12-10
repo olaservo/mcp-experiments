@@ -2,6 +2,15 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Rebuild the Cloudflare groups and try the product-name-free tasks again."]
+    setup --> test1["Show generated groups, rewritten groups or flat names. Vary duplicate skill listings."] --> measure1["Score the first pick and count skill-only answers."]
+    setup --> test2["Run Claude Code with groups or a flat list. Vary when schemas enter the prompt."] --> measure2["Score completion and count tokens, searches and group opens."]
+```
+
 ## Card
 
 | | |

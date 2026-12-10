@@ -2,6 +2,15 @@
 
 [All experiments](../results.md) · [Terms](../terms.md)
 
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Use 20 held-out requests with a flat catalog of 3,036 deferred tools."]
+    setup --> test1["Let the model search, then stop at its first catalog tool call."] --> measure1["Did search return a suitable tool, and did the model call one?"]
+    setup --> test2["Replay the saved queries against original and renamed catalog text in a local search."] --> measure2["Does a suitable tool appear in the first five or ten results?"]
+```
+
 ## Card
 
 | | |
