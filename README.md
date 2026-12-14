@@ -6,6 +6,12 @@ Measurements of Model Context Protocol extensions and drafts, and of the clients
 
 Browse [the experiment room](https://www.olahungerford.com/experiments/) or open [the offline room](room/index.html) from this checkout. Click the bookshelf for tool discovery, the workbench for client behavior, or the signal console for tasks and events. The searchable card index includes every experiment. Results, limits and method rows work offline, with links back to the source files.
 
+### Open it in Obsidian
+
+Clone the repo, then choose "Open folder as vault" in [Obsidian](https://obsidian.md) and pick the repo folder. Each card's frontmatter shows up as properties and tags, so you can browse by topic, MCP extension or model in the tag pane. Search `tag:#model/haiku-5-5` for the cards that ran a model, or `["status":"not-reviewed"]` for the cards Ola has not read yet.
+
+The repo includes `.obsidian/app.json`, which makes new links relative Markdown links so they also work on GitHub. Your other Obsidian settings for the vault stay out of git.
+
 ### Find evidence and propose a run from an agent
 
 Run `node scripts/experiments.mjs search --report "your question or discussion excerpt"` for a coverage assessment and the closest five cards. Each match includes the passage that retrieved it, the source and the card’s limits. Add `--all` to see the full list. Without `--report`, stdout is the original JSON array and stderr carries the coverage message. The room uses the same assessment and ranking within the selected collection.
