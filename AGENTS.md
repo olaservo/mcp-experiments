@@ -6,6 +6,6 @@ Each project folder has its own `AGENTS.md`. Read it before working in that fold
 
 Every experiment file in `<project>/docs/experiments/` opens with a setup diagram and a card. Read those first and the detail under `## Details` only if the question needs it. [`cards.json`](cards.json) holds every card in one file. After adding or changing an experiment file, run `node scripts/build-index.mjs` and commit the regenerated indexes (`cards.json`, `llms.txt` and `room/catalog.js`) with it.
 
-[`docs/card-format.md`](docs/card-format.md) defines the format: the frontmatter, the diagram, every card row and the status values, with a blank file to copy. Read it before adding or changing an experiment file. Only Ola sets a card's `status` to `reviewed`.
+[`docs/card-format.md`](docs/card-format.md) defines the format: the frontmatter, the diagram, every card row and the status values, with a blank file to copy. It is versioned, and each card's `card_format` property says which version it follows. Read it before adding or changing an experiment file. Only Ola sets a card's `status` to `reviewed`.
 
 Raw agent traces, logs and anything holding keys, account ids or local paths stay out of git. Cleaned traces go in Hugging Face datasets, linked from the card. Dollar amounts and prices stay out too. Report tokens.

@@ -1,4 +1,5 @@
 ---
+card_format: 1
 tags:
   - experiment-card
   - topic/tasks-and-events

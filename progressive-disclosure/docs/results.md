@@ -37,6 +37,12 @@ Numbers were re-derived from the files in `results/` on 2026-11-23, and the late
 | 27 | [Book sections as resources](experiments/2026-12-02-bookshelf-resources.md), 2026-12-02 | Does a chapter listing reach the right resource among many, against a flat listing and a search? | 124 sections of one book, 344 of four, and 1,677 parts of those, served by a local bookshelf server | `flat`, `groups`, `search`, `fulltext`, `closed` and `given` on the Messages API, and fast-agent with the draft Groups extension | Haiku 5.5, Opus 5.5, DeepSeek V4.1 Flash | 39 questions written by Sonnet 5.5 and 39 by GPT-6.2 Sol, 3 samples (Opus 1) | Key section read, answer graded by Sonnet 5.5 and GPT-6.2 Sol, input tokens, time |
 | 28 | [Real Cloudflare API calls through a #19 client](experiments/2026-12-06-cloudflare-real-api.md), 2026-12-06 | With a real #19 client and real API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ? | Full, `opt2-rec` and flat, calls executed in an eval account | `direct-groups`, `ptc-groups` and `ptc-search` in fast-agent with the draft Groups extension | Haiku 5.5, DeepSeek V4.1 Flash | 20 one-message tasks and 6 three-turn conversations, 3 samples, 78 trials per arm and model | End-state checks, key steps, lookups and their spread across samples, input tokens |
 
+## Planned
+
+Cards written before any run. Each moves to the table above when its runs are finished.
+
+- [Many skills](experiments/2026-12-14-many-skills.md): as the number of available skills grows from 24 to 200, does an agent still load the right one and follow it, and does organising the skills into groups change that?
+
 ## Limits
 
 Each run's own limits are at the end of its file. These apply across runs.

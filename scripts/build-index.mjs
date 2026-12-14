@@ -7,6 +7,8 @@ import search from '../room/search.js'
 
 const REPO = 'olaservo/mcp-experiments'
 const REF = 'main'
+// Versions of docs/card-format.md this script can read.
+const CARD_FORMATS = [1]
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const raw = (p) => `https://raw.githubusercontent.com/${REPO}/${REF}/${p}`
 const posix = (p) => p.split('\\').join('/')
@@ -80,6 +82,9 @@ function parse(project, name) {
   // Obsidian properties. The indexes are built from the card below them.
   const frontmatter = (source.match(/^---\n[\s\S]*?\n---\n+/) || [''])[0]
   const text = source.slice(frontmatter.length)
+  const format = Number((frontmatter.match(/^card_format: *(\d+) *$/m) || [])[1])
+  if (!CARD_FORMATS.includes(format)) throw Error(`${path}: card_format is missing or not one of ${CARD_FORMATS.join(', ')}. See docs/card-format.md.`)
+  const status = (frontmatter.match(/^status: *([\w-]+) *$/m) || [, ''])[1]
   const lines = text.split('\n')
   const heading = (lines[0] || '').replace(/^#\s+/, '')
   const dates = heading.match(/(\d{4}-\d{2}-\d{2})(?: to (\d{4}-\d{2}-\d{2}))?/)
@@ -107,6 +112,8 @@ function parse(project, name) {
     project,
     slug: name.replace(/\.md$/, ''),
     path,
+    card_format: format,
+    status,
     title,
     date: dates ? dates[1] : name.slice(0, 10),
     ...(dates && dates[2] ? { date_end: dates[2] } : {}),
@@ -163,7 +170,7 @@ const llms = [
     `- [README](${raw(p.readme)})`,
     `- [Index of experiments](${raw(p.index)})`,
     ...experiments.filter((e) => e.project === p.id).slice().reverse()
-      .map((e) => `- [${e.title}, ${e.date}](${raw(e.path)})${e.question ? ': ' + e.question.replace(/\s+/g, ' ') : ''}`),
+      .map((e) => `- [${e.title}, ${e.date}](${raw(e.path)})${e.status === 'planned' ? ' (planned, not run)' : ''}${e.question ? ': ' + e.question.replace(/\s+/g, ' ') : ''}`),
     '',
   ]),
 ].join('\n')

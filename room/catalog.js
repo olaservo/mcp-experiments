@@ -1002,6 +1002,58 @@ const roomCatalog = {
       ]
     },
     {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-14-many-skills",
+      "path": "progressive-disclosure/docs/experiments/2026-12-14-many-skills.md",
+      "title": "Many skills",
+      "date": "2026-12-14",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
+      ],
+      "question": "As the number of available skills grows from 24 to 200, does an agent still load the right one and follow it? Does organising the skills into groups change that?",
+      "diagram": {
+        "setup": "Change a Postgres database by a house rule that only one of 24, 80 or 200 skills holds.",
+        "paths": [
+          {
+            "condition": "List every skill in the prompt",
+            "measure": "Check the database for the change and the rule. Count skills loaded and input tokens."
+          },
+          {
+            "condition": "List one group for each skill",
+            "measure": "Check the database for the change and the rule. Count skills loaded and input tokens."
+          },
+          {
+            "condition": "List groups by area, and open one to see its skills",
+            "measure": "Check the database for the change and the rule. Count skills loaded and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs how groups and Skills over MCP should relate, in the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22). A commenter there wants one MCP connection that serves skills curated by each department.",
+        "Question": "As the number of available skills grows from 24 to 200, does an agent still load the right one and follow it? Does organising the skills into groups change that?",
+        "Compared": "Three arms, each at 24, 80 and 200 skills, with the same skill files and descriptions. `flat-skills`: skills installed through the Skills extension, every name and description in the prompt. `flat-groups`: one group for each skill, all at the top level of `groups/list`. `area-groups`: the skills as resources of groups of about 10, by area. `flat-skills` against `flat-groups` changes the mechanism, and `flat-groups` against `area-groups` changes the organisation.",
+        "Catalog": "8 key skills that the tasks need, 16 near neighbours (two for each key skill, on the same subject with a different rule), and 0, 56 or 176 published skills on other subjects. Separately, MCP Toolbox for Databases on a Postgres container, with its tools in `tools/list` in every arm. Calls are executed.",
+        "Tasks and samples": "22 tasks: 10 that need one key skill, 6 that need two, and 6 that need none. 3 samples each, 594 trials per model. A pilot comes first.",
+        "Models": "DeepSeek V4.1 Flash, GLM-5.3 Flash, MiniMax M3.1 Flash, Qwen4 35B-A3B and Kimi K3.1 Pro through the Hugging Face router, and Haiku 5.5. One provider and one reasoning setting for each model, not decided.",
+        "Harness": "A fork of fast-agent with the draft Groups extension. The runner is not decided: Harbor, or a script in this repo.",
+        "Measured": "Passed: SQL checks on the end state show that the job is done and every needed rule was followed. Also the two checks apart, key skills loaded, other skills loaded, requests, and input tokens.",
+        "Versions": "fast-agent fork olaservo/fast-agent `groups-extension`, at `42ebf1e06` when this was written. The rest is fixed before the pilot.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "The two mechanisms differ in more than the listing. The client reads an installed skill from a local file and a grouped skill with `resources/read`, and a group costs one more request.",
+        "One client and one database. Every task is a database job.",
+        "The key skills and their neighbours are written for this run."
+      ]
+    },
+    {
       "project": "tasks-and-events",
       "slug": "2026-12-02-tasks-arm-hf-jobs",
       "path": "tasks-and-events/docs/experiments/2026-12-02-tasks-arm-hf-jobs.md",

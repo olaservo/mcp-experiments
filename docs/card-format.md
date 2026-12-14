@@ -2,7 +2,9 @@
 
 The format of every experiment file in `<project>/docs/experiments/`. This page is the source of truth. A blank file to copy is at the end.
 
-An experiment file is named `YYYY-MM-DD-<slug>.md`, dated by the day of the first run. It has these parts, in this order:
+This is version 1 of the format. See [Versions](#versions).
+
+An experiment file is named `YYYY-MM-DD-<slug>.md`, dated by the day of the first run. [Planned experiments](#planned-experiments) use the day the plan was written. It has these parts, in this order:
 
 1. Frontmatter
 2. Title and links
@@ -10,7 +12,7 @@ An experiment file is named `YYYY-MM-DD-<slug>.md`, dated by the day of the firs
 4. `## Card`, a table with the results and main limits under it
 5. `## Details`, everything else
 
-`node scripts/build-index.mjs` reads parts 1 to 4 to build `cards.json`, `llms.txt` and the experiment room. Run it after any change to an experiment file and commit what it writes. It stops with an error when the topic tag, the question or the diagram breaks the rules below.
+`node scripts/build-index.mjs` reads parts 1 to 4 to build `cards.json`, `llms.txt` and the experiment room. Run it after any change to an experiment file and commit what it writes. It stops with an error when the format version, the topic tag, the question or the diagram breaks the rules below.
 
 ## Frontmatter
 
@@ -18,6 +20,7 @@ Obsidian reads these as properties, and [`Experiments.base`](../Experiments.base
 
 | Property | Value |
 | :-- | :-- |
+| `card_format` | The version of this format the card was written to, a whole number. The build fails on a missing or unknown version. |
 | `tags` | `experiment-card`, then the tags below |
 | `date` | The date in the file name |
 | `status` | See [Status](#status) |
@@ -42,6 +45,17 @@ Tags:
 | `superseded` | A later experiment replaces it. Link to that one under the title. |
 
 Only Ola sets `reviewed`. An agent that later changes the wording, figures or conclusions of a reviewed card sets it back to `not-reviewed`.
+
+### Planned experiments
+
+A card can be written before any run, with `status: planned`. It follows the same format, with these differences:
+
+- The file name and `date` are the day the plan was written. When the first run starts, change both, and the date in the title, to that day.
+- The tags and rows describe what is planned. Write what is not decided yet as "Not decided" in its row.
+- `Results:` has one line, `- Planned. No runs yet.` Evidence search does not count that as a result.
+- `Main limits:` lists the limits already known from the design.
+- `Check` and `Raw data` say "None yet".
+- The details name the main comparisons and how they will be scored. Commit the card before the first run, and put that commit in the `Plan` row when the results are added.
 
 ## Title and links
 
@@ -117,6 +131,7 @@ The setup, full tables and notes, under whatever headings the experiment needs. 
 
 ````markdown
 ---
+card_format: 1
 tags:
   - experiment-card
   - topic/<tool-discovery, client-behavior or tasks-and-events>
@@ -180,3 +195,18 @@ Main limits:
 ````
 
 After adding a file, list it in the project's `docs/results.md`.
+
+## Versions
+
+Raise the version when a change would make an existing card wrong or read differently: a property, tag group, row or section added as required, removed, renamed or given a new meaning, or a change to the allowed values. Clearer wording and new optional parts do not need a new version.
+
+To raise it:
+
+1. Change this page, the blank file and the version named at the top.
+2. Add the number to `CARD_FORMATS` in `scripts/build-index.mjs`, and teach the script to read it.
+3. Either move every card to the new version in the same commit, or leave older cards on theirs and keep the script reading both. Only change a card's `card_format` when the card follows that version.
+4. Add a row below. The older text of this page stays in git at the commit before the change.
+
+| Version | From | Change |
+| :-- | :-- | :-- |
+| 1 | 2026-12-14 | First numbered version. Every card written before this date was moved to it. |
