@@ -1,3 +1,16 @@
+---
+tags:
+  - experiment-card
+  - topic/client-behavior
+  - extension/groups
+  - model/glm-5-3-flash
+  - model/deepseek-v4-1-flash
+  - model/qwen3-6-35b-a3b
+  - model/gemma-4-26b
+date: 2026-11-13
+status: not-reviewed
+---
+
 # Follow-up runs, 2026-11-13
 
 [All experiments](../results.md) · [Terms](../terms.md)

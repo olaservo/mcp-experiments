@@ -1,3 +1,15 @@
+---
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - extension/groups
+  - model/haiku-5-5
+  - model/opus-5-5
+  - model/deepseek-v4-1-flash
+date: 2026-12-02
+status: not-reviewed
+---
+
 # Book sections as resources, 2026-12-02
 
 [All experiments](../results.md) · [Terms](../terms.md)

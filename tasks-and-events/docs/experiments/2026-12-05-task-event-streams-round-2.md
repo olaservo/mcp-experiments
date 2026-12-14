@@ -1,3 +1,15 @@
+---
+tags:
+  - experiment-card
+  - topic/tasks-and-events
+  - extension/tasks
+  - extension/events
+  - model/deepseek-v4-flash
+  - model/qwen4-35b-a3b
+date: 2026-12-05
+status: not-reviewed
+---
+
 # Task event streams, round 2: programmatic tool calling and Tasks, 2026-12-05
 
 [All experiments](../results.md) · [Round 1](2026-12-05-task-event-streams-round-1.md)

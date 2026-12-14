@@ -1,3 +1,30 @@
+---
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - extension/groups
+  - extension/skills
+  - model/qwen3-5-9b
+  - model/qwen3-14b
+  - model/qwen3-6-35b-a3b
+  - model/glm-5-3-flash
+  - model/deepseek-v4-1-flash
+  - model/gemma-4-26b
+  - model/opus-5-5
+  - model/sonnet-5-5
+  - model/haiku-5-5
+  - model/gpt-6-astra
+  - model/gpt-6-1-sol
+  - model/gpt-6-1-terra
+  - model/gpt-6-luna
+  - model/gemini-4-argon
+  - model/gemini-3-8-flash
+  - model/kimi-k3-1-pro
+  - model/jev
+date: 2026-11-09
+status: not-reviewed
+---
+
 # Second round, 2026-11-09: the rewritten build, a client without tool search, and the duplicate listing
 
 [All experiments](../results.md) · [Terms](../terms.md)

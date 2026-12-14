@@ -1,3 +1,12 @@
+---
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - model/haiku-5-5
+date: 2026-11-26
+status: not-reviewed
+---
+
 # Descriptions that start with the tool's name, 2026-11-26
 
 [All experiments](../results.md) · [Terms](../terms.md)

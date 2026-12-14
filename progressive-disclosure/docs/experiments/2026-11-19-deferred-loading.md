@@ -1,3 +1,17 @@
+---
+tags:
+  - experiment-card
+  - topic/client-behavior
+  - extension/groups
+  - model/glm-5-3-flash
+  - model/deepseek-v4-1-flash
+  - model/gpt-6-1-terra
+  - model/gemini-4-hydrogen
+  - model/haiku-5-5
+date: 2026-11-19
+status: not-reviewed
+---
+
 # Deferred loading on Baseten direct, 2026-11-19 to 2026-11-21
 
 [All experiments](../results.md) · [Terms](../terms.md)

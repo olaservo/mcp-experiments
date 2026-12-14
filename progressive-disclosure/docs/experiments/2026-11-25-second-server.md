@@ -1,3 +1,13 @@
+---
+tags:
+  - experiment-card
+  - topic/client-behavior
+  - extension/groups
+  - model/haiku-5-5
+date: 2026-11-25
+status: not-reviewed
+---
+
 # A second server with real execution, 2026-11-25
 
 [All experiments](../results.md) · [Terms](../terms.md)

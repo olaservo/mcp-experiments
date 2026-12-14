@@ -1,3 +1,14 @@
+---
+tags:
+  - experiment-card
+  - topic/client-behavior
+  - extension/groups
+  - model/haiku-5-5
+  - model/deepseek-v4-1-flash
+date: 2026-12-06
+status: not-reviewed
+---
+
 # Real Cloudflare API calls through a #19 client, 2026-12-06
 
 [All experiments](../results.md) · [Terms](../terms.md)

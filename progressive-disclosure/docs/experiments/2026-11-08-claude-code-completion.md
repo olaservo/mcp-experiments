@@ -1,3 +1,15 @@
+---
+tags:
+  - experiment-card
+  - topic/client-behavior
+  - extension/groups
+  - model/opus-5-5
+  - model/sonnet-5-5
+  - model/haiku-5-5
+date: 2026-11-08
+status: not-reviewed
+---
+
 # Task completion through a real client
 
 [All experiments](../results.md) · [Terms](../terms.md)

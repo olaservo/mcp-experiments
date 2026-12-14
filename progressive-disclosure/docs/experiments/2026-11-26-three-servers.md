@@ -1,3 +1,13 @@
+---
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - extension/groups
+  - model/haiku-5-5
+date: 2026-11-26
+status: not-reviewed
+---
+
 # Three servers with the same tools, 2026-11-26
 
 [All experiments](../results.md) · [Terms](../terms.md)

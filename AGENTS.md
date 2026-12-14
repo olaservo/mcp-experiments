@@ -6,6 +6,24 @@ Each project folder has its own `AGENTS.md`. Read it before working in that fold
 
 Every experiment file in `<project>/docs/experiments/` opens with a setup diagram and a card. Read those first and the detail under `## Details` only if the question needs it. [`cards.json`](cards.json) holds every card in one file. After adding or changing an experiment file, run `node scripts/build-index.mjs` and commit the regenerated indexes (`cards.json`, `llms.txt` and `room/catalog.js`) with it. The optional `Topic` card row files a card in the room under `Tool discovery`, `Client behavior` or `Tasks and events`. Every card also appears in the plain index, including cards with a new or missing topic.
 
+Every experiment file starts with frontmatter that Obsidian reads as properties, above the title:
+
+```yaml
+---
+tags:
+  - experiment-card
+  - topic/client-behavior
+  - extension/groups
+  - model/haiku-5-5
+date: 2026-12-06
+status: not-reviewed
+---
+```
+
+Use one `topic/` tag that matches the `Topic` row in lowercase with hyphens. The index build fails when they differ. Add an `extension/` tag (`groups`, `skills`, `tasks`, `events`) for each MCP extension or draft the arms compare or the run measures, and a `model/` tag for each model that ran, without provider or snapshot date. Obsidian tags cannot hold dots or spaces, so write `5-5` for 5.5.
+
+`status` is `not-reviewed` when the card is written, and `reviewed` once Ola has read it. Only Ola sets `reviewed`. An agent that later changes the wording, figures or conclusions of a reviewed card sets it back to `not-reviewed`.
+
 Add a short `## What was tested` flowchart before `## Card` in every recap. Name the concrete task, show the alternatives that actually ran, and say what was measured. For bundled studies, give each part its own measurement. The room reads the same Mermaid block that GitHub renders. Use one line per branch, for example:
 
 ```mermaid

@@ -1,3 +1,13 @@
+---
+tags:
+  - experiment-card
+  - topic/client-behavior
+  - extension/groups
+  - model/deepseek-v4-1-flash
+date: 2026-11-14
+status: not-reviewed
+---
+
 # More 30-turn sessions on DeepSeek, 2026-11-14
 
 [All experiments](../results.md) · [Terms](../terms.md)

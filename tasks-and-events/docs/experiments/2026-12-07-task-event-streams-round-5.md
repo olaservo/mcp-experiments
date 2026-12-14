@@ -1,3 +1,14 @@
+---
+tags:
+  - experiment-card
+  - topic/tasks-and-events
+  - extension/tasks
+  - model/deepseek-v4-flash
+  - model/qwen4-35b-a3b
+date: 2026-12-07
+status: not-reviewed
+---
+
 # Task event streams, round 5: detach alone against stock fast-agent, 2026-12-07
 
 [All experiments](../results.md) · Follows [round 4](2026-12-06-task-event-streams-round-4.md)

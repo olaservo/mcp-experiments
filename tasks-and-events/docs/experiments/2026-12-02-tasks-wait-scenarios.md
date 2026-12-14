@@ -1,3 +1,15 @@
+---
+tags:
+  - experiment-card
+  - topic/tasks-and-events
+  - extension/tasks
+  - extension/events
+  - model/deepseek-v4-flash
+  - model/glm-5-3-flash
+date: 2026-12-02
+status: not-reviewed
+---
+
 # Tasks wait scenarios, 2026-12-02
 
 [All experiments](../results.md)

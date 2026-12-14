@@ -1,3 +1,13 @@
+---
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - model/haiku-5-5
+  - model/opus-5-5
+date: 2026-11-23
+status: not-reviewed
+---
+
 # Tool search on the held-out tasks, 2026-11-23
 
 [All experiments](../results.md) · [Terms](../terms.md)

@@ -1,3 +1,14 @@
+---
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - extension/groups
+  - model/haiku-5-5
+  - model/opus-5-5
+date: 2026-11-24
+status: not-reviewed
+---
+
 # Workflow tasks, search against groups, 2026-11-24
 
 [All experiments](../results.md) · [Terms](../terms.md)

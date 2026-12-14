@@ -1,3 +1,16 @@
+---
+tags:
+  - experiment-card
+  - topic/tasks-and-events
+  - extension/tasks
+  - extension/events
+  - model/deepseek-v4-flash
+  - model/minimax-m3-1-flash
+  - model/qwen4-35b-a3b
+date: 2026-12-05
+status: not-reviewed
+---
+
 # Task event streams, round 1, 2026-12-05
 
 [All experiments](../results.md)

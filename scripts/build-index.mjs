@@ -76,7 +76,10 @@ function readDiagram(lines, path) {
 
 function parse(project, name) {
   const path = `${project}/docs/experiments/${name}`
-  const text = readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n')
+  const source = readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n')
+  // Obsidian properties. The indexes are built from the card below them.
+  const frontmatter = (source.match(/^---\n[\s\S]*?\n---\n+/) || [''])[0]
+  const text = source.slice(frontmatter.length)
   const lines = text.split('\n')
   const heading = (lines[0] || '').replace(/^#\s+/, '')
   const dates = heading.match(/(\d{4}-\d{2}-\d{2})(?: to (\d{4}-\d{2}-\d{2}))?/)
@@ -87,6 +90,9 @@ function parse(project, name) {
     const r = l.match(/^\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*$/)
     if (r && r[1] && !/^:?-+:?$/.test(r[1])) rows[r[1]] = r[2]
   }
+  const topicTags = [...frontmatter.matchAll(/\btopic\/([\w-]+)/g)].map((m) => m[1]).join(', ')
+  const topic = (rows.Topic || '').toLowerCase().replace(/\s+/g, '-')
+  if (topicTags !== topic) throw Error(`${path}: topic tag "${topicTags}" does not match the Topic row "${topic}"`)
   const fileDir = dirname(path)
   const check = (lines.some((l) => l.trim() === '## Check') ? section(lines, '## Check') : section(lines, '### Check')).join('\n')
   // Commands in code blocks, else inline code that starts with a command.

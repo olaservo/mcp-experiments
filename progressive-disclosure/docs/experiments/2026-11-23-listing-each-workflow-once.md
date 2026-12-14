@@ -1,3 +1,20 @@
+---
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - extension/groups
+  - extension/skills
+  - model/opus-5-5
+  - model/gemini-3-8-flash
+  - model/kimi-k3-1-pro
+  - model/deepseek-v4-1-flash
+  - model/qwen3-6-35b-a3b
+  - model/glm-5-3-flash
+  - model/qwen3-5-9b
+date: 2026-11-23
+status: not-reviewed
+---
+
 # Listing each workflow once, 2026-11-23
 
 [All experiments](../results.md) · [Terms](../terms.md)

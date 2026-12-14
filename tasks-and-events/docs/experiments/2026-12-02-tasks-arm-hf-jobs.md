@@ -1,3 +1,17 @@
+---
+tags:
+  - experiment-card
+  - topic/tasks-and-events
+  - extension/tasks
+  - extension/events
+  - model/glm-5-3-flash
+  - model/deepseek-v4-flash
+  - model/minimax-m3-1-flash
+  - model/qwen4-35b-a3b
+date: 2026-12-02
+status: not-reviewed
+---
+
 # Tasks arm on HF jobs, 2026-12-02
 
 [All experiments](../results.md)

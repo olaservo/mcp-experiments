@@ -1,3 +1,15 @@
+---
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - extension/groups
+  - model/qwen3-5-9b
+  - model/qwen3-14b
+  - model/opus-5-5
+date: 2026-11-07
+status: not-reviewed
+---
+
 # Selection trial, v1 tasks
 
 [All experiments](../results.md) · [Terms](../terms.md)

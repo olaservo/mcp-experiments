@@ -1,3 +1,12 @@
+---
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - model/haiku-5-5
+date: 2026-11-26
+status: not-reviewed
+---
+
 # How many tools a search returns, 2026-11-26
 
 [All experiments](../results.md) · [Terms](../terms.md)

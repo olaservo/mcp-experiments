@@ -1,3 +1,17 @@
+---
+tags:
+  - experiment-card
+  - topic/client-behavior
+  - extension/groups
+  - model/glm-5-3-flash
+  - model/deepseek-v4-1-flash
+  - model/qwen3-6-35b-a3b
+  - model/gemma-4-26b
+  - model/sonnet-5-5
+date: 2026-11-12
+status: not-reviewed
+---
+
 # Open-model agent run, 2026-11-12
 
 [All experiments](../results.md) · [Terms](../terms.md)
