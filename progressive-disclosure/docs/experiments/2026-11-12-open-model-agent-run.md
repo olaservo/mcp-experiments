@@ -10,6 +10,7 @@ tags:
   - model/sonnet-5-5
 date: 2026-11-12
 status: not-reviewed
+question: How many tokens do group opens re-read when the client cannot load tools mid-session and must re-send a longer tools list? Does a fixed tool set still finish the tasks?
 ---
 
 # Open-model agent run, 2026-11-12

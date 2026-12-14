@@ -7,6 +7,7 @@ tags:
   - model/qwen4-35b-a3b
 date: 2026-12-07
 status: not-reviewed
+question: "In code mode, does fast-agent's ptc.nested_tasks: detach on its own give more on-time cancels than stock fast-agent v0.10.80, which blocks a call from code until the task ends?"
 ---
 
 # Task event streams, round 5: detach alone against stock fast-agent, 2026-12-07

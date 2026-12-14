@@ -6,6 +6,7 @@ tags:
   - model/opus-5-5
 date: 2026-11-23
 status: not-reviewed
+question: Does a vendor's tool search find the tool on the full Cloudflare catalog with no groups? How much do the queries rest on product names in the tool text?
 ---
 
 # Tool search on the held-out tasks, 2026-11-23

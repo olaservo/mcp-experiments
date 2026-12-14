@@ -1,0 +1,64 @@
+filters:
+  and:
+    - file.hasTag("experiment-card")
+formulas:
+  topic: 'note.tags.filter(value.startsWith("topic/")).map(value.replace("topic/", "")).join(", ")'
+  extensions: 'note.tags.filter(value.startsWith("extension/")).map(value.replace("extension/", "")).join(", ")'
+  models: 'note.tags.filter(value.startsWith("model/")).map(value.replace("model/", "")).join(", ")'
+properties:
+  file.name:
+    displayName: Card
+  note.question:
+    displayName: Question
+  note.status:
+    displayName: Status
+  note.date:
+    displayName: Date
+  formula.topic:
+    displayName: Topic
+  formula.extensions:
+    displayName: Extensions
+  formula.models:
+    displayName: Models
+views:
+  - type: table
+    name: "To review"
+    filters:
+      and:
+        - 'status == "not-reviewed"'
+    order:
+      - file.name
+      - question
+      - status
+      - date
+      - formula.topic
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: "By topic"
+    groupBy:
+      property: formula.topic
+      direction: ASC
+    order:
+      - file.name
+      - question
+      - date
+      - status
+      - formula.extensions
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: "All cards"
+    order:
+      - file.name
+      - question
+      - date
+      - status
+      - formula.topic
+      - formula.extensions
+      - formula.models
+    sort:
+      - property: date
+        direction: DESC

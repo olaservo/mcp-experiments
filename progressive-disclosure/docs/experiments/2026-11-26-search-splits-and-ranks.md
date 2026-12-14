@@ -5,6 +5,7 @@ tags:
   - model/haiku-5-5
 date: 2026-11-26
 status: not-reviewed
+question: What does the Messages API's BM25 tool search index, how does it split words, and how does it break ties?
 ---
 
 # How the search splits and ranks, 2026-11-26

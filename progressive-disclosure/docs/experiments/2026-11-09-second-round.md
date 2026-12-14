@@ -23,6 +23,7 @@ tags:
   - model/jev
 date: 2026-11-09
 status: not-reviewed
+question: Does a groups server rebuilt to the guidance in the working group's draft Groups extension (#19) behave differently? How many tokens do groups use without tool search? Does listing a workflow as both group and skill cost anything?
 ---
 
 # Second round, 2026-11-09: the rewritten build, a client without tool search, and the duplicate listing

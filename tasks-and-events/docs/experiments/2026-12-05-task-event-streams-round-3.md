@@ -8,6 +8,7 @@ tags:
   - model/qwen4-35b-a3b
 date: 2026-12-05
 status: not-reviewed
+question: When a training job comes back as an MCP task with an event stream, how often does an agent in code mode cancel it in time, under each client setting and hint?
 ---
 
 # Task event streams, round 3: code mode with Tasks, 2026-12-05

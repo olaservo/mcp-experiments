@@ -6,6 +6,7 @@ tags:
   - model/deepseek-v4-1-flash
 date: 2026-11-14
 status: not-reviewed
+question: Does the 2026-11-13 30-turn comparison of appending tools against all schemas up front, in input tokens and input tokens not read from cache, hold with more sessions, and with arm A's tool block already cached?
 ---
 
 # More 30-turn sessions on DeepSeek, 2026-11-14

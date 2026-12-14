@@ -6,6 +6,7 @@ tags:
   - model/haiku-5-5
 date: 2026-11-26
 status: not-reviewed
+question: Does either arm call the right server's copy when three servers serve the same tools?
 ---
 
 # Three servers with the same tools, 2026-11-26

@@ -10,6 +10,7 @@ tags:
   - model/qwen4-35b-a3b
 date: 2026-12-02
 status: not-reviewed
+question: An agent watches a training job on HF Jobs and must cancel it if the loss diverges. What do Tasks, and Tasks with a draft eventSource, change against polling with tools and against Events?
 ---
 
 # Tasks arm on HF jobs, 2026-12-02

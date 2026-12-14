@@ -9,6 +9,7 @@ tags:
   - model/gemma-4-26b
 date: 2026-11-13
 status: not-reviewed
+question: How many of arm C's misses came from the loop's strict call_tool wrapper? Does appending tools on open re-read more tokens on the full catalog or in long sessions? Where do the endpoints put tools relative to the system prompt?
 ---
 
 # Follow-up runs, 2026-11-13

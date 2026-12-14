@@ -6,6 +6,7 @@ tags:
   - model/haiku-5-5
 date: 2026-11-25
 status: not-reviewed
+question: Do the search and groups arms differ with two servers attached and calls that run? Does either arm fail to find one narrow database tool among 3,064?
 ---
 
 # A second server with real execution, 2026-11-25

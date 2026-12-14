@@ -10,6 +10,8 @@ Browse [the experiment room](https://www.olahungerford.com/experiments/) or open
 
 Clone the repo, then choose "Open folder as vault" in [Obsidian](https://obsidian.md) and pick the repo folder. Each card's frontmatter shows up as properties and tags, so you can browse by topic, MCP extension or model in the tag pane. Search `tag:#model/haiku-5-5` for the cards that ran a model, or `["status":"not-reviewed"]` for the cards Ola has not read yet.
 
+Open `Experiments.base` for a table of every card with its question, date and review status. Its views list the cards still to review, the cards by topic, and all cards with their extensions and models.
+
 The repo includes `.obsidian/app.json`, which makes new links relative Markdown links so they also work on GitHub. Your other Obsidian settings for the vault stay out of git.
 
 ### Find evidence and propose a run from an agent

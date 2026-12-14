@@ -17,10 +17,13 @@ tags:
   - model/haiku-5-5
 date: 2026-12-06
 status: not-reviewed
+question: Do direct groups and groups under programmatic tool calling differ?
 ---
 ```
 
 Use one `topic/` tag that matches the `Topic` row in lowercase with hyphens. The index build fails when they differ. Add an `extension/` tag (`groups`, `skills`, `tasks`, `events`) for each MCP extension or draft the arms compare or the run measures, and a `model/` tag for each model that ran, without provider or snapshot date. Obsidian tags cannot hold dots or spaces, so write `5-5` for 5.5.
+
+`question` is the card's `Question` row on one line, without links or backticks. Put it in double quotes if it contains a colon followed by a space. The index build fails when the two differ, so change both together.
 
 `status` is `not-reviewed` when the card is written, and `reviewed` once Ola has read it. Only Ola sets `reviewed`. An agent that later changes the wording, figures or conclusions of a reviewed card sets it back to `not-reviewed`.
 

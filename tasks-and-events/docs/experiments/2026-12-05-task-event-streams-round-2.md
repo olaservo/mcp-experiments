@@ -8,6 +8,7 @@ tags:
   - model/qwen4-35b-a3b
 date: 2026-12-05
 status: not-reviewed
+question: Under programmatic tool calling, does an agent cancel a diverging training job in time when a tool call from code blocks until the task ends, is said to block, detaches, or opts out of Tasks?
 ---
 
 # Task event streams, round 2: programmatic tool calling and Tasks, 2026-12-05

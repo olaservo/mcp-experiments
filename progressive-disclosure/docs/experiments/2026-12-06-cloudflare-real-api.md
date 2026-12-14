@@ -7,6 +7,7 @@ tags:
   - model/deepseek-v4-1-flash
 date: 2026-12-06
 status: not-reviewed
+question: With a client that implements the working group's draft Groups extension (#19) and real Cloudflare API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ?
 ---
 
 # Real Cloudflare API calls through a #19 client, 2026-12-06

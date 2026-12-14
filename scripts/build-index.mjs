@@ -93,6 +93,11 @@ function parse(project, name) {
   const topicTags = [...frontmatter.matchAll(/\btopic\/([\w-]+)/g)].map((m) => m[1]).join(', ')
   const topic = (rows.Topic || '').toLowerCase().replace(/\s+/g, '-')
   if (topicTags !== topic) throw Error(`${path}: topic tag "${topicTags}" does not match the Topic row "${topic}"`)
+  // The question property is the Question row without links or code marks.
+  const property = (frontmatter.match(/^question: *(.*)$/m) || [, ''])[1].trim()
+  const question = property.startsWith('"') ? JSON.parse(property) : property.startsWith("'") ? property.slice(1, -1).replace(/''/g, "'") : property
+  const asked = (rows.Question || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/`/g, '')
+  if (question !== asked) throw Error(`${path}: question property does not match the Question row.\n  property: ${question}\n  row:      ${asked}`)
   const fileDir = dirname(path)
   const check = (lines.some((l) => l.trim() === '## Check') ? section(lines, '## Check') : section(lines, '### Check')).join('\n')
   // Commands in code blocks, else inline code that starts with a command.

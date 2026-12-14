@@ -23,6 +23,7 @@ tags:
   - model/jev
 date: 2026-11-07
 status: not-reviewed
+question: Does a model still pick the right group when the task does not name the product?
 ---
 
 # Selection trial, v2 tasks: the job without the product name

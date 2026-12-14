@@ -5,6 +5,7 @@ tags:
   - model/haiku-5-5
 date: 2026-11-26
 status: not-reviewed
+question: How much does the number of tools a search returns change what it finds?
 ---
 
 # How many tools a search returns, 2026-11-26

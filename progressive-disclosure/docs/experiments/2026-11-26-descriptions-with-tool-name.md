@@ -5,6 +5,7 @@ tags:
   - model/haiku-5-5
 date: 2026-11-26
 status: not-reviewed
+question: Would starting every tool description with the tool's name in words let the Messages API's tool search return the list tools it missed in the workflow runs?
 ---
 
 # Descriptions that start with the tool's name, 2026-11-26

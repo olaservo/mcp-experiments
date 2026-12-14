@@ -9,6 +9,7 @@ tags:
   - model/qwen4-35b-a3b
 date: 2026-12-05
 status: not-reviewed
+question: Does the agent cancel a diverging training job in time, and report a finished job's result, when the job is a task with an event stream picked by the server or by the model, or is called from code?
 ---
 
 # Task event streams, round 1, 2026-12-05

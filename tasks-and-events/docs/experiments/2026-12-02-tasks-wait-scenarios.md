@@ -8,6 +8,7 @@ tags:
   - model/glm-5-3-flash
 date: 2026-12-02
 status: not-reviewed
+question: In cases where not every update matters, how do tokens, model calls and latency change when fast-agent's tasks wait returns early on any background update, against returning only on the waited task's events and against no early return?
 ---
 
 # Tasks wait scenarios, 2026-12-02

@@ -8,6 +8,7 @@ tags:
   - model/deepseek-v4-1-flash
 date: 2026-12-02
 status: not-reviewed
+question: Does a chapter listing reach the right book section among many, against a flat listing and a search?
 ---
 
 # Book sections as resources, 2026-12-02
