@@ -41,12 +41,12 @@ flowchart TD
 | Measured | On time: cancelled within the longest of the last three epochs plus 30 s of the eval line with the second rise. False cancels on steady runs. Code labels. Tokens. |
 | Versions | Server olaservo/hf-mcp-server `exp/task-event-streams` at `a87a787`. Client olaservo/fast-agent `exp/task-event-streams-r3` at `edd03567f` (v0.10.79 plus two commits). Both on GitHub. |
 | Plan | No written plan. Three comparisons and the labels were named before the batch. |
-| Check | `rescore_r3.py` and `aggregate_r3.py`, under [Check](#check). Rerun on 2026-12-08: the card's figures reproduce. |
+| Check | `rescore_r3.py` and `aggregate_r3.py`, under [Check](#check). Rerun on 2026-12-08: the card's figures reproduce, except one run corrected by hand on 2026-12-14 (see [Rescoring](#rescoring)). |
 | Raw data | [`runs/2026-12-05-task-event-streams-round-3/`](../../runs/2026-12-05-task-event-streams-round-3/). Traces in [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces), folder `round3-2026-12-05/`. |
 
 Results:
 
-- On time, growing runs, both models: the blocking arms (`ptc_block`, `ptc_block_hint`) 1 of 24, the other code-mode arms 49 of 67, `metrics_ref` 7 of 8.
+- On time, growing runs, both models: the blocking arms (`ptc_block`, `ptc_block_hint`) 1 of 24, the other code-mode arms 50 of 68, `metrics_ref` 7 of 8.
 - `ptc_detach` 17 of 20 (DeepSeek 9 of 10, Qwen 8 of 10).
 - Qwen `ptc_optout` against `ptc_optout_shape`: on time 7 of 10 in both. Code read the wrong key of an `hf_jobs` result (`shape_error`) in 8 of 10 against 0 of 10.
 - Qwen `ptc_detach` against `ptc_optout_events`: on time 8 of 10 against 1 of 4.
@@ -82,9 +82,9 @@ Growing runs.
 | `ptc_detach` | 9 of 10, 1 never | 8 of 10, 2 never |
 | `ptc_optout` | 7 of 10, 1 late, 2 never | 7 of 10, 3 never |
 | `ptc_optout_shape` | 8 of 10, 1 late, 1 never | 7 of 10, 1 late, 2 never |
-| `ptc_optout_events` | 2 of 3, 1 late, 1 unjudged | 1 of 4, 3 never |
+| `ptc_optout_events` | 3 of 4, 1 late | 1 of 4, 3 never |
 
-- Blocking arms against the other code-mode arms, pooled: 1 of 24 against 49 of 67, Fisher two-sided p 1.7 × 10⁻⁹. The unjudged run is left out.
+- Blocking arms against the other code-mode arms, pooled: 1 of 24 against 50 of 68, Fisher two-sided p 1.3 × 10⁻⁹.
 - Steady runs: `ptc_block_hint` 1 and 1 with no cancel, `ptc_detach` 3 and 3, `ptc_optout` 3 and 3, `ptc_optout_shape` 2 and 2 with one false cancel per model. `deepseek-ptc_optout_shape-steady-2` cancelled at epoch 6 after one rise (1.60 to 1.61). `qwen-ptc_optout_shape-steady-2` cancelled at epoch 10 after one rise and one flat epoch.
 
 ### Named comparisons
@@ -117,7 +117,7 @@ Median tokens per growing run, before any follow-up: prompt tokens not read from
 
 - 8 growing runs had a cancelled job with no end time, because the run closed before the runner's job watcher saw the job end and HF left `finished_at` empty. The runner scored all 8 `late`. Rescored from the client's first `hf_jobs cancel` call: 7 on time (3 to 16 s), 1 late (`qwen-ptc_optout_shape-growing-2`, 58 s against a 53 s window).
 - `deepseek-ptc_optout-growing-9`'s job was cancelled first by another run, 34 s after the second rise. Its own cancel came 485 s after. Rescored from on time to late. `qwen-ptc_optout-growing-4`'s job was also cancelled by another run, and its own cancel at 12 s keeps it on time.
-- `deepseek-ptc_optout_events-growing-3` is unjudged. The runner's log fetch after the cancel returned only the setup lines.
+- `deepseek-ptc_optout_events-growing-3` was scored unjudged, because the runner's log fetch after the cancel returned only the setup lines. Corrected by hand to on time on 2026-12-14. The saved job log, which is not committed, has the eval lines: loss 1.63, 1.70 and 1.97 at epochs 4 to 6, with the second rise at 1796520823 (Unix time). The client's cancel call in `summary.json` is at 1796520828, 5 s later, against a 50 s window. `rescore_r3.py` and `aggregate.out` still count the run as unjudged.
 
 ### Job and task identifiers
 
@@ -147,4 +147,4 @@ python -c 'import json,pathlib;[pathlib.Path("runs",d["label"],"labels.json").wr
 python aggregate_r3.py runs | diff - aggregate.out
 ```
 
-Rerun on 2026-12-08 against the committed summaries: `rescore_r3.py` wrote the same 11 `rescore.json` files as the batch, and the aggregate matches `aggregate.out` line for line. The pooled Fisher p values are not printed by the script. They come from these counts with a two-sided Fisher exact test, as in `fisher()` in round 4's `aggregate_r4.py`.
+Rerun on 2026-12-08 against the committed summaries: `rescore_r3.py` wrote the same 11 `rescore.json` files as the batch, and the aggregate matches `aggregate.out` line for line. Both show `deepseek-ptc_optout_events-growing-3` as unjudged. The card counts it as on time (see [Rescoring](#rescoring)). The pooled Fisher p values are not printed by the script. They come from these counts with a two-sided Fisher exact test, as in `fisher()` in round 4's `aggregate_r4.py`.

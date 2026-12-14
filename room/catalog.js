@@ -1318,11 +1318,11 @@ const roomCatalog = {
         "Measured": "On time: cancelled within the longest of the last three epochs plus 30 s of the eval line with the second rise. False cancels on steady runs. Code labels. Tokens.",
         "Versions": "Server olaservo/hf-mcp-server `exp/task-event-streams` at `a87a787`. Client olaservo/fast-agent `exp/task-event-streams-r3` at `edd03567f` (v0.10.79 plus two commits). Both on GitHub.",
         "Plan": "No written plan. Three comparisons and the labels were named before the batch.",
-        "Check": "`rescore_r3.py` and `aggregate_r3.py`, under [Check](#check). Rerun on 2026-12-08: the card's figures reproduce.",
+        "Check": "`rescore_r3.py` and `aggregate_r3.py`, under [Check](#check). Rerun on 2026-12-08: the card's figures reproduce, except one run corrected by hand on 2026-12-14 (see [Rescoring](#rescoring)).",
         "Raw data": "[`runs/2026-12-05-task-event-streams-round-3/`](../../runs/2026-12-05-task-event-streams-round-3/). Traces in [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces), folder `round3-2026-12-05/`."
       },
       "results": [
-        "On time, growing runs, both models: the blocking arms (`ptc_block`, `ptc_block_hint`) 1 of 24, the other code-mode arms 49 of 67, `metrics_ref` 7 of 8.",
+        "On time, growing runs, both models: the blocking arms (`ptc_block`, `ptc_block_hint`) 1 of 24, the other code-mode arms 50 of 68, `metrics_ref` 7 of 8.",
         "`ptc_detach` 17 of 20 (DeepSeek 9 of 10, Qwen 8 of 10).",
         "Qwen `ptc_optout` against `ptc_optout_shape`: on time 7 of 10 in both. Code read the wrong key of an `hf_jobs` result (`shape_error`) in 8 of 10 against 0 of 10.",
         "Qwen `ptc_detach` against `ptc_optout_events`: on time 8 of 10 against 1 of 4.",
