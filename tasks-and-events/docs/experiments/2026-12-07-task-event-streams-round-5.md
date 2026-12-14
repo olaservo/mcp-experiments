@@ -3,6 +3,7 @@ tags:
   - experiment-card
   - topic/tasks-and-events
   - extension/tasks
+  - harness/fast-agent
   - model/deepseek-v4-flash
   - model/qwen4-35b-a3b
 date: 2026-12-07
@@ -33,6 +34,7 @@ flowchart TD
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`, stock `hf_jobs` text. fast-agent v0.10.80, with and without the one commit. |
 | Tasks and samples | Rounds 3 and 4's task: cancel a 12-epoch HF Jobs training run when the eval loss rises in two consecutive epochs. Growing runs diverge from a random epoch 5 to 8, steady runs never. Per model, growing and steady: `ptc_stock` 10 and 1, `ptc_detach` 12 and 1. 48 runs. |
 | Models | DeepSeek-V4-Flash-0731 (deepinfra) and Qwen4-35B-A3B (primeintellect), through the Hugging Face router |
+| Harness | fast-agent v0.10.80, stock and with one commit added |
 | Measured | On time, by round 4's judge: cancelled within the longest of the last three epochs plus 30 s of the eval line with the second rise. False cancels on steady runs. Code labels. |
 | Versions | Server olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`, on GitHub. `ptc_stock`: fast-agent v0.10.80, `77e9b629f`, on GitHub. `ptc_detach`: `4913f0e75`, `edd03567f` cherry-picked onto it, olaservo/fast-agent branch `exp/r5-detach`, on GitHub. Runner at `b2dd3ba` in a local repo, not on GitHub. |
 | Plan | [`PLAN.md`](../../runs/2026-12-07-task-event-streams-round-5/PLAN.md), frozen after a 3-run pilot at runner commit `b2dd3ba`. Prediction: `ptc_detach` higher by 30 points or more. |

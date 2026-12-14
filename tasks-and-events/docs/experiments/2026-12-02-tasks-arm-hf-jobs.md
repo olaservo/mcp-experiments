@@ -4,6 +4,7 @@ tags:
   - topic/tasks-and-events
   - extension/tasks
   - extension/events
+  - harness/fast-agent
   - model/glm-5-3-flash
   - model/deepseek-v4-flash
   - model/minimax-m3-1-flash
@@ -37,6 +38,7 @@ flowchart TD
 | Server and client | Fork of hf-mcp-server with Tasks and a `job.log_lines` event. Fork of fast-agent with an `eventSource` client. |
 | Tasks and samples | One task: start a job, report its final loss and run token, or cancel it if the loss rises in two consecutive epochs. 58 runs on a script that diverges at random, 12 on a real training job. 2 to 6 runs per arm and model. |
 | Models | GLM-5.3-Flash, DeepSeek-V4-Flash-0731, MiniMax-M3.1-Flash and Qwen4-35B-A3B through the Hugging Face router |
+| Harness | A fork of fast-agent, at three commits. They are in Versions. |
 | Measured | A script judge's pass or fail. Lateness: epochs printed after the second consecutive rise. Tokens, model calls, `hf_jobs logs`, `tasks/get` and `events/poll` calls. |
 | Versions | Server `exp/job-tasks` at `0b0d183`. Client `exp/task-event-source` at `2fecbba06` and `b2c3b9854`, and `exp/task-event-source-on-1141` at `02cb42e9d`. All on GitHub. See [Versions](#versions). |
 | Plan | No written plan. A note of 2026-12-01 proposed a tasks arm for the earlier poll and Events comparison, with no metrics. |

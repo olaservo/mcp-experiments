@@ -3,6 +3,7 @@ tags:
   - experiment-card
   - topic/client-behavior
   - extension/groups
+  - harness/claude-code
   - model/opus-5-5
   - model/sonnet-5-5
   - model/haiku-5-5
@@ -35,6 +36,7 @@ flowchart TD
 | Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Calls are dry runs, never sent to Cloudflare. |
 | Tasks and samples | The 20 v2 selection tasks, which do not name the product, reworded with concrete names, 1 session each, 180 sessions on 2026-11-08, no errors |
 | Models | Claude Sonnet, Haiku and Opus 5.5 at default effort |
+| Harness | Headless Claude Code 2.1.319, with this repo's mod |
 | Measured | Done (a per-task rubric over the calls made), first step (whether the first group, skill or tool fits the task), median turns, median wall time, input tokens, share from cache |
 | Versions | Code and results first committed in `fcf93c4`. |
 | Plan | `drafts/traces-followup-plan-2026-11-08.md` set the conditions, models, session count and rubrics. It is in `fcf93c4`, committed after the runs, and was removed in `0d30f50`. |

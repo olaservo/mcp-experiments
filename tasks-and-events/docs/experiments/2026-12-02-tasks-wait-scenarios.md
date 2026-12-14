@@ -4,6 +4,7 @@ tags:
   - topic/tasks-and-events
   - extension/tasks
   - extension/events
+  - harness/fast-agent
   - model/deepseek-v4-flash
   - model/glm-5-3-flash
 date: 2026-12-02
@@ -35,6 +36,7 @@ flowchart TD
 | Server and client | Fork of hf-mcp-server with Events, Tasks and `eventSource: job.log_lines` on. fast-agent worktrees at three commits. |
 | Tasks and samples | Three scenarios with a training job that always converges. `progress`: report its final loss and run token. `unrelated`: the same, while subscribed to a teammate's job that prints every 5 s. `two_tasks`: also report a 70 s validation job's token as soon as it is in. `narrow` was not run on `progress`. 3 runs per cell, 48 runs. |
 | Models | DeepSeek-V4-Flash-0731 and GLM-5.3-Flash through the Hugging Face router |
+| Harness | A fork of fast-agent, one build per client. Commits are in Versions. |
 | Measured | A script judge's pass or fail. Latency: seconds from the job's end on HF to the first reply with its token. Tokens, model calls, turns and `tasks wait` calls. |
 | Versions | Server `exp/job-tasks` at `0b0d183`. Clients on `exp/task-event-source-on-1141` at `56045c7b2` (`base`) and `02cb42e9d` (`general`), and on `exp/task-event-source` at `b2c3b9854` (`narrow`). All on GitHub. See [Versions](#versions). |
 | Plan | No written plan. Candidate cases and expectations for four comparisons were written in a session message before the runs. |

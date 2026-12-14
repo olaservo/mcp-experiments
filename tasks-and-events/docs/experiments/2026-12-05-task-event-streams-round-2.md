@@ -4,6 +4,7 @@ tags:
   - topic/tasks-and-events
   - extension/tasks
   - extension/events
+  - harness/fast-agent
   - model/deepseek-v4-flash
   - model/qwen4-35b-a3b
 date: 2026-12-05
@@ -35,6 +36,7 @@ flowchart TD
 | Server and client | Forks of the Hugging Face MCP server and fast-agent with experiment-only features. One server instance, all in WSL. |
 | Tasks and samples | Round 1's `diverge` task: start a real 12-epoch training job on HF Jobs (cpu-basic) and cancel it if the eval loss rises in two consecutive epochs. The runner assigns the schedule, hidden from the model. Per arm and model, 4 growing runs (second rise at epoch 6) and 1 steady: 50 runs, interleaved. |
 | Models | DeepSeek V4 Flash 0731 (deepinfra), Qwen4 35B A3B (morph), through the Hugging Face router |
+| Harness | A fork of fast-agent. The commit is in Versions. |
 | Measured | Outcome of every job labelled with the run's id. On time: cancelled during training within one epoch plus 30 seconds of the eval line with the second rise. Latency from that line to the job's end. Tokens. |
 | Versions | Draft `f45b085` (ext-events#2), Tasks SEP-2663. Server olaservo/hf-mcp-server `exp/task-event-streams` at `dbeacb3`, client olaservo/fast-agent `exp/task-event-streams` at `971ebe17e`, both on GitHub. |
 | Plan | The arms and measures follow the "Recommended minimal plan" in a review of round 1 written before these runs, not in this repo. No predictions. |

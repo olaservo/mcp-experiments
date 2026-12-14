@@ -3,6 +3,7 @@ tags:
   - experiment-card
   - topic/client-behavior
   - extension/groups
+  - harness/script
   - model/haiku-5-5
 date: 2026-11-25
 status: not-reviewed
@@ -32,6 +33,7 @@ flowchart TD
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, as dry runs that return the API request and never send it. Plus the 29 tools of Google's MCP Toolbox for Databases v1.18.0, run locally on a Postgres 18 container, with calls executed on a small seeded shop database. |
 | Tasks and samples | Repair run: 11 tasks, each fixing a problem planted in the database, passed when its check query returns true afterwards. 1 sample each. Lookup run: 14 questions about the database, passed when a database tool was called and the answer holds the expected value. 3 samples each, 42 trials per arm. |
 | Models | Haiku 5.5 at effort low |
+| Harness | This repo's `scripts/db-run.ts`, which calls the Messages API |
 | Measured | Check passed or answer correct, groups opened, tools loaded, input tokens |
 | Versions | Toolbox v1.18.0. Repair run code and results first committed in `5385557`, the lookup run in `3862cd1`. |
 | Plan | No plan in this repo |

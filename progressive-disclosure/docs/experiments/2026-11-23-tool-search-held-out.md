@@ -2,6 +2,7 @@
 tags:
   - experiment-card
   - topic/tool-discovery
+  - harness/script
   - model/haiku-5-5
   - model/opus-5-5
 date: 2026-11-23
@@ -32,6 +33,7 @@ flowchart TD
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, each listed on its own with no groups (`flat`). Nothing is executed. |
 | Tasks and samples | The v3 set: 20 held-out tasks written by two models the trials do not test. 3 samples each, 120 trials. A trial ends at the model's first call to a catalog tool. |
 | Models | Haiku 5.5 and Opus 5.5 at effort low. None for the replay. |
+| Harness | This repo's `scripts/search-run.ts`, which calls the Messages API |
 | Measured | Search returned a tool for the task, tool called, input tokens. Replay: a tool for the task in the top 5 and top 10. |
 | Versions | Run code and results first committed in `3c68e6d`, the replay in `9de4e19`, the `brand` renaming in `37fe29c`. |
 | Plan | No plan in this repo |

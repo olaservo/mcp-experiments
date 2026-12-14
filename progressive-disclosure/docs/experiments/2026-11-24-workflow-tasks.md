@@ -3,6 +3,7 @@ tags:
   - experiment-card
   - topic/tool-discovery
   - extension/groups
+  - harness/script
   - model/haiku-5-5
   - model/opus-5-5
 date: 2026-11-24
@@ -33,6 +34,7 @@ flowchart TD
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server. No skills. Nothing is executed: each call gets a made-up result. From the second run, results are written per task, with the IDs later steps need. |
 | Tasks and samples | 18 jobs of three or four calls by Fable 5.2 and Gemini 3.6 Flash, 8 inside one product and 10 across products. 3 samples each, 54 trials per arm in each run. |
 | Models | Haiku 5.5 in three runs, Opus 5.5 in one, effort low |
+| Harness | This repo's `scripts/workflow-run.ts`, which calls the Messages API |
 | Measured | Required steps called: steps the job cannot be done without, scored by a [key](../terms.md#messages-api-runs) of the tools that count for each step. Stated steps are named in the task. Unsaid ones, such as looking up a zone's ID, are not. Also tools loaded, input tokens, kinds of tool returned. |
 | Versions | First run committed in `18b4eb6`. Second Haiku run `5ca4ee2`, Opus `17810e6`, tally and probe `c5302a4`, third Haiku run `3aca16a`. |
 | Plan | No plan in this repo |

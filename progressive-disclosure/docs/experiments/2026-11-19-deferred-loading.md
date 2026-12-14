@@ -3,6 +3,7 @@ tags:
   - experiment-card
   - topic/client-behavior
   - extension/groups
+  - harness/script
   - model/glm-5-3-flash
   - model/deepseek-v4-1-flash
   - model/gpt-6-1-terra
@@ -36,6 +37,7 @@ flowchart TD
 | Catalog | Probes: the 24 tools of the subset's KV and D1 groups. Sessions: the subset, 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send. |
 | Tasks and samples | Probes: no tasks, one to five runs per request. Sessions: 5 scenarios of 6 phases, a phase being one user turn, 15 sessions per cell, 9 complete in arm A, and 6 thirty-turn sessions per cell for arm D. |
 | Models | Probes: GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten, both on its own endpoint and through the Hugging Face router, GPT-6.1 Terra, Gemini 4 Hydrogen, Haiku 5.5. Sessions: DeepSeek on Baseten's own endpoint (Baseten direct). |
+| Harness | This repo's scripts: one probe script per vendor, and its own loop, `scripts/agent-run.ts`, for the sessions |
 | Measured | Prompt and cached tokens, tool called, phases done, tokens re-read after an open (prompt not read from cache) |
 | Versions | The session files record `73d4f67` in their headers and ran from the working tree that became `433defe`. Probe files committed from `863be72` to `779ba7e`. |
 | Plan | No plan in this repo |

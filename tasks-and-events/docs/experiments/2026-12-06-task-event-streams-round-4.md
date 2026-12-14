@@ -4,6 +4,7 @@ tags:
   - topic/tasks-and-events
   - extension/tasks
   - extension/events
+  - harness/fast-agent
   - model/deepseek-v4-flash
   - model/qwen4-35b-a3b
 date: 2026-12-06
@@ -35,6 +36,7 @@ flowchart TD
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`, two instances, stock text and task note. fast-agent fork with task event streams and `ptc.nested_tasks`. |
 | Tasks and samples | Round 3's task: cancel a 12-epoch HF Jobs training run when the eval loss rises in two consecutive epochs. Growing runs diverge from a random epoch 5 to 8, steady runs never. Per model, growing and steady: direct arms 9 and 1, code arms 12 and 1. 118 runs. |
 | Models | DeepSeek-V4-Flash-0731 (deepinfra) and Qwen4-35B-A3B (primeintellect), through the Hugging Face router |
+| Harness | A fork of fast-agent, v0.10.79 plus two commits |
 | Measured | On time, on the job's clock. `detach_passed`: the run passed `detach: true` to `hf_jobs`. False cancels on steady runs. Code labels. |
 | Versions | Server olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`. Client olaservo/fast-agent `exp/task-event-streams-r3` at `edd03567f`. Both on GitHub. Runner, judge and analysis at `fdde831` in a local repo, not on GitHub. |
 | Plan | Written and frozen before the batch, outside this repo, at runner commit `fdde831`. Predictions: C1 and C2 non-inferior at a 25-point margin, C2b a drop of 30 points or more, C3 non-inferior at 30 points. |

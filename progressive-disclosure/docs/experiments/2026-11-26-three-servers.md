@@ -3,6 +3,7 @@ tags:
   - experiment-card
   - topic/tool-discovery
   - extension/groups
+  - harness/script
   - model/haiku-5-5
 date: 2026-11-26
 status: not-reviewed
@@ -32,6 +33,7 @@ flowchart TD
 | Catalog | Three servers of Google's MCP Toolbox for Databases, each on its own Postgres database (US, EU, staging), each with the same 28 tools, 84 in all. The catch-all `execute_sql` tool was left out. Calls executed on the databases. No Cloudflare tools. |
 | Tasks and samples | 8 read-only lookups, such as a view's columns, each asked of the 3 databases, 24 tasks. Each database is seeded with its own names and values. 2 samples each, 48 trials per arm, no errors. |
 | Models | Haiku 5.5 at effort low |
+| Harness | This repo's `scripts/samename-run.ts`, which calls the Messages API |
 | Measured | Answer for the named database, calls by server, input tokens |
 | Versions | Code and results first committed in `de14a85`. MCP Toolbox for Databases v1.18.0. |
 | Plan | No plan in this repo |

@@ -3,6 +3,7 @@ tags:
   - experiment-card
   - topic/client-behavior
   - extension/groups
+  - harness/script
   - model/deepseek-v4-1-flash
 date: 2026-11-14
 status: not-reviewed
@@ -33,6 +34,7 @@ flowchart TD
 | Catalog | The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send. |
 | Tasks and samples | All 30 phases of the five scenarios in one session, a phase being one user turn. 6 sessions per cell: 3 seeds in scenario order and 3 in reverse. Cold arm A with dry-run results stayed at 2. |
 | Models | DeepSeek V4.1 Flash only, on Baseten through the Hugging Face router, thinking off |
+| Harness | This repo's own loop, `scripts/agent-run.ts` |
 | Measured | Input tokens and input tokens not read from cache per session through each turn, phases done |
 | Versions | Results first committed in `41e2e76`. |
 | Plan | No plan in this repo |

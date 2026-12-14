@@ -3,6 +3,7 @@ tags:
   - experiment-card
   - topic/client-behavior
   - extension/groups
+  - harness/fast-agent
   - model/haiku-5-5
   - model/deepseek-v4-1-flash
 date: 2026-12-06
@@ -35,6 +36,7 @@ flowchart TD
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, served by this repo's server. The groups arms get the [rewritten groups build](../terms.md#server-variants) (`opt2-rec`), 271 groups with task-vocabulary descriptions. `ptc-search` gets the flat server, every tool in `tools/list`. Calls go to the real Cloudflare API in a dedicated eval account. |
 | Tasks and samples | 20 one-message tasks and 6 three-turn conversations, 3 samples, 78 trials per arm and model, 468 in all |
 | Models | Haiku 5.5, and DeepSeek-V4.1-Flash-1017 through the Hugging Face router (provider pearl-research) |
+| Harness | A fork of fast-agent with the draft Groups extension. The commit is in Versions. |
 | Measured | Code checks on the account's end state. Share of the answer key's steps done (key steps). Lookups, the `get_group` and `search_tools` calls, and their spread across samples. Input tokens. |
 | Versions | Client olaservo/fast-agent `groups-extension` at `42ebf1e06`. Server from this repo at `772af55`. |
 | Plan | Metric and analysis written before the runs, in a plan outside this repo. No predictions. The plan said 2 samples per task, and the run used 3. |

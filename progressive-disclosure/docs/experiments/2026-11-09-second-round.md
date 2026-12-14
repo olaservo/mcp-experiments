@@ -4,6 +4,8 @@ tags:
   - topic/tool-discovery
   - extension/groups
   - extension/skills
+  - harness/script
+  - harness/claude-code
   - model/qwen3-5-9b
   - model/qwen3-14b
   - model/qwen3-6-35b-a3b
@@ -50,6 +52,7 @@ flowchart TD
 | Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Full: all 3,036 tools from 136 products, served locally for selection. Completion tool calls are never sent to Cloudflare. |
 | Tasks and samples | The 20 v2 tasks, which omit the product name, 1 sample or session each. 300 sessions, no errors. |
 | Models | Selection: 6 open, 10 hosted, 2 classifiers ([models](../terms.md#selection-trial)), DeepSeek re-run on 2026-11-12. Completion: Sonnet, Haiku and Opus 5.5. |
+| Harness | Selection: this repo's `scripts/select.ts`, one API request per pick. Completion: headless Claude Code with this repo's mod, Claude Code version not recorded in the results. |
 | Measured | Tokens, correct picks, skill answers, and completion as round one plus cache writes, tool search calls and group opens |
 | Versions | Code first committed in `0da7ec4`, results in `f88fd45`, DeepSeek re-run in `76b89bb`. Mod 0.2.0. |
 | Plan | `drafts/rerun-plan.md`, committed in `e7d1843` and revised in `b61fc9e` before the completion sessions, edited after the results, and moved out of the repo in `01937da` |

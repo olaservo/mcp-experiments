@@ -2,6 +2,7 @@
 tags:
   - experiment-card
   - topic/tool-discovery
+  - harness/script
   - model/haiku-5-5
 date: 2026-11-26
 status: not-reviewed
@@ -31,6 +32,7 @@ flowchart TD
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, sent in served, reversed and shuffled order. Small made-up catalogs that each test one case, such as eight tools with the same text under different names. Every tool sent with `defer_loading`, and none called. |
 | Tasks and samples | 44 requests, each with one query, such as a made-up word planted in one tool. One query sent twice. No request failed. |
 | Models | Each request runs Haiku 5.5, which passes the query to the search word for word |
+| Harness | This repo's `scripts/search-mechanics.ts`, which calls the Messages API |
 | Measured | Tools returned, and their order |
 | Versions | Code and results first committed in `50bcfb0`. |
 | Plan | No plan in this repo |

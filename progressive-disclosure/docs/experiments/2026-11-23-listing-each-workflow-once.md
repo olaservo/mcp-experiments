@@ -4,6 +4,7 @@ tags:
   - topic/tool-discovery
   - extension/groups
   - extension/skills
+  - harness/script
   - model/opus-5-5
   - model/gemini-3-8-flash
   - model/kimi-k3-1-pro
@@ -39,6 +40,7 @@ flowchart TD
 | Catalog | Tools from Cloudflare's API MCP server in the [as-generated Groups build](../terms.md#server-variants) (`opt2`): tools grouped by product with generated descriptions, plus the workflow groups, and five Cloudflare skills. The subset is 237 tools from 10 products in 13 top-level groups. The full catalog is 3,036 tools from 136 products in 139. |
 | Tasks and samples | The v2 set: 20 tasks that describe the job without naming the product. Each trial shows the listing a client sees before it opens anything and asks for one pick: a group, a skill, a tool or none ([selection trial](../terms.md#selection-trial)). 5 samples each, 100 trials per model, catalog and listing. |
 | Models | Opus 5.5, Gemini 3.8 Flash, Kimi K3.1 Pro, DeepSeek V4.1 Flash. Qwen3.6, GLM-5.3 Flash and Qwen 3.5 9B ran on the subset and are left out of the table. |
+| Harness | This repo's `scripts/select.ts`, one API request per pick and no agent loop |
 | Measured | Correct picks. Skill-only answers: a skill picked for a task whose answer is a group or tool. Where those answers went when the skill was dropped. |
 | Versions | Code and first results committed in `c1008b2`. The hosted-model and full-catalog results in `f89cd04`. |
 | Plan | No plan in this repo |

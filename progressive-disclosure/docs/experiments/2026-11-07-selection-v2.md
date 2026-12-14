@@ -4,6 +4,7 @@ tags:
   - topic/tool-discovery
   - extension/groups
   - extension/skills
+  - harness/script
   - model/qwen3-5-9b
   - model/qwen3-14b
   - model/qwen3-6-35b-a3b
@@ -50,6 +51,7 @@ flowchart TD
 | Catalog | Subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills, on this repo's deployed Workers. Counts here say 238 because the servers also listed a `demo_info` tool. Full: all 3,036 tools from 136 products, served locally. No tool is called. |
 | Tasks and samples | 20 tasks that describe the job without naming the product, 1 sample each. Run on 2026-11-07 and again on 2026-11-08. |
 | Models | 6 open models through the Hugging Face router, thinking off. 10 hosted models at their lowest reasoning setting. 2 classifiers, the OpenAI Decisions API and TypeSafe's Jev, which pick from the group list without generating text, groups listings only ([models](../terms.md#selection-trial)). |
+| Harness | This repo's `scripts/select.ts`, one API request per pick and no agent loop |
 | Measured | Correct picks |
 | Versions | Code and results first committed in `fcf93c4`. |
 | Plan | `NOTES.md` section 6 planned it and section 9 reports it "run as planned". Both are in `fcf93c4`, committed after the runs, and were removed in `0d30f50`. |

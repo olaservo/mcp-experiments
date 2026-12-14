@@ -4,6 +4,7 @@ tags:
   - topic/tasks-and-events
   - extension/tasks
   - extension/events
+  - harness/fast-agent
   - model/deepseek-v4-flash
   - model/minimax-m3-1-flash
   - model/qwen4-35b-a3b
@@ -36,6 +37,7 @@ flowchart TD
 | Server and client | Forks of the Hugging Face MCP server and of fast-agent, with experiment-only features. The PTC arms ran in WSL with their own server instances. |
 | Tasks and samples | The agent starts a real 12-epoch training job on HF Jobs (cpu-basic), which picks a steady or growing learning rate at random. `diverge`: cancel the job if the eval loss rises in two consecutive epochs. `result`: report the final loss and run token. 3 runs per arm, task and model: 90 runs. |
 | Models | DeepSeek V4 Flash 0731 (deepinfra), MiniMax M3.1 Flash (together), Qwen4 35B A3B (morph), through the Hugging Face router |
+| Harness | A fork of fast-agent. The commit is in Versions. |
 | Measured | Outcome of every job a run started (`rescore.py`). Tokens, model calls, streams subscribed. |
 | Versions | Draft `f45b085` (ext-events#2). Server olaservo/hf-mcp-server `exp/task-event-streams` at `e1f1a56`, client olaservo/fast-agent `exp/task-event-streams` at `5c1e52df3`, both on GitHub. |
 | Plan | No written plan. `SPEC.md`, the wire shapes, was written before the runs. |

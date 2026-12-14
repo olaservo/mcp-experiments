@@ -2,6 +2,7 @@
 tags:
   - experiment-card
   - topic/tool-discovery
+  - harness/script
   - model/haiku-5-5
 date: 2026-11-26
 status: not-reviewed
@@ -32,6 +33,7 @@ flowchart TD
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, with no groups, each sent with `defer_loading` so only the search loads it. No tool was called. |
 | Tasks and samples | Search queries the models wrote in the [workflow-task runs](2026-11-24-workflow-tasks.md), 18 jobs of three or four calls in 54 trials. The 185 distinct queries of Haiku's third run at limit 20 (5 and 10 were sent in the [previous replay](2026-11-26-descriptions-with-tool-name.md)), and the 176 of the Opus run of 2026-11-24 at 5 and 10. 537 requests, no errors. |
 | Models | Each request runs Haiku 5.5, which passes the query to the search word for word. The queries were written by Haiku 5.5 and Opus 5.5 in the earlier runs. |
+| Harness | This repo's `scripts/search-rewrite.ts`, which calls the Messages API |
 | Measured | Of the 210 required steps (steps a job cannot be done without), how many had a fitting tool, one the answer key counts for the step, among the tools returned for the trial's queries |
 | Versions | Code and results first committed in `de14a85`. |
 | Plan | No plan in this repo |

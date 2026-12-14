@@ -4,6 +4,7 @@ filters:
 formulas:
   topic: 'note.tags.filter(value.startsWith("topic/")).map(value.replace("topic/", "")).join(", ")'
   extensions: 'note.tags.filter(value.startsWith("extension/")).map(value.replace("extension/", "")).join(", ")'
+  harness: 'note.tags.filter(value.startsWith("harness/")).map(value.replace("harness/", "")).join(", ")'
   models: 'note.tags.filter(value.startsWith("model/")).map(value.replace("model/", "")).join(", ")'
 properties:
   file.name:
@@ -18,6 +19,8 @@ properties:
     displayName: Topic
   formula.extensions:
     displayName: Extensions
+  formula.harness:
+    displayName: Harness
   formula.models:
     displayName: Models
 views:
@@ -58,6 +61,7 @@ views:
       - status
       - formula.topic
       - formula.extensions
+      - formula.harness
       - formula.models
     sort:
       - property: date

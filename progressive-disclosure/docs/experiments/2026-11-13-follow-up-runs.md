@@ -3,6 +3,7 @@ tags:
   - experiment-card
   - topic/client-behavior
   - extension/groups
+  - harness/script
   - model/glm-5-3-flash
   - model/deepseek-v4-1-flash
   - model/qwen3-6-35b-a3b
@@ -36,6 +37,7 @@ flowchart TD
 | Catalog | The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Full-catalog cells: the rewritten groups build (`opt2-rec`) of all 3,036 tools in 271 groups, served locally. Tool calls are dry runs that return the API request they would send. |
 | Tasks and samples | The open-model run's 5 scenarios of 6 phases, one user turn each, 15 sessions per cell. 30-turn sessions: all 30 phases in one session, 2 per cell. The probe has no tasks. |
 | Models | Tolerant wrapper: GLM-5.3 Flash, Qwen3.6, Gemma 4. Otherwise DeepSeek V4.1 Flash and GLM-5.3 Flash. All through the Hugging Face router. |
+| Harness | This repo's own loop, `scripts/agent-run.ts` |
 | Measured | Phases done, input tokens not from cache, tokens re-read after an open (prompt not read from cache), first-token time |
 | Versions | The run files record `4f0a982`. They ran from the working tree that became `6e59282`. |
 | Plan | No plan in this repo |

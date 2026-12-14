@@ -3,6 +3,8 @@ tags:
   - experiment-card
   - topic/tool-discovery
   - extension/groups
+  - harness/script
+  - harness/fast-agent
   - model/haiku-5-5
   - model/opus-5-5
   - model/deepseek-v4-1-flash
@@ -34,6 +36,7 @@ flowchart TD
 | Catalog | Book sections served as MCP resources by a local bookshelf server: 124 sections of the *MCP Engineering Handbook*, 344 with three other books added as distractors, and 1,677 units when sections are cut into parts of at most 4,000 characters |
 | Tasks and samples | Questions each written from one Handbook section, its key section: 39 by Sonnet 5.5 (the first task set) and 39 by GPT-6.2 Sol (the second). 3 samples (Opus 1). |
 | Models | Haiku 5.5, Opus 5.5, DeepSeek-V4.1-Flash-1017 through the Hugging Face router (provider pearl-research) |
+| Harness | This repo's `scripts/bookshelf-run.ts`, which calls the Messages API, and a fork of fast-agent for the `fa-` arms |
 | Measured | Key section, or a section checked to answer as well, read. Answer graded against a reference answer by Sonnet 5.5 and GPT-6.2 Sol. Input tokens, time. |
 | Versions | Code and results first committed in `42ab164`. Bookshelf server at private `1991a85`, same code as public `547c75d`. The fast-agent cells' commits are under [fast-agent](#fast-agent-with-the-draft-groups-extension). |
 | Plan | No plan in this repo |

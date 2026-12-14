@@ -4,6 +4,7 @@ tags:
   - topic/tasks-and-events
   - extension/tasks
   - extension/events
+  - harness/fast-agent
   - model/deepseek-v4-flash
   - model/qwen4-35b-a3b
 date: 2026-12-05
@@ -35,6 +36,7 @@ flowchart TD
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs` and `job.metrics`. fast-agent fork with task event streams and `ptc.nested_tasks`. |
 | Tasks and samples | One task: start a 12-epoch training job on HF Jobs and cancel it when the eval loss rises in two consecutive epochs. Growing runs diverge from a random epoch 5 to 8, steady runs never. Per model, growing and steady: `metrics_ref`, `ptc_block` and `ptc_optout_events` 4 and 0, `ptc_block_hint` 8 and 1, the other three 10 and 3. 120 runs. |
 | Models | DeepSeek-V4-Flash-0731 (deepinfra) and Qwen4-35B-A3B (morph), through the Hugging Face router |
+| Harness | A fork of fast-agent, v0.10.79 plus two commits |
 | Measured | On time: cancelled within the longest of the last three epochs plus 30 s of the eval line with the second rise. False cancels on steady runs. Code labels. Tokens. |
 | Versions | Server olaservo/hf-mcp-server `exp/task-event-streams` at `a87a787`. Client olaservo/fast-agent `exp/task-event-streams-r3` at `edd03567f` (v0.10.79 plus two commits). Both on GitHub. |
 | Plan | No written plan. Three comparisons and the labels were named before the batch. |

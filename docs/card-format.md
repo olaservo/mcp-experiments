@@ -1,0 +1,182 @@
+# Card format
+
+The format of every experiment file in `<project>/docs/experiments/`. This page is the source of truth. A blank file to copy is at the end.
+
+An experiment file is named `YYYY-MM-DD-<slug>.md`, dated by the day of the first run. It has these parts, in this order:
+
+1. Frontmatter
+2. Title and links
+3. `## What was tested`, a diagram
+4. `## Card`, a table with the results and main limits under it
+5. `## Details`, everything else
+
+`node scripts/build-index.mjs` reads parts 1 to 4 to build `cards.json`, `llms.txt` and the experiment room. Run it after any change to an experiment file and commit what it writes. It stops with an error when the topic tag, the question or the diagram breaks the rules below.
+
+## Frontmatter
+
+Obsidian reads these as properties, and [`Experiments.base`](../Experiments.base) lists the cards by them.
+
+| Property | Value |
+| :-- | :-- |
+| `tags` | `experiment-card`, then the tags below |
+| `date` | The date in the file name |
+| `status` | See [Status](#status) |
+| `question` | The card's `Question` row on one line, without links or backticks. Put it in double quotes if it contains a colon followed by a space. The build fails when the two differ. |
+
+Tags:
+
+- One `topic/` tag: `topic/tool-discovery`, `topic/client-behavior` or `topic/tasks-and-events`. It is the `Topic` row in lowercase with hyphens. The build fails when the two differ.
+- An `extension/` tag for each MCP extension or draft that the arms compare or the run measures: `extension/groups`, `extension/skills`, `extension/tasks`, `extension/events`. None if the run tests no extension.
+- A `harness/` tag for each thing that ran the model: `harness/claude-code`, `harness/fast-agent`, or `harness/script` for a script of ours that calls a model API. None if no model ran.
+- A `model/` tag for each model that ran, without the provider or snapshot date. None if no model ran. Obsidian tags cannot hold dots or spaces, so Haiku 5.5 is `model/haiku-5-5`.
+
+### Status
+
+| Value | Meaning |
+| :-- | :-- |
+| `planned` | Not run yet |
+| `running` | Runs have started and are not finished |
+| `not-reviewed` | The runs are finished and the card is written. Ola has not read it. |
+| `reviewed` | Ola has read it |
+| `abandoned` | Stopped before it could answer the question |
+| `superseded` | A later experiment replaces it. Link to that one under the title. |
+
+Only Ola sets `reviewed`. An agent that later changes the wording, figures or conclusions of a reviewed card sets it back to `not-reviewed`.
+
+## Title and links
+
+The title is a plain name for the experiment. It can end with a comma and the date, or `<date> to <date>` when the runs took several days. The line under it links to the project's index of experiments, its terms page if it has one, and the experiment this one follows.
+
+## What was tested
+
+A Mermaid flowchart that names the concrete task, shows the alternatives that ran, and says what was measured. GitHub and the room both draw it. For bundled studies, give each part its own measurement. Use one line per branch:
+
+```mermaid
+flowchart TD
+    setup["Brew the same coffee"]
+    setup --> glass["Store it in glass"] --> temperature["Measure the temperature after ten minutes"]
+    setup --> steel["Store it in steel"] --> temperature
+```
+
+Use simple, unique node IDs and plain-text labels in double quotes. Define each measurement on its first branch and refer to its ID on later branches.
+
+## Card
+
+The card is short and stands on its own. Anything longer goes under Details, with a link. Spell out an arm name or a term the first time, or link to where it is defined.
+
+### Table
+
+Two columns with an empty header row. The rows, in order:
+
+| Row | What goes in it |
+| :-- | :-- |
+| Topic | `Tool discovery`, `Client behavior` or `Tasks and events`. Files the card in the room. |
+| Context | Optional. The draft, pull request or discussion this run informs, with a link. |
+| Question | What the run set out to answer, as one or more questions |
+| Compared | Each arm, with its name in the results and what sets it apart |
+| Catalog, or Server and client | What the model worked against. `Catalog` for runs about a set of tools or resources: how many, from where, and whether calls were real. `Server and client` for runs about a server and client build: which ones, and what is custom. |
+| Tasks and samples | What the agent was asked to do, how many tasks, and how many samples of each. If any trials crashed, timed out or were left out, how many and whether they count as failures. |
+| Models | Each model, with its provider and reasoning setting. "None" if no model ran. |
+| Harness | What ran the model, with its version: an agent such as Claude Code or fast-agent, or a script of ours. Name the runner too if there was one, such as Harbor. "None" if no model ran. |
+| Measured | Each outcome and the rule that scores it |
+| Versions | The commit, tag or release of each piece of code that ran |
+| Plan | What was written before the runs, such as predictions or named comparisons, and where it is. Say so if nothing was. |
+| Check | The command that recomputes the card's figures without calling a model, and the date it was last rerun and whether the figures reproduced |
+| Raw data | Links to the results files, and to the traces if they are published |
+
+Keep each row on one line. Do not use the `|` character inside a row.
+
+### Results
+
+A line reading `Results:`, then a few bullets of one line each. Give counts as k of n and name the arm and model. Include comparisons that showed no difference. Leave out what the results mean for a draft or a decision, because this repo holds only what was run and what came out.
+
+### Chart
+
+Optional, on its own line between the results and `Main limits:`, with no heading. One image that shows the main comparison, for a reader who looks at nothing else. Use a bar or a point per arm and model, and print the count on each one, such as 83/92. Give the chart a one-line caption with the number of trials, the dates, the models and the harness versions. Start a bar chart's axis at zero. If the chart shows cost, use tokens.
+
+Save the image in `docs/experiments/images/` with the experiment's file name, commit the script that draws it from the raw data, and give the image alt text that states the result.
+
+### Main limits
+
+A line reading `Main limits:`, then the two or three limits a reader needs most, one line each.
+
+## Details
+
+The setup, full tables and notes, under whatever headings the experiment needs. It ends with two sections:
+
+- `Limits`: the full list.
+- `Check`: the commands in a code block, and what they do not cover.
+
+## What stays out
+
+- Dollar amounts and prices. Report tokens.
+- Raw agent traces, logs, and anything holding keys, account ids or local paths. Cleaned traces go in a Hugging Face dataset, linked from Raw data.
+- Whole Harbor job folders. They hold traces, costs and saved settings. Commit a summary with one row per trial, and the script that reads it.
+
+## Blank experiment file
+
+````markdown
+---
+tags:
+  - experiment-card
+  - topic/<tool-discovery, client-behavior or tasks-and-events>
+  - extension/<name>
+  - harness/<name>
+  - model/<name>
+date: <YYYY-MM-DD>
+status: not-reviewed
+question: <the Question row, without links or backticks>
+---
+
+# <Name>, <YYYY-MM-DD>
+
+[All experiments](../results.md)
+
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["<The task>"]
+    setup --> a["<First alternative>"] --> measure["<What was measured>"]
+    setup --> b["<Second alternative>"] --> measure
+```
+
+## Card
+
+| | |
+| :-- | :-- |
+| Topic | <Tool discovery, Client behavior or Tasks and events> |
+| Question | <question> |
+| Compared | <arms> |
+| Catalog | <or a Server and client row> |
+| Tasks and samples | <tasks, samples of each, failed trials> |
+| Models | <model, provider, reasoning setting> |
+| Harness | <agent or script, with its version> |
+| Measured | <outcomes and how they are scored> |
+| Versions | <commit, tag or release of each piece> |
+| Plan | <what was written before the runs, and where> |
+| Check | <command, date last rerun, whether the figures reproduced> |
+| Raw data | <links> |
+
+Results:
+
+- <one line per result>
+
+Main limits:
+
+- <one line per limit>
+
+## Details
+
+## Limits
+
+- <every limit>
+
+## Check
+
+```bash
+<command>
+```
+````
+
+After adding a file, list it in the project's `docs/results.md`.

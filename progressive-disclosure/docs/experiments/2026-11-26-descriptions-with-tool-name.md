@@ -2,6 +2,7 @@
 tags:
   - experiment-card
   - topic/tool-discovery
+  - harness/script
   - model/haiku-5-5
 date: 2026-11-26
 status: not-reviewed
@@ -31,6 +32,7 @@ flowchart TD
 | Catalog | All 3,036 tools from 136 products of Cloudflare's API MCP server, searched by the API's BM25 tool search tool. The model was not run on the tasks. |
 | Tasks and samples | The 185 distinct queries from the search arm of the third Haiku run on the [workflow tasks](2026-11-24-workflow-tasks.md): 215 searches in 54 trials of 18 jobs. Each query is one request. 740 requests, no errors. |
 | Models | Haiku 5.5 passes each query word for word. The queries were written by Haiku 5.5 in the earlier run. |
+| Harness | This repo's `scripts/search-rewrite.ts`, which calls the Messages API |
 | Measured | Required steps, of 210, with a fitting tool among the tools returned for the trial's queries. A required step is one the job cannot be done without, from the workflow runs' [key](../terms.md#messages-api-runs). |
 | Versions | Code and results first committed in `0654de5`. |
 | Plan | No plan in this repo |

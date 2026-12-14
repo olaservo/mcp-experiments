@@ -3,6 +3,7 @@ tags:
   - experiment-card
   - topic/tool-discovery
   - extension/groups
+  - harness/script
   - model/qwen3-5-9b
   - model/qwen3-14b
   - model/qwen3-6-35b-a3b
@@ -49,6 +50,7 @@ flowchart TD
 | Catalog | The full catalog: all 3,036 tools from 136 products of Cloudflare's API MCP server, plus five Cloudflare skills, served locally. No tool is called. |
 | Tasks and samples | 20 held-out tasks (v3), written by Fable 5.2 and Gemini 3.6 Flash from a product name alone. 1 sample each. |
 | Models | The 16 models of round two (2026-11-09): six open models with thinking off and ten hosted models at their lowest reasoning setting. Qwen3 14B skipped flat names (40k context). Two list classifiers that generate no text, the OpenAI Decisions API and TypeSafe's Jev, ran on the as-generated groups only. |
+| Harness | This repo's `scripts/select.ts`, one API request per pick and no agent loop |
 | Measured | Correct picks out of 20. In this [selection trial](../terms.md#selection-trial) the model sees the listing and names one group, skill or tool. The flat arm is scored strictly, counting only tools that do the job, and under a first-call rule decided after the results, which also accepts a lookup the job starts with. |
 | Versions | Tasks first committed in `1f9777b`, and results in `c45f226`. |
 | Plan | No plan in this repo |

@@ -3,6 +3,8 @@ tags:
   - experiment-card
   - topic/client-behavior
   - extension/groups
+  - harness/script
+  - harness/claude-code
   - model/glm-5-3-flash
   - model/deepseek-v4-1-flash
   - model/qwen3-6-35b-a3b
@@ -37,6 +39,7 @@ flowchart TD
 | Catalog | The subset: 237 tools from 10 products of Cloudflare's API MCP server, plus five Cloudflare skills. Tool calls are dry runs that return the API request they would send, about 100 tokens. |
 | Tasks and samples | 5 scenarios of 6 phases. A phase is one user turn that needs one or two tools from one group. 15 sessions per cell. The probe has no tasks. |
 | Models | GLM-5.3 Flash and DeepSeek V4.1 Flash on Baseten (A, B, C), Qwen3.6 and Gemma 4 on DeepInfra (B, C), all through the Hugging Face router with thinking off. Sonnet 5.5 through Claude Code with the Groups plugin, as reference. |
+| Harness | This repo's own loop, `scripts/agent-run.ts`. Headless Claude Code for the Sonnet reference, version not recorded in the results. |
 | Measured | Phases done, valid arguments (passing the tool's input schema), tokens re-read after an open (prompt not read from cache), input tokens not from cache, first-token time |
 | Versions | Tasks committed in `8d6e83f` before the runs. The runner changed after that, and the cold runs ran from an uncommitted tree. Results first committed in `227ce61`, the arm A reruns in `4f0a982`. |
 | Plan | Predictions and decisions written before the runs, in a plan outside this repo |
