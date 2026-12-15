@@ -4,8 +4,8 @@ import test from 'node:test'
 import search from '../room/search.js'
 
 const catalog = JSON.parse(readFileSync(new URL('../cards.json', import.meta.url), 'utf8'))
-const round1 = '2026-12-05-task-event-streams-round-1'
-const pr = 'https://github.com/modelcontextprotocol/ext-events/pull/2'
+const round4 = '2026-12-06-task-event-streams-round-4'
+const pr = 'https://github.com/modelcontextprotocol/core-primitives-wg/pull/8'
 
 test('the built catalog gives URL and shorthand citations the same direct matches', () => {
   const matches = query => search.rank(catalog, query).map(({ card, reasons }) => {
@@ -13,12 +13,12 @@ test('the built catalog gives URL and shorthand citations the same direct matche
     return card.slug
   })
   const linked = matches(pr + '#discussion_r4803423115')
-  assert.ok(linked.includes(round1))
-  assert.ok(linked.includes('2026-12-05-task-event-streams-round-2'))
-  assert.deepEqual(matches('ext-events#2'), linked)
-  assert.deepEqual(matches('ModelContextProtocol/Ext-Events#2'), linked)
+  assert.ok(linked.includes('2026-12-14-coroutines-with-guidance'))
+  assert.ok(linked.includes('2026-12-14-task-handles-in-code'))
+  assert.deepEqual(matches('core-primitives-wg#8'), linked)
+  assert.deepEqual(matches('ModelContextProtocol/Core-Primitives-WG#8'), linked)
   assert.deepEqual(matches(pr.replace('/pull/', '/issues/')), linked)
-  assert.deepEqual(matches('unrelated-repository#2'), [])
+  assert.deepEqual(matches('unrelated-repository#8'), [])
 })
 
 test('a bare repo name needs an unambiguous source and issue number', () => {
@@ -35,15 +35,10 @@ test('a bare repo name needs an unambiguous source and issue number', () => {
   assert.deepEqual(search.threadReferences('A local #7 and https://example.org/wiki/catalog#7.'), [])
 })
 
-test('a discussion about choosing a stream surfaces the run that compared model choice', () => {
-  const query = `I would like visibility into a running pipeline, so I can look up its progress. There may be nothing for my agent to do until it finishes.
-
-Some jobs do produce an early result the agent should act on. Could descriptions help the model decide whether to subscribe to those events?`
+test('a discussion about tool text for tasks surfaces the run that changed that text', () => {
+  const query = `A server can say in the tool description that a call may return a task. Does the model change the arguments it passes when the description says so, or does it keep asking the tool to detach?`
   const shortlist = search.rank(catalog, query).slice(0, 5)
-  assert.ok(shortlist.some(({ card }) => card.slug === round1))
-  const position = slug => shortlist.findIndex(match => match.card.slug === slug)
-  const blocking = position('2026-12-07-task-event-streams-round-5')
-  if (blocking !== -1) assert.ok(position(round1) < blocking)
+  assert.ok(shortlist.some(({ card }) => card.slug === round4))
 })
 
 test('short technical searches still find the relevant comparisons', () => {

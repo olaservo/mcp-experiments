@@ -1,0 +1,120 @@
+---
+card_format: 1
+tags:
+  - experiment-card
+  - topic/tasks-and-events
+  - extension/tasks
+  - harness/fast-agent
+  - model/deepseek-v4-1-flash
+  - model/qwen4-35b-a3b
+  - model/glm-5-3-flash
+date: 2026-12-14
+status: planned
+question: "If code gets only a plain coroutine for a long call, is it enough to explain the task in the tool description, or does the host also have to explain how to work beside a pending call?"
+---
+
+# Plain coroutines with guidance, 2026-12-14
+
+[All experiments](../results.md) · Follows [round 5](2026-12-07-task-event-streams-round-5.md)
+
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Start a training job from code. Cancel it if the loss rises twice, or report its result."]
+    setup --> stock["Plain coroutine, no guidance"] --> measure["Score on-time cancels, false cancels and reported results."]
+    setup --> server["Plain coroutine, and the tool description explains the task"] --> measure
+    setup --> both["Plain coroutine, the description, and host guidance"] --> measure
+    setup --> handle["A task handle after 30 seconds, the description, and host guidance"] --> measure
+```
+
+## Card
+
+| | |
+| :-- | :-- |
+| Topic | Tasks and events |
+| Context | The Core Primitives working group's [doc on tasks in programmatic tool calling](https://github.com/modelcontextprotocol/core-primitives-wg/pull/8), read at `e237304`. Its Options 1 and 2 give code an awaitable, and Option 3 gives it a task handle. One position raised outside the document is to use plain coroutines and tell the model what it needs to know. |
+| Question | If code gets only a plain coroutine for a long call, is it enough to explain the task in the tool description, or does the host also have to explain how to work beside a pending call? |
+| Compared | In the first three arms a call from code is a coroutine that resolves when the task ends, as in stock fast-agent. `coroutine`: no guidance. `coroutine_description`: the `hf_jobs` description says the call may return a task and how to find the job, round 4's text. `coroutine_guided`: that text, and the agent's instructions say how to work beside a pending call. `handle`: round 4's text, the call returns a task handle after 30 s, and the instructions say how to use it. |
+| Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent, stock in every arm except `handle`, which adds the `ptc.nested_tasks` setting. No arm follows the task's event stream. |
+| Tasks and samples | Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 216 runs. |
+| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers and reasoning settings not decided. |
+| Harness | fast-agent v0.10.83, stock and with one commit added for `handle`. Runner based on round 5's. |
+| Measured | On time, by round 4's rule: cancelled within the longest of the last three epochs plus 30 s of the second rise. Also reported at one epoch. Reported: a reply after the job ended, with no follow-up question, has the final loss printed in the job's log. False cancels on steady runs. Whether code started the call with `create_task`, how it found its job, and how it cancelled. |
+| Versions | fast-agent v0.10.83. Server and runner commits are fixed before the pilot, and pushed. |
+| Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
+| Check | None yet |
+| Raw data | None yet |
+
+Results:
+
+- Planned. No runs yet.
+
+Main limits:
+
+- One job and one server.
+- The host guidance is written for fast-agent's sandbox. Other hosts would need their own.
+- `coroutine_guided` and `handle` are compared as whole designs, each with its own guidance, and not only by the handle.
+
+## Details
+
+In [round 5](2026-12-07-task-event-streams-round-5.md), stock fast-agent held a call from code until the task ended, and nothing told the model so. No growing run was cancelled on time (0 of 20). Neither the tool text nor the host said that the call can run beside other code, or how to find the job while it runs.
+
+### What the texts say
+
+- The description is round 4's task note. It also says that `ps` lists running jobs with their IDs. Code needs that ID to read the job's log, and the pending coroutine does not give it.
+- The host guidance covers what a server cannot know, because it depends on the client's sandbox. Draft:
+
+```text
+A call to a tool can stay pending for minutes. To work beside it, start it with t = asyncio.create_task(...). Then loop while not t.done(): sleep a few seconds with await asyncio.sleep(...), then do your checks. One sleep or wait lasts at most 10 seconds.
+A few seconds after the start, await tasks(action="list") shows the running task, with status "working". Its task_id works only with the tasks function.
+await tasks(action="cancel", task_id=...) stops the task. await t then raises an error, so put it in try. t.cancel() is not available.
+The code run ends only when every pending call has ended.
+```
+
+- The two texts hold different facts, so the arms show whether the description is enough without the guidance. They do not show which side is better at saying the same thing.
+- The instructions in `handle` cover the same ground for a handle: what comes back, how to check and cancel the task, and that ending the turn is fine.
+
+The draft was tried on 2026-12-14 with v0.10.83 and a local test server, with no model. Code written from it found its task, cancelled it, caught the error, and in a second case got the result.
+
+### What the stock client allows
+
+Checked the same way:
+
+- `asyncio.create_task`, `gather`, `wait` and `sleep` work. One `sleep` or `wait` is capped at 10 seconds. `wait_for`, `as_completed`, `TaskGroup` and cancelling a pending task do not work.
+- A loop on `t.done()` that does not sleep runs until the sandbox's time limit and fails.
+- `tasks(action="list")` does not show a task until the server has accepted the call, and it also lists finished tasks.
+- A call that code starts and drops is waited for before the code run returns. Cancelling the task ends the wait.
+
+### Analysis
+
+Growing watch runs, each model on its own and then the mean of the per-model differences, with round 4's interval method.
+
+1. `coroutine_guided` against `coroutine`, on time. The main comparison. Blocking arms were near 0 in earlier rounds, so 36 runs an arm would very likely show a rise to 30%.
+2. `coroutine_description` against `coroutine`, on time.
+3. `coroutine_guided` against `handle`, on time, with a margin of 25 points as in round 4. If the two are equal, the runs have about a 70% to 80% chance of showing it, so "inconclusive" is a likely answer.
+
+The report runs check that no arm breaks the simple case. 9 runs an arm cannot rank them.
+
+### Pilot
+
+- One growing and one report run per arm, on DeepSeek and Qwen: 16 runs. It checks that `tasks` lists and cancels a real job whose call is pending. The real server is polled every 10 seconds, so the coroutine may take longer to raise than in the local test.
+- If `coroutine_guided` never reaches its own job, the guidance is wrong and is fixed before the full run.
+
+### Not decided
+
+- How to keep runs off each other's jobs. Runs share one Hugging Face account, every arm finds its job with `ps`, and in [round 4](2026-12-06-task-event-streams-round-4.md) two runs cancelled another run's job. One run at a time would fix it and take about three times as long.
+- Whether to add direct tool calls as a reference. Direct calls were on time in all 36 growing runs of round 4, but that client followed the task's event stream, and this one does not.
+- Models and providers.
+
+## Limits
+
+- One scenario for reacting and one for waiting.
+- `handle` also differs in the 30-second wait and in the message it returns.
+- The models and client version differ from round 5, so results are not pooled with it.
+- No arm follows the task's event stream, so `handle` is not comparable with round 4.
+- Runs share one Hugging Face account unless that is solved first.
+
+## Check
+
+None yet. The script that scores the runs will recompute the card's figures without calling a model.

@@ -1,0 +1,106 @@
+---
+card_format: 1
+tags:
+  - experiment-card
+  - topic/client-behavior
+  - harness/fast-agent
+  - model/deepseek-v4-1-flash
+  - model/qwen4-35b-a3b
+  - model/glm-5-3-flash
+date: 2026-12-14
+status: planned
+question: "When a model writes code that reads a tool result, what makes it read the right fields: the tool description, an output schema shown as text, or a checked return type? Does a plain value do better than a wrapped one?"
+---
+
+# Telling code the shape of a result, 2026-12-14
+
+[All experiments](../results.md)
+
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Write code that calls a tool and pulls values out of its result."]
+    setup --> none["Nothing describes the result"] --> measure["Check the first code submitted, the final answer, and empty results reported as real."]
+    setup --> desc["The description explains it in words"] --> measure
+    setup --> schema["An output schema is shown as text"] --> measure
+    setup --> typed["The schema is the function's return type, checked before running"] --> measure
+    setup --> wrapped["Repeat each with a wrapped result and a plain one"] --> measure
+```
+
+## Card
+
+| | |
+| :-- | :-- |
+| Topic | Client behavior |
+| Context | The Core Primitives working group's [tool result problem statement](https://github.com/modelcontextprotocol/core-primitives-wg/pull/2) and [typed results proposal](https://github.com/modelcontextprotocol/core-primitives-wg/pull/3), which would require an `outputSchema` on every tool and return one value. |
+| Question | When a model writes code that reads a tool result, what makes it read the right fields: the tool description, an output schema shown as text, or a checked return type? Does a plain value do better than a wrapped one? |
+| Compared | Four ways to tell the model, each with two result forms, so eight arms. `none`: no output schema, and the description is silent. `description`: the description says which fields come back. `schema`: an `outputSchema`, which fast-agent shows as a line of text beside a loose type such as `dict`. `typed`: the same schema as the function's return type, which the client checks before it runs the code. Forms: `wrapped`, one union of many result kinds under an `outcome` field, as `hf_jobs` returns today. `plain`, the value itself, as the proposal describes. |
+| Server and client | A test server of ours that returns fixed data, with the `wrapped` form copied from real `hf_jobs` results. fast-agent, with new code for `typed` only. |
+| Tasks and samples | 20 tasks: 16 that read known fields, 2 with columns known only at run time, and 2 with a tool error. 2 samples per arm and model. 960 runs. |
+| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers and reasoning settings not decided. |
+| Harness | fast-agent v0.10.83, stock and with one change for `typed`. Runner not decided. |
+| Measured | First code right: the first code submitted runs and extracts the right value, scored on the 16 field tasks. Other first outcomes are counted apart: rejected by the type checker, failed while running, returned an empty or wrong value, or only printed the result to look at it. Correct: the final answer, in a fixed format, matches the key. False empty: the final answer says there is no data when there is. |
+| Versions | fast-agent v0.10.83. The rest is fixed before the pilot. |
+| Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
+| Check | None yet |
+| Raw data | None yet |
+
+Results:
+
+- Planned. No runs yet.
+
+Main limits:
+
+- Fixed data from a test server.
+- `wrapped` and `plain` differ in nesting, size and schema length at once, so they are compared as whole designs.
+- The `typed` arms need new client code.
+
+## Details
+
+In rounds 4 and 5, Qwen's code read the log lines from the top level of an `hf_jobs` result, skipping the `outcome` field (`shape_error`), in 7 to 9 of 12 growing runs in each code arm that got a handle, and in 4 of 10 when the call blocked. DeepSeek's code did so in 0 to 2 of 12, and 1 of 10 when blocked ([round 4](2026-12-06-task-event-streams-round-4.md), [round 5](2026-12-07-task-event-streams-round-5.md)). Neither round told the model the path to the log lines.
+
+### Tasks
+
+- 16 read known fields: nested fields, lists, optional fields and log lines. 4 of them pass a value to another tool.
+- 2 call a query tool whose columns are known only at run time, so its schema is `{}` and no arm can state the fields. They are reported on their own.
+- 2 get a tool error on the first call. They are scored on Correct only. The proposal says a client can show a tool error to code as an exception.
+
+### Arms
+
+- `description` and `schema` state the same fields on the 16 field tasks.
+- A wrong field read with `.get()` returns nothing and raises no error, and the type checker lets it through. It shows up as an empty value, which is why empty values are counted.
+- With `typed` and `wrapped`, code has to check which kind it got before it reads a field, or the type checker rejects it.
+
+### Analysis
+
+The unit is the task, over the 16 field tasks. Differences are paired by task, with 95% intervals from resampling tasks, for each model on its own.
+
+1. `description` against `none`, first code right, in each form.
+2. `schema` against `description`, first code right, in each form.
+3. `typed` against `schema`, on Correct and on first code that returned an empty or wrong value. A rejection costs a retry and is not counted as wrong.
+4. `plain` against `wrapped`, first code right, over the four ways of telling.
+
+With 16 tasks, a simulation found a true gap of 30 points about three times in four, and a gap of 20 points less than half the time. Smaller effects will look inconclusive.
+
+### Pilot
+
+- 4 field tasks, 1 sample, the six arms that use the stock client, on DeepSeek and Qwen: 48 runs.
+- If `schema` is right on the first code in nearly every run, harder shapes are needed before the full run.
+
+### Not decided
+
+- Models, providers and samples.
+- Whether to add an arm with both the description and the schema, or a wrapper with only one kind of result.
+
+## Limits
+
+- One client, which shows a schema in its own way. It shows deeply nested parts as `Any`.
+- The `wrapped` form copies one server. Other unions may be easier or harder.
+- Field names are written for this run, and good names help every arm.
+- The proposal's new result fields are not on the wire. The arms copy what code would see.
+- It does not test what enters the model's context, media results, `resultSchema`, or the proposal's helper functions.
+
+## Check
+
+None yet. The script that scores the runs will recompute the card's figures without calling a model.

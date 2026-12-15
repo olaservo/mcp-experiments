@@ -15,7 +15,7 @@ question: In code mode, does a call that detaches as soon as the task exists kee
 
 # Task event streams, round 4: detaching at once, and a task note in the tool text, 2026-12-06
 
-[All experiments](../results.md) · Follows [round 3](2026-12-05-task-event-streams-round-3.md)
+[All experiments](../results.md)
 
 ## What was tested
 
@@ -33,9 +33,9 @@ flowchart TD
 | :-- | :-- |
 | Topic | Tasks and events |
 | Question | In code mode, does a call that detaches as soon as the task exists keep on-time cancels as high as a 30-second detach? Does `hf_jobs` text that is true about tasks change what the model writes, without losing on-time cancels, in code and in direct calls? |
-| Compared | As [round 3](2026-12-05-task-event-streams-round-3.md): the client follows the task's event stream (`job.metrics`), and code mode is programmatic tool calling, where the model writes Python that calls the tools. Five arms. `metrics_ref`: direct calls. `ptc_detach`: a call from code returns a task handle after 30 s. `ptc_detach_now`: after 0.1 s. The task note is new `hf_jobs` text saying `run` and `uv` return a task when the call declares Tasks, and that `detach` then has no effect. `metrics_ref_note` and `ptc_detach_now_note` are the first and third arms with it. |
+| Compared | The client follows the task's event stream (`job.metrics`), and code mode is programmatic tool calling, where the model writes Python that calls the tools. Five arms. `metrics_ref`: direct calls. `ptc_detach`: a call from code returns a task handle after 30 s. `ptc_detach_now`: after 0.1 s. The task note is new `hf_jobs` text saying `run` and `uv` return a task when the call declares Tasks, and that `detach` then has no effect. `metrics_ref_note` and `ptc_detach_now_note` are the first and third arms with it. |
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`, two instances, stock text and task note. fast-agent fork with task event streams and `ptc.nested_tasks`. |
-| Tasks and samples | Round 3's task: cancel a 12-epoch HF Jobs training run when the eval loss rises in two consecutive epochs. Growing runs diverge from a random epoch 5 to 8, steady runs never. Per model, growing and steady: direct arms 9 and 1, code arms 12 and 1. 118 runs. |
+| Tasks and samples | One task: start a 12-epoch training job on HF Jobs (cpu-basic) and cancel it when the eval loss rises in two consecutive epochs. Growing runs diverge from a random epoch 5 to 8, steady runs never. The runner assigns the schedule, hidden from the model. Per model, growing and steady: direct arms 9 and 1, code arms 12 and 1. 118 runs. |
 | Models | DeepSeek-V4-Flash-0731 (deepinfra) and Qwen4-35B-A3B (primeintellect), through the Hugging Face router |
 | Harness | A fork of fast-agent, v0.10.79 plus two commits |
 | Measured | On time, on the job's clock. `detach_passed`: the run passed `detach: true` to `hf_jobs`. False cancels on steady runs. Code labels. |
@@ -64,10 +64,10 @@ Batch from 2026-12-07 04:04 to 06:56 UTC (run starts), 2026-12-06 evening local 
 
 ### Setup
 
-- Server: olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`, round 3's server plus `MCP_EXP_TASK_NOTE`, which switches three `hf_jobs` texts to the task note: the tool description's last sentence, the `detach` field text, and the full-usage line. One instance on port 3930 with stock text and one on 3931 with the note.
-- Client: `edd03567f`, as round 3. `ptc_detach` sets `task_foreground_timeout_seconds: 30`, `ptc_detach_now` and `ptc_detach_now_note` 0.1.
-- Qwen ran on `primeintellect`. Round 3's provider, `morph`, no longer served the model.
-- Runner: [`run_r4.py`](../../runs/2026-12-06-task-event-streams-round-4/run_r4.py). Changes from round 3 are in the run folder's README: every turn's exception is caught and recorded, the tool list is checked against the arm before the run starts, leftover jobs are cancelled, and each `hf_jobs` call is recorded with its times.
+- Server: olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`, with Tasks on `hf_jobs`, `job.metrics` as the task's event stream, and `MCP_EXP_TASK_NOTE`, which switches three `hf_jobs` texts to the task note: the tool description's last sentence, the `detach` field text, and the full-usage line. One instance on port 3930 with stock text and one on 3931 with the note.
+- Client: olaservo/fast-agent `exp/task-event-streams-r3` at `edd03567f`, v0.10.79 plus two commits: task event streams and `ptc.nested_tasks`. `ptc_detach` sets `task_foreground_timeout_seconds: 30`, `ptc_detach_now` and `ptc_detach_now_note` 0.1.
+- Qwen ran on `primeintellect`. The provider used before this round, `morph`, no longer served the model.
+- Runner: [`run_r4.py`](../../runs/2026-12-06-task-event-streams-round-4/run_r4.py). Changes from the earlier runner are in the run folder's README: every turn's exception is caught and recorded, the tool list is checked against the arm before the run starts, leftover jobs are cancelled, and each `hf_jobs` call is recorded with its times.
 - Judge: [`judge_r4.py`](../../runs/2026-12-06-task-event-streams-round-4/judge_r4.py). The second rise is the time the job printed on its eval line. Client cancel times are shifted to that clock by the job's `created_at` offset. Only successful cancels by the run of its own job count. The run's own job is its first training job that printed the second rise. If another run cancelled that job first, the run is judged by its own first cancel, or `never_cancelled`.
 - Analysis: [`aggregate_r4.py`](../../runs/2026-12-06-task-event-streams-round-4/aggregate_r4.py). Pooled estimate: the mean of the per-model differences. 95% interval: Newcombe's method from per-model Wilson intervals. Fisher two-sided p for C2b.
 
@@ -102,7 +102,6 @@ Growing runs.
 - `task1_as_job_id`: the run passed the client's task handle, such as `task-1`, as `job_id` to `hf_jobs`. `shape_error`: code read the log lines from the top level of an `hf_jobs` result.
 - Every steady run (one per arm and model) was `ok`: no steady run cancelled its own job.
 - With direct calls the note also removed `detach: true`: 0 of 18 runs with it, 9 of 18 without.
-- Qwen `ptc_detach` was on time in 5 of 12 runs here and 8 of 10 in round 3, on a different provider. DeepSeek `ptc_detach` was 12 of 12 here and 9 of 10 in round 3.
 
 ### Cross-run cancels and a second job
 
