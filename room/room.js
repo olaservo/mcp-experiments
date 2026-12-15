@@ -83,7 +83,11 @@ function renderRows(list, cards, back, matches = new Map()) {
     time.dateTime = card.date;
     const arrow = el('span', '↗', 'arrow');
     arrow.setAttribute('aria-hidden', 'true');
-    a.append(time, el('strong', card.title), arrow);
+    const title = el('span', undefined, 'row-title');
+    title.append(el('strong', card.title));
+    // A planned card has no results yet, so the list says so before it is opened.
+    if (card.status === 'planned') title.append(' ', el('span', 'Planned', 'row-status'));
+    a.append(time, title, arrow);
     li.append(a);
     for (const reason of matches.get(card) || []) {
       const p = el('p', undefined, 'match');
@@ -369,7 +373,8 @@ function start() {
   const home = document.querySelector('#home');
   const resetMishaps = setupMishaps(home);
   document.querySelector('#total').textContent = cards.length + ' cards / ' + projects.size + ' projects';
-  renderRows(document.querySelector('#recent'), cards.slice(0, 3), '');
+  // Recent experiments are ones that have run. Planned cards are in the index.
+  renderRows(document.querySelector('#recent'), cards.filter(card => card.status !== 'planned').slice(0, 3), '');
 
   function route(moveFocus) {
     const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
