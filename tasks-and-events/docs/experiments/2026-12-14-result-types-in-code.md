@@ -94,6 +94,7 @@ With 16 tasks, a simulation found a true gap of 30 points about three times in f
 
 - Models, providers and samples.
 - Whether to add an arm with both the description and the schema, or a wrapper with only one kind of result.
+- Whether to run it in [Harbor](https://github.com/harbor-framework/harbor), with each task as a container holding the test server and a verifier that checks the answer. Other people could then rerun it with their own agent. The first setup step checks whether Harbor can run fast-agent with an MCP server: its fast-agent adapter in `evalstate/harbor` does not pass MCP servers to the client and installs a pinned release unless given a wheel, and its generic ACP agent has not been tried.
 
 ## Limits
 

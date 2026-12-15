@@ -98,6 +98,7 @@ The unit is the task. Differences are paired by task, with 95% intervals from re
 
 - Whether to add an arm where every function stays async and the client turns `taskSupport` into a line of text, such as "may run as a task". It would show whether the field helps without changing the type. It adds 240 runs.
 - Models, providers and samples.
+- Whether to run it in [Harbor](https://github.com/harbor-framework/harbor), with each task as a container holding the test server and a verifier that checks the answer. Other people could then rerun it with their own agent. The first setup step checks whether Harbor can run fast-agent with an MCP server: its fast-agent adapter in `evalstate/harbor` does not pass MCP servers to the client and installs a pinned release unless given a wheel, and its generic ACP agent has not been tried.
 
 ## Limits
 
