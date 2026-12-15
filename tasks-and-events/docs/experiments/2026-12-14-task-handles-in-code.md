@@ -37,7 +37,7 @@ flowchart TD
 | Compared | `undeclared`: the call returns a handle that the declared type does not mention, as in rounds 4 and 5. `typed`: the declared type is the handle, and code asks it for status, cancel or the result. Both return at once. `guided`: the guided coroutine arm from [the previous experiment](2026-12-14-coroutines-with-guidance.md), in part 2 only. |
 | Server and client | Part 1: a test server of ours with the same result type as `hf_jobs`. Part 2: Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent with new code for `typed`, and the `ptc.nested_tasks` setting for `undeclared`. |
 | Tasks and samples | Part 1: start a job and say that it started, 24 runs per arm and model, 144 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 162 runs. 306 runs in all. |
-| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers, the DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
+| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
 | Harness | fast-agent v0.10.83 with the changes above. Runner based on round 5's. |
 | Measured | Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Time from the request to the first reply. Result given: the reply to the later message has the value in the job's log. |
 | Versions | Not decided. The client code does not exist yet. |
@@ -62,7 +62,7 @@ In [round 4](2026-12-06-task-event-streams-round-4.md) and [round 5](2026-12-07-
 ### Arms
 
 - Part 1 uses the stock tool text in both arms. With round 4's text there would be no errors to prevent.
-- Part 2 uses round 4's text in all three arms, as in the previous experiment.
+- Part 2 uses round 4's text in the two handle arms and the previous experiment's text for a blocking call in `guided`, as in the previous experiment.
 - There is no arm whose type is the result or a handle. None of the doc's options uses it. fast-agent's type checker also rejects some correct ways of branching, such as `if r.get("task_id")`, so the arm would measure the checker.
 
 ### The handle

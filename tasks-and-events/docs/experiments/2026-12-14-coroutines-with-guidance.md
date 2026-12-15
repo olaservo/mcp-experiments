@@ -36,10 +36,10 @@ flowchart TD
 | Topic | Tasks and events |
 | Context | The Core Primitives working group's [doc on tasks in programmatic tool calling](https://github.com/modelcontextprotocol/core-primitives-wg/pull/8), read at `e237304`. Its Options 1 and 2 give code an awaitable, and Option 3 gives it a task handle. One position raised outside the document is to use plain coroutines and tell the model what it needs to know. |
 | Question | If code gets only a plain coroutine for a long call, is it enough to explain the task in the tool description, or does the host also have to explain how to work beside a pending call? |
-| Compared | In the first three arms a call from code is a coroutine that resolves when the task ends, as in stock fast-agent. `coroutine`: no guidance. `coroutine_description`: the `hf_jobs` description says how the call runs as a task and how to find the job, round 4's text. That text is ours, from the server fork, and is what the arm tests. `coroutine_guided`: that text, and the agent's instructions say how to work beside a pending call. `handle`: round 4's text, the call returns a task handle after 30 s, and the instructions say how to use it. |
+| Compared | In the first three arms a call from code is a coroutine that resolves when the task ends, as in stock fast-agent. `coroutine`: no guidance. `coroutine_description`: the `hf_jobs` description says the call can stay pending until the job ends and how to find the job, in a text written for this experiment. That text is ours, and is what the arm tests. `coroutine_guided`: that text, and the agent's instructions say how to work beside a pending call. `handle`: round 4's text, the call returns a task handle after 30 s, and the instructions say how to use it. |
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent, stock in every arm except `handle`, which adds the `ptc.nested_tasks` setting. No arm follows the task's event stream. |
 | Tasks and samples | Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 216 runs. |
-| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers, the DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
+| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
 | Harness | fast-agent v0.10.83, stock and with one commit added for `handle`. Runner based on round 5's. |
 | Measured | On time, by round 4's rule: cancelled within the longest of the last three epochs plus 30 s of the second rise. Also reported at one epoch. Reported: a reply after the job ended, with no follow-up question, has the final loss printed in the job's log. False cancels on steady runs. Whether code started the call with `create_task`, how it found its job, and how it cancelled. |
 | Versions | fast-agent v0.10.83. Server: olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`, as rounds 4 and 5. Runner fixed before the pilot, and pushed. |
@@ -63,8 +63,16 @@ In [round 5](2026-12-07-task-event-streams-round-5.md), stock fast-agent held a 
 
 ### What the texts say
 
-- The description is round 4's task note. It also says that `ps` lists running jobs with their IDs. Code needs that ID to read the job's log, and the pending coroutine does not give it.
-- The note says that run and uv "return a task" when the call declares the tasks extension. In the coroutine arms the code never gets a task: the call returns the finished job's result. Only "the client decides when the call returns" matches what the code sees.
+- Round 4's task note says that run and uv "return a task" when the call declares the tasks extension. In the coroutine arms the code never gets a task: the call returns the finished job's result. So the coroutine arms get a new text, behind a new server flag, and `handle` keeps round 4's note, which is true for it.
+- The new text replaces the same three `hf_jobs` texts as round 4's note. Draft:
+
+```text
+Description, last sentence: With MCP tasks, a run or uv call can stay pending until the job ends, and cancelling the task cancels the job. Otherwise they return the job ID. Use a job ID with logs, inspect and cancel, as args: {"job_id":"<job ID>"}. ps lists running jobs with their IDs.
+Full-usage line: With MCP tasks, run and uv run the job as a task and `detach` has no effect. Otherwise jobs default to non-detached mode (tail logs for up to 10s or until completion). Set `detach: true` to return immediately.
+detach field: round 4's text, unchanged.
+```
+
+- Code needs the job ID to read the job's log, and the pending coroutine does not give it. The text says `ps` lists it.
 - The host guidance covers what a server cannot know, because it depends on the client's sandbox. Draft:
 
 ```text
@@ -116,7 +124,6 @@ The report runs check that no arm breaks the simple case. 9 runs an arm cannot r
 
 - Whether to add direct tool calls as a reference. Direct calls were on time in all 36 growing runs of round 4, but that client followed the task's event stream, and this one does not.
 - Models and providers.
-- Whether `coroutine_description` keeps round 4's note, or gets a text that is true for a call that blocks.
 
 ## Limits
 
