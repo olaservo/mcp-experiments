@@ -76,14 +76,16 @@ detach field: round 4's text, unchanged.
 - The host guidance covers what a server cannot know, because it depends on the client's sandbox. Draft:
 
 ```text
-A call to a tool can stay pending for minutes. To work beside it, start it with t = asyncio.create_task(...). Then loop while not t.done(): sleep a few seconds with await asyncio.sleep(...), then do your checks. One sleep or wait lasts at most 10 seconds.
+A call to a tool can stay pending for minutes. To work beside it, start it with t = asyncio.create_task(...). The code run ends only when every pending call has ended, so do all the watching in that same code run: loop while not t.done(), sleep a few seconds with await asyncio.sleep(...), then do your checks. One asyncio.sleep lasts at most 10 seconds.
 A few seconds after the start, await tasks(action="list") shows the running task, with status "working". Its task_id works only with the tasks function.
+To read a job's logs you need its job ID. Give the job a name when you start it, then find that name with hf_jobs ps. ps lists running jobs only, so retry until your job appears.
 await tasks(action="cancel", task_id=...) stops the task. await t then raises an error, so put it in try. t.cancel() is not available.
-The code run ends only when every pending call has ended.
 ```
 
+The text was revised after the first pilot (below). The first version did not say to do the watching in the same code run, or how to find the job ID, and it said "one sleep or wait", which is not true of `tasks(action="wait")`.
+
 - The two texts hold different facts, so the arms show whether the description is enough without the guidance. They do not show which side is better at saying the same thing.
-- The instructions in `handle` cover the same ground for a handle: what comes back, how to check and cancel the task, and that ending the turn is fine.
+- The instructions in `handle` cover the same ground for a handle: what comes back, how to check and cancel the task, and that ending the turn is fine. They share the job ID sentence and the `asyncio.sleep` limit with `coroutine_guided`. The exact texts are `GUIDE_COROUTINE` and `GUIDE_HANDLE` in the [runner](../../runs/2026-12-14-coroutines-with-guidance/run_cg.py).
 
 The draft was tried on 2026-12-14 with v0.10.83 and a local test server, with no model. Code written from it found its task, cancelled it, caught the error, and in a second case got the result.
 
@@ -117,8 +119,10 @@ The report runs check that no arm breaks the simple case. 9 runs an arm cannot r
 
 ### Pilot
 
-- One growing and one report run per arm, on DeepSeek and Qwen: 16 runs. It checks that `tasks` lists and cancels a real job whose call is pending. The real server is polled every 10 seconds, so the coroutine may take longer to raise than in the local test.
-- If `coroutine_guided` never reaches its own job, the guidance is wrong and is fixed before the full run.
+- First pilot, 2026-12-15: one growing and one report run per arm, on DeepSeek and Qwen, 16 runs, not counted. All 8 report runs gave the final loss. Of the growing runs only DeepSeek in `handle` cancelled on time. In `coroutine_guided` DeepSeek started the job with `create_task`, stopped looping after 12 seconds, and its code run then stayed pending until the job ended. Qwen awaited the call directly. No run cancelled another run's job. No `tasks` cancel was made, so the pilot did not check it.
+- After it: the guidance revision above, job timeout 45 minutes (epochs took 21 to 216 seconds), run deadline 50 minutes, and 80 model calls per turn, with each turn's count recorded.
+- Probe, with no model: the runner's `probe` mode runs the guidance's pattern in `exec_sandbox` against a real job and checks that the `tasks` cancel stops it, is recorded, and is judged on time.
+- Second pilot: 3 `coroutine_guided` growing runs each on DeepSeek and Qwen, and one growing and one steady run per arm on GLM, 14 runs, not counted.
 
 ### Not decided
 

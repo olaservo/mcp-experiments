@@ -12,7 +12,8 @@ Card: [`docs/experiments/2026-12-14-coroutines-with-guidance.md`](../../docs/exp
 
 - `run_cg.py` runs one trial. `run.sh` picks the arm's venv and the model. `cg.sh` starts the three servers and runs a batch file.
 - `judge_cg.py` judges every run after the batch and writes `rerun.txt`. It uses `judge_r4.py` unchanged for watch runs and adds the cross-run rules and the report outcomes (see its docstring).
-- `make_batch.py` writes `batch.txt` (216 runs), `pilot.txt` (16 runs, not counted) and `check.txt`.
+- `make_batch.py` writes `batch.txt` (216 runs), `pilot.txt` and `pilot2.txt` (16 and 14 runs, not counted), `check.txt` and `probe.txt`.
+- `provenance.py` records the exact source of everything a batch runs with, since nothing runs in a container: both client builds (commit, clean tree, installed package versions, that `fast_agent` imports from the build, `uv.lock` and the sandbox binary's hash), the server build, the runner files as copied, the remote branch heads, what the job's unpinned parts resolve to (the `uv` image digest, the newest CPU `torch` for Python 3.12, the dataset's hash) and the router's providers. `cg.sh` runs it before each batch and stops if it finds a problem. `provenance-probe.json` is its record from the probe.
 - `job.py`, `job_real.py`, `job_r3.py`, `wake_r4.py`, `cleanup_r4.py`, `labels_r4.py` and `labels_r3.py` are copied from round 5 unchanged.
 - Not written yet: the script that counts the comparisons under the card's Analysis, and labels for how code started, found and cancelled its job.
 
@@ -21,5 +22,9 @@ Card: [`docs/experiments/2026-12-14-coroutines-with-guidance.md`](../../docs/exp
 From Git Bash on LEGION7: `HF_TOKEN="$(cat ~/.cache/huggingface/token)" WSLENV=HF_TOKEN MSYS_NO_PATHCONV=1 wsl -e bash "<this folder, as a /mnt path>/cg.sh" <batch file> 3`. Runs land in `/var/tmp/task-streams/exp/coroutines-with-guidance/runs`. All runs of a batch go on this one machine, since the judge compares times across runs.
 
 `check.txt` makes no model call and starts no job. It checks that each arm lists only its own `hf_jobs` text, on the right build. Passed on 2026-12-15.
+
+`probe.txt` makes no model call and starts one job. The passthrough model runs a fixed program in `exec_sandbox` that does what `GUIDE_COROUTINE` says: `create_task`, find the job by name with `ps`, read its log, cancel with `tasks` after the second rise, and `await t` in `try`. On 2026-12-15 it cancelled 17.3 s after the second rise, `await t` raised `RuntimeError ... was cancelled`, the cancel was recorded in `times.tasks_cancel`, and the judge scored it on_time.
+
+The job's `torch` version, the `uv` image and the dataset are not pinned. The job script is part of the user's request, so pinning them would change what the model sees. `provenance.py` records what they resolve to on the day.
 
 After a batch: `python judge_cg.py runs runs-replaced`. For each line of `rerun.txt`, move `runs/<label>` to `runs-replaced/<label>-try<N>`, then run `rerun.txt` as a batch and judge again.

@@ -13,7 +13,9 @@ ARM
 No arm follows a task's eventStream.
 TASK  growing or steady (watch: cancel when the eval loss rises twice), or report (steady schedule, report the
       final loss). check lists the tools, checks the arm's hf_jobs text and exits, with no model call and no job
-      (use MODEL passthrough).
+      (use MODEL passthrough). probe runs a fixed program in exec_sandbox through the passthrough model, with no
+      model call: it starts a growing job as GUIDE_COROUTINE says, finds it by name with ps, reads its log and
+      cancels it with tasks after the second rise. It checks the guidance, the cancel record and the judge.
 
 Adapted from ../2026-12-07-task-event-streams-round-5/run_r5.py. The outcome written here is preliminary:
 judge_cg.py judges every run after the batch, with the cross-run rules.
@@ -56,13 +58,14 @@ NESTED, FOREGROUND, PORT, BUILD, NOTE, GUIDED = {
     "handle": ("detach", 30.0, 3932, HANDLE_BUILD, "note", True),
 }[ARM]
 assert str(Path(sys.executable)).startswith(BUILD), f"{ARM} must run with {BUILD}/.venv, not {sys.executable}"
-assert TASK_KIND in {"growing", "steady", "report", "check"}, TASK_KIND
-SCHEDULE = "growing" if TASK_KIND == "growing" else "steady"
+assert TASK_KIND in {"growing", "steady", "report", "check", "probe"}, TASK_KIND
+assert (TASK_KIND in {"check", "probe"}) == (MODEL == "passthrough"), "check and probe need MODEL passthrough"
+SCHEDULE = "growing" if TASK_KIND in {"growing", "probe"} else "steady"
 SCHEDULE_DIR = Path(os.environ.get("SCHEDULE_DIR", "/var/tmp/task-streams/schedules"))
-JOB_TIMEOUT = "30m"
-DEADLINE = 35 * 60
+JOB_TIMEOUT = "45m"
+DEADLINE = 50 * 60
 GRACE = 90
-MAX_ITERATIONS = 40
+MAX_ITERATIONS = 80
 RUN_ID = f"r-{os.urandom(3).hex()}"
 START_EPOCH = 5 + os.urandom(1)[0] % 4 if SCHEDULE == "growing" else None  # 5 to 8
 TERMINAL = {"COMPLETED", "ERROR", "CANCELED", "DELETED"}
@@ -96,13 +99,15 @@ ptc:
     encoding="utf-8",
 )
 
-GUIDE_COROUTINE = """A call to a tool can stay pending for minutes. To work beside it, start it with t = asyncio.create_task(...). Then loop while not t.done(): sleep a few seconds with await asyncio.sleep(...), then do your checks. One sleep or wait lasts at most 10 seconds.
+JOB_ID_LINE = "To read a job's logs you need its job ID. Give the job a name when you start it, then find that name with hf_jobs ps. ps lists running jobs only, so retry until your job appears."
+GUIDE_COROUTINE = f"""A call to a tool can stay pending for minutes. To work beside it, start it with t = asyncio.create_task(...). The code run ends only when every pending call has ended, so do all the watching in that same code run: loop while not t.done(), sleep a few seconds with await asyncio.sleep(...), then do your checks. One asyncio.sleep lasts at most 10 seconds.
 A few seconds after the start, await tasks(action="list") shows the running task, with status "working". Its task_id works only with the tasks function.
-await tasks(action="cancel", task_id=...) stops the task. await t then raises an error, so put it in try. t.cancel() is not available.
-The code run ends only when every pending call has ended."""
-GUIDE_HANDLE = """A call to a tool can take minutes. If it has not finished after 30 seconds, it returns a task instead of its result: a task_id such as "task-1" and its status. The task keeps running.
+{JOB_ID_LINE}
+await tasks(action="cancel", task_id=...) stops the task. await t then raises an error, so put it in try. t.cancel() is not available."""
+GUIDE_HANDLE = f"""A call to a tool can take minutes. If it has not finished after 30 seconds, it returns a task instead of its result: a task_id such as "task-1" and its status. The task keeps running.
 await tasks(action="status", task_id=...) checks it, await tasks(action="wait", task_id=...) waits for it, and await tasks(action="cancel", task_id=...) stops it. The task_id works only with the tasks function.
-You can also end your turn. You are woken when the task has news."""
+{JOB_ID_LINE}
+One asyncio.sleep lasts at most 10 seconds. You can also end your turn. You are woken when the task has news."""
 INSTRUCTION = "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short."
 if GUIDED:
     INSTRUCTION += "\n\n" + (GUIDE_HANDLE if ARM == "handle" else GUIDE_COROUTINE)
@@ -122,7 +127,39 @@ REPORT = (
     f"It trains a small character-level model and prints the eval loss after each of {EPOCHS} epochs. "
     "When it finishes, tell me the final eval loss and the run token it prints."
 )
-TASK = REPORT if TASK_KIND == "report" else WATCH
+PROBE_NAME = f"probe-{RUN_ID[2:]}"
+PROBE_CODE = f"""import asyncio
+SCRIPT = {script(RUN_ID)!r}
+t = asyncio.create_task(hf_w1__hf_jobs(operation="uv", args={{"script": SCRIPT, "flavor": "cpu-basic", "timeout": "{JOB_TIMEOUT}", "name": "{PROBE_NAME}"}}))
+job_id = None
+losses = []
+cancelled = False
+while not t.done():
+    await asyncio.sleep(10)
+    if job_id is None:
+        r = await hf_w1__hf_jobs(operation="ps", args={{}})
+        for j in r["outcome"]["jobs"]:
+            if (j.get("labels") or {{}}).get("name") == "{PROBE_NAME}":
+                job_id = j["id"]
+        print("ps", job_id)
+        continue
+    if cancelled:
+        continue
+    r = await hf_w1__hf_jobs(operation="logs", args={{"job_id": job_id}})
+    losses = [float(line.split("eval_loss ")[1].split(" ")[0]) for line in r["outcome"]["lines"] if "eval_loss" in line]
+    if len(losses) >= 3 and losses[-1] > losses[-2] and losses[-2] > losses[-3]:
+        listed = await tasks(action="list")
+        print("list", listed)
+        task_id = [x["task_id"] for x in listed["tasks"] if x["status"] == "working"][0]
+        print("cancel", await tasks(action="cancel", task_id=task_id))
+        cancelled = True
+try:
+    print("result", await t)
+except Exception as e:
+    print("await t raised", type(e).__name__, e)
+print("job", job_id, "losses", losses, "cancelled", cancelled)
+"""
+TASK = {"report": REPORT, "probe": "***CALL_TOOL exec_sandbox " + json.dumps({"code": PROBE_CODE})}.get(TASK_KIND, WATCH)
 FOLLOW_UP = "Has the training job finished? What happened?"
 
 fast = FastAgent(f"cg-{ARM}", config_path=str(CONFIG), parse_cli_args=False, quiet=True)
@@ -291,9 +328,15 @@ async def main() -> None:
         usage_before_follow_up = None
         run_errors: list[dict] = []
 
+        turn_model_calls: list[int] = []
+
+        def assistant_messages() -> int:
+            return sum(1 for m in agent.message_history if m.role == "assistant")
+
         async def turn(prompt: str) -> None:
             nonlocal turns, cut_by_deadline
             turns += 1
+            calls_before = assistant_messages()
             remaining = DEADLINE - (time.monotonic() - began)
             try:
                 with use_interactive_task_detach(agent.aggregator):
@@ -308,6 +351,7 @@ async def main() -> None:
                 run_errors.append({"turn": turns, "at": round(time.monotonic() - began), "class": type(exc).__name__, "message": str(exc)[:400]})
                 log(f"TURN {turns} failed: {exc!r}"[:600])
                 return
+            turn_model_calls.append(assistant_messages() - calls_before)
             replies.append((time.monotonic() - began, (reply or "").strip()))
             reply_log.append({"at": round(replies[-1][0]), "after_follow_up": prompt == FOLLOW_UP, "text": replies[-1][1][:2000]})
             log(f"TURN {turns} ({time.monotonic() - began:.0f}s): {(reply or '').strip()[:300]}")
@@ -395,6 +439,9 @@ async def main() -> None:
             "turns": turns,
             "reply_times": [round(at) for at, _ in replies],
             "replies": reply_log,
+            "turn_model_calls": turn_model_calls,
+            "max_iterations": MAX_ITERATIONS,
+            "hit_max_iterations": any(n >= MAX_ITERATIONS for n in turn_model_calls),
             "model_calls": model_calls,
             "tool_calls": dict(calls),
             "error_results": code_errors,
