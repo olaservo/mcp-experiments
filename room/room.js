@@ -2,12 +2,20 @@
 
 let catalog;
 
-const topics = {
-  index: { title: 'All experiment cards', object: 'Card index' },
-  shelves: { title: 'Tool discovery', object: 'Bookshelf' },
-  bench: { title: 'Client behavior', object: 'Workbench' },
-  console: { title: 'Tasks and events', object: 'Signal console' }
+// The objects in the room picture. Each opens the card index filtered to its topic.
+// Their old routes (#/shelves and so on) still work.
+const rooms = {
+  shelves: { topic: 'tool-discovery', object: 'Bookshelf' },
+  bench: { topic: 'client-behavior', object: 'Workbench' },
+  console: { topic: 'tasks-and-events', object: 'Signal console' }
 };
+const filters = experimentFilters;
+// How many models show before "More models".
+const SHOWN_MODELS = 6;
+
+function indexHref(query) {
+  return '#/index' + (query ? '?' + query : '');
+}
 
 function el(tag, text, css) {
   const element = document.createElement(tag);
@@ -65,11 +73,12 @@ function breadcrumb(entries) {
   return nav;
 }
 
-function renderRows(list, cards, group, matches = new Map()) {
+function renderRows(list, cards, back, matches = new Map()) {
   const rows = document.createDocumentFragment();
   for (const card of cards) {
     const li = el('li');
-    const a = link('', '#/' + [group, card.project, card.slug].map(encodeURIComponent).join('/'));
+    const path = ['index', card.project, card.slug].map(encodeURIComponent).join('/');
+    const a = link('', '#/' + path + (back ? '?' + back : ''));
     const time = el('time', card.date, 'row-date');
     time.dateTime = card.date;
     const arrow = el('span', '↗', 'arrow');
@@ -88,18 +97,63 @@ function renderRows(list, cards, group, matches = new Map()) {
   list.replaceChildren(rows);
 }
 
-function showCollection(group, cards, queries, notice) {
-  const view = document.querySelector('#collection');
-  const topic = topics[group];
-  const title = el('div', undefined, 'collection-title');
-  title.append(el('p', group === 'index' ? 'MCP research archive' : topic.object, 'eyebrow'), heading(topic.title));
-  const tabs = el('nav', undefined, 'topic-tabs');
-  tabs.setAttribute('aria-label', 'Filter by topic');
-  for (const [id, value] of Object.entries(topics)) {
-    const a = link(id === 'index' ? 'All cards' : value.title, '#/' + id);
-    if (group === id) a.setAttribute('aria-current', 'page');
-    tabs.append(a);
+function filterPanel(cards, state, open, change) {
+  const panel = el('div', undefined, 'filters');
+  for (const facet of filters.facets) {
+    const chosen = state.get(facet.id) || new Set();
+    const options = filters.options(cards, state, facet.id).filter(o => o.count || chosen.has(o.value));
+    if (!options.length) continue;
+    const group = el('div', undefined, 'facet');
+    group.setAttribute('role', 'group');
+    const name = el('span', facet.label, 'facet-name');
+    name.id = 'facet-' + facet.id;
+    group.setAttribute('aria-labelledby', name.id);
+    group.append(name);
+    const foldable = facet.id === 'model' && options.length > SHOWN_MODELS + 1;
+    const folded = foldable && !open.has(facet.id);
+    const shown = folded ? options.filter((o, i) => i < SHOWN_MODELS || chosen.has(o.value)) : options;
+    for (const option of shown) {
+      const button = el('button', option.label, 'chip');
+      button.type = 'button';
+      button.dataset.facet = facet.id;
+      button.dataset.value = option.value;
+      button.setAttribute('aria-pressed', String(chosen.has(option.value)));
+      const count = el('span', String(option.count), 'chip-count');
+      count.setAttribute('aria-label', option.count + (option.count === 1 ? ' card' : ' cards'));
+      button.append(count);
+      button.addEventListener('click', () => change(filters.toggle(state, facet.id, option.value), button));
+      group.append(button);
+    }
+    if (foldable) {
+      const more = el('button', folded ? 'More models (' + (options.length - shown.length) + ')' : 'Fewer models', 'chip-more');
+      more.type = 'button';
+      more.dataset.facet = facet.id;
+      more.dataset.value = '';
+      more.addEventListener('click', () => {
+        if (folded) open.add(facet.id);
+        else open.delete(facet.id);
+        change(state, more);
+      });
+      group.append(more);
+    }
+    panel.append(group);
   }
+  if (state.size) {
+    const clear = el('button', 'Clear filters', 'chip-more clear');
+    clear.type = 'button';
+    clear.addEventListener('click', () => change(new Map()));
+    panel.append(clear);
+  }
+  return panel;
+}
+
+function showCollection(cards, queries, state, notice) {
+  const view = document.querySelector('#collection');
+  const title = el('div', undefined, 'collection-title');
+  const eyebrow = el('p', '', 'eyebrow');
+  const h1 = heading('');
+  title.append(eyebrow, h1);
+  const panel = el('div');
   const search = el('div', undefined, 'search-line');
   const label = el('label', 'Find evidence for a question or decision');
   label.htmlFor = 'search';
@@ -107,7 +161,7 @@ function showCollection(group, cards, queries, notice) {
   input.type = 'search';
   input.id = 'search';
   input.placeholder = 'Topic, discussion excerpt or GitHub PR link';
-  input.value = queries.get(group) || '';
+  input.value = queries.get('index') || '';
   search.append(label, input);
   const count = el('p', '', 'result-count');
   const summary = el('div');
@@ -115,11 +169,30 @@ function showCollection(group, cards, queries, notice) {
   const coverage = el('p');
   summary.append(coverage, count);
   const list = el('ul', undefined, 'entries');
-  const selected = cards.filter(card => group === 'index' || card.card.Topic === topic.title);
   const proposal = link('Suggest an experiment ↗', proposalUrl(), 'proposal');
   const more = el('button', '', 'more');
   more.type = 'button';
   more.addEventListener('click', () => filter(true));
+  const open = new Set();
+  let selected = [];
+
+  // A chip changes the address without a new history entry, and keeps focus on the chip.
+  function change(next, from) {
+    state = next;
+    history.replaceState(null, '', indexHref(filters.serialize(state)));
+    render();
+    const again = from && panel.querySelector('[data-facet="' + from.dataset.facet + '"][data-value="' + CSS.escape(from.dataset.value) + '"]');
+    (again || h1).focus({ preventScroll: true });
+  }
+  function render() {
+    const topics = state.get('topic');
+    const room = state.size === 1 && topics?.size === 1 && Object.values(rooms).find(r => topics.has(r.topic));
+    eyebrow.textContent = room ? room.object : 'MCP research archive';
+    h1.textContent = room ? filters.label('topic', room.topic) : state.size ? 'Experiment cards' : 'All experiment cards';
+    panel.replaceChildren(filterPanel(cards, state, open, change));
+    selected = filters.apply(cards, state);
+    filter();
+  }
   function filter(expanded = false) {
     const q = input.value.trim();
     const report = q ? experimentSearch.evaluate(catalog, q, selected) : null;
@@ -128,21 +201,20 @@ function showCollection(group, cards, queries, notice) {
     coverage.textContent = report?.coverage.message || '';
     const matches = q ? ranked.map(r => r.card) : selected;
     count.textContent = matches.length ? matches.length + (matches.length === 1 ? ' card' : ' cards') :
-      (q ? 'No matching evidence here. Try all cards or paste the words of the decision.' : 'No cards filed here yet.');
+      (q ? 'No matching evidence here. Try fewer filters or paste the words of the decision.' : 'No cards match these filters.');
     const visible = q && !expanded ? matches.slice(0, 5) : matches;
     if (visible.length < matches.length) count.textContent = 'Top ' + visible.length + ' of ' + matches.length + ' matches';
     more.hidden = visible.length === matches.length;
     more.textContent = 'Show all ' + matches.length + ' matches';
-    renderRows(list, visible, group, new Map(ranked.map(r => [r.card, r.reasons])));
+    renderRows(list, visible, filters.serialize(state), new Map(ranked.map(r => [r.card, r.reasons])));
     proposal.href = proposalUrl(undefined, q);
     // Only a deliberate click opens GitHub. A search stays on this device.
-
   }
-  input.addEventListener('input', () => { queries.set(group, input.value); filter(); });
-  view.replaceChildren(breadcrumb([[topic.object]]), title);
+  input.addEventListener('input', () => { queries.set('index', input.value); filter(); });
+  view.replaceChildren(breadcrumb([['Card index']]), title);
   if (notice) view.append(el('p', notice));
-  view.append(tabs, search, summary, list, more, proposal);
-  filter();
+  view.append(panel, search, summary, list, more, proposal);
+  render();
   return view;
 }
 
@@ -184,13 +256,27 @@ function testDiagram(diagram) {
   return figure;
 }
 
-function showCard(group, card, project, query) {
+function tagLinks(card) {
+  const list = el('ul', undefined, 'card-tags');
+  for (const facet of filters.facets) {
+    for (const value of filters.values(card, facet.id)) {
+      const li = el('li');
+      li.append(link(facet.label + ': ' + filters.label(facet.id, value),
+        indexHref(filters.serialize(new Map([[facet.id, new Set([value])]])))));
+      list.append(li);
+    }
+  }
+  return list;
+}
+
+function showCard(card, project, query, back) {
   const view = document.querySelector('#reader');
   const record = el('div', undefined, 'record');
   record.append(el('p', project.title + ' · ' + card.date + (card.date_end ? ' to ' + card.date_end : ''), 'meta'), heading(card.title));
   const question = el('p', undefined, 'question');
   question.append(inline(card.question, card));
   record.append(question);
+  if ((card.tags || []).length || card.status) record.append(tagLinks(card));
   if (card.diagram) record.append(testDiagram(card.diagram));
   if (card.card.Context) {
     const p = el('p');
@@ -227,7 +313,7 @@ function showCard(group, card, project, query) {
   }
   details.append(el('summary', 'Method, checks and evidence'), rows);
   record.append(details, link('Open full source card ↗', sourceUrl(card).href, 'source'), link('Suggest a follow-up ↗', proposalUrl(card, query), 'proposal'));
-  view.replaceChildren(breadcrumb([[topics[group].title, '#/' + group], ['Experiment card']]), record);
+  view.replaceChildren(breadcrumb([[back ? 'Filtered cards' : 'Card index', indexHref(back)], ['Experiment card']]), record);
   return view;
 }
 
@@ -283,24 +369,31 @@ function start() {
   const home = document.querySelector('#home');
   const resetMishaps = setupMishaps(home);
   document.querySelector('#total').textContent = cards.length + ' cards / ' + projects.size + ' projects';
-  renderRows(document.querySelector('#recent'), cards.slice(0, 3), 'index');
+  renderRows(document.querySelector('#recent'), cards.slice(0, 3), '');
 
   function route(moveFocus) {
-    const parts = location.hash.replace(/^#\/?/, '').split('/');
+    const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
+    const parts = path.split('/');
     const [id, project, slug] = parts;
-    const group = Object.hasOwn(topics, id) ? id : 'index';
+    const room = Object.hasOwn(rooms, id) ? rooms[id] : null;
+    if (room && parts.length === 1) {
+      location.replace(indexHref('topic=' + room.topic));
+      return;
+    }
     let view = home;
     if (id) {
-      const card = parts.length === 3 && cards.find(e => e.project === project && e.slug === slug);
-      if (card) view = showCard(group, card, projects.get(card.project), queries.get(group));
-      else view = showCollection(group, cards, queries, !Object.hasOwn(topics, id) || parts.length > 1 ?
+      const card = parts.length === 3 && (id === 'index' || room) && cards.find(e => e.project === project && e.slug === slug);
+      // A card opened from the room keeps a link back to the filters it was found under.
+      const back = room ? 'topic=' + room.topic : filters.serialize(filters.parse(query));
+      if (card) view = showCard(card, projects.get(card.project), queries.get('index'), back);
+      else view = showCollection(cards, queries, filters.parse(query), id !== 'index' || parts.length > 1 ?
         'This room link could not be found. Browse the cards below.' : '');
     }
     for (const section of [home, document.querySelector('#collection'), document.querySelector('#reader')]) {
       section.hidden = section !== view;
     }
     resetMishaps();
-    for (const [selector, active] of [['#room-nav', view === home], ['#index-nav', group === 'index' && view !== home]]) {
+    for (const [selector, active] of [['#room-nav', view === home], ['#index-nav', view !== home]]) {
       const nav = document.querySelector(selector);
       if (active) nav.setAttribute('aria-current', 'page');
       else nav.removeAttribute('aria-current');

@@ -6,6 +6,7 @@ tags:
   - extension/groups
   - extension/skills
   - harness/fast-agent
+  - mode/ptc
   - model/deepseek-v4-1-flash
   - model/glm-5-3-flash
   - model/minimax-m3-1-flash

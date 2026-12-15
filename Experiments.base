@@ -5,6 +5,7 @@ formulas:
   topic: 'note.tags.filter(value.startsWith("topic/")).map(value.replace("topic/", "")).join(", ")'
   extensions: 'note.tags.filter(value.startsWith("extension/")).map(value.replace("extension/", "")).join(", ")'
   harness: 'note.tags.filter(value.startsWith("harness/")).map(value.replace("harness/", "")).join(", ")'
+  mode: 'note.tags.filter(value.startsWith("mode/")).map(value.replace("mode/", "")).join(", ")'
   models: 'note.tags.filter(value.startsWith("model/")).map(value.replace("model/", "")).join(", ")'
 properties:
   file.name:
@@ -23,6 +24,8 @@ properties:
     displayName: Extensions
   formula.harness:
     displayName: Harness
+  formula.mode:
+    displayName: Mode
   formula.models:
     displayName: Models
 views:
@@ -64,6 +67,7 @@ views:
       - formula.topic
       - formula.extensions
       - formula.harness
+      - formula.mode
       - formula.models
       - card_format
     sort:

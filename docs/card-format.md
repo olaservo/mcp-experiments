@@ -16,7 +16,7 @@ An experiment file is named `YYYY-MM-DD-<slug>.md`, dated by the day of the firs
 
 ## Frontmatter
 
-Obsidian reads these as properties, and [`Experiments.base`](../Experiments.base) lists the cards by them.
+Obsidian reads these as properties, and [`Experiments.base`](../Experiments.base) lists the cards by them. The room's filters are the `topic/`, `extension/`, `harness/`, `mode/` and `model/` tags and the status.
 
 | Property | Value |
 | :-- | :-- |
@@ -31,6 +31,7 @@ Tags:
 - One `topic/` tag: `topic/tool-discovery`, `topic/client-behavior` or `topic/tasks-and-events`. It is the `Topic` row in lowercase with hyphens. The build fails when the two differ.
 - An `extension/` tag for each MCP extension or draft that the arms compare or the run measures: `extension/groups`, `extension/skills`, `extension/tasks`, `extension/events`. None if the run tests no extension.
 - A `harness/` tag for each thing that ran the model: `harness/claude-code`, `harness/fast-agent`, or `harness/script` for a script of ours that calls a model API. None if no model ran.
+- A `mode/ptc` tag when an arm ran with programmatic tool calling, where the model writes code that calls the tools. None otherwise.
 - A `model/` tag for each model that ran, without the provider or snapshot date. None if no model ran. Obsidian tags cannot hold dots or spaces, so Haiku 5.5 is `model/haiku-5-5`.
 
 ### Status
@@ -84,7 +85,7 @@ Two columns with an empty header row. The rows, in order:
 
 | Row | What goes in it |
 | :-- | :-- |
-| Topic | `Tool discovery`, `Client behavior` or `Tasks and events`. Files the card in the room. |
+| Topic | `Tool discovery`, `Client behavior` or `Tasks and events`. Picks the object in the room that opens the card. |
 | Context | Optional. The draft, pull request or discussion this run informs, with a link. |
 | Question | What the run set out to answer, as one or more questions |
 | Compared | Each arm, with its name in the results and what sets it apart |
@@ -137,6 +138,7 @@ tags:
   - topic/<tool-discovery, client-behavior or tasks-and-events>
   - extension/<name>
   - harness/<name>
+  - mode/ptc, if an arm used programmatic tool calling
   - model/<name>
 date: <YYYY-MM-DD>
 status: not-reviewed
@@ -209,4 +211,4 @@ To raise it:
 
 | Version | From | Change |
 | :-- | :-- | :-- |
-| 1 | 2026-12-14 | First numbered version. Every card written before this date was moved to it. |
+| 1 | 2026-12-14 | First numbered version. Every card written before this date was moved to it. The optional `mode/ptc` tag was added the same day. |

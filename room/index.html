@@ -10,6 +10,7 @@
   <link rel="alternate" type="text/plain" href="../llms.txt" title="Experiment sources for agents">
   <script src="catalog.js" defer></script>
   <script src="search.js" defer></script>
+  <script src="filters.js" defer></script>
   <script src="room.js" defer></script>
 </head>
 <body>
@@ -22,7 +23,7 @@
     <section id="home">
       <div class="hero">
         <div><p class="eyebrow">MCP research archive</p><h1 tabindex="-1">The experiment room<span class="period">.</span></h1></div>
-        <p class="directions">Pick an object in the lab to browse the experiments filed there.</p>
+        <p class="directions">Pick an object in the lab to browse its topic, then filter by extension, harness, model or status.</p>
       </div>
       <div class="frame">
 <svg class="room-art" viewBox="0 0 1080 410" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="scene-title scene-desc">
@@ -67,7 +68,7 @@
   <path d="m331 354 352 -1 81 39 -469 1z" fill="#92a8a5" stroke="none"/>
   <path d="m331 348 352 -1 73 37 -462 1z" fill="#c2cddf"/><g fill="none" stroke="#667983" stroke-width="1.8"><path d="m337 354 337 -1 48 25 -409 1zM326 362l369 -1M319 370l390 -1"/><path d="m300 386 -5 6m17 -6 -5 6m17 -6 -5 6m415 -8 5 6m-18 -6 5 6m-18 -6 5 6"/></g>
 
-  <a class="station" href="#/shelves" aria-label="Bookshelf — tool discovery">
+  <a class="station" href="#/index?topic=tool-discovery" aria-label="Bookshelf — tool discovery">
     <title>Bookshelf · Tool discovery</title>
     <rect x="34" y="43" width="257" height="300" fill="transparent" stroke="none"/>
     <g class="furniture">
@@ -93,7 +94,7 @@
     <g class="plate" transform="translate(75 301)"><rect width="174" height="37" rx="7" fill="#f7e7a1"/><text x="15" y="25">Tool discovery</text><path d="M146 24l12 -12m-10 0h10v10" fill="none"/></g>
   </a>
 
-  <a class="station" href="#/bench" aria-label="Workbench — client behavior">
+  <a class="station" href="#/index?topic=client-behavior" aria-label="Workbench — client behavior">
     <title>Workbench · Client behavior</title>
     <rect x="312" y="199" width="432" height="145" fill="transparent" stroke="none"/>
     <g class="furniture">
@@ -142,7 +143,7 @@
     <g class="plate" transform="translate(451 302)"><rect width="184" height="37" rx="7" fill="#f6c9cf"/><text x="15" y="25">Client behavior</text><path d="M157 24l12 -12m-10 0h10v10" fill="none"/></g>
   </a>
 
-  <a class="station" href="#/console" aria-label="Signal console — tasks and events">
+  <a class="station" href="#/index?topic=tasks-and-events" aria-label="Signal console — tasks and events">
     <title>Signal console · Tasks and events</title>
     <rect x="768" y="155" width="275" height="188" fill="transparent" stroke="none"/>
     <g class="furniture">
@@ -191,7 +192,7 @@
 </g>
 </svg>
       </div>
-      <nav class="mobile-topics" aria-label="Room objects"><a href="#/shelves">Tool discovery</a><a href="#/bench">Client behavior</a><a href="#/console">Tasks &amp; events</a></nav>
+      <nav class="mobile-topics" aria-label="Room objects"><a href="#/index?topic=tool-discovery">Tool discovery</a><a href="#/index?topic=client-behavior">Client behavior</a><a href="#/index?topic=tasks-and-events">Tasks &amp; events</a></nav>
       <div class="caption">
         <span id="total"></span>
       </div>

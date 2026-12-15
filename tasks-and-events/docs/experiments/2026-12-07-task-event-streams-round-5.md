@@ -5,6 +5,7 @@ tags:
   - topic/tasks-and-events
   - extension/tasks
   - harness/fast-agent
+  - mode/ptc
   - model/deepseek-v4-flash
   - model/qwen4-35b-a3b
 date: 2026-12-07

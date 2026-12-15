@@ -5,6 +5,7 @@ tags:
   - topic/client-behavior
   - extension/groups
   - harness/fast-agent
+  - mode/ptc
   - model/haiku-5-5
   - model/deepseek-v4-1-flash
 date: 2026-12-06

@@ -4,7 +4,7 @@ Measurements of Model Context Protocol extensions and drafts, and of the clients
 
 ## Browse the lab
 
-Browse [the experiment room](https://www.olahungerford.com/experiments/) or open [the offline room](room/index.html) from this checkout. Click the bookshelf for tool discovery, the workbench for client behavior, or the signal console for tasks and events. The searchable card index includes every experiment. Results, limits and method rows work offline, with links back to the source files.
+Browse [the experiment room](https://www.olahungerford.com/experiments/) or open [the offline room](room/index.html) from this checkout. Click the bookshelf for tool discovery, the workbench for client behavior, or the signal console for tasks and events. The card index includes every experiment. Filter it by topic, extension, harness, programmatic tool calling, model or review status, then search within what is left. The address keeps the filters, so a filtered list can be shared as a link. Results, limits and method rows work offline, with links back to the source files.
 
 ### Open it in Obsidian
 
