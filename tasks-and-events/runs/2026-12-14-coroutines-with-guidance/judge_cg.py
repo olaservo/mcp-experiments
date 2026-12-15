@@ -118,6 +118,8 @@ def load(d: Path) -> dict:
     every = {}
     for p in sorted(d.glob("*/summary.json")):
         s = json.loads(p.read_text(encoding="utf-8"))
+        if s.get("task") == "check":
+            continue
         s["_dir"] = str(p.parent)
         every[p.parent.name] = s
     return every
