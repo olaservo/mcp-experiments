@@ -39,10 +39,10 @@ flowchart TD
 | Compared | In the first three arms a call from code is a coroutine that resolves when the task ends, as in stock fast-agent. `coroutine`: no guidance. `coroutine_description`: the `hf_jobs` description says the call can stay pending until the job ends and how to find the job, in a text written for this experiment. That text is ours, and is what the arm tests. `coroutine_guided`: that text, and the agent's instructions say how to work beside a pending call. `handle`: round 4's text, the call returns a task handle after 30 s, and the instructions say how to use it. |
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent, stock in every arm except `handle`, which adds the `ptc.nested_tasks` setting. No arm follows the task's event stream. |
 | Tasks and samples | Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 216 runs. |
-| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
-| Harness | fast-agent v0.10.83, stock and with one commit added for `handle`. Runner based on round 5's. |
+| Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each. Reasoning settings are the provider's defaults. |
+| Harness | fast-agent v0.10.83, stock and with one commit added for `handle`. [Runner](../../runs/2026-12-14-coroutines-with-guidance/) based on round 5's. |
 | Measured | On time, by round 4's rule: cancelled within the longest of the last three epochs plus 30 s of the second rise. Also reported at one epoch. Reported: a reply after the job ended, with no follow-up question, has the final loss printed in the job's log. False cancels on steady runs. Whether code started the call with `create_task`, how it found its job, and how it cancelled. |
-| Versions | fast-agent v0.10.83. Server: olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`, as rounds 4 and 5. Runner fixed before the pilot, and pushed. |
+| Versions | fast-agent v0.10.83 at `0dd10d9c0`, and olaservo/fast-agent `exp/cg-handle` at `529e72fa4` for `handle`. Server: olaservo/hf-mcp-server `exp/coroutines-guidance` at `b55c4a0`, which is rounds 4 and 5's `b85a6c7` plus the text for a call that blocks. |
 | Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
 | Check | None yet |
 | Raw data | None yet |
@@ -123,7 +123,6 @@ The report runs check that no arm breaks the simple case. 9 runs an arm cannot r
 ### Not decided
 
 - Whether to add direct tool calls as a reference. Direct calls were on time in all 36 growing runs of round 4, but that client followed the task's event stream, and this one does not.
-- Models and providers.
 
 ## Limits
 
