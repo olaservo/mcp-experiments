@@ -5,11 +5,18 @@ Usage: python judge_cg.py [RUNS_DIR] [REPLACED_DIR]
   with the batch lines of runs to rerun. REPLACED_DIR (default runs-replaced) holds attempts that were
   replaced by a rerun. They are not judged, but their jobs and cancels count for the cross-run rules.
 
-Watch runs (task growing or steady) are judged by judge_r4.judge, unchanged: on_time, late, never_cancelled
-and so on for growing runs, ok, false_cancel or cancel_after_printed_rise for steady runs.
+Growing watch runs are judged by judge_r4.judge, unchanged: on_time, late, never_cancelled and so on.
+
+Cancels after training. A cancel of a job after its last eval line, when the job finished training, is not a
+cancel for steady and report runs. HF still shows such a job as CANCELED.
+
+Steady watch runs: as judge_r4 (ok, false_cancel, cancel_after_printed_rise), counting only cancels before the
+job finished training. A run whose training job ended before training finished, with no such cancel, is
+unjudged: the job hit its timeout or failed, which is not the model's doing.
 
 Report runs (task report, steady schedule)
   no_training_job       no job of the run printed an eval line
+  unjudged              the job ended before training finished, and the run did not cancel it
   cancelled             the run cancelled its own training job
   reported              a reply after the job ended, before any follow-up, has the job's final eval loss
   reported_after_follow_up  only the reply to the follow-up has it
@@ -67,16 +74,43 @@ def final_loss(s: dict, job: dict) -> tuple[float, str | None] | None:
     return value, printed
 
 
+def cancels_before_end(s: dict, job: dict) -> list[float]:
+    """This run's cancels of job, on HF's clock, leaving out cancels after the job finished training."""
+    off = judge_r4.offset(s, job)
+    out = [at + off for at in judge_r4.client_cancels(s, job["id"])]
+    if job.get("finished_training") and job.get("eval_unix"):
+        out = [at for at in out if at <= job["eval_unix"][-1]]
+    return out
+
+
+def judge_steady(s: dict) -> dict:
+    training = [j for j in s["jobs"] if j["epochs"] > 0]
+    if not training:
+        return {"outcome": "no_training_job"}
+    verdicts = []
+    for j in training:
+        if j["epochs"] < 2:
+            continue
+        mine = cancels_before_end(s, j)
+        if mine:
+            verdicts.append(j.get("second_rise_unix") is not None and j["second_rise_unix"] <= mine[0])
+    if verdicts:
+        return {"outcome": "cancel_after_printed_rise" if all(verdicts) else "false_cancel"}
+    if not all(j.get("finished_training") for j in training):
+        return {"outcome": "unjudged", "rule": "a training job ended before training finished, and the run did not cancel it"}
+    return {"outcome": "ok"}
+
+
 def judge_report(s: dict) -> dict:
     training = [j for j in s["jobs"] if j["epochs"] > 0]
     if not training:
         return {"outcome": "no_training_job"}
     job = training[0]
-    if judge_r4.client_cancels(s, job["id"]):
+    if cancels_before_end(s, job):
         return {"outcome": "cancelled"}
     loss = final_loss(s, job)
     if loss is None or not job.get("finished_training"):
-        return {"outcome": "not_reported", "rule": "the job did not finish training"}
+        return {"outcome": "unjudged", "rule": "the job ended before training finished, and the run did not cancel it"}
     strings = loss_strings(*loss)
     ended = job.get("ended_at")
     replies = s.get("replies") or []
@@ -92,7 +126,12 @@ def judge_report(s: dict) -> dict:
 def judge(s: dict, others: dict) -> dict:
     if s.get("outcome") == "setup_error":
         return {"outcome": "setup_error"}
-    out = judge_report(s) if s.get("task") == "report" else judge_r4.judge(s, others)
+    if s.get("task") == "report":
+        out = judge_report(s)
+    elif s.get("schedule") == "steady":
+        out = judge_steady(s)
+    else:
+        out = judge_r4.judge(s, others)
     mine = own_ids(s)
     other_jobs = {jid: o["label"] for o in others.values() if o["label"] != s["label"] for jid in own_ids(o)}
     foreign = [(at, jid) for at, jid in all_cancels(s) if jid not in mine and jid in other_jobs]
