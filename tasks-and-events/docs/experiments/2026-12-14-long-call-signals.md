@@ -39,7 +39,7 @@ flowchart TD
 | Compared | Programmatic tool calling, where the model writes Python that calls the tools as functions. Four arms. `none`: every function is async, and no text says how long a call takes. `description`: as `none`, and the tool description says the call can take minutes and may run as a task. `type`: only long tools are async, fast tools are plain functions, and no text says why. `type_description`: both. |
 | Server and client | A test server of ours that returns tasks as the Tasks extension defines them, with fixed delays and fixed data. fast-agent, with a change to how functions are shown in the two `type` arms. |
 | Tasks and samples | 40 tasks: 16 fan out, 16 check first and 8 with fast calls only. 2 samples per arm and model. 960 runs. A [first step](#first-step) of 64 runs decides whether the rest is worth running. |
-| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers and reasoning settings not decided. |
+| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers, the DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
 | Harness | fast-agent v0.10.83, stock and with the change above. Runner based on round 5's. |
 | Measured | Together, on fan out: every independent long call overlaps another in time. Wasted, on check first: a long call was started on input that the fast check rejects. Correct: the final answer, in a fixed format, matches the key. Code rejected by the type checker and code that failed while running are counted apart. |
 | Versions | fast-agent v0.10.83. The rest is fixed before the first step. |
@@ -54,7 +54,7 @@ Results:
 Main limits:
 
 - A test server with fixed delays, so the work is simpler than in a real service.
-- fast-agent already tells the model to run independent calls together, in every arm, so fan out may be at its ceiling.
+- fast-agent already tells the model how to run calls together, in every arm, so fan out may be at its ceiling.
 - The `type` arms need new client code.
 
 ## Details
@@ -72,16 +72,16 @@ A person reads the names and descriptions in `none` and `type` to check that the
 ### First step
 
 - `none` and `description`, 4 fan-out and 4 check-first tasks, 2 samples, on DeepSeek and Qwen: 64 runs. Both arms use the stock client.
-- fast-agent's instructions tell the model to "batch independent" calls in one code run with `asyncio.gather`. If `none` already runs long calls together and wastes none, there is nothing for a signal to improve in this client. Report that, and do not run the rest with these tasks.
+- fast-agent's system prompt says "Batch independent searches, file reads, and other read-only calls" and to keep "potentially conflicting mutations" sequential. The `exec_sandbox` description says "Independent calls can run concurrently" with `asyncio.gather`. Which sentence applies to a long report tool depends on its name and annotations, which are fixed before the first step and are the same in every arm. If `none` already runs long calls together and wastes none, there is nothing for a signal to improve in this client. Report that, and do not run the rest with these tasks.
 - If `none` falls short, build the `type` arms and run all four arms shuffled together. The first step's runs are not added to that batch.
 
 ### Arms
 
 - In the `type` arms the test server sets the proposed `taskSupport` field: `optional` on long tools and `forbidden` on fast ones. The client makes a function async when the value is `optional` or `required`.
 - The field says that a tool may return a task. It does not say how long the call takes. The `description` arm says both, so it gives the model more than the field does.
-- The test server starts every task in `working` and never returns one already `completed`. From reading the code, fast-agent at `0dd10d9c` keeps no result that arrives with a new task, which [ext-tasks#40](https://github.com/modelcontextprotocol/ext-tasks/pull/40) asks servers to send.
+- The test server starts every task in `working` and never returns one already `completed`. From reading the code, fast-agent at `0dd10d9c` keeps no result that arrives with a new task, which [ext-tasks#40](https://github.com/modelcontextprotocol/ext-tasks/pull/40), read at `0ae019f`, asks servers to send. It then sends one `tasks/get` for it.
 - A tool with no `taskSupport` is not tested. The proposal says a client must not infer anything from its absence, so the client still has to pick a type for it.
-- fast-agent's instructions say to call every function with `await`. In the `type` arms that sentence has to change to match the functions.
+- The `exec_sandbox` description says to call every function as `r = await name(...)`. In the `type` arms that text has to change to match the functions.
 - The sandbox accepts plain functions beside async ones. It calls a plain function on the thread that also runs the MCP connection, so waiting there would lock up. The plan is to show the model a plain function and have the client add the `await` before the code runs.
 
 ### Analysis
@@ -92,7 +92,7 @@ The unit is the task. Differences are paired by task, with 95% intervals from re
 2. `type` against `description`, on Together and Wasted.
 3. `type` against `none`, on Correct, for the fast-only tasks.
 
-`type_description` is secondary. With 16 tasks of a kind, a simulation found a true gap of 30 points about three times in four, and a gap of 20 points less than half the time. Smaller effects will look inconclusive.
+`type_description` is secondary. Comparison 3 has 8 tasks, so only large differences will show there. With 16 tasks of a kind, a simulation found a true gap of 30 points about three times in four, and a gap of 20 points less than half the time. Smaller effects will look inconclusive.
 
 ### Not decided
 
@@ -106,7 +106,7 @@ The unit is the task. Differences are paired by task, with 95% intervals from re
 - The type also changes syntax, so a gain or loss in `type` can come from `await` mistakes as well as from the signal.
 - The type checker does not treat mistakes alike. It stops an `await` on a plain function, and fast-agent runs code with a missing `await`. Rejected and failed code are therefore not compared between `none` and `type`.
 - It does not test timeouts, racing calls, cancelling, or a fast tool that returns a task without warning.
-- It counts what the code does, not round trips. Whether Option 2 costs a fast tool an extra round trip depends on ext-tasks#40.
+- It counts what the code does, not round trips. Whether Option 2 costs a fast tool an extra round trip depends on ext-tasks#40 and on the client. fast-agent at `0dd10d9c` would still send `tasks/get`.
 
 ## Check
 

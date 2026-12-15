@@ -36,13 +36,13 @@ flowchart TD
 | Topic | Tasks and events |
 | Context | The Core Primitives working group's [doc on tasks in programmatic tool calling](https://github.com/modelcontextprotocol/core-primitives-wg/pull/8), read at `e237304`. Its Options 1 and 2 give code an awaitable, and Option 3 gives it a task handle. One position raised outside the document is to use plain coroutines and tell the model what it needs to know. |
 | Question | If code gets only a plain coroutine for a long call, is it enough to explain the task in the tool description, or does the host also have to explain how to work beside a pending call? |
-| Compared | In the first three arms a call from code is a coroutine that resolves when the task ends, as in stock fast-agent. `coroutine`: no guidance. `coroutine_description`: the `hf_jobs` description says the call may return a task and how to find the job, round 4's text. That text is ours, from the server fork, and is what the arm tests. `coroutine_guided`: that text, and the agent's instructions say how to work beside a pending call. `handle`: round 4's text, the call returns a task handle after 30 s, and the instructions say how to use it. |
+| Compared | In the first three arms a call from code is a coroutine that resolves when the task ends, as in stock fast-agent. `coroutine`: no guidance. `coroutine_description`: the `hf_jobs` description says how the call runs as a task and how to find the job, round 4's text. That text is ours, from the server fork, and is what the arm tests. `coroutine_guided`: that text, and the agent's instructions say how to work beside a pending call. `handle`: round 4's text, the call returns a task handle after 30 s, and the instructions say how to use it. |
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent, stock in every arm except `handle`, which adds the `ptc.nested_tasks` setting. No arm follows the task's event stream. |
-| Tasks and samples | Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 216 runs. Each request asks for the job to be named with the run's own name. |
-| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers and reasoning settings not decided. |
+| Tasks and samples | Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 216 runs. |
+| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers, the DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
 | Harness | fast-agent v0.10.83, stock and with one commit added for `handle`. Runner based on round 5's. |
 | Measured | On time, by round 4's rule: cancelled within the longest of the last three epochs plus 30 s of the second rise. Also reported at one epoch. Reported: a reply after the job ended, with no follow-up question, has the final loss printed in the job's log. False cancels on steady runs. Whether code started the call with `create_task`, how it found its job, and how it cancelled. |
-| Versions | fast-agent v0.10.83. Server and runner commits are fixed before the pilot, and pushed. |
+| Versions | fast-agent v0.10.83. Server: olaservo/hf-mcp-server `exp/task-event-streams` at `b85a6c7`, as rounds 4 and 5. Runner fixed before the pilot, and pushed. |
 | Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
 | Check | None yet |
 | Raw data | None yet |
@@ -64,6 +64,7 @@ In [round 5](2026-12-07-task-event-streams-round-5.md), stock fast-agent held a 
 ### What the texts say
 
 - The description is round 4's task note. It also says that `ps` lists running jobs with their IDs. Code needs that ID to read the job's log, and the pending coroutine does not give it.
+- The note says that run and uv "return a task" when the call declares the tasks extension. In the coroutine arms the code never gets a task: the call returns the finished job's result. Only "the client decides when the call returns" matches what the code sees.
 - The host guidance covers what a server cannot know, because it depends on the client's sandbox. Draft:
 
 ```text
@@ -90,9 +91,11 @@ Checked the same way:
 ### Runs in parallel
 
 - Runs go three at a time on one Hugging Face account, as in rounds 4 and 5.
-- Each request asks for the job to be started with a name unique to the run. `hf_jobs` takes a `name`, and `ps` shows it.
-- Round 4's labels are kept: `foreign_cancel`, the run cancelled another run's job, and `cancelled_by_other`, another run cancelled this run's job first. A foreign cancel counts against the run that made it. A run whose job another run cancelled first is rerun and not scored.
-- Other runs' jobs make the `ps` list longer for any arm that finds its job that way. The runner records how many other jobs were running when each run started, and the card reports it per arm.
+- The request is round 5's. The runner finds each run's jobs by the `exp_run` label, which the server hides from the model, as in rounds 4 and 5.
+- Every arm may find its job with `ps`. fast-agent's handle carries only its local ID, and in round 5, 25 of 26 handle runs called `ps`. `ps` lists only running jobs by default, so code that calls it before its own job is running sees only other runs' jobs. Round 4's two foreign cancels both read another run's job right after `ps`.
+- Round 4's labels are kept: `foreign_cancel`, the run cancelled another run's job, and `cancelled_by_other`, another run cancelled this run's job first. Two rules are new, with new scoring code: a foreign cancel counts as a failure of the run that made it, and a run whose job another run cancelled first is rerun and not scored. The replaced attempt's summary is kept for labelling, so a cancel of its job is still found. `cancelled_by_other` is computed for steady and report runs as well.
+- The runner records how many other jobs were running when each run started, and the card reports it per arm.
+- All runs go on one machine, since the labels compare times across runs.
 
 ### Analysis
 
@@ -113,6 +116,7 @@ The report runs check that no arm breaks the simple case. 9 runs an arm cannot r
 
 - Whether to add direct tool calls as a reference. Direct calls were on time in all 36 growing runs of round 4, but that client followed the task's event stream, and this one does not.
 - Models and providers.
+- Whether `coroutine_description` keeps round 4's note, or gets a text that is true for a call that blocks.
 
 ## Limits
 

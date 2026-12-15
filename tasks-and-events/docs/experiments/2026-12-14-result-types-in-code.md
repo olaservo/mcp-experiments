@@ -36,10 +36,10 @@ flowchart TD
 | Topic | Client behavior |
 | Context | The Core Primitives working group's [tool result problem statement](https://github.com/modelcontextprotocol/core-primitives-wg/pull/2) and [typed results proposal](https://github.com/modelcontextprotocol/core-primitives-wg/pull/3), both merged into the working group's repo on 2026-12-14 and read at `380fa91d` and `4bd1c508`. The proposal requires an `outputSchema` on every tool and returns one value. |
 | Question | When a model writes code that reads a tool result, what makes it read the right fields: the tool description, an output schema shown as text, or a checked return type? Does a plain value do better than a wrapped one? |
-| Compared | Four ways to tell the model, each with two result forms, so eight arms. `none`: no output schema, and the description is silent. `description`: the description says which fields come back. `schema`: an `outputSchema`, which fast-agent shows as a line of text beside a loose type such as `dict`. `typed`: the same schema as the function's return type, which the client checks before it runs the code. Forms: `wrapped`, one union of many result kinds under an `outcome` field, as `hf_jobs` returns today. `plain`, the value itself, as the proposal describes. |
+| Compared | Four ways to tell the model, each with two result forms, so eight arms. `none`: no output schema, and the description is silent. `description`: the description says which fields come back. `schema`: an `outputSchema`, which fast-agent shows in the function's docstring under "Returns", with a return type of `dict[str, Any]`. `typed`: the same schema as the function's return type, which the client checks before it runs the code. Forms: `wrapped`, one union of many result kinds under an `outcome` field, as `hf_jobs` returns today. `plain`, the value itself, as the proposal describes. |
 | Server and client | A test server of ours that returns fixed data, with the `wrapped` form copied from real `hf_jobs` results. fast-agent, with new code for `typed` only. |
 | Tasks and samples | 20 tasks: 16 that read known fields, 2 with columns known only at run time, and 2 with a tool error. 2 samples per arm and model. 960 runs. |
-| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers and reasoning settings not decided. |
+| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers, the DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
 | Harness | fast-agent v0.10.83, stock and with one change for `typed`. Runner not decided. |
 | Measured | First code right: the first code submitted runs and extracts the right value, scored on the 16 field tasks. Other first outcomes are counted apart: rejected by the type checker, failed while running, returned an empty or wrong value, or only printed the result to look at it. Correct: the final answer, in a fixed format, matches the key. False empty: the final answer says there is no data when there is. |
 | Versions | fast-agent v0.10.83. The rest is fixed before the pilot. |
@@ -71,7 +71,8 @@ In rounds 4 and 5, Qwen's code read the log lines from the top level of an `hf_j
 
 - `description` and `schema` state the same fields on the 16 field tasks.
 - A wrong field read with `.get()` returns nothing and raises no error, and the type checker lets it through. It shows up as an empty value, which is why empty values are counted.
-- With `typed` and `wrapped`, code has to check which kind it got before it reads a field, or the type checker rejects it.
+- With `typed` and `wrapped`, code has to check which kind it got before it reads a field, or the type checker rejects it. The pilot checks that the checker accepts correct code that branches on `outcome.kind`. fast-agent's checker rejects some correct branching, such as `if r.get("task_id")`. If it rejects correct code here, comparison 4 leaves `typed` out.
+- fast-agent reads a result that is not an object only through FastMCP's `x-fastmcp-wrap-result` wrapper. A `plain` result that is a list or a single value goes on the wire that way.
 
 ### Analysis
 
@@ -96,12 +97,12 @@ With 16 tasks, a simulation found a true gap of 30 points about three times in f
 
 ## Limits
 
-- One client, which shows a schema in its own way. It shows deeply nested parts as `Any`.
+- One client, which shows a schema in its own way. It shows parts nested deeper than four levels as `Any`.
 - The `wrapped` form copies one server. Other unions may be easier or harder.
 - Field names are written for this run, and good names help every arm.
 - The proposal's new result fields are not on the wire. The arms copy what code would see.
 - It does not test what enters the model's context, media results, `resultSchema`, or the proposal's helper functions.
-- The proposal says a result from a union SHOULD carry a `resultSchema` for the one kind it is. Code is written before the call, so it still sees the whole union, as in `wrapped`.
+- The proposal requires a `resultSchema` on every result, and when the output schema is a union it SHOULD be the one kind returned. Code is written before the call, so it still sees the whole union, as in `wrapped`.
 
 ## Check
 

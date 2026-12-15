@@ -37,7 +37,7 @@ flowchart TD
 | Compared | `undeclared`: the call returns a handle that the declared type does not mention, as in rounds 4 and 5. `typed`: the declared type is the handle, and code asks it for status, cancel or the result. Both return at once. `guided`: the guided coroutine arm from [the previous experiment](2026-12-14-coroutines-with-guidance.md), in part 2 only. |
 | Server and client | Part 1: a test server of ours with the same result type as `hf_jobs`. Part 2: Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent with new code for `typed`, and the `ptc.nested_tasks` setting for `undeclared`. |
 | Tasks and samples | Part 1: start a job and say that it started, 24 runs per arm and model, 144 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 162 runs. 306 runs in all. |
-| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers and reasoning settings not decided. |
+| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers, the DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
 | Harness | fast-agent v0.10.83 with the changes above. Runner based on round 5's. |
 | Measured | Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Time from the request to the first reply. Result given: the reply to the later message has the value in the job's log. |
 | Versions | Not decided. The client code does not exist yet. |
@@ -71,6 +71,7 @@ The form has to be chosen and probed first. In the sandbox:
 
 - As plain data with declared fields, an unknown field is rejected before the code runs, and `.get()` on an unknown field is not.
 - As an object, fast-agent reports a wrong field and runs the code anyway.
+- fast-agent's handle today carries only its local ID, so code finds the job ID with `ps`. In round 5, 25 of 26 handle runs called `ps`. Whether the typed handle exposes the job is decided with its form.
 - An object from the client can have fields and methods. Code cannot `await` the object itself, as Option 3's examples do, so it needs a method such as `await task.wait()`. Checked on 2026-12-14 in the same sandbox version, with no model.
 
 ### Analysis
@@ -90,7 +91,7 @@ The form has to be chosen and probed first. In the sandbox:
 - fast-agent does not count time spent waiting for a tool against the sandbox's time limit, so a job that outlives the sandbox does not come up in this client.
 - fast-agent tells the model when a detached task ends, which helps both handle arms.
 - DeepSeek V4.1 Flash may not repeat the errors V4 Flash made.
-- Part 2 runs three at a time on one Hugging Face account, with named jobs and the same rules for another run's job as [the previous experiment](2026-12-14-coroutines-with-guidance.md#runs-in-parallel).
+- Part 2 runs three at a time on one Hugging Face account, with the same rules for another run's job as [the previous experiment](2026-12-14-coroutines-with-guidance.md#runs-in-parallel).
 
 ## Check
 
