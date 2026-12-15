@@ -90,7 +90,7 @@ The form has to be chosen and probed first. In the sandbox:
 - fast-agent does not count time spent waiting for a tool against the sandbox's time limit, so a job that outlives the sandbox does not come up in this client.
 - fast-agent tells the model when a detached task ends, which helps both handle arms.
 - DeepSeek V4.1 Flash may not repeat the errors V4 Flash made.
-- Runs in part 2 share one Hugging Face account unless that is solved first.
+- Part 2 runs three at a time on one Hugging Face account, with named jobs and the same rules for another run's job as [the previous experiment](2026-12-14-coroutines-with-guidance.md#runs-in-parallel).
 
 ## Check
 

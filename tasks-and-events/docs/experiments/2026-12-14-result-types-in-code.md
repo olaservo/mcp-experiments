@@ -34,7 +34,7 @@ flowchart TD
 | | |
 | :-- | :-- |
 | Topic | Client behavior |
-| Context | The Core Primitives working group's [tool result problem statement](https://github.com/modelcontextprotocol/core-primitives-wg/pull/2) and [typed results proposal](https://github.com/modelcontextprotocol/core-primitives-wg/pull/3), which would require an `outputSchema` on every tool and return one value. |
+| Context | The Core Primitives working group's [tool result problem statement](https://github.com/modelcontextprotocol/core-primitives-wg/pull/2) and [typed results proposal](https://github.com/modelcontextprotocol/core-primitives-wg/pull/3), both merged into the working group's repo on 2026-12-14 and read at `380fa91d` and `4bd1c508`. The proposal requires an `outputSchema` on every tool and returns one value. |
 | Question | When a model writes code that reads a tool result, what makes it read the right fields: the tool description, an output schema shown as text, or a checked return type? Does a plain value do better than a wrapped one? |
 | Compared | Four ways to tell the model, each with two result forms, so eight arms. `none`: no output schema, and the description is silent. `description`: the description says which fields come back. `schema`: an `outputSchema`, which fast-agent shows as a line of text beside a loose type such as `dict`. `typed`: the same schema as the function's return type, which the client checks before it runs the code. Forms: `wrapped`, one union of many result kinds under an `outcome` field, as `hf_jobs` returns today. `plain`, the value itself, as the proposal describes. |
 | Server and client | A test server of ours that returns fixed data, with the `wrapped` form copied from real `hf_jobs` results. fast-agent, with new code for `typed` only. |
@@ -101,6 +101,7 @@ With 16 tasks, a simulation found a true gap of 30 points about three times in f
 - Field names are written for this run, and good names help every arm.
 - The proposal's new result fields are not on the wire. The arms copy what code would see.
 - It does not test what enters the model's context, media results, `resultSchema`, or the proposal's helper functions.
+- The proposal says a result from a union SHOULD carry a `resultSchema` for the one kind it is. Code is written before the call, so it still sees the whole union, as in `wrapped`.
 
 ## Check
 

@@ -1710,9 +1710,9 @@
         "Topic": "Tasks and events",
         "Context": "The Core Primitives working group's [doc on tasks in programmatic tool calling](https://github.com/modelcontextprotocol/core-primitives-wg/pull/8), read at `e237304`. Its Options 1 and 2 give code an awaitable, and Option 3 gives it a task handle. One position raised outside the document is to use plain coroutines and tell the model what it needs to know.",
         "Question": "If code gets only a plain coroutine for a long call, is it enough to explain the task in the tool description, or does the host also have to explain how to work beside a pending call?",
-        "Compared": "In the first three arms a call from code is a coroutine that resolves when the task ends, as in stock fast-agent. `coroutine`: no guidance. `coroutine_description`: the `hf_jobs` description says the call may return a task and how to find the job, round 4's text. `coroutine_guided`: that text, and the agent's instructions say how to work beside a pending call. `handle`: round 4's text, the call returns a task handle after 30 s, and the instructions say how to use it.",
+        "Compared": "In the first three arms a call from code is a coroutine that resolves when the task ends, as in stock fast-agent. `coroutine`: no guidance. `coroutine_description`: the `hf_jobs` description says the call may return a task and how to find the job, round 4's text. That text is ours, from the server fork, and is what the arm tests. `coroutine_guided`: that text, and the agent's instructions say how to work beside a pending call. `handle`: round 4's text, the call returns a task handle after 30 s, and the instructions say how to use it.",
         "Server and client": "Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent, stock in every arm except `handle`, which adds the `ptc.nested_tasks` setting. No arm follows the task's event stream.",
-        "Tasks and samples": "Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 216 runs.",
+        "Tasks and samples": "Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 216 runs. Each request asks for the job to be named with the run's own name.",
         "Models": "DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers and reasoning settings not decided.",
         "Harness": "fast-agent v0.10.83, stock and with one commit added for `handle`. Runner based on round 5's.",
         "Measured": "On time, by round 4's rule: cancelled within the longest of the last three epochs plus 30 s of the second rise. Also reported at one epoch. Reported: a reply after the job ended, with no follow-up question, has the final loss printed in the job's log. False cancels on steady runs. Whether code started the call with `create_task`, how it found its job, and how it cancelled.",
@@ -1754,7 +1754,8 @@
       "date": "2026-12-14",
       "threads": [
         "https://github.com/modelcontextprotocol/core-primitives-wg/pull/8",
-        "https://github.com/modelcontextprotocol/ext-tasks/pull/41"
+        "https://github.com/modelcontextprotocol/ext-tasks/pull/41",
+        "https://github.com/modelcontextprotocol/ext-tasks/pull/40"
       ],
       "question": "When a model writes code that calls MCP tools, what makes it handle a long call well: saying so in the tool description, or making the return type say it?",
       "diagram": {
@@ -1857,7 +1858,7 @@
       "card": {
         " ": "",
         "Topic": "Client behavior",
-        "Context": "The Core Primitives working group's [tool result problem statement](https://github.com/modelcontextprotocol/core-primitives-wg/pull/2) and [typed results proposal](https://github.com/modelcontextprotocol/core-primitives-wg/pull/3), which would require an `outputSchema` on every tool and return one value.",
+        "Context": "The Core Primitives working group's [tool result problem statement](https://github.com/modelcontextprotocol/core-primitives-wg/pull/2) and [typed results proposal](https://github.com/modelcontextprotocol/core-primitives-wg/pull/3), both merged into the working group's repo on 2026-12-14 and read at `380fa91d` and `4bd1c508`. The proposal requires an `outputSchema` on every tool and returns one value.",
         "Question": "When a model writes code that reads a tool result, what makes it read the right fields: the tool description, an output schema shown as text, or a checked return type? Does a plain value do better than a wrapped one?",
         "Compared": "Four ways to tell the model, each with two result forms, so eight arms. `none`: no output schema, and the description is silent. `description`: the description says which fields come back. `schema`: an `outputSchema`, which fast-agent shows as a line of text beside a loose type such as `dict`. `typed`: the same schema as the function's return type, which the client checks before it runs the code. Forms: `wrapped`, one union of many result kinds under an `outcome` field, as `hf_jobs` returns today. `plain`, the value itself, as the proposal describes.",
         "Server and client": "A test server of ours that returns fixed data, with the `wrapped` form copied from real `hf_jobs` results. fast-agent, with new code for `typed` only.",
