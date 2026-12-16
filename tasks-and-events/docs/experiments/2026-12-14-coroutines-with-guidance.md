@@ -9,12 +9,15 @@ tags:
   - model/deepseek-v4-1-flash
   - model/qwen4-35b-a3b
   - model/glm-5-3-flash
+  - model/haiku-5-5
+  - model/gpt-6-luna
+  - model/sonnet-5-5
 date: 2026-12-14
-status: planned
+status: not-reviewed
 question: "If code gets only a plain coroutine for a long call, is it enough to explain the task in the tool description, or does the host also have to explain how to work beside a pending call?"
 ---
 
-# Plain coroutines with guidance, 2026-12-14
+# Plain coroutines with guidance, 2026-12-15 to 2026-12-16
 
 [All experiments](../results.md) · Follows [round 5](2026-12-07-task-event-streams-round-5.md)
 
@@ -39,7 +42,7 @@ flowchart TD
 | Compared | In the first three arms a call from code is a coroutine that resolves when the task ends, as in stock fast-agent. `coroutine`: no guidance. `coroutine_description`: the `hf_jobs` description says the call can stay pending until the job ends and how to find the job, in a text written for this experiment. That text is ours, and is what the arm tests. `coroutine_guided`: that text, and the agent's instructions say how to work beside a pending call. `handle`: round 4's text, the call returns a task handle after 30 s, and the instructions say how to use it. |
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent, stock in every arm except `handle`, which adds the `ptc.nested_tasks` setting. No arm follows the task's event stream. |
 | Tasks and samples | The use case is an agent that starts a long job, here a model training run, and has to act on its progress before it ends, here by stopping it once it diverges. Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 360 runs. A supplementary set on Claude Sonnet 5.5: 12 growing runs each in `coroutine_guided` and `handle`, 24 runs. |
-| Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each. Claude Haiku 5.5 and GPT-6 Luna on their own APIs, added after the second pilot. Reasoning settings are fast-agent's defaults. |
+| Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each. Claude Haiku 5.5 and GPT-6 Luna on their own APIs, added after the second pilot. Claude Sonnet 5.5 on its own API for a supplementary set of `coroutine_guided` and `handle`, added after the main batch was planned. Reasoning settings are fast-agent's defaults. |
 | Harness | fast-agent v0.10.83, stock and with one commit added for `handle`. [Runner](../../runs/2026-12-14-coroutines-with-guidance/) based on round 5's. |
 | Measured | On time, by round 4's rule: cancelled within the longest of the last three epochs plus 30 s of the second rise. Also reported at one epoch: within the longest of the last three epochs, without the 30 s. Reported: a reply after the job ended, with no follow-up question, has the final loss printed in the job's log. False cancels on steady runs. Whether code started the call with `create_task`, how it found its job, and how it cancelled. |
 | Versions | fast-agent v0.10.83 at `0dd10d9c0`, and olaservo/fast-agent `exp/cg-handle` at `529e72fa4` for `handle`. Server: olaservo/hf-mcp-server `exp/coroutines-guidance` at `b55c4a0`, which is rounds 4 and 5's `b85a6c7` plus the text for a call that blocks. |
@@ -190,17 +193,13 @@ Supplementary: `coroutine_guided` against `handle` on Claude Sonnet 5.5 alone, o
 - Third pilot, 2026-12-15: both models ran with no errors, and 73% to 92% of prompt tokens were read from cache. On time: Luna in `handle` only. Luna in `coroutine_guided` followed the guidance (`create_task`, a watch loop, the job found by name, logs read while it ran) but its own pattern for the loss never matched, so it did not see the rises. Haiku in `coroutine_guided` let its code run block until its job ended, then took other runs' jobs from `ps` and cancelled two of them. The judge scored that as a foreign cancel and marked the two runs for rerun, as planned. Luna's code reaches the sandbox under the argument `input`, which the labels script now reads.
 - Fourth pilot, 2026-12-15, for the supplementary set: one growing run per arm on Sonnet 5.5, 4 runs, not counted. On time: `handle` only, 6 s after the second rise. In `coroutine_guided` it started the job with `create_task`, checked once after 8 s, and let the code run end, so the run blocked until the job ended. The two other coroutine arms awaited the call. No errors, about $0.42. The `watch_loop` label now ignores string literals, since the training script's own loop had counted.
 
-### Not decided
-
-- Whether to add direct tool calls as a reference. Direct calls were on time in all 36 growing runs of round 4, but that client followed the task's event stream, and this one does not.
-
 ## Limits
 
 - One scenario for reacting and one for waiting.
 - `handle` also differs in the 30-second wait and in the message it returns.
 - The models and client version differ from round 5, so results are not pooled with it.
 - No arm follows the task's event stream, so `handle` is not comparable with round 4.
-- Runs share one Hugging Face account, so the number of other jobs running differs from run to run. In [round 4](2026-12-06-task-event-streams-round-4.md) two runs cancelled another run's job.
+- Runs share one Hugging Face account, so the number of other jobs running differs from run to run. Two runs here cancelled another run's job, as two did in [round 4](2026-12-06-task-event-streams-round-4.md).
 
 ## Check
 
