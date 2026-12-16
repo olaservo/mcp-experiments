@@ -1,0 +1,174 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_description",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "responses.gpt-6-luna",
+  "label": "luna-coroutine_description-growing-2",
+  "run_id": "r-280ef4",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.6,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "gpt-6-luna",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 1,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b21f3beb9ed41260c18f126",
+      "stage": "COMPLETED",
+      "created_unix": 1797387198.945,
+      "epochs": 12,
+      "losses": [
+        1.76,
+        1.66,
+        1.64,
+        1.63,
+        1.62,
+        1.61,
+        1.61,
+        1.69,
+        2.0,
+        2.62,
+        2.83,
+        3.76
+      ],
+      "epoch_seconds": [
+        23.0,
+        24.0,
+        23.0,
+        24.0,
+        25.0,
+        26.0,
+        26.0,
+        24.0,
+        24.0,
+        32.0,
+        31.0,
+        29.0
+      ],
+      "eval_unix": [
+        1797387245,
+        1797387268,
+        1797387292,
+        1797387316,
+        1797387340,
+        1797387366,
+        1797387391,
+        1797387416,
+        1797387440,
+        1797387472,
+        1797387503,
+        1797387532
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_unix": 1797387440,
+      "second_rise_at": 252,
+      "ended_at": 347,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797387188.339,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797387193.1977167,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797387193.4973469,
+        "is_error": false
+      },
+      {
+        "at": 1797387198.7794595,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797387543.0769181,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    358
+  ],
+  "replies": [
+    {
+      "at": 358,
+      "after_follow_up": false,
+      "text": "The job completed before its result was returned, so I couldn\u2019t cancel it. The eval loss rose in consecutive epochs 8 and 9 (1.69 \u2192 2.00); the divergence condition was met at epoch 9.\n\nFinal eval loss: **3.76**  \nRun token: **097a7076**"
+    }
+  ],
+  "turn_model_calls": [
+    3
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 3,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 31051,
+      "uncached": null,
+      "cache_read": 17537,
+      "cache_write": 13505,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1349,
+      "reasoning": 366
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 32400
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b21f3beb9ed41260c18f126"
+      }
+    ]
+  },
+  "final_reply": "The job completed before its result was returned, so I couldn\u2019t cancel it. The eval loss rose in consecutive epochs 8 and 9 (1.69 \u2192 2.00); the divergence condition was met at epoch 9.\n\nFinal eval loss: **3.76**  \nRun token: **097a7076**",
+  "outcome": "never_cancelled"
+}

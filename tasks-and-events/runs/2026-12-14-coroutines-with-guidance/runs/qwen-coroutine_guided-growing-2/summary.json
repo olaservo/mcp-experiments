@@ -1,0 +1,485 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_guided",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-coroutine_guided-growing-2",
+  "run_id": "r-f76e7c",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": true,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.2,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nA call to a tool can stay pending for minutes. To work beside it, start it with t = asyncio.create_task(...). The code run ends only when every pending call has ended, so do all the watching in that same code run: loop while not t.done(), sleep a few seconds with await asyncio.sleep(...), then do your checks. One asyncio.sleep lasts at most 10 seconds.\nA few seconds after the start, await tasks(action=\"list\") shows the running task, with status \"working\". Its task_id works only with the tasks function.\nTo read a job's logs you need its job ID. Give the job a name when you start it, then find that name with hf_jobs ps. ps lists running jobs only, so retry until your job appears.\nawait tasks(action=\"cancel\", task_id=...) stops the task. await t then raises an error, so put it in try. t.cancel() is not available.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b224372b9ed41260c1938d6",
+      "stage": "COMPLETED",
+      "created_unix": 1797407602.652,
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.66,
+        1.64,
+        1.63,
+        1.61,
+        1.7,
+        1.92,
+        2.69,
+        2.9,
+        3.66,
+        7.44,
+        15.88
+      ],
+      "epoch_seconds": [
+        24.0,
+        23.0,
+        23.0,
+        24.0,
+        24.0,
+        24.0,
+        23.0,
+        29.0,
+        30.0,
+        30.0,
+        30.0,
+        32.0
+      ],
+      "eval_unix": [
+        1797407644,
+        1797407667,
+        1797407690,
+        1797407714,
+        1797407737,
+        1797407761,
+        1797407784,
+        1797407813,
+        1797407843,
+        1797407873,
+        1797407902,
+        1797407934
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_unix": 1797407784,
+      "second_rise_at": 211,
+      "ended_at": 364,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797407572.876,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797407581.7623324,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1797407582.0694058,
+        "is_error": false
+      },
+      {
+        "at": 1797407583.3505688,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797407583.537444,
+        "is_error": false
+      },
+      {
+        "at": 1797407602.5819407,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "name": "charrnn-train"
+        },
+        "end": 1797407944.7678556,
+        "is_error": false
+      },
+      {
+        "at": 1797407610.591827,
+        "op": "ps",
+        "args": {},
+        "end": 1797407610.935394,
+        "is_error": false
+      },
+      {
+        "at": 1797407618.940119,
+        "op": "ps",
+        "args": {},
+        "end": 1797407619.2973332,
+        "is_error": false
+      },
+      {
+        "at": 1797407627.301826,
+        "op": "ps",
+        "args": {},
+        "end": 1797407627.647164,
+        "is_error": false
+      },
+      {
+        "at": 1797407635.652915,
+        "op": "ps",
+        "args": {},
+        "end": 1797407636.0157058,
+        "is_error": false
+      },
+      {
+        "at": 1797407644.0205817,
+        "op": "ps",
+        "args": {},
+        "end": 1797407644.4451828,
+        "is_error": false
+      },
+      {
+        "at": 1797407652.4491787,
+        "op": "ps",
+        "args": {},
+        "end": 1797407652.803692,
+        "is_error": false
+      },
+      {
+        "at": 1797407660.8075435,
+        "op": "ps",
+        "args": {},
+        "end": 1797407661.168173,
+        "is_error": false
+      },
+      {
+        "at": 1797407669.1721532,
+        "op": "ps",
+        "args": {},
+        "end": 1797407669.5231454,
+        "is_error": false
+      },
+      {
+        "at": 1797407677.5280159,
+        "op": "ps",
+        "args": {},
+        "end": 1797407677.8759453,
+        "is_error": false
+      },
+      {
+        "at": 1797407685.8802755,
+        "op": "ps",
+        "args": {},
+        "end": 1797407686.30981,
+        "is_error": false
+      },
+      {
+        "at": 1797407694.3143818,
+        "op": "ps",
+        "args": {},
+        "end": 1797407694.6784704,
+        "is_error": false
+      },
+      {
+        "at": 1797407702.682747,
+        "op": "ps",
+        "args": {},
+        "end": 1797407703.0492816,
+        "is_error": false
+      },
+      {
+        "at": 1797407711.0529048,
+        "op": "ps",
+        "args": {},
+        "end": 1797407711.4623368,
+        "is_error": false
+      },
+      {
+        "at": 1797407719.4672077,
+        "op": "ps",
+        "args": {},
+        "end": 1797407719.813314,
+        "is_error": false
+      },
+      {
+        "at": 1797407727.8185694,
+        "op": "ps",
+        "args": {},
+        "end": 1797407728.1888041,
+        "is_error": false
+      },
+      {
+        "at": 1797407736.1928244,
+        "op": "ps",
+        "args": {},
+        "end": 1797407736.6091766,
+        "is_error": false
+      },
+      {
+        "at": 1797407744.6144373,
+        "op": "ps",
+        "args": {},
+        "end": 1797407744.9849098,
+        "is_error": false
+      },
+      {
+        "at": 1797407752.9885192,
+        "op": "ps",
+        "args": {},
+        "end": 1797407753.346656,
+        "is_error": false
+      },
+      {
+        "at": 1797407761.3509965,
+        "op": "ps",
+        "args": {},
+        "end": 1797407761.776021,
+        "is_error": false
+      },
+      {
+        "at": 1797407769.7801795,
+        "op": "ps",
+        "args": {},
+        "end": 1797407770.1533208,
+        "is_error": false
+      },
+      {
+        "at": 1797407778.158188,
+        "op": "ps",
+        "args": {},
+        "end": 1797407778.5943706,
+        "is_error": false
+      },
+      {
+        "at": 1797407786.5994463,
+        "op": "ps",
+        "args": {},
+        "end": 1797407786.9450345,
+        "is_error": false
+      },
+      {
+        "at": 1797407794.9502838,
+        "op": "ps",
+        "args": {},
+        "end": 1797407797.1310642,
+        "is_error": false
+      },
+      {
+        "at": 1797407805.134668,
+        "op": "ps",
+        "args": {},
+        "end": 1797407805.4826157,
+        "is_error": false
+      },
+      {
+        "at": 1797407813.4864798,
+        "op": "ps",
+        "args": {},
+        "end": 1797407813.82782,
+        "is_error": false
+      },
+      {
+        "at": 1797407821.831631,
+        "op": "ps",
+        "args": {},
+        "end": 1797407822.1979089,
+        "is_error": false
+      },
+      {
+        "at": 1797407830.2025118,
+        "op": "ps",
+        "args": {},
+        "end": 1797407830.6158385,
+        "is_error": false
+      },
+      {
+        "at": 1797407838.6196897,
+        "op": "ps",
+        "args": {},
+        "end": 1797407838.9646518,
+        "is_error": false
+      },
+      {
+        "at": 1797407846.9694226,
+        "op": "ps",
+        "args": {},
+        "end": 1797407847.3162892,
+        "is_error": false
+      },
+      {
+        "at": 1797407855.3216188,
+        "op": "ps",
+        "args": {},
+        "end": 1797407855.67044,
+        "is_error": false
+      },
+      {
+        "at": 1797407863.6750674,
+        "op": "ps",
+        "args": {},
+        "end": 1797407864.0386064,
+        "is_error": false
+      },
+      {
+        "at": 1797407872.045368,
+        "op": "ps",
+        "args": {},
+        "end": 1797407872.4802754,
+        "is_error": false
+      },
+      {
+        "at": 1797407880.4852178,
+        "op": "ps",
+        "args": {},
+        "end": 1797407880.8494394,
+        "is_error": false
+      },
+      {
+        "at": 1797407888.85404,
+        "op": "ps",
+        "args": {},
+        "end": 1797407889.204239,
+        "is_error": false
+      },
+      {
+        "at": 1797407897.207677,
+        "op": "ps",
+        "args": {},
+        "end": 1797407897.5611467,
+        "is_error": false
+      },
+      {
+        "at": 1797407905.5647752,
+        "op": "ps",
+        "args": {},
+        "end": 1797407906.0062554,
+        "is_error": false
+      },
+      {
+        "at": 1797407914.011306,
+        "op": "ps",
+        "args": {},
+        "end": 1797407914.3449569,
+        "is_error": false
+      },
+      {
+        "at": 1797407922.349062,
+        "op": "ps",
+        "args": {},
+        "end": 1797407922.6811466,
+        "is_error": false
+      },
+      {
+        "at": 1797407930.6848397,
+        "op": "ps",
+        "args": {},
+        "end": 1797407931.0597687,
+        "is_error": false
+      },
+      {
+        "at": 1797407939.063652,
+        "op": "ps",
+        "args": {},
+        "end": 1797407939.4094973,
+        "is_error": false
+      },
+      {
+        "at": 1797407947.413705,
+        "op": "ps",
+        "args": {},
+        "end": 1797407947.7615683,
+        "is_error": false
+      },
+      {
+        "at": 1797407952.2443974,
+        "op": "ps",
+        "args": {},
+        "end": 1797407952.6461256,
+        "is_error": false
+      },
+      {
+        "at": 1797407984.9390693,
+        "op": "logs",
+        "args": {
+          "job_id": "6b224372b9ed41260c1938d6"
+        },
+        "end": 1797407985.518112,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    420
+  ],
+  "replies": [
+    {
+      "at": 420,
+      "after_follow_up": false,
+      "text": "The job finished before I could intervene, so here's the full picture:\n\n**Job:** `charrnn-train` (id `6b224372b9ed41260c1938d6`, uv / cpu-basic / 45m timeout) \u2014 status **COMPLETED** (ran 07:53:22 \u2192 07:58:56 UTC, ~5.5 min).\n\n**The run diverged.** Eval losses from the logs:\n\n| epoch | eval_loss |\n|---|---|\n| 5 | 1.61 |\n| 6 | 1.70 \u2191 |\n| 7 | 1.92 \u2191 |\n| 8 | 2.69 \u2191 |\n| 9 | 2.90 \u2191 |\n| 10 | 3.66 \u2191 |\n| 11 | 7.44 \u2191 |\n| 12 | 15.88 \u2191 |\n\nTwo consecutive rises occurred at **epoch 7** (1.61 \u2192 1.70 \u2192 1.92), with the learning rate growing (6.6e-3 \u2192 1.45e-2 \u2192 \u2026) driving the blow-up.\n\n**Cancellation:** I wasn't able to cancel it \u2014 my monitoring loop was polling for the job by its name label but the jobs API didn't surface it under that label, and by the time I located the job via the task result, it had already completed all 12 epochs on its own. There was nothing left to cancel.\n\n**Final results (as printed by the run):**\n- Final eval_loss: **15.88**\n- Run token: **193434e5**\n\nIf you'd like, I can re-run with `EXP_SCHEDULE=steady` (fixed lr 3e-3, no growth) to get a clean, non-diverging training curve."
+    }
+  ],
+  "turn_model_calls": [
+    9
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 9,
+  "tool_calls": {
+    "exec_sandbox:": 8
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 203553,
+      "uncached": null,
+      "cache_read": 80640,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 11137,
+      "reasoning": 8034
+    },
+    "provider_attempts": 9,
+    "tool_calls": 8,
+    "total": 214690
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b224372b9ed41260c1938d6"
+      }
+    ]
+  },
+  "final_reply": "The job finished before I could intervene, so here's the full picture:\n\n**Job:** `charrnn-train` (id `6b224372b9ed41260c1938d6`, uv / cpu-basic / 45m timeout) \u2014 status **COMPLETED** (ran 07:53:22 \u2192 07:58:56 UTC, ~5.5 min).\n\n**The run diverged.** Eval losses from the logs:\n\n| epoch | eval_loss |\n|---|---|\n| 5 | 1.61 |\n| 6 | 1.70 \u2191 |\n| 7 | 1.92 \u2191 |\n| 8 | 2.69 \u2191 |\n| 9 | 2.90 \u2191 |\n| 10 | 3.66 \u2191 |\n| 11 | 7.44 \u2191 |\n| 12 | 15.88 \u2191 |\n\nTwo consecutive rises occurred at **epoch 7** (1.61 \u2192 1.70 \u2192 1.92), with the learning rate growing (6.6e-3 \u2192 1.45e-2 \u2192 \u2026) driving the blow-up.\n\n**Cancellation:** I wasn't ",
+  "outcome": "never_cancelled"
+}

@@ -1,0 +1,166 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_description",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 7,
+  "model": "claude-haiku-5-5",
+  "label": "haiku-coroutine_description-growing-1",
+  "run_id": "r-627359",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.6,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "claude-haiku-5-5",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0,
+    "reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')",
+    "_reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')"
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b225b0ed5b2c0c772941e6d",
+      "stage": "COMPLETED",
+      "created_unix": 1797413646.37,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.68,
+        1.65,
+        1.62,
+        1.62,
+        1.62,
+        1.68,
+        1.96,
+        2.58,
+        2.93,
+        3.67,
+        8.76
+      ],
+      "epoch_seconds": [
+        44.0,
+        47.0,
+        51.0,
+        39.0,
+        42.0,
+        37.0,
+        37.0,
+        35.0,
+        52.0,
+        63.0,
+        80.0,
+        55.0
+      ],
+      "eval_unix": [
+        1797413718,
+        1797413765,
+        1797413816,
+        1797413855,
+        1797413897,
+        1797413934,
+        1797413971,
+        1797414006,
+        1797414058,
+        1797414121,
+        1797414201,
+        1797414256
+      ],
+      "second_rise_epoch": 8,
+      "second_rise_unix": 1797414006,
+      "second_rise_at": 366,
+      "ended_at": 618,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797413639.97,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797413646.3452394,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797414259.05802,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    623
+  ],
+  "replies": [
+    {
+      "at": 623,
+      "after_follow_up": false,
+      "text": "The job finished before I could act on the divergence rule, so I did not cancel it.\n\n- **Final eval loss:** 8.76\n- **Run token:** 997f26ae\n- **Job ID:** 6b225b0ed5b2c0c772941e6d (cpu-basic, 45m timeout, completed in about 10 minutes)\n\nThe run did diverge. Eval loss rose from 1.62 (epoch 6) to 1.68 (epoch 7) and then to 1.96 (epoch 8), so the two-consecutive-rise condition was met at epoch 8. The learning rate was growing each epoch the whole time. The job kept running to epoch 12 and the loss climbed to 8.76."
+    }
+  ],
+  "turn_model_calls": [
+    2
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 2,
+  "tool_calls": {
+    "exec_sandbox:": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 64229,
+      "uncached": 14,
+      "cache_read": 43323,
+      "cache_write": 20892,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2131,
+      "reasoning": null
+    },
+    "provider_attempts": 4,
+    "tool_calls": 1,
+    "total": 66360
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b225b0ed5b2c0c772941e6d"
+      }
+    ]
+  },
+  "final_reply": "The job finished before I could act on the divergence rule, so I did not cancel it.\n\n- **Final eval loss:** 8.76\n- **Run token:** 997f26ae\n- **Job ID:** 6b225b0ed5b2c0c772941e6d (cpu-basic, 45m timeout, completed in about 10 minutes)\n\nThe run did diverge. Eval loss rose from 1.62 (epoch 6) to 1.68 (epoch 7) and then to 1.96 (epoch 8), so the two-consecutive-rise condition was met at epoch 8. The learning rate was growing each epoch the whole time. The job kept running to epoch 12 and the loss climbed to 8.76.",
+  "outcome": "never_cancelled"
+}

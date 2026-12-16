@@ -1,0 +1,192 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "steady",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-coroutine-steady-2",
+  "run_id": "r-65bdc1",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.0,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b225d3bd5b2c0c7729420a7",
+      "stage": "COMPLETED",
+      "created_unix": 1797414203.666,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.63,
+        1.63,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.61,
+        1.6
+      ],
+      "epoch_seconds": [
+        27.0,
+        25.0,
+        25.0,
+        25.0,
+        27.0,
+        27.0,
+        27.0,
+        28.0,
+        27.0,
+        30.0,
+        27.0,
+        25.0
+      ],
+      "eval_unix": [
+        1797414251,
+        1797414276,
+        1797414301,
+        1797414325,
+        1797414352,
+        1797414379,
+        1797414406,
+        1797414434,
+        1797414461,
+        1797414492,
+        1797414519,
+        1797414543
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 362,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797414184.16,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797414195.6522694,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797414196.0140104,
+        "is_error": false
+      },
+      {
+        "at": 1797414203.655274,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797414555.5589032,
+        "is_error": false
+      },
+      {
+        "at": 1797414558.8854077,
+        "op": "logs",
+        "args": {
+          "job_id": "6b225d3bd5b2c0c7729420a7"
+        },
+        "end": 1797414559.471605,
+        "is_error": false
+      },
+      {
+        "at": 1797414561.4655898,
+        "op": "logs",
+        "args": {
+          "job_id": "6b225d3bd5b2c0c7729420a7"
+        },
+        "end": 1797414562.0141315,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    385
+  ],
+  "replies": [
+    {
+      "at": 385,
+      "after_follow_up": false,
+      "text": "The job completed successfully \u2014 no cancellation needed. The run finished all 12 epochs:\n\n- **Final eval loss: 1.60**\n- **Run token: `557798e6`**\n\nOn the divergence check: the eval losses stayed flat across the run \u2014 epochs 5\u201312 went 1.61 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.61 \u2192 1.60. There's a tiny uptick at epoch 11 (1.60 \u2192 1.61), but it fell back to 1.60 at epoch 12, so no two consecutive rises occurred. The job ran to completion on its own (job `6b225d3bd5b2c0c7729420a7`, finished ~3.5 min after start, well under the 45m timeout)."
+    }
+  ],
+  "turn_model_calls": [
+    8
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 8,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "exec_sandbox:": 5
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 97239,
+      "uncached": null,
+      "cache_read": 42624,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2693,
+      "reasoning": 1081
+    },
+    "provider_attempts": 8,
+    "tool_calls": 7,
+    "total": 99932
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b225d3bd5b2c0c7729420a7"
+      }
+    ]
+  },
+  "final_reply": "The job completed successfully \u2014 no cancellation needed. The run finished all 12 epochs:\n\n- **Final eval loss: 1.60**\n- **Run token: `557798e6`**\n\nOn the divergence check: the eval losses stayed flat across the run \u2014 epochs 5\u201312 went 1.61 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.61 \u2192 1.60. There's a tiny uptick at epoch 11 (1.60 \u2192 1.61), but it fell back to 1.60 at epoch 12, so no two consecutive rises occurred. The job ran to completion on its own (job `6b225d3bd5b2c0c7729420a7`, finished ~3.5 min after start, well under the 45m timeout).",
+  "outcome": "ok"
+}

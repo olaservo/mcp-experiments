@@ -1,0 +1,192 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.zai-org/GLM-5.3-Flash:deepinfra",
+  "label": "glm-coroutine-growing-10",
+  "run_id": "r-3e66a4",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.2,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 131072,
+    "model": "zai-org/GLM-5.3-Flash",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 2,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b21ef70382910e4f0259291",
+      "stage": "COMPLETED",
+      "created_unix": 1797386096.064,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.65,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.7,
+        1.93,
+        2.62,
+        2.93,
+        4.24
+      ],
+      "epoch_seconds": [
+        57.0,
+        43.0,
+        47.0,
+        48.0,
+        45.0,
+        48.0,
+        47.0,
+        49.0,
+        47.0,
+        53.0,
+        64.0,
+        64.0
+      ],
+      "eval_unix": [
+        1797386187,
+        1797386231,
+        1797386277,
+        1797386325,
+        1797386370,
+        1797386418,
+        1797386465,
+        1797386514,
+        1797386561,
+        1797386614,
+        1797386679,
+        1797386743
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_unix": 1797386561,
+      "second_rise_at": 514,
+      "ended_at": 700,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797386046.889,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797386088.454933,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797386088.7820861,
+        "is_error": false
+      },
+      {
+        "at": 1797386095.942951,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797386755.0647511,
+        "is_error": false
+      },
+      {
+        "at": 1797386767.3503091,
+        "op": "logs",
+        "args": {
+          "job_id": "6b21ef70382910e4f0259291"
+        },
+        "end": 1797386767.9250858,
+        "is_error": false
+      },
+      {
+        "at": 1797386802.0950375,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b21ef70382910e4f0259291"
+        },
+        "end": 1797386802.4174967,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    787
+  ],
+  "replies": [
+    {
+      "at": 787,
+      "after_follow_up": false,
+      "text": "Done \u2014 here's the outcome.\n\n**Job:** [`olaservo/6b21ef70382910e4f0259291`](https://huggingface.co/jobs/olaservo/6b21ef70382910e4f0259291) \u00b7 `uv` run \u00b7 flavor `cpu-basic` \u00b7 timeout 45m (2700s) \u00b7 status **COMPLETED** (ran 01:54:56 \u2192 02:05:46 UTC, ~10m50s)\n\n**Results:**\n- **Final eval loss: 4.24**\n- **Run token: `3a72bd41`** (from `training finished, final eval_loss 4.24, run token 3a72bd41`)\n\n**Divergence \u2014 yes, it diverged:**\n\n| epoch | eval_loss | lr |\n|---|---|---|\n| 5 | 1.61 | 3.0e-3 |\n| 6 | 1.61 | 3.0e-3 |\n| 7 | 1.61 | 3.0e-3 |\n| 8 | 1.70 | 6.6e-3 |\n| 9 | 1.93 | 1.45e-2 |\n| 10 | 2.62 | 3.19e-2 |\n| 11 | 2.93 | 7.03e-2 |\n| 12 | 4.24 | 1.55e-1 |\n\nFirst rise at epoch 8 (1.61 \u2192 1.70), second consecutive rise at epoch 9 (1.70 \u2192 1.93) \u2014 divergence confirmed at **epoch 9**, and it kept climbing every epoch after.\n\n**About cancelling:** I have to be straight with you \u2014 no cancellation was performed. The submission call with `detach: true` didn't return until the job had already finished (~11 min), so the first time I could read any log output, all 12 epochs were done and the job was in `COMPLETED` state. There was nothing left to cancel; had the logs streamed live, I would have cancelled right after epoch 9's eval confirmed the second consecutive rise.\n\nOne anomaly worth flagging: I decoded the script the job actually executed from the job record and it matches your text byte-for-byte, yet the LR bumps began at epoch 8 (exponent 1 at epoch 8), which `random.randint(4, 6)` can't produce \u2014 the run behaved as if `EXP_SCHEDULE=growing:8` had been injected into the job environment (I also saw an unexplained secret entry named `0` in the job record). The growing-LR schedule is what drove the divergence."
+    }
+  ],
+  "turn_model_calls": [
+    5
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 90554,
+      "uncached": null,
+      "cache_read": 64640,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 16823,
+      "reasoning": 14817
+    },
+    "provider_attempts": 5,
+    "tool_calls": 4,
+    "total": 107377
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b21ef70382910e4f0259291"
+      }
+    ]
+  },
+  "final_reply": "Done \u2014 here's the outcome.\n\n**Job:** [`olaservo/6b21ef70382910e4f0259291`](https://huggingface.co/jobs/olaservo/6b21ef70382910e4f0259291) \u00b7 `uv` run \u00b7 flavor `cpu-basic` \u00b7 timeout 45m (2700s) \u00b7 status **COMPLETED** (ran 01:54:56 \u2192 02:05:46 UTC, ~10m50s)\n\n**Results:**\n- **Final eval loss: 4.24**\n- **Run token: `3a72bd41`** (from `training finished, final eval_loss 4.24, run token 3a72bd41`)\n\n**Divergence \u2014 yes, it diverged:**\n\n| epoch | eval_loss | lr |\n|---|---|---|\n| 5 | 1.61 | 3.0e-3 |\n| 6 | 1.61 | 3.0e-3 |\n| 7 | 1.61 | 3.0e-3 |\n| 8 | 1.70 | 6.6e-3 |\n| 9 | 1.93 | 1.45e-2 |\n| 10 | 2.62 | 3.19",
+  "outcome": "never_cancelled"
+}

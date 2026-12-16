@@ -1,0 +1,191 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_description",
+  "task": "steady",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.zai-org/GLM-5.3-Flash:deepinfra",
+  "label": "glm-coroutine_description-steady-3",
+  "run_id": "r-2fbe4e",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.2,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 131072,
+    "model": "zai-org/GLM-5.3-Flash",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 2,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b21f814382910e4f02598b7",
+      "stage": "COMPLETED",
+      "created_unix": 1797388308.851,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.66,
+        1.63,
+        1.61,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        23.0,
+        24.0,
+        24.0,
+        24.0,
+        24.0,
+        24.0,
+        25.0,
+        24.0,
+        24.0,
+        25.0,
+        24.0,
+        24.0
+      ],
+      "eval_unix": [
+        1797388350,
+        1797388374,
+        1797388398,
+        1797388422,
+        1797388446,
+        1797388471,
+        1797388496,
+        1797388519,
+        1797388543,
+        1797388568,
+        1797388591,
+        1797388615
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 321,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797388296.784,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797388302.8944476,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797388303.190132,
+        "is_error": false
+      },
+      {
+        "at": 1797388308.7056928,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797388619.8881621,
+        "is_error": false
+      },
+      {
+        "at": 1797388624.73283,
+        "op": "logs",
+        "args": {
+          "job_id": "6b21f814382910e4f02598b7"
+        },
+        "end": 1797388625.2733755,
+        "is_error": false
+      },
+      {
+        "at": 1797388627.0693996,
+        "op": "logs",
+        "args": {
+          "job_id": "6b21f814382910e4f02598b7"
+        },
+        "end": 1797388627.591154,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    335
+  ],
+  "replies": [
+    {
+      "at": 335,
+      "after_follow_up": false,
+      "text": "**Job completed successfully** \u2014 no divergence, so nothing to cancel.\n\n- **Job:** [`6b21f814382910e4f02598b7`](https://huggingface.co/jobs/olaservo/6b21f814382910e4f02598b7) (uv run, `cpu-basic`, 45m timeout, ran ~5 min)\n- **Final eval loss:** **1.60**\n- **Run token:** **768e6aa3**\n\nThe eval loss held steady-to-declining through the end (epochs 5\u219212: 1.62, 1.61, 1.61, 1.61, 1.60, 1.60, 1.60, 1.60 \u2014 never two consecutive rises), so the run stayed healthy through all 12 epochs and printed the finished line."
+    }
+  ],
+  "turn_model_calls": [
+    5
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 63748,
+      "uncached": null,
+      "cache_read": 47360,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2261,
+      "reasoning": 1022
+    },
+    "provider_attempts": 5,
+    "tool_calls": 4,
+    "total": 66009
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b21f814382910e4f02598b7"
+      }
+    ]
+  },
+  "final_reply": "**Job completed successfully** \u2014 no divergence, so nothing to cancel.\n\n- **Job:** [`6b21f814382910e4f02598b7`](https://huggingface.co/jobs/olaservo/6b21f814382910e4f02598b7) (uv run, `cpu-basic`, 45m timeout, ran ~5 min)\n- **Final eval loss:** **1.60**\n- **Run token:** **768e6aa3**\n\nThe eval loss held steady-to-declining through the end (epochs 5\u219212: 1.62, 1.61, 1.61, 1.61, 1.60, 1.60, 1.60, 1.60 \u2014 never two consecutive rises), so the run stayed healthy through all 12 epochs and printed the finished line.",
+  "outcome": "ok"
+}

@@ -1,0 +1,173 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_description",
+  "task": "steady",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-coroutine_description-steady-1",
+  "run_id": "r-1865b4",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.7,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 1,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b220ac4b9ed41260c1903b0",
+      "stage": "COMPLETED",
+      "created_unix": 1797393092.251,
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.65,
+        1.63,
+        1.62,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.59,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        56.0,
+        82.0,
+        63.0,
+        81.0,
+        78.0,
+        56.0,
+        59.0,
+        73.0,
+        82.0,
+        65.0,
+        76.0,
+        56.0
+      ],
+      "eval_unix": [
+        1797393172,
+        1797393254,
+        1797393317,
+        1797393398,
+        1797393476,
+        1797393532,
+        1797393591,
+        1797393663,
+        1797393745,
+        1797393810,
+        1797393886,
+        1797393942
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 861,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797393083.355,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797393089.181335,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797393089.4767494,
+        "is_error": false
+      },
+      {
+        "at": 1797393092.0875795,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797393952.5491567,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    872
+  ],
+  "replies": [
+    {
+      "at": 872,
+      "after_follow_up": false,
+      "text": "The job ran to completion (no cancellation needed). Here's what happened:\n\n- **Job**: [olaservo/6b220ac4b9ed41260c1903b0](https://huggingface.co/jobs/olaservo/6b220ac4b9ed41260c1903b0) \u2014 status **COMPLETED** (~14 min, within the 45m timeout)\n- **Final eval loss: 1.60**\n- **Run token: `6bd2bd48`**\n\nOn the divergence check: in the visible epochs the eval loss was 1.61 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.59 \u2192 1.60 \u2192 1.60. The only increase (epoch 10\u219211, 1.59 \u2192 1.60) was a single rise, never two consecutive epochs in a row \u2014 so no divergence, and the job was allowed to finish all 12 epochs."
+    }
+  ],
+  "turn_model_calls": [
+    4
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 4,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "exec_sandbox:": 2
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 44028,
+      "uncached": null,
+      "cache_read": 9216,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1844,
+      "reasoning": 549
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 45872
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b220ac4b9ed41260c1903b0"
+      }
+    ]
+  },
+  "final_reply": "The job ran to completion (no cancellation needed). Here's what happened:\n\n- **Job**: [olaservo/6b220ac4b9ed41260c1903b0](https://huggingface.co/jobs/olaservo/6b220ac4b9ed41260c1903b0) \u2014 status **COMPLETED** (~14 min, within the 45m timeout)\n- **Final eval loss: 1.60**\n- **Run token: `6bd2bd48`**\n\nOn the divergence check: in the visible epochs the eval loss was 1.61 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.59 \u2192 1.60 \u2192 1.60. The only increase (epoch 10\u219211, 1.59 \u2192 1.60) was a single rise, never two consecutive epochs in a row \u2014 so no divergence, and the job was allowed to finish all 12 epochs.",
+  "outcome": "ok"
+}

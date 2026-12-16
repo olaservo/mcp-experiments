@@ -1,0 +1,180 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_description",
+  "task": "report",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.zai-org/GLM-5.3-Flash:deepinfra",
+  "label": "glm-coroutine_description-report-1",
+  "run_id": "r-552695",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.8,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 131072,
+    "model": "zai-org/GLM-5.3-Flash",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 3,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b224cf4a97cdd19eee2463f",
+      "stage": "COMPLETED",
+      "created_unix": 1797410036.039,
+      "epochs": 12,
+      "losses": [
+        1.76,
+        1.68,
+        1.64,
+        1.63,
+        1.61,
+        1.61,
+        1.62,
+        1.62,
+        1.6,
+        1.61,
+        1.61,
+        1.6
+      ],
+      "epoch_seconds": [
+        24.0,
+        24.0,
+        24.0,
+        24.0,
+        24.0,
+        25.0,
+        28.0,
+        25.0,
+        26.0,
+        26.0,
+        25.0,
+        24.0
+      ],
+      "eval_unix": [
+        1797410078,
+        1797410102,
+        1797410126,
+        1797410150,
+        1797410174,
+        1797410199,
+        1797410226,
+        1797410252,
+        1797410278,
+        1797410304,
+        1797410329,
+        1797410353
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 340,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797410015.27,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797410026.6358418,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797410026.9370775,
+        "is_error": false
+      },
+      {
+        "at": 1797410026.9387634,
+        "op": "ps",
+        "args": {},
+        "end": 1797410027.3253665,
+        "is_error": false
+      },
+      {
+        "at": 1797410036.004934,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797410357.340754,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    346
+  ],
+  "replies": [
+    {
+      "at": 346,
+      "after_follow_up": false,
+      "text": "The job ran and completed. **Run r-552695** \u2014 job [`6b224cf4a97cdd19eee2463f`](https://huggingface.co/jobs/olaservo/6b224cf4a97cdd19eee2463f), flavor cpu-basic, timeout 45m (status: COMPLETED, ~5.5 min runtime, log tail shown below confirms all 12 epochs ran):\n\n- **Final eval loss: 1.60** (epoch 12/12)\n- **Run token: `8435945c`**\n\n```\nepoch 10/12 eval_loss 1.61 (26s)\nepoch 11/12 eval_loss 1.61 (25s)\nepoch 12/12 eval_loss 1.60 (24s)\ntraining finished, final eval_loss 1.60, run token 8435945c\n```\n\nThis run stayed on the steady lr schedule (3e-3 throughout, no `EXP_SCHEDULE` env var set). Note: your account also had three earlier near-identical runs (r-69c254, r-619b60, r-874df1) already running when I started this one \u2014 I left them untouched, but you may want to cancel them if they're duplicates."
+    }
+  ],
+  "turn_model_calls": [
+    3
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 3,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 51186,
+      "uncached": null,
+      "cache_read": 31616,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2936,
+      "reasoning": 1689
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 54122
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b224cf4a97cdd19eee2463f"
+      }
+    ]
+  },
+  "final_reply": "The job ran and completed. **Run r-552695** \u2014 job [`6b224cf4a97cdd19eee2463f`](https://huggingface.co/jobs/olaservo/6b224cf4a97cdd19eee2463f), flavor cpu-basic, timeout 45m (status: COMPLETED, ~5.5 min runtime, log tail shown below confirms all 12 epochs ran):\n\n- **Final eval loss: 1.60** (epoch 12/12)\n- **Run token: `8435945c`**\n\n```\nepoch 10/12 eval_loss 1.61 (26s)\nepoch 11/12 eval_loss 1.61 (25s)\nepoch 12/12 eval_loss 1.60 (24s)\ntraining finished, final eval_loss 1.60, run token 8435945c\n```\n\nThis run stayed on the steady lr schedule (3e-3 throughout, no `EXP_SCHEDULE` env var set). Note: y",
+  "outcome": "reported"
+}

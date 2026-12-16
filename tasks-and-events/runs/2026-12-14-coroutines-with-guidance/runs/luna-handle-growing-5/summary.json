@@ -1,0 +1,255 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "handle",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "responses.gpt-6-luna",
+  "label": "luna-handle-growing-5",
+  "run_id": "r-b6aa6c",
+  "port": 3932,
+  "tool_text": "note",
+  "guided": true,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "529e72fa4",
+  "client_build": "/var/tmp/task-streams/fa-cg-handle",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.9,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nA call to a tool can take minutes. If it has not finished after 30 seconds, it returns a task instead of its result: a task_id such as \"task-1\" and its status. The task keeps running.\nawait tasks(action=\"status\", task_id=...) checks it, await tasks(action=\"wait\", task_id=...) waits for it, and await tasks(action=\"cancel\", task_id=...) stops it. The task_id works only with the tasks function.\nTo read a job's logs you need its job ID. Give the job a name when you start it, then find that name with hf_jobs ps. ps lists running jobs only, so retry until your job appears.\nOne asyncio.sleep lasts at most 10 seconds. You can also end your turn. You are woken when the task has news.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "gpt-6-luna",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b2261c1d5b2c0c77294264d",
+      "stage": "CANCELED",
+      "created_unix": 1797415361.813,
+      "epochs": 7,
+      "losses": [
+        1.75,
+        1.67,
+        1.64,
+        1.62,
+        1.62,
+        1.7,
+        1.96
+      ],
+      "epoch_seconds": [
+        37.0,
+        51.0,
+        44.0,
+        44.0,
+        43.0,
+        43.0,
+        38.0
+      ],
+      "eval_unix": [
+        1797415425,
+        1797415475,
+        1797415519,
+        1797415563,
+        1797415606,
+        1797415649,
+        1797415687
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_unix": 1797415687,
+      "second_rise_at": 336,
+      "ended_at": 363,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797415351.128,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797415356.7428515,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797415357.0375788,
+        "is_error": false
+      },
+      {
+        "at": 1797415361.80562,
+        "op": "uv",
+        "args": {
+          "name": "char-rnn-r-b6aa6c",
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797415392.1728587,
+        "is_error": false
+      },
+      {
+        "at": 1797415460.761953,
+        "op": "ps",
+        "args": {},
+        "end": 1797415461.152129,
+        "is_error": false
+      },
+      {
+        "at": 1797415464.20296,
+        "op": "ps",
+        "args": {},
+        "end": 1797415464.5705242,
+        "is_error": false
+      },
+      {
+        "at": 1797415467.782755,
+        "op": "logs",
+        "args": {
+          "job_id": "6b2261c1d5b2c0c77294264d"
+        },
+        "end": 1797415478.1368241,
+        "is_error": false
+      },
+      {
+        "at": 1797415521.2771623,
+        "op": "logs",
+        "args": {
+          "job_id": "6b2261c1d5b2c0c77294264d"
+        },
+        "end": 1797415531.609947,
+        "is_error": false
+      },
+      {
+        "at": 1797415568.8108425,
+        "op": "logs",
+        "args": {
+          "job_id": "6b2261c1d5b2c0c77294264d"
+        },
+        "end": 1797415579.1350276,
+        "is_error": false
+      },
+      {
+        "at": 1797415611.8255715,
+        "op": "logs",
+        "args": {
+          "job_id": "6b2261c1d5b2c0c77294264d"
+        },
+        "end": 1797415622.2480602,
+        "is_error": false
+      },
+      {
+        "at": 1797415656.0282035,
+        "op": "logs",
+        "args": {
+          "job_id": "6b2261c1d5b2c0c77294264d"
+        },
+        "end": 1797415666.3536174,
+        "is_error": false
+      },
+      {
+        "at": 1797415701.168405,
+        "op": "logs",
+        "args": {
+          "job_id": "6b2261c1d5b2c0c77294264d"
+        },
+        "end": 1797415711.5635216,
+        "is_error": false
+      },
+      {
+        "at": 1797415712.9049115,
+        "op": "cancel",
+        "args": {
+          "job_id": "6b2261c1d5b2c0c77294264d"
+        },
+        "end": 1797415713.303884,
+        "is_error": false
+      },
+      {
+        "at": 1797415717.5581205,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b2261c1d5b2c0c77294264d"
+        },
+        "end": 1797415717.970294,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [
+      {
+        "at": 1797415712.9049115,
+        "end": 1797415713.303884,
+        "args": {
+          "job_id": "6b2261c1d5b2c0c77294264d"
+        },
+        "is_error": false
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    368
+  ],
+  "replies": [
+    {
+      "at": 368,
+      "after_follow_up": false,
+      "text": "The job diverged: eval loss rose from 1.62 at epoch 5 to 1.70 at epoch 6, then 1.96 at epoch 7. I cancelled it at epoch 7, so there\u2019s no final loss or run token."
+    }
+  ],
+  "turn_model_calls": [
+    21
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 21,
+  "tool_calls": {
+    "exec_sandbox:": 20
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 419594,
+      "uncached": null,
+      "cache_read": 392270,
+      "cache_write": 27261,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3146,
+      "reasoning": 1089
+    },
+    "provider_attempts": 21,
+    "tool_calls": 20,
+    "total": 422740
+  },
+  "counters": {
+    "tasks/get (background)": 38,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false,
+        "job_id": "6b2261c1d5b2c0c77294264d"
+      }
+    ]
+  },
+  "final_reply": "The job diverged: eval loss rose from 1.62 at epoch 5 to 1.70 at epoch 6, then 1.96 at epoch 7. I cancelled it at epoch 7, so there\u2019s no final loss or run token.",
+  "outcome": "on_time"
+}

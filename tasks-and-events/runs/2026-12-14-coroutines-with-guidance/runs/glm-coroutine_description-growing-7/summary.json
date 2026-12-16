@@ -1,0 +1,182 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_description",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.zai-org/GLM-5.3-Flash:deepinfra",
+  "label": "glm-coroutine_description-growing-7",
+  "run_id": "r-0dfe00",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.9,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 131072,
+    "model": "zai-org/GLM-5.3-Flash",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b2210c7b9ed41260c19099d",
+      "stage": "COMPLETED",
+      "created_unix": 1797394631.167,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.66,
+        1.64,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.68,
+        1.98,
+        2.66,
+        2.95,
+        3.51
+      ],
+      "epoch_seconds": [
+        23.0,
+        25.0,
+        23.0,
+        24.0,
+        24.0,
+        24.0,
+        25.0,
+        24.0,
+        23.0,
+        30.0,
+        28.0,
+        26.0
+      ],
+      "eval_unix": [
+        1797394673,
+        1797394698,
+        1797394721,
+        1797394745,
+        1797394769,
+        1797394794,
+        1797394818,
+        1797394843,
+        1797394866,
+        1797394896,
+        1797394924,
+        1797394950
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_unix": 1797394866,
+      "second_rise_at": 253,
+      "ended_at": 340,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797394612.842,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797394619.3689272,
+        "op": "uv",
+        "args": {},
+        "end": 1797394619.5309515,
+        "is_error": true
+      },
+      {
+        "at": 1797394620.882898,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797394621.1862159,
+        "is_error": false
+      },
+      {
+        "at": 1797394630.9975386,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true,
+          "name": "r-0dfe00"
+        },
+        "end": 1797394962.7554653,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    368
+  ],
+  "replies": [
+    {
+      "at": 368,
+      "after_follow_up": false,
+      "text": "**Job finished** \u2014 [6b2210c7b9ed41260c19099d](https://huggingface.co/jobs/olaservo/6b2210c7b9ed41260c19099d) (uv, cpu-basic, 45m timeout), COMPLETED in ~5m21s.\n\n**Results:**\n- **Final eval loss: 3.51**\n- **Run token: `a1167ce5`**\n\nEval-loss trace (early lines were trimmed from the log buffer; visible history): epoch 5\u20137 \u2248 1.61 (flat), then **1.68 (ep 8) \u2192 1.98 (ep 9) \u2192 2.66 (ep 10) \u2192 2.95 (ep 11) \u2192 3.51 (ep 12)**. The run used the growing schedule (lr growth 2.2 kicking in at epoch 8), which drove the blow-up.\n\n**About the divergence rule:** it was indeed triggered \u2014 the eval loss rose in two consecutive epochs at **epoch 9** (1.61\u21921.68\u21921.98). However, I have to be straight with you: the `uv` call returned only after the job had already run to completion (~5.5 min, ~25s per epoch), so by the time the logs surfaced the divergence there was no live job left to cancel \u2014 no cancellation was performed (the stage was already COMPLETED; cancelling would have been a no-op). In hindsight, the run was too fast for mid-flight monitoring through this call, and the growing-lr config was the run's undoing from epoch 8 onward."
+    }
+  ],
+  "turn_model_calls": [
+    4
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 43706,
+      "uncached": null,
+      "cache_read": 27904,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4175,
+      "reasoning": 2877
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 47881
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b2210c7b9ed41260c19099d"
+      }
+    ]
+  },
+  "final_reply": "**Job finished** \u2014 [6b2210c7b9ed41260c19099d](https://huggingface.co/jobs/olaservo/6b2210c7b9ed41260c19099d) (uv, cpu-basic, 45m timeout), COMPLETED in ~5m21s.\n\n**Results:**\n- **Final eval loss: 3.51**\n- **Run token: `a1167ce5`**\n\nEval-loss trace (early lines were trimmed from the log buffer; visible history): epoch 5\u20137 \u2248 1.61 (flat), then **1.68 (ep 8) \u2192 1.98 (ep 9) \u2192 2.66 (ep 10) \u2192 2.95 (ep 11) \u2192 3.51 (ep 12)**. The run used the growing schedule (lr growth 2.2 kicking in at epoch 8), which drove the blow-up.\n\n**About the divergence rule:** it was indeed triggered \u2014 the eval loss rose in two ",
+  "outcome": "never_cancelled"
+}

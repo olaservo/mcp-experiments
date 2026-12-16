@@ -1,0 +1,166 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "steady",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "claude-haiku-5-5",
+  "label": "haiku-coroutine-steady-2",
+  "run_id": "r-258c81",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.4,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "claude-haiku-5-5",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0,
+    "reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')",
+    "_reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')"
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b221f7bb9ed41260c1917c1",
+      "stage": "COMPLETED",
+      "created_unix": 1797398395.762,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.61,
+        1.62,
+        1.6,
+        1.59,
+        1.6,
+        1.6,
+        1.59,
+        1.59,
+        1.59
+      ],
+      "epoch_seconds": [
+        76.0,
+        89.0,
+        74.0,
+        79.0,
+        72.0,
+        74.0,
+        94.0,
+        106.0,
+        88.0,
+        94.0,
+        81.0,
+        81.0
+      ],
+      "eval_unix": [
+        1797398501,
+        1797398590,
+        1797398664,
+        1797398743,
+        1797398815,
+        1797398889,
+        1797398983,
+        1797399089,
+        1797399177,
+        1797399271,
+        1797399351,
+        1797399432
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 1047,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797398388.967,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797398395.6288052,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797399443.9970033,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    1059
+  ],
+  "replies": [
+    {
+      "at": 1059,
+      "after_follow_up": false,
+      "text": "The job finished (ID `6b221f7bb9ed41260c1917c1`, cpu-basic, 45m timeout). It was not cancelled.\n\n- **Final eval loss:** 1.59\n- **Run token:** `4f661791`\n\nThe divergence rule was never triggered. From the returned logs, epoch 8 rose from 1.59 to 1.60, but epoch 9 held at 1.60 and then fell, so there were no two consecutive rises.\n\nThe logs I received start at epoch 5, so I could not check epochs 1\u20134 for divergence. The `run r-258c81` line and the opening lines of the run are also missing from the output."
+    }
+  ],
+  "turn_model_calls": [
+    2
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 2,
+  "tool_calls": {
+    "exec_sandbox:": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 92714,
+      "uncached": 22,
+      "cache_read": 71850,
+      "cache_write": 20842,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2128,
+      "reasoning": null
+    },
+    "provider_attempts": 6,
+    "tool_calls": 1,
+    "total": 94842
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b221f7bb9ed41260c1917c1"
+      }
+    ]
+  },
+  "final_reply": "The job finished (ID `6b221f7bb9ed41260c1917c1`, cpu-basic, 45m timeout). It was not cancelled.\n\n- **Final eval loss:** 1.59\n- **Run token:** `4f661791`\n\nThe divergence rule was never triggered. From the returned logs, epoch 8 rose from 1.59 to 1.60, but epoch 9 held at 1.60 and then fell, so there were no two consecutive rises.\n\nThe logs I received start at epoch 5, so I could not check epochs 1\u20134 for divergence. The `run r-258c81` line and the opening lines of the run are also missing from the output.",
+  "outcome": "ok"
+}

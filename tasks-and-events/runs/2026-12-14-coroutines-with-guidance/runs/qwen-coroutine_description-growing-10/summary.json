@@ -1,0 +1,173 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_description",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-coroutine_description-growing-10",
+  "run_id": "r-6a2526",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.8,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b222c2d382910e4f025bfdd",
+      "stage": "COMPLETED",
+      "created_unix": 1797401645.116,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.65,
+        1.63,
+        1.62,
+        1.69,
+        1.96,
+        2.59,
+        2.83,
+        3.56,
+        7.91,
+        15.68
+      ],
+      "epoch_seconds": [
+        68.0,
+        66.0,
+        67.0,
+        88.0,
+        67.0,
+        69.0,
+        66.0,
+        78.0,
+        84.0,
+        76.0,
+        78.0,
+        86.0
+      ],
+      "eval_unix": [
+        1797401739,
+        1797401805,
+        1797401871,
+        1797401959,
+        1797402026,
+        1797402095,
+        1797402161,
+        1797402239,
+        1797402323,
+        1797402400,
+        1797402478,
+        1797402564
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_unix": 1797402161,
+      "second_rise_at": 528,
+      "ended_at": 934,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797401632.714,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797401638.1824517,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797401638.5063207,
+        "is_error": false
+      },
+      {
+        "at": 1797401645.0000594,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797402575.7273648,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    946
+  ],
+  "replies": [
+    {
+      "at": 946,
+      "after_follow_up": false,
+      "text": "The job ran and finished before I could intervene \u2014 here's the full picture:\n\n**Job status:** COMPLETED (job `6b222c2d382910e4f025bfdd`, ran ~15.5 min on cpu-basic). Because the uv call blocks until completion, the job finished on its own \u2014 there was nothing left to cancel.\n\n**Divergence:** It did diverge badly. The eval loss rose in consecutive epochs starting at epoch 6 (1.62 \u2192 1.69 \u2192 1.96 \u2192 2.59 \u2192 ... \u2192 15.68), as the LR growth schedule (growth 2.2\u00d7, start 4) pushed the LR up to ~0.75. Had it still been running when the second consecutive rise appeared (epoch 7), I would have cancelled immediately \u2014 but it had already blown through to completion.\n\n**Final output from the run:**\n- **Final eval loss: 15.68** (epoch 12/12)\n- **Run token: `9af6269c`** (run r-6a2526)\n\nIf you want a non-diverging run, I can relaunch it with `env` set to `EXP_SCHEDULE=steady` (growth 1.0, start 5), which keeps the LR flat."
+    }
+  ],
+  "turn_model_calls": [
+    4
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 4,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "exec_sandbox:": 2
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 43673,
+      "uncached": null,
+      "cache_read": 18432,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1876,
+      "reasoning": 538
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 45549
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b222c2d382910e4f025bfdd"
+      }
+    ]
+  },
+  "final_reply": "The job ran and finished before I could intervene \u2014 here's the full picture:\n\n**Job status:** COMPLETED (job `6b222c2d382910e4f025bfdd`, ran ~15.5 min on cpu-basic). Because the uv call blocks until completion, the job finished on its own \u2014 there was nothing left to cancel.\n\n**Divergence:** It did diverge badly. The eval loss rose in consecutive epochs starting at epoch 6 (1.62 \u2192 1.69 \u2192 1.96 \u2192 2.59 \u2192 ... \u2192 15.68), as the LR growth schedule (growth 2.2\u00d7, start 4) pushed the LR up to ~0.75. Had it still been running when the second consecutive rise appeared (epoch 7), I would have cancelled imme",
+  "outcome": "never_cancelled"
+}

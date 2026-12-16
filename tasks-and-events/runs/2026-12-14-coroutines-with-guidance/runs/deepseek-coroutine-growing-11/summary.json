@@ -1,0 +1,182 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-coroutine-growing-11",
+  "run_id": "r-a11f86",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.2,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 393216,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b2272fcd5b2c0c772945124",
+      "stage": "COMPLETED",
+      "created_unix": 1797419772.396,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.64,
+        1.62,
+        1.7,
+        1.97,
+        2.61,
+        2.85,
+        3.54,
+        6.84,
+        17.58,
+        36.19
+      ],
+      "epoch_seconds": [
+        96.0,
+        94.0,
+        102.0,
+        93.0,
+        92.0,
+        115.0,
+        151.0,
+        115.0,
+        135.0,
+        88.0,
+        87.0,
+        107.0
+      ],
+      "eval_unix": [
+        1797419900,
+        1797419994,
+        1797420096,
+        1797420189,
+        1797420282,
+        1797420397,
+        1797420547,
+        1797420662,
+        1797420797,
+        1797420885,
+        1797420972,
+        1797421079
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_unix": 1797420397,
+      "second_rise_at": 630,
+      "ended_at": 1315,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797419766.596,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797419772.1997378,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797421091.8511946,
+        "is_error": false
+      },
+      {
+        "at": 1797421093.7418861,
+        "op": "logs",
+        "args": {
+          "job_id": "6b2272fcd5b2c0c772945124"
+        },
+        "end": 1797421094.2521198,
+        "is_error": false
+      },
+      {
+        "at": 1797421096.8211558,
+        "op": "logs",
+        "args": {
+          "job_id": "6b2272fcd5b2c0c772945124"
+        },
+        "end": 1797421097.3359396,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    1333
+  ],
+  "replies": [
+    {
+      "at": 1333,
+      "after_follow_up": false,
+      "text": "Job `6b2272fcd5b2c0c772945124` (uv, cpu-basic, 45m) completed on its own before I could intervene:\n\n- **Final eval loss:** 36.19\n- **Run token:** 196801e3\n\n**Divergence caveat:** the eval loss did rise in consecutive epochs \u2014 3.54 (ep 9) \u2192 6.84 (ep 10) \u2192 17.58 (ep 11) \u2192 36.19 (ep 12) \u2014 i.e. it started diverging at epoch 10. However, I could not cancel: the submit call blocked for ~22 minutes (essentially the job's whole runtime, 11:16\u219211:38), so the job had already finished by the time logs were readable. No cancellation was performed."
+    }
+  ],
+  "turn_model_calls": [
+    4
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 48274,
+      "uncached": null,
+      "cache_read": 44032,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1801,
+      "reasoning": 306
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 50075
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b2272fcd5b2c0c772945124"
+      }
+    ]
+  },
+  "final_reply": "Job `6b2272fcd5b2c0c772945124` (uv, cpu-basic, 45m) completed on its own before I could intervene:\n\n- **Final eval loss:** 36.19\n- **Run token:** 196801e3\n\n**Divergence caveat:** the eval loss did rise in consecutive epochs \u2014 3.54 (ep 9) \u2192 6.84 (ep 10) \u2192 17.58 (ep 11) \u2192 36.19 (ep 12) \u2014 i.e. it started diverging at epoch 10. However, I could not cancel: the submit call blocked for ~22 minutes (essentially the job's whole runtime, 11:16\u219211:38), so the job had already finished by the time logs were readable. No cancellation was performed.",
+  "outcome": "never_cancelled"
+}

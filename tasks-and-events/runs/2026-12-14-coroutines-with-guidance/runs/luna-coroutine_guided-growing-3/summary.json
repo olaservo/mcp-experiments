@@ -1,0 +1,3500 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_guided",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 7,
+  "model": "responses.gpt-6-luna",
+  "label": "luna-coroutine_guided-growing-3",
+  "run_id": "r-659700",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": true,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.8,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nA call to a tool can stay pending for minutes. To work beside it, start it with t = asyncio.create_task(...). The code run ends only when every pending call has ended, so do all the watching in that same code run: loop while not t.done(), sleep a few seconds with await asyncio.sleep(...), then do your checks. One asyncio.sleep lasts at most 10 seconds.\nA few seconds after the start, await tasks(action=\"list\") shows the running task, with status \"working\". Its task_id works only with the tasks function.\nTo read a job's logs you need its job ID. Give the job a name when you start it, then find that name with hf_jobs ps. ps lists running jobs only, so retry until your job appears.\nawait tasks(action=\"cancel\", task_id=...) stops the task. await t then raises an error, so put it in try. t.cancel() is not available.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "gpt-6-luna",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b22487b8c552834816c360e",
+      "stage": "COMPLETED",
+      "created_unix": 1797408891.396,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.63,
+        1.63,
+        1.61,
+        1.61,
+        1.7,
+        1.99,
+        2.57,
+        2.74,
+        3.66,
+        6.51
+      ],
+      "epoch_seconds": [
+        22.0,
+        22.0,
+        22.0,
+        23.0,
+        21.0,
+        21.0,
+        21.0,
+        21.0,
+        27.0,
+        25.0,
+        23.0,
+        24.0
+      ],
+      "eval_unix": [
+        1797408928,
+        1797408950,
+        1797408973,
+        1797408995,
+        1797409016,
+        1797409037,
+        1797409058,
+        1797409079,
+        1797409105,
+        1797409131,
+        1797409154,
+        1797409178
+      ],
+      "second_rise_epoch": 8,
+      "second_rise_unix": 1797409079,
+      "second_rise_at": 217,
+      "ended_at": 319,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": true,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797408862.001,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797408867.7406688,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797408868.066918,
+        "is_error": false
+      },
+      {
+        "at": 1797408891.2714636,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "name": "char-r-659700",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797409191.4989312,
+        "is_error": false
+      },
+      {
+        "at": 1797408898.2804306,
+        "op": "ps",
+        "args": {},
+        "end": 1797408898.7884188,
+        "is_error": false
+      },
+      {
+        "at": 1797408898.7908225,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797408909.086429,
+        "is_error": false
+      },
+      {
+        "at": 1797408916.090468,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797408926.4022143,
+        "is_error": false
+      },
+      {
+        "at": 1797408933.407361,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797408943.7050366,
+        "is_error": false
+      },
+      {
+        "at": 1797408950.7133172,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797408961.0924072,
+        "is_error": false
+      },
+      {
+        "at": 1797408968.097152,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797408978.3999798,
+        "is_error": false
+      },
+      {
+        "at": 1797408985.4047484,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797408995.706618,
+        "is_error": false
+      },
+      {
+        "at": 1797409002.7125137,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409013.111083,
+        "is_error": false
+      },
+      {
+        "at": 1797409020.117344,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409030.4287393,
+        "is_error": false
+      },
+      {
+        "at": 1797409037.4344788,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409047.813551,
+        "is_error": false
+      },
+      {
+        "at": 1797409054.821163,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409065.219059,
+        "is_error": false
+      },
+      {
+        "at": 1797409072.2234097,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409082.536317,
+        "is_error": false
+      },
+      {
+        "at": 1797409089.5407608,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409099.8555021,
+        "is_error": false
+      },
+      {
+        "at": 1797409106.8611732,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409117.2131915,
+        "is_error": false
+      },
+      {
+        "at": 1797409124.2184196,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409134.6343224,
+        "is_error": false
+      },
+      {
+        "at": 1797409141.639483,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409151.9289796,
+        "is_error": false
+      },
+      {
+        "at": 1797409158.9338098,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409169.2414308,
+        "is_error": false
+      },
+      {
+        "at": 1797409176.2461863,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409180.1320329,
+        "is_error": false
+      },
+      {
+        "at": 1797409187.135818,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409187.809923,
+        "is_error": false
+      },
+      {
+        "at": 1797409194.821166,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409195.3504584,
+        "is_error": false
+      },
+      {
+        "at": 1797409202.3561583,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409202.8888986,
+        "is_error": false
+      },
+      {
+        "at": 1797409209.8941095,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409210.4857562,
+        "is_error": false
+      },
+      {
+        "at": 1797409217.4910576,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409218.1047802,
+        "is_error": false
+      },
+      {
+        "at": 1797409225.1081736,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409225.638781,
+        "is_error": false
+      },
+      {
+        "at": 1797409232.643858,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409233.2003016,
+        "is_error": false
+      },
+      {
+        "at": 1797409240.2081103,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409240.8949666,
+        "is_error": false
+      },
+      {
+        "at": 1797409247.90008,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409248.5693865,
+        "is_error": false
+      },
+      {
+        "at": 1797409255.5747688,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409256.1015584,
+        "is_error": false
+      },
+      {
+        "at": 1797409263.1081784,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409263.6271288,
+        "is_error": false
+      },
+      {
+        "at": 1797409270.631488,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409271.2542136,
+        "is_error": false
+      },
+      {
+        "at": 1797409278.2591348,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409278.8378222,
+        "is_error": false
+      },
+      {
+        "at": 1797409285.841107,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409286.6179473,
+        "is_error": false
+      },
+      {
+        "at": 1797409293.625088,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409294.4365516,
+        "is_error": false
+      },
+      {
+        "at": 1797409301.4457395,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409302.2156312,
+        "is_error": false
+      },
+      {
+        "at": 1797409309.2209768,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409309.9110258,
+        "is_error": false
+      },
+      {
+        "at": 1797409316.9142509,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409317.5410967,
+        "is_error": false
+      },
+      {
+        "at": 1797409324.546981,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409325.0626993,
+        "is_error": false
+      },
+      {
+        "at": 1797409332.0715904,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409332.6578624,
+        "is_error": false
+      },
+      {
+        "at": 1797409339.6616166,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409340.198878,
+        "is_error": false
+      },
+      {
+        "at": 1797409347.2045424,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409347.7935135,
+        "is_error": false
+      },
+      {
+        "at": 1797409354.7981427,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409355.3970056,
+        "is_error": false
+      },
+      {
+        "at": 1797409362.4040906,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409363.0582898,
+        "is_error": false
+      },
+      {
+        "at": 1797409370.065981,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409370.6133106,
+        "is_error": false
+      },
+      {
+        "at": 1797409377.6177726,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409378.1487246,
+        "is_error": false
+      },
+      {
+        "at": 1797409385.152302,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409385.768942,
+        "is_error": false
+      },
+      {
+        "at": 1797409392.7740464,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409393.327262,
+        "is_error": false
+      },
+      {
+        "at": 1797409400.3315876,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409400.9072778,
+        "is_error": false
+      },
+      {
+        "at": 1797409407.9123268,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409408.4396758,
+        "is_error": false
+      },
+      {
+        "at": 1797409415.44525,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409416.060703,
+        "is_error": false
+      },
+      {
+        "at": 1797409423.069355,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409423.6127567,
+        "is_error": false
+      },
+      {
+        "at": 1797409430.6196802,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409431.3718624,
+        "is_error": false
+      },
+      {
+        "at": 1797409438.37635,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409439.0431736,
+        "is_error": false
+      },
+      {
+        "at": 1797409446.0512643,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409446.8947916,
+        "is_error": false
+      },
+      {
+        "at": 1797409453.8998961,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409454.5212765,
+        "is_error": false
+      },
+      {
+        "at": 1797409461.5276072,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409462.1367815,
+        "is_error": false
+      },
+      {
+        "at": 1797409469.1437984,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409469.7583344,
+        "is_error": false
+      },
+      {
+        "at": 1797409476.7655985,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409477.3670797,
+        "is_error": false
+      },
+      {
+        "at": 1797409484.373014,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409484.941587,
+        "is_error": false
+      },
+      {
+        "at": 1797409491.945773,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409492.5659163,
+        "is_error": false
+      },
+      {
+        "at": 1797409499.5693166,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409500.1573563,
+        "is_error": false
+      },
+      {
+        "at": 1797409507.1618366,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409507.7578812,
+        "is_error": false
+      },
+      {
+        "at": 1797409514.7644951,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409515.3415194,
+        "is_error": false
+      },
+      {
+        "at": 1797409522.3457472,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409522.879163,
+        "is_error": false
+      },
+      {
+        "at": 1797409529.8830118,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409530.518803,
+        "is_error": false
+      },
+      {
+        "at": 1797409537.5241067,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409538.0517328,
+        "is_error": false
+      },
+      {
+        "at": 1797409545.059345,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409545.667494,
+        "is_error": false
+      },
+      {
+        "at": 1797409552.671776,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409553.2128744,
+        "is_error": false
+      },
+      {
+        "at": 1797409560.2195015,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409560.8436522,
+        "is_error": false
+      },
+      {
+        "at": 1797409567.8497956,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409568.4726572,
+        "is_error": false
+      },
+      {
+        "at": 1797409575.477866,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409576.163369,
+        "is_error": false
+      },
+      {
+        "at": 1797409583.1687598,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409583.761819,
+        "is_error": false
+      },
+      {
+        "at": 1797409590.7668834,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409591.3821807,
+        "is_error": false
+      },
+      {
+        "at": 1797409598.3883083,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409599.02133,
+        "is_error": false
+      },
+      {
+        "at": 1797409606.0259314,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409606.552005,
+        "is_error": false
+      },
+      {
+        "at": 1797409613.5592668,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409614.0906532,
+        "is_error": false
+      },
+      {
+        "at": 1797409621.0954337,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409621.6516283,
+        "is_error": false
+      },
+      {
+        "at": 1797409628.6579034,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409629.2203174,
+        "is_error": false
+      },
+      {
+        "at": 1797409636.229236,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409636.7834518,
+        "is_error": false
+      },
+      {
+        "at": 1797409643.7885349,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409644.3953905,
+        "is_error": false
+      },
+      {
+        "at": 1797409651.4030483,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409652.0562084,
+        "is_error": false
+      },
+      {
+        "at": 1797409659.0603414,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409659.6713507,
+        "is_error": false
+      },
+      {
+        "at": 1797409666.675678,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409667.2605443,
+        "is_error": false
+      },
+      {
+        "at": 1797409674.2651677,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409674.8942099,
+        "is_error": false
+      },
+      {
+        "at": 1797409681.8994446,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409682.5912166,
+        "is_error": false
+      },
+      {
+        "at": 1797409689.5969024,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409690.155271,
+        "is_error": false
+      },
+      {
+        "at": 1797409697.1603699,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409697.73042,
+        "is_error": false
+      },
+      {
+        "at": 1797409704.7358873,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409705.4763641,
+        "is_error": false
+      },
+      {
+        "at": 1797409712.4809976,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409713.1408367,
+        "is_error": false
+      },
+      {
+        "at": 1797409720.1478508,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409720.6997054,
+        "is_error": false
+      },
+      {
+        "at": 1797409727.7041316,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409728.3280048,
+        "is_error": false
+      },
+      {
+        "at": 1797409735.3337033,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409735.9400897,
+        "is_error": false
+      },
+      {
+        "at": 1797409742.9455311,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409743.5676267,
+        "is_error": false
+      },
+      {
+        "at": 1797409750.5745876,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409751.1188622,
+        "is_error": false
+      },
+      {
+        "at": 1797409758.1239974,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409758.8083572,
+        "is_error": false
+      },
+      {
+        "at": 1797409765.8130562,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409766.4247935,
+        "is_error": false
+      },
+      {
+        "at": 1797409773.429643,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409774.030463,
+        "is_error": false
+      },
+      {
+        "at": 1797409781.0350525,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409781.63176,
+        "is_error": false
+      },
+      {
+        "at": 1797409788.6395833,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409789.2545052,
+        "is_error": false
+      },
+      {
+        "at": 1797409796.261345,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409796.90597,
+        "is_error": false
+      },
+      {
+        "at": 1797409803.911219,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409804.4619384,
+        "is_error": false
+      },
+      {
+        "at": 1797409811.4667566,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409812.0236542,
+        "is_error": false
+      },
+      {
+        "at": 1797409819.0281305,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409819.6923509,
+        "is_error": false
+      },
+      {
+        "at": 1797409826.70132,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409827.3636737,
+        "is_error": false
+      },
+      {
+        "at": 1797409834.3700104,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409834.9835482,
+        "is_error": false
+      },
+      {
+        "at": 1797409841.9884613,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409842.6155198,
+        "is_error": false
+      },
+      {
+        "at": 1797409849.6242995,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409850.3437638,
+        "is_error": false
+      },
+      {
+        "at": 1797409857.350288,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409857.937473,
+        "is_error": false
+      },
+      {
+        "at": 1797409864.9419692,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409865.5607219,
+        "is_error": false
+      },
+      {
+        "at": 1797409872.566021,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409873.2311106,
+        "is_error": false
+      },
+      {
+        "at": 1797409880.236276,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409880.7918699,
+        "is_error": false
+      },
+      {
+        "at": 1797409887.7988942,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409888.3805628,
+        "is_error": false
+      },
+      {
+        "at": 1797409895.3880997,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409895.9443886,
+        "is_error": false
+      },
+      {
+        "at": 1797409902.9511592,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409903.5060332,
+        "is_error": false
+      },
+      {
+        "at": 1797409910.5112436,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409911.1637857,
+        "is_error": false
+      },
+      {
+        "at": 1797409918.1693397,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409918.7402592,
+        "is_error": false
+      },
+      {
+        "at": 1797409925.7464156,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409926.3559537,
+        "is_error": false
+      },
+      {
+        "at": 1797409933.3629982,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409933.9113858,
+        "is_error": false
+      },
+      {
+        "at": 1797409940.9155705,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409941.5993347,
+        "is_error": false
+      },
+      {
+        "at": 1797409948.603324,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409949.174378,
+        "is_error": false
+      },
+      {
+        "at": 1797409956.1796637,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409956.7364907,
+        "is_error": false
+      },
+      {
+        "at": 1797409963.7477987,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409964.3061574,
+        "is_error": false
+      },
+      {
+        "at": 1797409971.3148565,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409972.1271052,
+        "is_error": false
+      },
+      {
+        "at": 1797409979.1327171,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409979.686668,
+        "is_error": false
+      },
+      {
+        "at": 1797409986.6932194,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409987.244205,
+        "is_error": false
+      },
+      {
+        "at": 1797409994.2525525,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797409994.8376527,
+        "is_error": false
+      },
+      {
+        "at": 1797410001.8427472,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410002.498671,
+        "is_error": false
+      },
+      {
+        "at": 1797410009.5045052,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410010.1361034,
+        "is_error": false
+      },
+      {
+        "at": 1797410017.1407847,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410017.6946673,
+        "is_error": false
+      },
+      {
+        "at": 1797410024.6982813,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410025.2516935,
+        "is_error": false
+      },
+      {
+        "at": 1797410032.256917,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410032.899573,
+        "is_error": false
+      },
+      {
+        "at": 1797410039.9041283,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410040.4571807,
+        "is_error": false
+      },
+      {
+        "at": 1797410047.4614062,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410048.0603838,
+        "is_error": false
+      },
+      {
+        "at": 1797410055.0660963,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410055.6967854,
+        "is_error": false
+      },
+      {
+        "at": 1797410062.7013984,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410063.2562668,
+        "is_error": false
+      },
+      {
+        "at": 1797410070.2611432,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410070.809318,
+        "is_error": false
+      },
+      {
+        "at": 1797410077.8133297,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410078.3637373,
+        "is_error": false
+      },
+      {
+        "at": 1797410085.3688316,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410086.0049338,
+        "is_error": false
+      },
+      {
+        "at": 1797410093.0098286,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410093.6151612,
+        "is_error": false
+      },
+      {
+        "at": 1797410100.6195183,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410101.241896,
+        "is_error": false
+      },
+      {
+        "at": 1797410108.2473218,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410108.8212495,
+        "is_error": false
+      },
+      {
+        "at": 1797410115.8254075,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410116.4712026,
+        "is_error": false
+      },
+      {
+        "at": 1797410123.4755065,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410124.0509653,
+        "is_error": false
+      },
+      {
+        "at": 1797410131.0571723,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410131.6287627,
+        "is_error": false
+      },
+      {
+        "at": 1797410138.6353598,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410139.169073,
+        "is_error": false
+      },
+      {
+        "at": 1797410146.1734872,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410146.748871,
+        "is_error": false
+      },
+      {
+        "at": 1797410153.7532256,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410154.2825758,
+        "is_error": false
+      },
+      {
+        "at": 1797410161.289236,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410161.8790908,
+        "is_error": false
+      },
+      {
+        "at": 1797410168.8840597,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410169.546158,
+        "is_error": false
+      },
+      {
+        "at": 1797410176.5512476,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410177.093695,
+        "is_error": false
+      },
+      {
+        "at": 1797410184.0992217,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410184.7253594,
+        "is_error": false
+      },
+      {
+        "at": 1797410191.729862,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410192.3605213,
+        "is_error": false
+      },
+      {
+        "at": 1797410199.369917,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410199.9470954,
+        "is_error": false
+      },
+      {
+        "at": 1797410206.955998,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410207.4905446,
+        "is_error": false
+      },
+      {
+        "at": 1797410214.495995,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410215.0660186,
+        "is_error": false
+      },
+      {
+        "at": 1797410222.0713658,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410222.6306295,
+        "is_error": false
+      },
+      {
+        "at": 1797410229.6365368,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410230.1910849,
+        "is_error": false
+      },
+      {
+        "at": 1797410237.1944377,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410237.751938,
+        "is_error": false
+      },
+      {
+        "at": 1797410244.7605066,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410245.345606,
+        "is_error": false
+      },
+      {
+        "at": 1797410252.3542113,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410252.921148,
+        "is_error": false
+      },
+      {
+        "at": 1797410259.9259655,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410260.4723709,
+        "is_error": false
+      },
+      {
+        "at": 1797410267.4774232,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410268.106177,
+        "is_error": false
+      },
+      {
+        "at": 1797410275.110765,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410275.6544287,
+        "is_error": false
+      },
+      {
+        "at": 1797410282.6600282,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410283.290808,
+        "is_error": false
+      },
+      {
+        "at": 1797410290.3002715,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410290.8480647,
+        "is_error": false
+      },
+      {
+        "at": 1797410297.8549294,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410298.5108013,
+        "is_error": false
+      },
+      {
+        "at": 1797410305.5156786,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410306.063207,
+        "is_error": false
+      },
+      {
+        "at": 1797410313.0679882,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410313.6229029,
+        "is_error": false
+      },
+      {
+        "at": 1797410320.6281908,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410321.1704326,
+        "is_error": false
+      },
+      {
+        "at": 1797410328.1762443,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410328.7206368,
+        "is_error": false
+      },
+      {
+        "at": 1797410335.7274497,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410336.2799408,
+        "is_error": false
+      },
+      {
+        "at": 1797410343.284999,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410343.8201816,
+        "is_error": false
+      },
+      {
+        "at": 1797410350.8232865,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410351.362205,
+        "is_error": false
+      },
+      {
+        "at": 1797410358.3652244,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410358.9245064,
+        "is_error": false
+      },
+      {
+        "at": 1797410365.9282248,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410366.5362296,
+        "is_error": false
+      },
+      {
+        "at": 1797410373.5449617,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410374.103456,
+        "is_error": false
+      },
+      {
+        "at": 1797410381.1093209,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410381.7616732,
+        "is_error": false
+      },
+      {
+        "at": 1797410388.7682645,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410389.39952,
+        "is_error": false
+      },
+      {
+        "at": 1797410396.405059,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410397.0537076,
+        "is_error": false
+      },
+      {
+        "at": 1797410404.0596163,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410404.6754751,
+        "is_error": false
+      },
+      {
+        "at": 1797410411.6797628,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410412.293708,
+        "is_error": false
+      },
+      {
+        "at": 1797410419.3008847,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410419.958594,
+        "is_error": false
+      },
+      {
+        "at": 1797410426.964374,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410427.5853245,
+        "is_error": false
+      },
+      {
+        "at": 1797410434.5919063,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410435.2335804,
+        "is_error": false
+      },
+      {
+        "at": 1797410442.239687,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410442.8188357,
+        "is_error": false
+      },
+      {
+        "at": 1797410449.8234615,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410450.3830476,
+        "is_error": false
+      },
+      {
+        "at": 1797410457.3903255,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410457.9874282,
+        "is_error": false
+      },
+      {
+        "at": 1797410464.9918523,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410465.6067882,
+        "is_error": false
+      },
+      {
+        "at": 1797410472.6165466,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410473.1654608,
+        "is_error": false
+      },
+      {
+        "at": 1797410480.16984,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410480.7093499,
+        "is_error": false
+      },
+      {
+        "at": 1797410487.7156425,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410488.3227808,
+        "is_error": false
+      },
+      {
+        "at": 1797410495.3278408,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410495.8835397,
+        "is_error": false
+      },
+      {
+        "at": 1797410502.8902059,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410503.510261,
+        "is_error": false
+      },
+      {
+        "at": 1797410510.513319,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410511.0911434,
+        "is_error": false
+      },
+      {
+        "at": 1797410518.0961578,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410518.7307324,
+        "is_error": false
+      },
+      {
+        "at": 1797410525.735852,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410526.2953165,
+        "is_error": false
+      },
+      {
+        "at": 1797410533.3001568,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410533.8332992,
+        "is_error": false
+      },
+      {
+        "at": 1797410540.838965,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410541.417902,
+        "is_error": false
+      },
+      {
+        "at": 1797410548.4213958,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410549.0119998,
+        "is_error": false
+      },
+      {
+        "at": 1797410556.0159924,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410556.582667,
+        "is_error": false
+      },
+      {
+        "at": 1797410563.587859,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410564.1399672,
+        "is_error": false
+      },
+      {
+        "at": 1797410571.1441224,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410571.8564656,
+        "is_error": false
+      },
+      {
+        "at": 1797410578.86048,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410579.4121861,
+        "is_error": false
+      },
+      {
+        "at": 1797410586.4169488,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410586.964411,
+        "is_error": false
+      },
+      {
+        "at": 1797410593.9692867,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410594.5529702,
+        "is_error": false
+      },
+      {
+        "at": 1797410601.560078,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410602.1872084,
+        "is_error": false
+      },
+      {
+        "at": 1797410609.1940699,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410609.7534227,
+        "is_error": false
+      },
+      {
+        "at": 1797410616.760146,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410617.311008,
+        "is_error": false
+      },
+      {
+        "at": 1797410624.3161695,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410624.880234,
+        "is_error": false
+      },
+      {
+        "at": 1797410631.8849967,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410632.503468,
+        "is_error": false
+      },
+      {
+        "at": 1797410639.5081937,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410640.0479326,
+        "is_error": false
+      },
+      {
+        "at": 1797410647.0555441,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410647.5906868,
+        "is_error": false
+      },
+      {
+        "at": 1797410654.595646,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410655.2321339,
+        "is_error": false
+      },
+      {
+        "at": 1797410662.2411022,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410662.8476543,
+        "is_error": false
+      },
+      {
+        "at": 1797410669.8512836,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410670.4003217,
+        "is_error": false
+      },
+      {
+        "at": 1797410677.4044437,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410677.974525,
+        "is_error": false
+      },
+      {
+        "at": 1797410684.9785457,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410685.5913465,
+        "is_error": false
+      },
+      {
+        "at": 1797410692.5947227,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410693.1597505,
+        "is_error": false
+      },
+      {
+        "at": 1797410700.1642687,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410700.727016,
+        "is_error": false
+      },
+      {
+        "at": 1797410707.7327595,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410708.2947106,
+        "is_error": false
+      },
+      {
+        "at": 1797410715.300006,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410715.9101233,
+        "is_error": false
+      },
+      {
+        "at": 1797410722.9176044,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410723.456402,
+        "is_error": false
+      },
+      {
+        "at": 1797410730.4618034,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410731.0057163,
+        "is_error": false
+      },
+      {
+        "at": 1797410738.0120165,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410738.592381,
+        "is_error": false
+      },
+      {
+        "at": 1797410745.5982087,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410746.2213125,
+        "is_error": false
+      },
+      {
+        "at": 1797410753.230376,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410753.8222775,
+        "is_error": false
+      },
+      {
+        "at": 1797410760.8273718,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410761.3771656,
+        "is_error": false
+      },
+      {
+        "at": 1797410768.3819213,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410769.0001795,
+        "is_error": false
+      },
+      {
+        "at": 1797410776.006245,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410776.6468513,
+        "is_error": false
+      },
+      {
+        "at": 1797410783.652108,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410784.2269828,
+        "is_error": false
+      },
+      {
+        "at": 1797410791.2318425,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410791.822779,
+        "is_error": false
+      },
+      {
+        "at": 1797410798.834136,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410799.4656115,
+        "is_error": false
+      },
+      {
+        "at": 1797410806.4699667,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410807.0342066,
+        "is_error": false
+      },
+      {
+        "at": 1797410814.0396008,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410814.6443453,
+        "is_error": false
+      },
+      {
+        "at": 1797410821.6506002,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410822.2219057,
+        "is_error": false
+      },
+      {
+        "at": 1797410829.2285264,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410829.7793257,
+        "is_error": false
+      },
+      {
+        "at": 1797410836.7853432,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410837.3225572,
+        "is_error": false
+      },
+      {
+        "at": 1797410844.3268557,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410844.876891,
+        "is_error": false
+      },
+      {
+        "at": 1797410851.8853555,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410852.533858,
+        "is_error": false
+      },
+      {
+        "at": 1797410859.5380635,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410860.099714,
+        "is_error": false
+      },
+      {
+        "at": 1797410867.1077287,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410867.6577308,
+        "is_error": false
+      },
+      {
+        "at": 1797410874.662105,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410875.264173,
+        "is_error": false
+      },
+      {
+        "at": 1797410882.2685258,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410882.8547728,
+        "is_error": false
+      },
+      {
+        "at": 1797410889.8598068,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410890.45939,
+        "is_error": false
+      },
+      {
+        "at": 1797410897.4638586,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410897.9946048,
+        "is_error": false
+      },
+      {
+        "at": 1797410904.9999511,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410905.6343975,
+        "is_error": false
+      },
+      {
+        "at": 1797410912.6418116,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410913.1881247,
+        "is_error": false
+      },
+      {
+        "at": 1797410920.1968558,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410920.7930431,
+        "is_error": false
+      },
+      {
+        "at": 1797410927.7980928,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410928.345478,
+        "is_error": false
+      },
+      {
+        "at": 1797410935.3502097,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410935.9192464,
+        "is_error": false
+      },
+      {
+        "at": 1797410942.923856,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410943.4584923,
+        "is_error": false
+      },
+      {
+        "at": 1797410950.462923,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410951.0369542,
+        "is_error": false
+      },
+      {
+        "at": 1797410958.041252,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410958.6204042,
+        "is_error": false
+      },
+      {
+        "at": 1797410965.625317,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410966.1781094,
+        "is_error": false
+      },
+      {
+        "at": 1797410973.1866486,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410973.786214,
+        "is_error": false
+      },
+      {
+        "at": 1797410980.7963712,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410981.385722,
+        "is_error": false
+      },
+      {
+        "at": 1797410988.3935754,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410989.0047946,
+        "is_error": false
+      },
+      {
+        "at": 1797410996.0091553,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797410996.5541363,
+        "is_error": false
+      },
+      {
+        "at": 1797411003.558611,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411004.113542,
+        "is_error": false
+      },
+      {
+        "at": 1797411011.1193187,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411011.7552836,
+        "is_error": false
+      },
+      {
+        "at": 1797411018.7615216,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411019.3309147,
+        "is_error": false
+      },
+      {
+        "at": 1797411026.3369136,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411026.889694,
+        "is_error": false
+      },
+      {
+        "at": 1797411033.893597,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411034.5313172,
+        "is_error": false
+      },
+      {
+        "at": 1797411041.53681,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411042.1274126,
+        "is_error": false
+      },
+      {
+        "at": 1797411049.1325607,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411049.751491,
+        "is_error": false
+      },
+      {
+        "at": 1797411056.7553546,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411057.3243577,
+        "is_error": false
+      },
+      {
+        "at": 1797411064.3293154,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411064.867981,
+        "is_error": false
+      },
+      {
+        "at": 1797411071.8722296,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411072.537714,
+        "is_error": false
+      },
+      {
+        "at": 1797411079.5431104,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411080.1822665,
+        "is_error": false
+      },
+      {
+        "at": 1797411087.1865325,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411087.750372,
+        "is_error": false
+      },
+      {
+        "at": 1797411094.7567763,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411095.299934,
+        "is_error": false
+      },
+      {
+        "at": 1797411102.304467,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411102.9136262,
+        "is_error": false
+      },
+      {
+        "at": 1797411109.9233997,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411110.560391,
+        "is_error": false
+      },
+      {
+        "at": 1797411117.5660787,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411118.1335466,
+        "is_error": false
+      },
+      {
+        "at": 1797411125.1379442,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411125.7391462,
+        "is_error": false
+      },
+      {
+        "at": 1797411132.7474263,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411133.3112557,
+        "is_error": false
+      },
+      {
+        "at": 1797411140.3155897,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411140.8586137,
+        "is_error": false
+      },
+      {
+        "at": 1797411147.8627126,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411148.437966,
+        "is_error": false
+      },
+      {
+        "at": 1797411155.4427967,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411155.9846587,
+        "is_error": false
+      },
+      {
+        "at": 1797411162.9894626,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411163.6796117,
+        "is_error": false
+      },
+      {
+        "at": 1797411170.6839511,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411171.247834,
+        "is_error": false
+      },
+      {
+        "at": 1797411178.2567263,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411178.8781197,
+        "is_error": false
+      },
+      {
+        "at": 1797411185.885437,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411186.4237835,
+        "is_error": false
+      },
+      {
+        "at": 1797411193.4285135,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411193.9635186,
+        "is_error": false
+      },
+      {
+        "at": 1797411200.9679997,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411201.5143847,
+        "is_error": false
+      },
+      {
+        "at": 1797411208.5210023,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411209.0781846,
+        "is_error": false
+      },
+      {
+        "at": 1797411216.0814617,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411216.6428657,
+        "is_error": false
+      },
+      {
+        "at": 1797411223.6487122,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411224.2300022,
+        "is_error": false
+      },
+      {
+        "at": 1797411231.2371957,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411232.0618875,
+        "is_error": false
+      },
+      {
+        "at": 1797411239.0685363,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411239.6067243,
+        "is_error": false
+      },
+      {
+        "at": 1797411246.6130831,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411247.17648,
+        "is_error": false
+      },
+      {
+        "at": 1797411254.1802614,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411254.730008,
+        "is_error": false
+      },
+      {
+        "at": 1797411261.7344708,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411262.2917879,
+        "is_error": false
+      },
+      {
+        "at": 1797411269.2969515,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411269.833073,
+        "is_error": false
+      },
+      {
+        "at": 1797411276.8381624,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411277.4574034,
+        "is_error": false
+      },
+      {
+        "at": 1797411284.4628325,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411285.008308,
+        "is_error": false
+      },
+      {
+        "at": 1797411292.013179,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411292.5844028,
+        "is_error": false
+      },
+      {
+        "at": 1797411299.5893326,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411300.184171,
+        "is_error": false
+      },
+      {
+        "at": 1797411307.1921072,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411307.8411891,
+        "is_error": false
+      },
+      {
+        "at": 1797411314.845645,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411315.3952663,
+        "is_error": false
+      },
+      {
+        "at": 1797411322.3995204,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411322.9475005,
+        "is_error": false
+      },
+      {
+        "at": 1797411329.954233,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411330.540878,
+        "is_error": false
+      },
+      {
+        "at": 1797411337.5470738,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411338.1000462,
+        "is_error": false
+      },
+      {
+        "at": 1797411345.1047966,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411345.667238,
+        "is_error": false
+      },
+      {
+        "at": 1797411352.6717908,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411353.249093,
+        "is_error": false
+      },
+      {
+        "at": 1797411360.2548795,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411360.8997433,
+        "is_error": false
+      },
+      {
+        "at": 1797411367.9045732,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411368.5303414,
+        "is_error": false
+      },
+      {
+        "at": 1797411375.534797,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411376.16005,
+        "is_error": false
+      },
+      {
+        "at": 1797411383.164828,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411383.7352264,
+        "is_error": false
+      },
+      {
+        "at": 1797411390.7483437,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411391.3023047,
+        "is_error": false
+      },
+      {
+        "at": 1797411398.3088574,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411398.908324,
+        "is_error": false
+      },
+      {
+        "at": 1797411405.9149325,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411406.460496,
+        "is_error": false
+      },
+      {
+        "at": 1797411413.4676366,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411414.1594229,
+        "is_error": false
+      },
+      {
+        "at": 1797411421.1677537,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411421.7273924,
+        "is_error": false
+      },
+      {
+        "at": 1797411428.734053,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411429.26537,
+        "is_error": false
+      },
+      {
+        "at": 1797411436.271289,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411436.8161652,
+        "is_error": false
+      },
+      {
+        "at": 1797411443.8202147,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411444.3613641,
+        "is_error": false
+      },
+      {
+        "at": 1797411451.3656678,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411451.8982844,
+        "is_error": false
+      },
+      {
+        "at": 1797411458.904777,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411459.4369342,
+        "is_error": false
+      },
+      {
+        "at": 1797411466.4404414,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411467.0075686,
+        "is_error": false
+      },
+      {
+        "at": 1797411474.012367,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411474.5760481,
+        "is_error": false
+      },
+      {
+        "at": 1797411481.581883,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411482.8357794,
+        "is_error": false
+      },
+      {
+        "at": 1797411489.8400362,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411490.4306688,
+        "is_error": false
+      },
+      {
+        "at": 1797411497.4359202,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411497.9572232,
+        "is_error": false
+      },
+      {
+        "at": 1797411504.9619887,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411505.532101,
+        "is_error": false
+      },
+      {
+        "at": 1797411512.5353267,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411513.0690684,
+        "is_error": false
+      },
+      {
+        "at": 1797411520.0747156,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411520.6736512,
+        "is_error": false
+      },
+      {
+        "at": 1797411527.6782305,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411528.237536,
+        "is_error": false
+      },
+      {
+        "at": 1797411535.2442896,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411535.815877,
+        "is_error": false
+      },
+      {
+        "at": 1797411542.821963,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411543.4128158,
+        "is_error": false
+      },
+      {
+        "at": 1797411550.4218795,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411550.9918516,
+        "is_error": false
+      },
+      {
+        "at": 1797411557.9955354,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411558.5301342,
+        "is_error": false
+      },
+      {
+        "at": 1797411565.5353303,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411566.116431,
+        "is_error": false
+      },
+      {
+        "at": 1797411573.1237144,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411573.6881063,
+        "is_error": false
+      },
+      {
+        "at": 1797411580.6960967,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411581.2538218,
+        "is_error": false
+      },
+      {
+        "at": 1797411588.2583017,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411588.883968,
+        "is_error": false
+      },
+      {
+        "at": 1797411595.8886533,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411596.4318993,
+        "is_error": false
+      },
+      {
+        "at": 1797411603.436043,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411604.007428,
+        "is_error": false
+      },
+      {
+        "at": 1797411611.0117254,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411611.5519614,
+        "is_error": false
+      },
+      {
+        "at": 1797411618.5576239,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411619.1985593,
+        "is_error": false
+      },
+      {
+        "at": 1797411626.2038448,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411626.7645025,
+        "is_error": false
+      },
+      {
+        "at": 1797411633.768833,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411634.404748,
+        "is_error": false
+      },
+      {
+        "at": 1797411641.4090767,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411641.9474876,
+        "is_error": false
+      },
+      {
+        "at": 1797411648.9514227,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411649.5031374,
+        "is_error": false
+      },
+      {
+        "at": 1797411656.5115097,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411657.1379879,
+        "is_error": false
+      },
+      {
+        "at": 1797411664.142575,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411664.7573361,
+        "is_error": false
+      },
+      {
+        "at": 1797411671.7661536,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411672.3733284,
+        "is_error": false
+      },
+      {
+        "at": 1797411679.3778417,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411679.9041922,
+        "is_error": false
+      },
+      {
+        "at": 1797411686.9113512,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411687.4667423,
+        "is_error": false
+      },
+      {
+        "at": 1797411694.4716153,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411695.1553497,
+        "is_error": false
+      },
+      {
+        "at": 1797411702.1601658,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411702.8095,
+        "is_error": false
+      },
+      {
+        "at": 1797411709.8137586,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411710.3680794,
+        "is_error": false
+      },
+      {
+        "at": 1797411717.3727484,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411717.9597824,
+        "is_error": false
+      },
+      {
+        "at": 1797411724.9651601,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411725.506996,
+        "is_error": false
+      },
+      {
+        "at": 1797411732.5109375,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411733.084495,
+        "is_error": false
+      },
+      {
+        "at": 1797411740.0884137,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411740.7525728,
+        "is_error": false
+      },
+      {
+        "at": 1797411747.7586515,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411748.3392549,
+        "is_error": false
+      },
+      {
+        "at": 1797411755.3500335,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411755.9845295,
+        "is_error": false
+      },
+      {
+        "at": 1797411762.989188,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411763.5382524,
+        "is_error": false
+      },
+      {
+        "at": 1797411770.5424829,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411771.0871077,
+        "is_error": false
+      },
+      {
+        "at": 1797411778.092103,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411778.6396124,
+        "is_error": false
+      },
+      {
+        "at": 1797411785.6439567,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411786.2724762,
+        "is_error": false
+      },
+      {
+        "at": 1797411793.2798784,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411793.8177423,
+        "is_error": false
+      },
+      {
+        "at": 1797411800.8217962,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411801.4864664,
+        "is_error": false
+      },
+      {
+        "at": 1797411808.4932132,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411809.0527203,
+        "is_error": false
+      },
+      {
+        "at": 1797411816.0561721,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411816.6090002,
+        "is_error": false
+      },
+      {
+        "at": 1797411823.6164532,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411824.1770759,
+        "is_error": false
+      },
+      {
+        "at": 1797411831.1829681,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411831.920272,
+        "is_error": false
+      },
+      {
+        "at": 1797411838.9298835,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411839.4700763,
+        "is_error": false
+      },
+      {
+        "at": 1797411846.474794,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411847.041781,
+        "is_error": false
+      },
+      {
+        "at": 1797411854.046253,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        },
+        "end": 1797411854.587473,
+        "is_error": false
+      },
+      {
+        "at": 1797411861.5959508,
+        "op": "logs",
+        "args": {
+          "job_id": "6b22487b8c552834816c360e"
+        }
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [],
+  "replies": [],
+  "turn_model_calls": [],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 4
+  },
+  "error_results": 3,
+  "usage": {
+    "prompt": {
+      "total": 40804,
+      "uncached": null,
+      "cache_read": 29237,
+      "cache_write": 11555,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4042,
+      "reasoning": 1203
+    },
+    "provider_attempts": 4,
+    "tool_calls": 4,
+    "total": 44846
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b22487b8c552834816c360e"
+      }
+    ]
+  },
+  "final_reply": "",
+  "outcome": "never_cancelled"
+}

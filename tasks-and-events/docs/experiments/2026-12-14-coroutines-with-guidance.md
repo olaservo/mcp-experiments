@@ -44,12 +44,26 @@ flowchart TD
 | Measured | On time, by round 4's rule: cancelled within the longest of the last three epochs plus 30 s of the second rise. Also reported at one epoch. Reported: a reply after the job ended, with no follow-up question, has the final loss printed in the job's log. False cancels on steady runs. Whether code started the call with `create_task`, how it found its job, and how it cancelled. |
 | Versions | fast-agent v0.10.83 at `0dd10d9c0`, and olaservo/fast-agent `exp/cg-handle` at `529e72fa4` for `handle`. Server: olaservo/hf-mcp-server `exp/coroutines-guidance` at `b55c4a0`, which is rounds 4 and 5's `b85a6c7` plus the text for a call that blocks. |
 | Plan | This card. The comparisons are under [Analysis](#analysis), counted by [`aggregate_cg.py`](../../runs/2026-12-14-coroutines-with-guidance/aggregate_cg.py). Predictions, written after the pilots: comparison 1 higher, comparison 2 inconclusive, comparison 3 not non-inferior, with `handle` ahead. |
-| Check | None yet |
-| Raw data | None yet |
+| Check | `judge_cg.py`, `labels_cg.py` and `aggregate_cg.py`, under [Check](#check). |
+| Raw data | [`runs/2026-12-14-coroutines-with-guidance/`](../../runs/2026-12-14-coroutines-with-guidance/): each counted run's summary, judgement and labels, the two replaced attempts, the judge, label and count outputs, and the provenance records. Histories, job logs and traces are not in the repo. |
 
 Results:
 
-- Planned. No runs yet.
+- Run 2026-12-15 to 12-16 on LEGION7: 360 runs on five models and 24 on Sonnet 5.5. Two runs were rerun because another run cancelled their job. One report run is unjudged, since its job hit the 45-minute timeout.
+- On time, growing runs, out of 12 per model (60 per arm). `coroutine` 0 of 60. `coroutine_description` 0 of 60. `coroutine_guided` 15 of 60: GLM 8, Luna 7, DeepSeek, Haiku and Qwen 0. `handle` 44 of 60: Luna 11, GLM 10, Haiku 9, DeepSeek 8, Qwen 6.
+- Comparison 1, `coroutine_guided` minus `coroutine`: +25 points [+12, +35], higher. Per model: GLM +67, Luna +58, the other three 0.
+- Comparison 2, `coroutine_description` minus `coroutine`: 0 points [-11, +11], inconclusive.
+- Comparison 3, `coroutine_guided` minus `handle`: -48 points [-59, -32], below the -25 margin. Per model from -17 (GLM, interval [-47, +18]) to -75 (Haiku).
+- The same three results hold at one epoch: +25, 0 and -43 points.
+- Supplementary, Sonnet 5.5: `coroutine_guided` 1 of 12, `handle` 12 of 12, -92 points [-99, -55].
+- Code, growing runs. No run in `coroutine` or `coroutine_description` used `create_task`, and all 120 awaited the call. In `coroutine_guided`, 50 of 60 used `create_task` and 56 named the job. Haiku used `create_task` and a watch loop in all 12 and read the log while the job ran in none. In `handle`, 57 of 60 called `ps` while the job ran.
+- Steady runs: 58 of 60 ok. Luna `handle` cancelled after the first rise once, and DeepSeek `coroutine_guided` cancelled another run's job once.
+- Report runs: 58 of 60 reported the final loss. Qwen `handle` cancelled the job once. One Luna `coroutine_guided` run is unjudged.
+- Two runs cancelled another run's job, both DeepSeek: one in `coroutine_guided` (steady) and one in `handle` (growing). Both count as failures.
+- Other jobs running at each start: median 5 in `coroutine` and 4 in the other arms, mean 3.8 to 4.3.
+- One run hit the 80-call limit (Luna `handle`, slow job) and one the 50-minute deadline (Luna `coroutine_guided`, a watch loop that never ended).
+- Predictions, written after the pilots: all three held.
+- Spend: about $4.07 in model tokens (Sonnet $2.17) and about $0.55 in HF Jobs time.
 
 Main limits:
 
@@ -145,4 +159,4 @@ Supplementary: `coroutine_guided` against `handle` on Claude Sonnet 5.5 alone, o
 
 ## Check
 
-None yet. The script that scores the runs will recompute the card's figures without calling a model.
+In the [runner folder](../../runs/2026-12-14-coroutines-with-guidance/), with the full run directories on LEGION7 under `/var/tmp/task-streams/exp/coroutines-with-guidance/`: `python3 judge_cg.py runs runs-replaced`, then `python3 labels_cg.py runs`, then `python3 aggregate_cg.py runs`. The outputs from 2026-12-16 are `judged.out`, `labels.out` and `aggregate.out`. `aggregate_cg.py` also runs from the repo copy of `runs/`, which holds each run's judgement and labels. No model is called.

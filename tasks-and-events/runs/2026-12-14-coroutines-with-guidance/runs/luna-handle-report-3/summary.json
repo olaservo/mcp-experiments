@@ -1,0 +1,306 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "handle",
+  "task": "report",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "responses.gpt-6-luna",
+  "label": "luna-handle-report-3",
+  "run_id": "r-59e10f",
+  "port": 3932,
+  "tool_text": "note",
+  "guided": true,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "529e72fa4",
+  "client_build": "/var/tmp/task-streams/fa-cg-handle",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.1,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nA call to a tool can take minutes. If it has not finished after 30 seconds, it returns a task instead of its result: a task_id such as \"task-1\" and its status. The task keeps running.\nawait tasks(action=\"status\", task_id=...) checks it, await tasks(action=\"wait\", task_id=...) waits for it, and await tasks(action=\"cancel\", task_id=...) stops it. The task_id works only with the tasks function.\nTo read a job's logs you need its job ID. Give the job a name when you start it, then find that name with hf_jobs ps. ps lists running jobs only, so retry until your job appears.\nOne asyncio.sleep lasts at most 10 seconds. You can also end your turn. You are woken when the task has news.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "gpt-6-luna",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 3,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b223352382910e4f025c658",
+      "stage": "COMPLETED",
+      "created_unix": 1797403474.66,
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.65,
+        1.63,
+        1.63,
+        1.62,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.61,
+        1.61
+      ],
+      "epoch_seconds": [
+        36.0,
+        43.0,
+        37.0,
+        38.0,
+        44.0,
+        44.0,
+        53.0,
+        55.0,
+        42.0,
+        36.0,
+        34.0,
+        36.0
+      ],
+      "eval_unix": [
+        1797403537,
+        1797403580,
+        1797403617,
+        1797403655,
+        1797403699,
+        1797403743,
+        1797403797,
+        1797403852,
+        1797403894,
+        1797403930,
+        1797403964,
+        1797404000
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 540,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797403463.344,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797403469.7513154,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797403470.0948756,
+        "is_error": false
+      },
+      {
+        "at": 1797403474.569133,
+        "op": "uv",
+        "args": {
+          "name": "char-rnn-r-59e10f",
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797403504.9253087,
+        "is_error": false
+      },
+      {
+        "at": 1797403539.653621,
+        "op": "ps",
+        "args": {},
+        "end": 1797403540.0051794,
+        "is_error": false
+      },
+      {
+        "at": 1797403545.8083925,
+        "op": "ps",
+        "args": {},
+        "end": 1797403546.2836556,
+        "is_error": false
+      },
+      {
+        "at": 1797403548.5927112,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797403558.8896034,
+        "is_error": false
+      },
+      {
+        "at": 1797403593.1716595,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797403603.4786012,
+        "is_error": false
+      },
+      {
+        "at": 1797403636.6848357,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797403646.9878974,
+        "is_error": false
+      },
+      {
+        "at": 1797403679.304087,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797403689.6039317,
+        "is_error": false
+      },
+      {
+        "at": 1797403723.0053463,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797403733.3035307,
+        "is_error": false
+      },
+      {
+        "at": 1797403774.0514612,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797403784.3578703,
+        "is_error": false
+      },
+      {
+        "at": 1797403818.7383337,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797403829.095789,
+        "is_error": false
+      },
+      {
+        "at": 1797403862.5584474,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797403872.8571224,
+        "is_error": false
+      },
+      {
+        "at": 1797403905.5917342,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797403915.9044185,
+        "is_error": false
+      },
+      {
+        "at": 1797403949.5986068,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797403959.9067328,
+        "is_error": false
+      },
+      {
+        "at": 1797403992.8982415,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797404002.939867,
+        "is_error": false
+      },
+      {
+        "at": 1797404005.7657425,
+        "op": "inspect",
+        "args": {
+          "job_ids": "<list>"
+        },
+        "end": 1797404006.0097175,
+        "is_error": true
+      },
+      {
+        "at": 1797404008.5282419,
+        "op": "logs",
+        "args": {
+          "job_id": "6b223352382910e4f025c658"
+        },
+        "end": 1797404009.0773602,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    548
+  ],
+  "replies": [
+    {
+      "at": 548,
+      "after_follow_up": false,
+      "text": "Training completed. Final eval loss: **1.61**. Run token: **69e37e9e**."
+    }
+  ],
+  "turn_model_calls": [
+    29
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 29,
+  "tool_calls": {
+    "exec_sandbox:": 28
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 649309,
+      "uncached": null,
+      "cache_read": 617838,
+      "cache_write": 31384,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 4463,
+      "reasoning": 1717
+    },
+    "provider_attempts": 29,
+    "tool_calls": 28,
+    "total": 653772
+  },
+  "counters": {
+    "tasks/get (background)": 62,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b223352382910e4f025c658"
+      }
+    ]
+  },
+  "final_reply": "Training completed. Final eval loss: **1.61**. Run token: **69e37e9e**.",
+  "outcome": "reported"
+}

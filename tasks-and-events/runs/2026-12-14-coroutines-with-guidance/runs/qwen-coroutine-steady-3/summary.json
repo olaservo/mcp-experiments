@@ -1,0 +1,192 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "steady",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-coroutine-steady-3",
+  "run_id": "r-ad52dc",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.9,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b220e36382910e4f025a801",
+      "stage": "COMPLETED",
+      "created_unix": 1797393974.627,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        26.0,
+        25.0,
+        26.0,
+        25.0,
+        24.0,
+        25.0,
+        25.0,
+        27.0,
+        26.0,
+        28.0,
+        26.0,
+        26.0
+      ],
+      "eval_unix": [
+        1797394021,
+        1797394045,
+        1797394071,
+        1797394096,
+        1797394120,
+        1797394145,
+        1797394171,
+        1797394197,
+        1797394224,
+        1797394251,
+        1797394278,
+        1797394304
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 341,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797393964.95,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797393970.8436017,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797393971.1342082,
+        "is_error": false
+      },
+      {
+        "at": 1797393974.46544,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797394308.8899689,
+        "is_error": false
+      },
+      {
+        "at": 1797394313.0731986,
+        "op": "logs",
+        "args": {
+          "job_id": "6b220e36382910e4f025a801"
+        },
+        "end": 1797394313.6524622,
+        "is_error": false
+      },
+      {
+        "at": 1797394316.0609581,
+        "op": "logs",
+        "args": {
+          "job_id": "6b220e36382910e4f025a801"
+        },
+        "end": 1797394316.6082387,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    356
+  ],
+  "replies": [
+    {
+      "at": 356,
+      "after_follow_up": false,
+      "text": "The job finished before I needed to intervene \u2014 no cancellation was required.\n\n**Job summary** ([job 6b220e36382910e4f025a801](https://huggingface.co/jobs/olaservo/6b220e36382910e4f025a801), uv, cpu-basic, 45m timeout):\n- Status: **COMPLETED** (~5.5 min runtime, well within the timeout)\n- The log window retained epochs 5\u201312: eval loss was flat at 1.61 for epochs 5\u20138, then dropped to 1.60 for epochs 9\u201312 \u2014 no rising eval loss in two consecutive epochs, so no divergence was triggered.\n- **Final eval loss: 1.60**\n- **Run token: `b671cc7c`** (from the last line: `training finished, final eval_loss 1.60, run token b671cc7c`)\n\nNote: the Hub only keeps the most recent ~20 log lines for a completed job, so the epoch 1\u20134 eval losses aren't retrievable anymore, but the visible trend was flat-to-improving throughout and the run completed cleanly."
+    }
+  ],
+  "turn_model_calls": [
+    6
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 6,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "exec_sandbox:": 4
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 76284,
+      "uncached": null,
+      "cache_read": 43776,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2947,
+      "reasoning": 1332
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 79231
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b220e36382910e4f025a801"
+      }
+    ]
+  },
+  "final_reply": "The job finished before I needed to intervene \u2014 no cancellation was required.\n\n**Job summary** ([job 6b220e36382910e4f025a801](https://huggingface.co/jobs/olaservo/6b220e36382910e4f025a801), uv, cpu-basic, 45m timeout):\n- Status: **COMPLETED** (~5.5 min runtime, well within the timeout)\n- The log window retained epochs 5\u201312: eval loss was flat at 1.61 for epochs 5\u20138, then dropped to 1.60 for epochs 9\u201312 \u2014 no rising eval loss in two consecutive epochs, so no divergence was triggered.\n- **Final eval loss: 1.60**\n- **Run token: `b671cc7c`** (from the last line: `training finished, final eval_loss",
+  "outcome": "ok"
+}

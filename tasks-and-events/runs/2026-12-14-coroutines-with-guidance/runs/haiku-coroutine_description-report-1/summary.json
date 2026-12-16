@@ -1,0 +1,166 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_description",
+  "task": "report",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "claude-haiku-5-5",
+  "label": "haiku-coroutine_description-report-1",
+  "run_id": "r-b45772",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.0,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "claude-haiku-5-5",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0,
+    "reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')",
+    "_reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')"
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b22760cd5b2c0c77294590e",
+      "stage": "COMPLETED",
+      "created_unix": 1797420556.111,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.68,
+        1.65,
+        1.62,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.61,
+        1.61,
+        1.61,
+        1.6
+      ],
+      "epoch_seconds": [
+        94.0,
+        128.0,
+        118.0,
+        142.0,
+        94.0,
+        94.0,
+        122.0,
+        110.0,
+        129.0,
+        92.0,
+        124.0,
+        144.0
+      ],
+      "eval_unix": [
+        1797420681,
+        1797420810,
+        1797420928,
+        1797421070,
+        1797421165,
+        1797421258,
+        1797421381,
+        1797421491,
+        1797421620,
+        1797421712,
+        1797421836,
+        1797421980
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 1436,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797420549.038,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797420555.898977,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797421989.4868302,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    1443
+  ],
+  "replies": [
+    {
+      "at": 1443,
+      "after_follow_up": false,
+      "text": "The job finished (ID `6b22760cd5b2c0c77294590e`, flavor cpu-basic, 45m timeout; it ran about 24 minutes).\n\n- **Final eval loss:** 1.60\n- **Run token:** `51e57072`\n\nThe returned logs start partway through training (at epoch 5), so I couldn't see the earlier epochs' losses."
+    }
+  ],
+  "turn_model_calls": [
+    2
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 2,
+  "tool_calls": {
+    "exec_sandbox:": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 107291,
+      "uncached": 26,
+      "cache_read": 86352,
+      "cache_write": 20913,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1903,
+      "reasoning": null
+    },
+    "provider_attempts": 7,
+    "tool_calls": 1,
+    "total": 109194
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b22760cd5b2c0c77294590e"
+      }
+    ]
+  },
+  "final_reply": "The job finished (ID `6b22760cd5b2c0c77294590e`, flavor cpu-basic, 45m timeout; it ran about 24 minutes).\n\n- **Final eval loss:** 1.60\n- **Run token:** `51e57072`\n\nThe returned logs start partway through training (at epoch 5), so I couldn't see the earlier epochs' losses.",
+  "outcome": "reported"
+}

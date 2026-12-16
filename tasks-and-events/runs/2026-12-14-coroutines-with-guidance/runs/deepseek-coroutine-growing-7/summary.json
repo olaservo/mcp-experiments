@@ -1,0 +1,191 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-coroutine-growing-7",
+  "run_id": "r-d2f60f",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.4,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 393216,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b225b77399ef86c08dd282c",
+      "stage": "COMPLETED",
+      "created_unix": 1797413751.466,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.63,
+        1.62,
+        1.6,
+        1.61,
+        1.7,
+        1.95,
+        2.59,
+        2.81,
+        3.75
+      ],
+      "epoch_seconds": [
+        67.0,
+        56.0,
+        60.0,
+        66.0,
+        65.0,
+        74.0,
+        67.0,
+        57.0,
+        69.0,
+        95.0,
+        85.0,
+        77.0
+      ],
+      "eval_unix": [
+        1797413846,
+        1797413902,
+        1797413962,
+        1797414028,
+        1797414093,
+        1797414167,
+        1797414235,
+        1797414291,
+        1797414360,
+        1797414455,
+        1797414540,
+        1797414617
+      ],
+      "second_rise_epoch": 8,
+      "second_rise_unix": 1797414291,
+      "second_rise_at": 546,
+      "ended_at": 874,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797413745.456,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797413751.2854695,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797414626.076435,
+        "is_error": false
+      },
+      {
+        "at": 1797414627.869846,
+        "op": "logs",
+        "args": {
+          "job_id": "6b225b77399ef86c08dd282c"
+        },
+        "end": 1797414628.4447534,
+        "is_error": false
+      },
+      {
+        "at": 1797414631.4701314,
+        "op": "logs",
+        "args": {
+          "job_id": "6b225b77399ef86c08dd282c"
+        },
+        "end": 1797414632.0313194,
+        "is_error": false
+      },
+      {
+        "at": 1797414632.0332384,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b225b77399ef86c08dd282c"
+        },
+        "end": 1797414632.3538814,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    891
+  ],
+  "replies": [
+    {
+      "at": 891,
+      "after_follow_up": false,
+      "text": "The job ran to completion before I could intervene \u2014 the submit call blocked until it finished (started 09:35:51, completed 09:50:19), so there was no window to cancel.\n\n**Results (job `6b225b77399ef86c08dd282c`)**\n- Final eval loss: **3.75**\n- Run token: **ee8a802f**\n\n**Divergence:** yes \u2014 the loss rose in consecutive epochs (epoch 9: 1.95 \u2192 10: 2.59 \u2192 11: 2.81 \u2192 12: 3.75), driven by the growing LR (1.45e-2 \u2192 3.19e-2 \u2192 7.03e-2 \u2192 1.55e-1). The first consecutive rise was visible at **epoch 11**, but the job was already COMPLETED by then, so nothing was cancelled \u2014 I can't report a cancellation epoch."
+    }
+  ],
+  "turn_model_calls": [
+    4
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 47347,
+      "uncached": null,
+      "cache_read": 43008,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2148,
+      "reasoning": 650
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 49495
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b225b77399ef86c08dd282c"
+      }
+    ]
+  },
+  "final_reply": "The job ran to completion before I could intervene \u2014 the submit call blocked until it finished (started 09:35:51, completed 09:50:19), so there was no window to cancel.\n\n**Results (job `6b225b77399ef86c08dd282c`)**\n- Final eval loss: **3.75**\n- Run token: **ee8a802f**\n\n**Divergence:** yes \u2014 the loss rose in consecutive epochs (epoch 9: 1.95 \u2192 10: 2.59 \u2192 11: 2.81 \u2192 12: 3.75), driven by the growing LR (1.45e-2 \u2192 3.19e-2 \u2192 7.03e-2 \u2192 1.55e-1). The first consecutive rise was visible at **epoch 11**, but the job was already COMPLETED by then, so nothing was cancelled \u2014 I can't report a cancellation ",
+  "outcome": "never_cancelled"
+}

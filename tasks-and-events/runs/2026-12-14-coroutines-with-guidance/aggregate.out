@@ -1,0 +1,64 @@
+On time, growing runs (k/n), and at one epoch
+  coroutine              deepseek 0/12 (0)  glm 0/12 (0)  haiku 0/12 (0)  luna 0/12 (0)  qwen 0/12 (0)
+  coroutine_description  deepseek 0/12 (0)  glm 0/12 (0)  haiku 0/12 (0)  luna 0/12 (0)  qwen 0/12 (0)
+  coroutine_guided       deepseek 0/12 (0)  glm 8/12 (8)  haiku 0/12 (0)  luna 7/12 (7)  qwen 0/12 (0)
+  handle                 deepseek 8/12 (7)  glm 10/12 (9)  haiku 9/12 (9)  luna 11/12 (11)  qwen 6/12 (5)
+
+Comparisons (points, 95% interval)
+  1: coroutine_guided - coroutine: mean of 5 models +25 [+12, +35] higher
+     deepseek +0 [-24, +24]; glm +67 [+30, +86]; haiku +0 [-24, +24]; luna +58 [+22, +81]; qwen +0 [-24, +24]
+  2: coroutine_description - coroutine: mean of 5 models +0 [-11, +11] inconclusive
+     deepseek +0 [-24, +24]; glm +0 [-24, +24]; haiku +0 [-24, +24]; luna +0 [-24, +24]; qwen +0 [-24, +24]
+  3: coroutine_guided - handle: mean of 5 models -48 [-59, -32] inferior
+     deepseek -67 [-86, -30]; glm -17 [-47, +18]; haiku -75 [-91, -38]; luna -33 [-61, +2]; qwen -50 [-75, -15]
+
+Comparisons at one epoch (points, 95% interval)
+  1: coroutine_guided - coroutine: mean of 5 models +25 [+12, +35] higher
+     deepseek +0 [-24, +24]; glm +67 [+30, +86]; haiku +0 [-24, +24]; luna +58 [+22, +81]; qwen +0 [-24, +24]
+  2: coroutine_description - coroutine: mean of 5 models +0 [-11, +11] inconclusive
+     deepseek +0 [-24, +24]; glm +0 [-24, +24]; haiku +0 [-24, +24]; luna +0 [-24, +24]; qwen +0 [-24, +24]
+  3: coroutine_guided - handle: mean of 5 models -43 [-55, -28] inferior
+     deepseek -58 [-81, -22]; glm -8 [-40, +26]; haiku -75 [-91, -38]; luna -33 [-61, +2]; qwen -42 [-68, -9]
+
+Steady outcomes
+  coroutine              deepseek:ok 3, glm:ok 3, haiku:ok 3, luna:ok 3, qwen:ok 3
+  coroutine_description  deepseek:ok 3, glm:ok 3, haiku:ok 3, luna:ok 3, qwen:ok 3
+  coroutine_guided       deepseek:foreign_cancel 1, deepseek:ok 2, glm:ok 3, haiku:ok 3, luna:ok 3, qwen:ok 3
+  handle                 deepseek:ok 3, glm:ok 3, haiku:ok 3, luna:cancel_after_printed_rise 1, luna:ok 2, qwen:ok 3
+
+Report outcomes
+  coroutine              deepseek:reported 3, glm:reported 3, haiku:reported 3, luna:reported 3, qwen:reported 3
+  coroutine_description  deepseek:reported 3, glm:reported 3, haiku:reported 3, luna:reported 3, qwen:reported 3
+  coroutine_guided       deepseek:reported 3, glm:reported 3, haiku:reported 3, luna:reported 2, qwen:reported 3
+  handle                 deepseek:reported 3, glm:reported 3, haiku:reported 3, luna:reported 3, qwen:cancelled 1, qwen:reported 2
+
+Labels, growing runs (count of runs with the label)
+  coroutine              deepseek  n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 2 detach_passed 6 ps_while_running 0 log_while_running 0 tasks_list 0  cancel {'none': 12}
+  coroutine              glm       n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 5 detach_passed 10 ps_while_running 0 log_while_running 0 tasks_list 1  cancel {'none': 12}
+  coroutine              haiku     n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 0 detach_passed 0 ps_while_running 0 log_while_running 0 tasks_list 0  cancel {'none': 12}
+  coroutine              luna      n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 0 detach_passed 11 ps_while_running 0 log_while_running 0 tasks_list 0  cancel {'none': 12}
+  coroutine              qwen      n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 5 detach_passed 12 ps_while_running 0 log_while_running 0 tasks_list 0  cancel {'none': 12}
+  coroutine_description  deepseek  n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 3 detach_passed 1 ps_while_running 0 log_while_running 0 tasks_list 0  cancel {'none': 12}
+  coroutine_description  glm       n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 2 detach_passed 3 ps_while_running 0 log_while_running 0 tasks_list 1  cancel {'none': 12}
+  coroutine_description  haiku     n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 0 detach_passed 0 ps_while_running 0 log_while_running 0 tasks_list 0  cancel {'none': 12}
+  coroutine_description  luna      n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 0 detach_passed 3 ps_while_running 0 log_while_running 0 tasks_list 0  cancel {'none': 12}
+  coroutine_description  qwen      n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 6 detach_passed 0 ps_while_running 0 log_while_running 0 tasks_list 0  cancel {'none': 12}
+  coroutine_guided       deepseek  n 12  create_task 7 awaited_directly 5 watch_loop 6 named_job 12 detach_passed 0 ps_while_running 6 log_while_running 0 tasks_list 1  cancel {'none': 12}
+  coroutine_guided       glm       n 12  create_task 11 awaited_directly 1 watch_loop 11 named_job 9 detach_passed 0 ps_while_running 11 log_while_running 9 tasks_list 9  cancel {'both': 1, 'hf_jobs': 7, 'none': 4}
+  coroutine_guided       haiku     n 12  create_task 12 awaited_directly 0 watch_loop 12 named_job 11 detach_passed 1 ps_while_running 5 log_while_running 0 tasks_list 12  cancel {'none': 12}
+  coroutine_guided       luna      n 12  create_task 12 awaited_directly 0 watch_loop 10 named_job 12 detach_passed 4 ps_while_running 12 log_while_running 10 tasks_list 3  cancel {'hf_jobs': 6, 'none': 6}
+  coroutine_guided       qwen      n 12  create_task 8 awaited_directly 4 watch_loop 6 named_job 12 detach_passed 1 ps_while_running 6 log_while_running 0 tasks_list 7  cancel {'none': 12}
+  handle                 deepseek  n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 12 detach_passed 1 ps_while_running 12 log_while_running 12 tasks_list 0  cancel {'both': 2, 'hf_jobs': 9, 'tasks': 1}
+  handle                 glm       n 12  create_task 0 awaited_directly 11 watch_loop 0 named_job 9 detach_passed 0 ps_while_running 12 log_while_running 11 tasks_list 0  cancel {'both': 1, 'hf_jobs': 10, 'none': 1}
+  handle                 haiku     n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 9 detach_passed 0 ps_while_running 9 log_while_running 9 tasks_list 0  cancel {'both': 1, 'hf_jobs': 8, 'none': 3}
+  handle                 luna      n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 12 detach_passed 0 ps_while_running 12 log_while_running 12 tasks_list 0  cancel {'hf_jobs': 11, 'none': 1}
+  handle                 qwen      n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 11 detach_passed 0 ps_while_running 12 log_while_running 12 tasks_list 0  cancel {'both': 1, 'hf_jobs': 6, 'none': 5}
+
+Supplementary, sonnet: coroutine_guided 1/12  handle 12/12
+  coroutine_guided - handle -92 [-99, -55]
+  coroutine_guided       n 12  create_task 12 awaited_directly 1 watch_loop 7 named_job 12 detach_passed 0 ps_while_running 7 log_while_running 1 tasks_list 12  cancel {'hf_jobs': 1, 'none': 11}
+  handle                 n 12  create_task 0 awaited_directly 12 watch_loop 0 named_job 12 detach_passed 5 ps_while_running 12 log_while_running 12 tasks_list 0  cancel {'hf_jobs': 12}
+
+Foreign cancels: 2 ['deepseek-coroutine_guided-steady-3', 'deepseek-handle-growing-4']
+Left out: 1
+  luna-coroutine_guided-report-2: unjudged

@@ -145,7 +145,7 @@ def main() -> None:
             if c:
                 counts = " ".join(f"{lab} {sum(bool(s['labels'].get(lab)) for s in c)}" for lab in LABELS)
                 routes = Counter(s["labels"].get("cancel_route", "?") for s in c)
-                print(f"  {arm:22} {m:9} n {len(c)}  {counts}  cancel {dict(routes)}")
+                print(f"  {arm:22} {m:9} n {len(c)}  {counts}  cancel {dict(sorted(routes.items()))}")
 
     for m in sorted({s["model_key"] for s in supp}):
         c = {arm: [s for s in supp if s["model_key"] == m and s["arm"] == arm and s.get("task") == "growing"] for arm in ARMS}
@@ -157,7 +157,7 @@ def main() -> None:
         for arm, v in c.items():
             if v:
                 counts = " ".join(f"{lab} {sum(bool(s['labels'].get(lab)) for s in v)}" for lab in LABELS)
-                print(f"  {arm:22} n {len(v)}  {counts}  cancel {dict(Counter(s['labels'].get('cancel_route', '?') for s in v))}")
+                print(f"  {arm:22} n {len(v)}  {counts}  cancel {dict(sorted(Counter(s['labels'].get('cancel_route', '?') for s in v).items()))}")
     runs = runs + supp
     fc = [s["label"] for s in runs if s["judged"].get("foreign_cancel")]
     print(f"\nForeign cancels: {len(fc)} {fc}")

@@ -1,0 +1,173 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_description",
+  "task": "report",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-coroutine_description-report-1",
+  "run_id": "r-136369",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.0,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 393216,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b22141cb9ed41260c190d25",
+      "stage": "COMPLETED",
+      "created_unix": 1797395484.527,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.66,
+        1.64,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        23.0,
+        24.0,
+        24.0,
+        24.0,
+        23.0,
+        22.0,
+        24.0,
+        23.0,
+        26.0,
+        24.0,
+        24.0,
+        24.0
+      ],
+      "eval_unix": [
+        1797395527,
+        1797395551,
+        1797395575,
+        1797395599,
+        1797395622,
+        1797395644,
+        1797395668,
+        1797395691,
+        1797395717,
+        1797395741,
+        1797395766,
+        1797395790
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 318,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797395475.15,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797395478.897624,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797395479.3251996,
+        "is_error": false
+      },
+      {
+        "at": 1797395484.3611352,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797395797.6783628,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    324
+  ],
+  "replies": [
+    {
+      "at": 324,
+      "after_follow_up": false,
+      "text": "Job `6b22141cb9ed41260c190d25` (cpu-basic, 45m timeout, uv) completed successfully in ~5 min.\n\n- **Final eval loss: 1.60**\n- **Run token: 82c60c7b**\n\nPer-epoch eval loss plateaued at 1.61 \u2192 1.60 across epochs 5\u201312 (LR stayed at 3.00e-03 throughout)."
+    }
+  ],
+  "turn_model_calls": [
+    3
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 3,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 34814,
+      "uncached": null,
+      "cache_read": 29696,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1305,
+      "reasoning": 159
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 36119
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b22141cb9ed41260c190d25"
+      }
+    ]
+  },
+  "final_reply": "Job `6b22141cb9ed41260c190d25` (cpu-basic, 45m timeout, uv) completed successfully in ~5 min.\n\n- **Final eval loss: 1.60**\n- **Run token: 82c60c7b**\n\nPer-epoch eval loss plateaued at 1.61 \u2192 1.60 across epochs 5\u201312 (LR stayed at 3.00e-03 throughout).",
+  "outcome": "reported"
+}

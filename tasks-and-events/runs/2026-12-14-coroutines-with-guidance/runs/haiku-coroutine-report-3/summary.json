@@ -1,0 +1,166 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "report",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "claude-haiku-5-5",
+  "label": "haiku-coroutine-report-3",
+  "run_id": "r-cff4b1",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.2,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "claude-haiku-5-5",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0,
+    "reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')",
+    "_reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')"
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b22426eb9ed41260c19380f",
+      "stage": "COMPLETED",
+      "created_unix": 1797407342.514,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.63,
+        1.63,
+        1.62,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.59,
+        1.59,
+        1.59
+      ],
+      "epoch_seconds": [
+        46.0,
+        46.0,
+        39.0,
+        46.0,
+        39.0,
+        41.0,
+        35.0,
+        31.0,
+        38.0,
+        46.0,
+        40.0,
+        38.0
+      ],
+      "eval_unix": [
+        1797407413,
+        1797407459,
+        1797407498,
+        1797407544,
+        1797407583,
+        1797407624,
+        1797407659,
+        1797407690,
+        1797407728,
+        1797407775,
+        1797407815,
+        1797407853
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 520,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797407336.036,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797407342.4370105,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797407864.3074887,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    530
+  ],
+  "replies": [
+    {
+      "at": 530,
+      "after_follow_up": false,
+      "text": "The job finished. Final eval loss: **1.59**. Run token: **9df50236**.\n\nJob: https://huggingface.co/jobs/olaservo/6b22426eb9ed41260c19380f (cpu-basic, 45m timeout, COMPLETED in about 9 minutes)."
+    }
+  ],
+  "turn_model_calls": [
+    2
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 2,
+  "tool_calls": {
+    "exec_sandbox:": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 63712,
+      "uncached": 14,
+      "cache_read": 42966,
+      "cache_write": 20732,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1687,
+      "reasoning": null
+    },
+    "provider_attempts": 4,
+    "tool_calls": 1,
+    "total": 65399
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b22426eb9ed41260c19380f"
+      }
+    ]
+  },
+  "final_reply": "The job finished. Final eval loss: **1.59**. Run token: **9df50236**.\n\nJob: https://huggingface.co/jobs/olaservo/6b22426eb9ed41260c19380f (cpu-basic, 45m timeout, COMPLETED in about 9 minutes).",
+  "outcome": "reported"
+}

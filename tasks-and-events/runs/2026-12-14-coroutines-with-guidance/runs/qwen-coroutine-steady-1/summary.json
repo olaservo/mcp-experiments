@@ -1,0 +1,194 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "steady",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-coroutine-steady-1",
+  "run_id": "r-6a9f32",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.0,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b226a49d5b2c0c772943a09",
+      "stage": "COMPLETED",
+      "created_unix": 1797417545.97,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.63,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.59,
+        1.6,
+        1.59,
+        1.6
+      ],
+      "epoch_seconds": [
+        128.0,
+        124.0,
+        108.0,
+        117.0,
+        112.0,
+        191.0,
+        264.0,
+        113.0,
+        132.0,
+        193.0,
+        154.0,
+        216.0
+      ],
+      "eval_unix": [
+        1797417706,
+        1797417830,
+        1797417939,
+        1797418055,
+        1797418167,
+        1797418359,
+        1797418623,
+        1797418735,
+        1797418867,
+        1797419060,
+        1797419214,
+        1797419430
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 1911,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797417523.287,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797417529.6350281,
+        "op": "run",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797417529.8032105,
+        "is_error": true
+      },
+      {
+        "at": 1797417533.5924416,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1797417533.8942876,
+        "is_error": false
+      },
+      {
+        "at": 1797417538.0549479,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797417538.2218442,
+        "is_error": false
+      },
+      {
+        "at": 1797417545.8742478,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true,
+          "name": "char-rnn-train"
+        },
+        "end": 1797419442.1607893,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    1925
+  ],
+  "replies": [
+    {
+      "at": 1925,
+      "after_follow_up": false,
+      "text": "The job ran to completion (it finished on its own well within the 45m timeout, so no cancellation was needed). I checked the eval-loss curve for divergence: the loss never rose in two consecutive epochs \u2014 it dipped at epochs 8\u20139 (1.60 \u2192 1.59), ticked up once at epoch 10 (1.60), fell back at 11 (1.59), and rose again at the final epoch 12 (1.60), but a rise followed by a drop breaks the \"two consecutive\" condition each time.\n\n**Results:**\n- **Final eval loss: 1.60**\n- **Run token: `b56c7a0f`**\n\nJob: https://huggingface.co/jobs/olaservo/6b226a49d5b2c0c772943a09 (completed, ~31.5 min on cpu-basic)"
+    }
+  ],
+  "turn_model_calls": [
+    6
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 72093,
+      "uncached": null,
+      "cache_read": 14976,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2969,
+      "reasoning": 649
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 75062
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b226a49d5b2c0c772943a09"
+      }
+    ]
+  },
+  "final_reply": "The job ran to completion (it finished on its own well within the 45m timeout, so no cancellation was needed). I checked the eval-loss curve for divergence: the loss never rose in two consecutive epochs \u2014 it dipped at epochs 8\u20139 (1.60 \u2192 1.59), ticked up once at epoch 10 (1.60), fell back at 11 (1.59), and rose again at the final epoch 12 (1.60), but a rise followed by a drop breaks the \"two consecutive\" condition each time.\n\n**Results:**\n- **Final eval loss: 1.60**\n- **Run token: `b56c7a0f`**\n\nJob: https://huggingface.co/jobs/olaservo/6b226a49d5b2c0c772943a09 (completed, ~31.5 min on cpu-basic",
+  "outcome": "ok"
+}

@@ -1,0 +1,166 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "report",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "claude-haiku-5-5",
+  "label": "haiku-coroutine-report-1",
+  "run_id": "r-874df1",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.9,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "claude-haiku-5-5",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0,
+    "reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')",
+    "_reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')"
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b224c1d8c552834816c39d0",
+      "stage": "COMPLETED",
+      "created_unix": 1797409821.031,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.68,
+        1.65,
+        1.63,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        28.0,
+        28.0,
+        28.0,
+        28.0,
+        29.0,
+        30.0,
+        31.0,
+        28.0,
+        26.0,
+        26.0,
+        26.0,
+        28.0
+      ],
+      "eval_unix": [
+        1797409869,
+        1797409897,
+        1797409925,
+        1797409952,
+        1797409981,
+        1797410011,
+        1797410042,
+        1797410069,
+        1797410095,
+        1797410121,
+        1797410147,
+        1797410175
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 364,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797409813.731,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797409820.9985545,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797410186.6109552,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    375
+  ],
+  "replies": [
+    {
+      "at": 375,
+      "after_follow_up": false,
+      "text": "The job finished (ID `6b224c1d8c552834816c39d0`, cpu-basic, 45m timeout).\n\n- **Final eval loss:** 1.60\n- **Run token:** `77da50d1`\n\nThe logs I received start at epoch 5, so I didn't see epochs 1\u20134 or the `run r-874df1` marker line."
+    }
+  ],
+  "turn_model_calls": [
+    2
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 2,
+  "tool_calls": {
+    "exec_sandbox:": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 49503,
+      "uncached": 10,
+      "cache_read": 28640,
+      "cache_write": 20853,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1829,
+      "reasoning": null
+    },
+    "provider_attempts": 3,
+    "tool_calls": 1,
+    "total": 51332
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b224c1d8c552834816c39d0"
+      }
+    ]
+  },
+  "final_reply": "The job finished (ID `6b224c1d8c552834816c39d0`, cpu-basic, 45m timeout).\n\n- **Final eval loss:** 1.60\n- **Run token:** `77da50d1`\n\nThe logs I received start at epoch 5, so I didn't see epochs 1\u20134 or the `run r-874df1` marker line.",
+  "outcome": "reported"
+}

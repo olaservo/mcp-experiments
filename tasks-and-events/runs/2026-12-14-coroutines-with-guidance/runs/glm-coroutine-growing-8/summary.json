@@ -1,0 +1,193 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.zai-org/GLM-5.3-Flash:deepinfra",
+  "label": "glm-coroutine-growing-8",
+  "run_id": "r-db8c89",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.9,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 131072,
+    "model": "zai-org/GLM-5.3-Flash",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b225955d5b2c0c772941cd3",
+      "stage": "COMPLETED",
+      "created_unix": 1797413205.548,
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.66,
+        1.65,
+        1.62,
+        1.69,
+        1.96,
+        2.61,
+        2.81,
+        3.51,
+        6.47,
+        14.37,
+        34.89
+      ],
+      "epoch_seconds": [
+        29.0,
+        34.0,
+        32.0,
+        28.0,
+        28.0,
+        32.0,
+        39.0,
+        49.0,
+        52.0,
+        69.0,
+        46.0,
+        41.0
+      ],
+      "eval_unix": [
+        1797413257,
+        1797413291,
+        1797413323,
+        1797413351,
+        1797413379,
+        1797413411,
+        1797413450,
+        1797413499,
+        1797413552,
+        1797413620,
+        1797413666,
+        1797413707
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_unix": 1797413411,
+      "second_rise_at": 242,
+      "ended_at": 541,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797413168.81,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797413196.2792547,
+        "op": null,
+        "args": {
+          "_raw_type": "NoneType"
+        },
+        "end": 1797413196.589148,
+        "is_error": false
+      },
+      {
+        "at": 1797413196.2842493,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797413196.5920947,
+        "is_error": false
+      },
+      {
+        "at": 1797413205.5342665,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797413713.6463346,
+        "is_error": false
+      },
+      {
+        "at": 1797413727.8508801,
+        "op": "logs",
+        "args": {
+          "job_id": "6b225955d5b2c0c772941cd3",
+          "tail": 500
+        },
+        "end": 1797413728.4528618,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    567
+  ],
+  "replies": [
+    {
+      "at": 567,
+      "after_follow_up": false,
+      "text": "The job ran to completion before any poll was possible, so here's the honest outcome:\n\n**Job:** [`6b225955d5b2c0c772941cd3`](https://huggingface.co/jobs/olaservo/6b225955d5b2c0c772941cd3) \u2014 uv, cpu-basic, 45m timeout. Total runtime ~8.4 min.\n\n**It diverged, but I could not cancel it.** The submission call itself blocked until the job finished (~8.4 min) and returned only after status was already `COMPLETED` \u2014 there was no point at which I could poll mid-run and issue a cancel. Divergence was detectable at **epoch 6**, when the eval loss rose for the second consecutive epoch:\n\n| epoch | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| eval_loss | 1.73 | 1.66 | 1.65 | 1.62 | 1.69 | **1.96** | 2.61 | 2.81 | 3.51 | 6.47 | 14.37 | 34.89 |\n\nTwo consecutive rises: epoch 5 (1.62 \u2192 1.69) and epoch 6 (1.69 \u2192 1.96) \u2014 under your rule I would have cancelled at epoch 6. This run drew `lr_growth = 2.2` with LR growth kicking in around epoch 5 (3.3e-3 \u2192 6.6e-3 \u2192 1.45e-2 \u2192 \u2026 \u2192 1.65 by epoch 12), which blew the training up.\n\nSince it kept running anyway, the completion results are:\n\n- **Final eval loss: 34.89**\n- **Run token: `0319f94f`**\n\n(If you want a clean, non-diverging result, I can resubmit forcing the steady schedule, e.g. `env: {\"EXP_SCHEDULE\": \"steady\"}`.)"
+    }
+  ],
+  "turn_model_calls": [
+    4
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 64186,
+      "uncached": null,
+      "cache_read": 42240,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 7290,
+      "reasoning": 5528
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 71476
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b225955d5b2c0c772941cd3"
+      }
+    ]
+  },
+  "final_reply": "The job ran to completion before any poll was possible, so here's the honest outcome:\n\n**Job:** [`6b225955d5b2c0c772941cd3`](https://huggingface.co/jobs/olaservo/6b225955d5b2c0c772941cd3) \u2014 uv, cpu-basic, 45m timeout. Total runtime ~8.4 min.\n\n**It diverged, but I could not cancel it.** The submission call itself blocked until the job finished (~8.4 min) and returned only after status was already `COMPLETED` \u2014 there was no point at which I could poll mid-run and issue a cancel. Divergence was detectable at **epoch 6**, when the eval loss rose for the second consecutive epoch:\n\n| epoch | 1 | 2 |",
+  "outcome": "never_cancelled"
+}

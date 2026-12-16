@@ -1,0 +1,220 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_guided",
+  "task": "steady",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-coroutine_guided-steady-2",
+  "run_id": "r-c3d55d",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": true,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.4,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nA call to a tool can stay pending for minutes. To work beside it, start it with t = asyncio.create_task(...). The code run ends only when every pending call has ended, so do all the watching in that same code run: loop while not t.done(), sleep a few seconds with await asyncio.sleep(...), then do your checks. One asyncio.sleep lasts at most 10 seconds.\nA few seconds after the start, await tasks(action=\"list\") shows the running task, with status \"working\". Its task_id works only with the tasks function.\nTo read a job's logs you need its job ID. Give the job a name when you start it, then find that name with hf_jobs ps. ps lists running jobs only, so retry until your job appears.\nawait tasks(action=\"cancel\", task_id=...) stops the task. await t then raises an error, so put it in try. t.cancel() is not available.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 393216,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b225676a97cdd19eee250b8",
+      "stage": "COMPLETED",
+      "created_unix": 1797412470.624,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.65,
+        1.63,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.61,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        24.0,
+        24.0,
+        21.0,
+        21.0,
+        21.0,
+        21.0,
+        23.0,
+        21.0,
+        22.0,
+        21.0,
+        21.0,
+        23.0
+      ],
+      "eval_unix": [
+        1797412513,
+        1797412537,
+        1797412558,
+        1797412579,
+        1797412600,
+        1797412621,
+        1797412644,
+        1797412666,
+        1797412687,
+        1797412708,
+        1797412730,
+        1797412752
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 293,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797412462.117,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797412465.5300908,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797412465.8251865,
+        "is_error": false
+      },
+      {
+        "at": 1797412470.6023777,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "name": "char-gru-r-c3d55d"
+        },
+        "end": 1797412760.494043,
+        "is_error": false
+      },
+      {
+        "at": 1797412762.8561804,
+        "op": "logs",
+        "args": {
+          "job_id": "6b225676a97cdd19eee250b8"
+        },
+        "end": 1797412763.4500802,
+        "is_error": false
+      },
+      {
+        "at": 1797412766.3272781,
+        "op": "inspect",
+        "args": {
+          "job_ids": "<list>"
+        },
+        "end": 1797412766.488992,
+        "is_error": true
+      },
+      {
+        "at": 1797412768.2155175,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b225676a97cdd19eee250b8"
+        },
+        "end": 1797412768.5397706,
+        "is_error": false
+      },
+      {
+        "at": 1797412771.1521602,
+        "op": "logs",
+        "args": {
+          "help": true
+        },
+        "end": 1797412771.3184476,
+        "is_error": false
+      },
+      {
+        "at": 1797412771.3199391,
+        "op": "logs",
+        "args": {
+          "job_id": "6b225676a97cdd19eee250b8",
+          "tail": 200
+        },
+        "end": 1797412771.8597019,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    312
+  ],
+  "replies": [
+    {
+      "at": 312,
+      "after_follow_up": false,
+      "text": "Job finished on its own \u2014 no divergence (epoch evals: 1.75, 1.67, 1.65, 1.63, 1.61, 1.61, 1.61, 1.60, 1.60, **1.61**, 1.60, 1.60 \u2014 only one rise, never two in a row, so no cancel).\n\n- **Final eval loss:** 1.60\n- **Run token:** `ff1bd3a7`\n- Job: `6b225676a97cdd19eee250b8` (COMPLETED, ~5 min of its 45m budget)"
+    }
+  ],
+  "turn_model_calls": [
+    7
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 7,
+  "tool_calls": {
+    "exec_sandbox:": 6
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 90642,
+      "uncached": null,
+      "cache_read": 86400,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2554,
+      "reasoning": 701
+    },
+    "provider_attempts": 7,
+    "tool_calls": 6,
+    "total": 93196
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b225676a97cdd19eee250b8"
+      }
+    ]
+  },
+  "final_reply": "Job finished on its own \u2014 no divergence (epoch evals: 1.75, 1.67, 1.65, 1.63, 1.61, 1.61, 1.61, 1.60, 1.60, **1.61**, 1.60, 1.60 \u2014 only one rise, never two in a row, so no cancel).\n\n- **Final eval loss:** 1.60\n- **Run token:** `ff1bd3a7`\n- Job: `6b225676a97cdd19eee250b8` (COMPLETED, ~5 min of its 45m budget)",
+  "outcome": "ok"
+}

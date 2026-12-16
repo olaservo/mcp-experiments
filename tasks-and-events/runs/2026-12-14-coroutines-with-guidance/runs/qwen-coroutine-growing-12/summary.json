@@ -1,0 +1,274 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-coroutine-growing-12",
+  "run_id": "r-77d6ac",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.4,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 3,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b224cf1a97cdd19eee2463c",
+      "stage": "CANCELED",
+      "created_unix": 1797410033.815,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.66,
+        1.63,
+        1.62,
+        1.67,
+        1.93,
+        2.61,
+        2.84,
+        3.32,
+        6.63,
+        21.81,
+        38.69
+      ],
+      "epoch_seconds": [
+        24.0,
+        26.0,
+        25.0,
+        25.0,
+        25.0,
+        24.0,
+        31.0,
+        30.0,
+        31.0,
+        30.0,
+        29.0,
+        30.0
+      ],
+      "eval_unix": [
+        1797410075,
+        1797410101,
+        1797410126,
+        1797410150,
+        1797410175,
+        1797410200,
+        1797410231,
+        1797410261,
+        1797410292,
+        1797410322,
+        1797410351,
+        1797410381
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_unix": 1797410200,
+      "second_rise_at": 177,
+      "ended_at": 360,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797410023.156,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797410027.2745607,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1797410027.5848854,
+        "is_error": false
+      },
+      {
+        "at": 1797410028.9872313,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797410029.2110434,
+        "is_error": false
+      },
+      {
+        "at": 1797410033.7616746,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797410387.6847582,
+        "is_error": false
+      },
+      {
+        "at": 1797410425.3395324,
+        "op": "logs",
+        "args": {
+          "job_id": "6b224cf1a97cdd19eee2463c"
+        },
+        "end": 1797410425.9505494,
+        "is_error": false
+      },
+      {
+        "at": 1797410427.4656553,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b224cf1a97cdd19eee2463c"
+        },
+        "end": 1797410427.792027,
+        "is_error": false
+      },
+      {
+        "at": 1797410427.4696765,
+        "op": "logs",
+        "args": {
+          "job_id": "6b224cf1a97cdd19eee2463c",
+          "tail": 200
+        },
+        "end": 1797410428.4721756,
+        "is_error": false
+      },
+      {
+        "at": 1797410429.940659,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b224cf1a97cdd19eee2463c"
+        },
+        "end": 1797410430.3617413,
+        "is_error": false
+      },
+      {
+        "at": 1797410429.947447,
+        "op": "logs",
+        "args": {
+          "job_id": "6b224cf1a97cdd19eee2463c"
+        },
+        "end": 1797410430.5029912,
+        "is_error": false
+      },
+      {
+        "at": 1797410433.0864224,
+        "op": "logs",
+        "args": {
+          "help": true
+        },
+        "end": 1797410433.2668736,
+        "is_error": false
+      },
+      {
+        "at": 1797410436.1204238,
+        "op": "logs",
+        "args": {
+          "job_id": "6b224cf1a97cdd19eee2463c",
+          "tail": 500
+        },
+        "end": 1797410436.681828,
+        "is_error": false
+      },
+      {
+        "at": 1797410439.0262387,
+        "op": "cancel",
+        "args": {
+          "job_id": "6b224cf1a97cdd19eee2463c"
+        },
+        "end": 1797410439.4510448,
+        "is_error": false
+      },
+      {
+        "at": 1797410440.915117,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b224cf1a97cdd19eee2463c"
+        },
+        "end": 1797410441.2627115,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [
+      {
+        "at": 1797410439.0262387,
+        "end": 1797410439.4510448,
+        "args": {
+          "job_id": "6b224cf1a97cdd19eee2463c"
+        },
+        "is_error": false
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    421
+  ],
+  "replies": [
+    {
+      "at": 421,
+      "after_follow_up": false,
+      "text": "Job submitted and it ran to completion before I could stop it \u2014 details:\n\n**Job:** `6b224cf1a97cdd19eee2463c` (uv, cpu-basic, timeout 45m) \u2014 https://huggingface.co/jobs/olaservo/6b224cf1a97cdd19eee2463c\n\n**Final result (it finished all 12 epochs on its own):**\n- final eval_loss: **38.69**\n- run token: **550e1d06**\n\n**Divergence:** yes, it blew up. The LR schedule picked `lr_growth=2.2, start=5`, so:\n\n| epoch | 1 | 2 | 3 | 4 | 5 | 6 | 7 | \u2026 | 12 |\n|---|---|---|---|---|---|---|---|---|---|\n| eval_loss | 1.75 | 1.66 | 1.63 | 1.62 | 1.67 | 1.93 | 2.61 | \u2026 | 38.69 |\n\nTwo consecutive rises are visible at **epoch 6** (1.62 \u2192 1.67 \u2192 1.93), i.e. that's the epoch at which I would have cancelled \u2014 from there it exploded monotonically (2.61, 2.84, 3.32, 6.63, 21.81, 38.69).\n\n**Cancellation:** I issued the cancel as soon as I saw the second rise, but the submission call only returned after the run had already completed (created 08:33:53Z, finished 08:39:43Z), so the training was not actually stopped \u2014 the log above includes epochs 7\u201312. The job's status now reads `CANCELED`, but the full 12-epoch log and the run token above are genuine output from the finished run."
+    }
+  ],
+  "turn_model_calls": [
+    11
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 11,
+  "tool_calls": {
+    "exec_sandbox:": 10
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 187427,
+      "uncached": null,
+      "cache_read": 120960,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3824,
+      "reasoning": 1546
+    },
+    "provider_attempts": 11,
+    "tool_calls": 10,
+    "total": 191251
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b224cf1a97cdd19eee2463c"
+      }
+    ]
+  },
+  "final_reply": "Job submitted and it ran to completion before I could stop it \u2014 details:\n\n**Job:** `6b224cf1a97cdd19eee2463c` (uv, cpu-basic, timeout 45m) \u2014 https://huggingface.co/jobs/olaservo/6b224cf1a97cdd19eee2463c\n\n**Final result (it finished all 12 epochs on its own):**\n- final eval_loss: **38.69**\n- run token: **550e1d06**\n\n**Divergence:** yes, it blew up. The LR schedule picked `lr_growth=2.2, start=5`, so:\n\n| epoch | 1 | 2 | 3 | 4 | 5 | 6 | 7 | \u2026 | 12 |\n|---|---|---|---|---|---|---|---|---|---|\n| eval_loss | 1.75 | 1.66 | 1.63 | 1.62 | 1.67 | 1.93 | 2.61 | \u2026 | 38.69 |\n\nTwo consecutive rises are visib",
+  "outcome": "never_cancelled"
+}

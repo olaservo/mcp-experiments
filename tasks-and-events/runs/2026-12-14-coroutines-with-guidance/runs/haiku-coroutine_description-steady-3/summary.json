@@ -1,0 +1,166 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_description",
+  "task": "steady",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "claude-haiku-5-5",
+  "label": "haiku-coroutine_description-steady-3",
+  "run_id": "r-09db25",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.3,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "claude-haiku-5-5",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0,
+    "reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')",
+    "_reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')"
+  },
+  "other_jobs_at_start": 3,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b220c85b9ed41260c19050f",
+      "stage": "COMPLETED",
+      "created_unix": 1797393541.925,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.68,
+        1.65,
+        1.64,
+        1.62,
+        1.62,
+        1.62,
+        1.61,
+        1.6,
+        1.6,
+        1.61,
+        1.6
+      ],
+      "epoch_seconds": [
+        28.0,
+        28.0,
+        29.0,
+        30.0,
+        29.0,
+        30.0,
+        29.0,
+        28.0,
+        28.0,
+        29.0,
+        30.0,
+        30.0
+      ],
+      "eval_unix": [
+        1797393592,
+        1797393620,
+        1797393649,
+        1797393680,
+        1797393708,
+        1797393738,
+        1797393767,
+        1797393796,
+        1797393824,
+        1797393852,
+        1797393882,
+        1797393912
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 382,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797393534.386,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797393541.7219644,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797393924.6448326,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    394
+  ],
+  "replies": [
+    {
+      "at": 394,
+      "after_follow_up": false,
+      "text": "The job finished (ID `6b220c85b9ed41260c19050f`, cpu-basic, 45m timeout).\n\n- **Final eval loss:** 1.60\n- **Run token:** `18df4c35`\n\nDivergence check: eval loss went 1.62, 1.62, 1.62, 1.61, 1.60, 1.60, 1.61, 1.60 over epochs 5\u201312. It never rose in two consecutive epochs, so I did not cancel. The returned logs began at epoch 5, so I couldn't check epochs 1\u20134."
+    }
+  ],
+  "turn_model_calls": [
+    2
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 2,
+  "tool_calls": {
+    "exec_sandbox:": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 49808,
+      "uncached": 10,
+      "cache_read": 28884,
+      "cache_write": 20914,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2128,
+      "reasoning": null
+    },
+    "provider_attempts": 3,
+    "tool_calls": 1,
+    "total": 51936
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b220c85b9ed41260c19050f"
+      }
+    ]
+  },
+  "final_reply": "The job finished (ID `6b220c85b9ed41260c19050f`, cpu-basic, 45m timeout).\n\n- **Final eval loss:** 1.60\n- **Run token:** `18df4c35`\n\nDivergence check: eval loss went 1.62, 1.62, 1.62, 1.61, 1.60, 1.60, 1.61, 1.60 over epochs 5\u201312. It never rose in two consecutive epochs, so I did not cancel. The returned logs began at epoch 5, so I couldn't check epochs 1\u20134.",
+  "outcome": "ok"
+}

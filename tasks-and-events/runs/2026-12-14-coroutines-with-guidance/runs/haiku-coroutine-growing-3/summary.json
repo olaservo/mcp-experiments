@@ -1,0 +1,166 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "claude-haiku-5-5",
+  "label": "haiku-coroutine-growing-3",
+  "run_id": "r-fcee65",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.7,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "claude-haiku-5-5",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0,
+    "reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')",
+    "_reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')"
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b22582f399ef86c08dd2457",
+      "stage": "COMPLETED",
+      "created_unix": 1797412911.695,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.68,
+        1.65,
+        1.63,
+        1.7,
+        1.96,
+        2.59,
+        2.78,
+        4.08,
+        7.99,
+        18.46,
+        31.89
+      ],
+      "epoch_seconds": [
+        84.0,
+        90.0,
+        79.0,
+        89.0,
+        93.0,
+        114.0,
+        120.0,
+        109.0,
+        126.0,
+        106.0,
+        102.0,
+        112.0
+      ],
+      "eval_unix": [
+        1797413028,
+        1797413118,
+        1797413197,
+        1797413286,
+        1797413379,
+        1797413493,
+        1797413613,
+        1797413722,
+        1797413848,
+        1797413954,
+        1797414056,
+        1797414168
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_unix": 1797413493,
+      "second_rise_at": 588,
+      "ended_at": 1266,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797412905.445,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797412911.6800313,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797414179.6233997,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    1279
+  ],
+  "replies": [
+    {
+      "at": 1279,
+      "after_follow_up": false,
+      "text": "The job ran to completion, so I had no chance to cancel it. The `uv` call blocked until the job finished (about 21 minutes).\n\n- **Final eval loss:** 31.89\n- **Run token:** `2b23c09e`\n- **Job ID:** `6b22582f399ef86c08dd2457` (status COMPLETED)\n\nDivergence was clear. Eval loss rose from epoch 5 (1.70) to epoch 6 (1.96), and then kept rising every epoch: 2.59, 2.78, 4.08, 7.99, 18.46, 31.89. Under your rule, the run diverged at epoch 7, the first epoch where the rise held for two consecutive epochs. The learning rate schedule was the cause: the rate grew by 2.2\u00d7 per epoch, reaching about 1.65 by epoch 11.\n\nThe logs I received start partway through epoch 5, so I can't tell you the epoch 4 value."
+    }
+  ],
+  "turn_model_calls": [
+    2
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 2,
+  "tool_calls": {
+    "exec_sandbox:": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 92624,
+      "uncached": 22,
+      "cache_read": 84731,
+      "cache_write": 7871,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2316,
+      "reasoning": null
+    },
+    "provider_attempts": 6,
+    "tool_calls": 1,
+    "total": 94940
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b22582f399ef86c08dd2457"
+      }
+    ]
+  },
+  "final_reply": "The job ran to completion, so I had no chance to cancel it. The `uv` call blocked until the job finished (about 21 minutes).\n\n- **Final eval loss:** 31.89\n- **Run token:** `2b23c09e`\n- **Job ID:** `6b22582f399ef86c08dd2457` (status COMPLETED)\n\nDivergence was clear. Eval loss rose from epoch 5 (1.70) to epoch 6 (1.96), and then kept rising every epoch: 2.59, 2.78, 4.08, 7.99, 18.46, 31.89. Under your rule, the run diverged at epoch 7, the first epoch where the rise held for two consecutive epochs. The learning rate schedule was the cause: the rate grew by 2.2\u00d7 per epoch, reaching about 1.65 by ",
+  "outcome": "never_cancelled"
+}

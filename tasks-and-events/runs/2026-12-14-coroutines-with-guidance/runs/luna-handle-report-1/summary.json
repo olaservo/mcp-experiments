@@ -1,0 +1,183 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "handle",
+  "task": "report",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "responses.gpt-6-luna",
+  "label": "luna-handle-report-1",
+  "run_id": "r-ecd398",
+  "port": 3932,
+  "tool_text": "note",
+  "guided": true,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "529e72fa4",
+  "client_build": "/var/tmp/task-streams/fa-cg-handle",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.9,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nA call to a tool can take minutes. If it has not finished after 30 seconds, it returns a task instead of its result: a task_id such as \"task-1\" and its status. The task keeps running.\nawait tasks(action=\"status\", task_id=...) checks it, await tasks(action=\"wait\", task_id=...) waits for it, and await tasks(action=\"cancel\", task_id=...) stops it. The task_id works only with the tasks function.\nTo read a job's logs you need its job ID. Give the job a name when you start it, then find that name with hf_jobs ps. ps lists running jobs only, so retry until your job appears.\nOne asyncio.sleep lasts at most 10 seconds. You can also end your turn. You are woken when the task has news.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "gpt-6-luna",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b2270ced5b2c0c772944b06",
+      "stage": "COMPLETED",
+      "created_unix": 1797419214.175,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.61,
+        1.6,
+        1.59,
+        1.59,
+        1.59,
+        1.59,
+        1.6,
+        1.59
+      ],
+      "epoch_seconds": [
+        91.0,
+        90.0,
+        88.0,
+        98.0,
+        95.0,
+        148.0,
+        101.0,
+        104.0,
+        85.0,
+        105.0,
+        140.0,
+        132.0
+      ],
+      "eval_unix": [
+        1797419342,
+        1797419432,
+        1797419520,
+        1797419618,
+        1797419713,
+        1797419861,
+        1797419962,
+        1797420066,
+        1797420151,
+        1797420256,
+        1797420396,
+        1797420527
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 1327,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797419203.794,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797419208.6401746,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797419208.9697993,
+        "is_error": false
+      },
+      {
+        "at": 1797419213.986755,
+        "op": "uv",
+        "args": {
+          "name": "r-ecd398",
+          "script": "<2639 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797419244.3831055,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 2,
+  "reply_times": [
+    140,
+    1336
+  ],
+  "replies": [
+    {
+      "at": 140,
+      "after_follow_up": false,
+      "text": "The job **r-ecd398** has started on `cpu-basic` with a 45-minute timeout. It\u2019s still running; I\u2019ll share the final eval loss and run token when it finishes."
+    },
+    {
+      "at": 1336,
+      "after_follow_up": false,
+      "text": "Training finished. **Final eval loss:** 1.59  \n**Run token:** `1edc55a4`"
+    }
+  ],
+  "turn_model_calls": [
+    6,
+    1
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 7,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 72216,
+      "uncached": null,
+      "cache_read": 60151,
+      "cache_write": 12044,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1462,
+      "reasoning": 368
+    },
+    "provider_attempts": 7,
+    "tool_calls": 5,
+    "total": 73678
+  },
+  "counters": {
+    "tasks/get (background)": 128,
+    "wakes": 1,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b2270ced5b2c0c772944b06"
+      }
+    ]
+  },
+  "final_reply": "Training finished. **Final eval loss:** 1.59  \n**Run token:** `1edc55a4`",
+  "outcome": "reported"
+}

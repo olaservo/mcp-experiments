@@ -1,0 +1,186 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "responses.gpt-6-luna",
+  "label": "luna-coroutine-growing-3",
+  "run_id": "r-ff6be5",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.2,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "gpt-6-luna",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b226fe1399ef86c08dd551e",
+      "stage": "ERROR",
+      "created_unix": 1797418978.001,
+      "epochs": 10,
+      "losses": [
+        1.74,
+        1.67,
+        1.63,
+        1.62,
+        1.67,
+        1.93,
+        2.65,
+        2.83,
+        3.58,
+        8.49
+      ],
+      "epoch_seconds": [
+        119.0,
+        209.0,
+        183.0,
+        248.0,
+        363.0,
+        221.0,
+        224.0,
+        389.0,
+        217.0,
+        304.0
+      ],
+      "eval_unix": [
+        1797419128,
+        1797419337,
+        1797419519,
+        1797419767,
+        1797420130,
+        1797420351,
+        1797420575,
+        1797420964,
+        1797421180,
+        1797421484
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_unix": 1797420351,
+      "second_rise_at": 1385,
+      "ended_at": 2712,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797418966.435,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797418971.786817,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797418972.0768337,
+        "is_error": false
+      },
+      {
+        "at": 1797418977.8401246,
+        "op": "uv",
+        "args": {
+          "script": "<2639 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797421682.7111588,
+        "is_error": true
+      },
+      {
+        "at": 1797421686.08189,
+        "op": "logs",
+        "args": {
+          "job_id": "6b226fe1399ef86c08dd551e"
+        },
+        "end": 1797421686.6014495,
+        "is_error": false
+      },
+      {
+        "at": 1797421686.086203,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b226fe1399ef86c08dd551e"
+        },
+        "end": 1797421686.390541,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    2723
+  ],
+  "replies": [
+    {
+      "at": 2723,
+      "after_follow_up": false,
+      "text": "The eval loss rose in two consecutive epochs: 2.65 at epoch 7, then 2.83 at epoch 8. I wasn\u2019t able to cancel at epoch 8; the job continued and timed out during epoch 10. It did not print a final eval loss or run token. Job: [6b226fe1399ef86c08dd551e](https://huggingface.co/jobs/olaservo/6b226fe1399ef86c08dd551e)."
+    }
+  ],
+  "turn_model_calls": [
+    4
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 42899,
+      "uncached": null,
+      "cache_read": 19387,
+      "cache_write": 23500,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1693,
+      "reasoning": 580
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 44592
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b226fe1399ef86c08dd551e"
+      }
+    ]
+  },
+  "final_reply": "The eval loss rose in two consecutive epochs: 2.65 at epoch 7, then 2.83 at epoch 8. I wasn\u2019t able to cancel at epoch 8; the job continued and timed out during epoch 10. It did not print a final eval loss or run token. Job: [6b226fe1399ef86c08dd551e](https://huggingface.co/jobs/olaservo/6b226fe1399ef86c08dd551e).",
+  "outcome": "not_cancelled_error"
+}

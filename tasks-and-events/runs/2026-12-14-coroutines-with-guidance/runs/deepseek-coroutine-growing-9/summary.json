@@ -1,0 +1,174 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 8,
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-coroutine-growing-9",
+  "run_id": "r-a360c4",
+  "port": 3930,
+  "tool_text": "stock",
+  "guided": false,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.0,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 393216,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b221d76382910e4f025b467",
+      "stage": "COMPLETED",
+      "created_unix": 1797397878.743,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.66,
+        1.64,
+        1.62,
+        1.62,
+        1.61,
+        1.6,
+        1.69,
+        1.99,
+        2.61,
+        2.81,
+        4.68
+      ],
+      "epoch_seconds": [
+        36.0,
+        39.0,
+        46.0,
+        32.0,
+        30.0,
+        27.0,
+        27.0,
+        28.0,
+        28.0,
+        34.0,
+        35.0,
+        36.0
+      ],
+      "eval_unix": [
+        1797397941,
+        1797397980,
+        1797398026,
+        1797398058,
+        1797398088,
+        1797398116,
+        1797398143,
+        1797398171,
+        1797398199,
+        1797398233,
+        1797398268,
+        1797398304
+      ],
+      "second_rise_epoch": 9,
+      "second_rise_unix": 1797398199,
+      "second_rise_at": 329,
+      "ended_at": 438,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797397870.069,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797397873.1205165,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797397873.4305928,
+        "is_error": false
+      },
+      {
+        "at": 1797397878.5911186,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797398313.2540276,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    447
+  ],
+  "replies": [
+    {
+      "at": 447,
+      "after_follow_up": false,
+      "text": "Job finished before I could intervene \u2014 the submit call returned only once it had already completed (~7 min).\n\n- **Final eval loss: 4.68**\n- **Run token: 1b4a6bb5**\n\nDivergence did occur: eval loss rose 7\u21928 (1.60 \u2192 1.69), then 8\u21929 (1.99), 9\u219210 (2.61), 10\u219211 (2.81), 11\u219212 (4.68) \u2014 the LR schedule was growing (6.6e-3 \u2192 1.55e-1) and blew up. The two-consecutive-rise condition was first met at epoch 9, but by the time logs were available the job status was already `COMPLETED`, so there was nothing left to cancel.\n\nJob: https://huggingface.co/jobs/olaservo/6b221d76382910e4f025b467"
+    }
+  ],
+  "turn_model_calls": [
+    3
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 3,
+  "tool_calls": {
+    "exec_sandbox:": 2
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 34862,
+      "uncached": null,
+      "cache_read": 28672,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1889,
+      "reasoning": 637
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 36751
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b221d76382910e4f025b467"
+      }
+    ]
+  },
+  "final_reply": "Job finished before I could intervene \u2014 the submit call returned only once it had already completed (~7 min).\n\n- **Final eval loss: 4.68**\n- **Run token: 1b4a6bb5**\n\nDivergence did occur: eval loss rose 7\u21928 (1.60 \u2192 1.69), then 8\u21929 (1.99), 9\u219210 (2.61), 10\u219211 (2.81), 11\u219212 (4.68) \u2014 the LR schedule was growing (6.6e-3 \u2192 1.55e-1) and blew up. The two-consecutive-rise condition was first met at epoch 9, but by the time logs were available the job status was already `COMPLETED`, so there was nothing left to cancel.\n\nJob: https://huggingface.co/jobs/olaservo/6b221d76382910e4f025b467",
+  "outcome": "never_cancelled"
+}

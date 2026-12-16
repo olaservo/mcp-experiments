@@ -1,0 +1,183 @@
+{
+  "round": "coroutines-with-guidance",
+  "arm": "coroutine_guided",
+  "task": "steady",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-coroutine_guided-steady-2",
+  "run_id": "r-872793",
+  "port": 3931,
+  "tool_text": "blocking",
+  "guided": true,
+  "foreground_timeout_s": 30.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.7,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nA call to a tool can stay pending for minutes. To work beside it, start it with t = asyncio.create_task(...). The code run ends only when every pending call has ended, so do all the watching in that same code run: loop while not t.done(), sleep a few seconds with await asyncio.sleep(...), then do your checks. One asyncio.sleep lasts at most 10 seconds.\nA few seconds after the start, await tasks(action=\"list\") shows the running task, with status \"working\". Its task_id works only with the tasks function.\nTo read a job's logs you need its job ID. Give the job a name when you start it, then find that name with hf_jobs ps. ps lists running jobs only, so retry until your job appears.\nawait tasks(action=\"cancel\", task_id=...) stops the task. await t then raises an error, so put it in try. t.cancel() is not available.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b222cf5b9ed41260c192411",
+      "stage": "COMPLETED",
+      "created_unix": 1797401845.812,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.66,
+        1.64,
+        1.63,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.59,
+        1.59
+      ],
+      "epoch_seconds": [
+        22.0,
+        22.0,
+        22.0,
+        23.0,
+        23.0,
+        24.0,
+        22.0,
+        22.0,
+        22.0,
+        23.0,
+        22.0,
+        22.0
+      ],
+      "eval_unix": [
+        1797401884,
+        1797401906,
+        1797401927,
+        1797401951,
+        1797401974,
+        1797401998,
+        1797402020,
+        1797402041,
+        1797402063,
+        1797402086,
+        1797402108,
+        1797402130
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 299,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797401833.659,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797401837.8004847,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1797401838.1233234,
+        "is_error": false
+      },
+      {
+        "at": 1797401839.5087252,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797401839.6578798,
+        "is_error": false
+      },
+      {
+        "at": 1797401845.7037182,
+        "op": "uv",
+        "args": {
+          "name": "r-872793-train",
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797402135.2995899,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    307
+  ],
+  "replies": [
+    {
+      "at": 307,
+      "after_follow_up": false,
+      "text": "The job completed on its own \u2014 no cancellation needed.\n\n- **Final eval loss:** 1.59\n- **Run token:** `4216ae32`\n\nEval loss per epoch (from the logs): 1.61 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.59 \u2192 1.59 \u2014 steadily decreasing/flat, never rising in two consecutive epochs, so the run did not diverge. Job details: [olaservo/6b222cf5b9ed41260c192411](https://huggingface.co/jobs/olaservo/6b222cf5b9ed41260c192411) (label `r-872793-train`, flavor cpu-basic, finished after ~5 minutes of training)."
+    }
+  ],
+  "turn_model_calls": [
+    5
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 5,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "exec_sandbox:": 3
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 56673,
+      "uncached": null,
+      "cache_read": 29952,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1820,
+      "reasoning": 498
+    },
+    "provider_attempts": 5,
+    "tool_calls": 4,
+    "total": 58493
+  },
+  "counters": {
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b222cf5b9ed41260c192411"
+      }
+    ]
+  },
+  "final_reply": "The job completed on its own \u2014 no cancellation needed.\n\n- **Final eval loss:** 1.59\n- **Run token:** `4216ae32`\n\nEval loss per epoch (from the logs): 1.61 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.60 \u2192 1.59 \u2192 1.59 \u2014 steadily decreasing/flat, never rising in two consecutive epochs, so the run did not diverge. Job details: [olaservo/6b222cf5b9ed41260c192411](https://huggingface.co/jobs/olaservo/6b222cf5b9ed41260c192411) (label `r-872793-train`, flavor cpu-basic, finished after ~5 minutes of training).",
+  "outcome": "ok"
+}
