@@ -100,7 +100,7 @@ Checked the same way:
 
 ### Runs in parallel
 
-- Runs go three at a time on one Hugging Face account, as in rounds 4 and 5.
+- Runs go three at a time on one Hugging Face account, as in rounds 4 and 5. About 2 hours into the main batch, after 45 runs, this went to six at a time to finish sooner. The batch order is shuffled, so arms and models are spread evenly over both periods, and each run records how many other jobs were running when it started.
 - The request is round 5's. The runner finds each run's jobs by the `exp_run` label, which the server hides from the model, as in rounds 4 and 5.
 - Every arm may find its job with `ps`. fast-agent's handle carries only its local ID, and in round 5, 25 of 26 handle runs called `ps`. `ps` lists only running jobs by default, so code that calls it before its own job is running sees only other runs' jobs. Round 4's two foreign cancels both read another run's job right after `ps`.
 - Round 4's labels are kept: `foreign_cancel`, the run cancelled another run's job, and `cancelled_by_other`, another run cancelled this run's job first. Two rules are new, with new scoring code: a foreign cancel counts as a failure of the run that made it, and a run whose job another run cancelled first is rerun and not scored. The replaced attempt's summary is kept for labelling, so a cancel of its job is still found. `cancelled_by_other` is computed for steady and report runs as well.

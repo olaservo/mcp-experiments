@@ -23,11 +23,22 @@ LABEL="${4%$'\r'}"
 [ "$3" = haiku ] || [ "$3" = sonnet ] && : "${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY not passed in}"
 [ "$3" = luna ] && : "${OPENAI_API_KEY:?OPENAI_API_KEY not passed in}"
 PY="${BUILDS[$1]}/.venv/bin/python"
-mkdir -p logs runs-failed
+mkdir -p logs runs-failed claims
+# Workers share the batch: a run goes to the worker that claims it first (see more_workers.sh).
+mkdir "claims/$LABEL" 2>/dev/null || exit 0
+[ -e "logs/$LABEL.log" ] && exit 0
 PYTHONUTF8=1 $PY run_cg.py "$1" "$2" "${MODELS[$3]}" "$LABEL" > "logs/$LABEL.log" 2>&1
 $PY cleanup_r4.py "$LABEL" >> "logs/$LABEL.log" 2>&1
 if [ -f "runs/$LABEL/summary.json" ] && grep -q '"rerun_eligible": true' "runs/$LABEL/summary.json"; then
   mv "runs/$LABEL" "runs-failed/$LABEL-try1"; mv "logs/$LABEL.log" "runs-failed/$LABEL-try1.log"
   PYTHONUTF8=1 $PY run_cg.py "$1" "$2" "${MODELS[$3]}" "$LABEL" > "logs/$LABEL.log" 2>&1
   $PY cleanup_r4.py "$LABEL" >> "logs/$LABEL.log" 2>&1
+fi
+# The first batch's last runs wait for the added workers, so cg.sh does not stop the servers under them.
+if [ -z "${MORE_WORKER:-}" ] && [ -f more_workers.pid ] && kill -0 "$(cat more_workers.pid)" 2>/dev/null; then
+  while kill -0 "$(cat more_workers.pid)" 2>/dev/null; do
+    left=0; while read -r _ _ _ l; do [ -d "claims/${l%$'\r'}" ] || left=1; done < batch.txt
+    [ $left = 1 ] && break
+    sleep 30
+  done
 fi

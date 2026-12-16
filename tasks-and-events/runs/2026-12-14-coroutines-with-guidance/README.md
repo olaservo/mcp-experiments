@@ -27,4 +27,6 @@ From Git Bash on LEGION7: `bash launch.sh <batch file> 3`. It reads the HF token
 
 The job's `torch` version, the `uv` image and the dataset are not pinned. The job script is part of the user's request, so pinning them would change what the model sees. `provenance.py` records what they resolve to on the day.
 
-After a batch: `python judge_cg.py runs runs-replaced`. For each line of `rerun.txt`, move `runs/<label>` to `runs-replaced/<label>-try<N>`, then run `rerun.txt` as a batch and judge again.
+To add workers to a running batch: `bash launch.sh <batch file> <N> more_workers.sh`. They use the same servers and take runs from the end of the batch. Each run is claimed in `claims/` before it starts, and the first batch's last runs wait for the added workers before `cg.sh` stops the servers. Used on 2026-12-15, about 2 hours into the main batch, to go from three runs at a time to six.
+
+After a batch: `python judge_cg.py runs runs-replaced`. For each line of `rerun.txt`, remove `claims/<label>`, move `runs/<label>` to `runs-replaced/<label>-try<N>`, then run `rerun.txt` as a batch and judge again.
