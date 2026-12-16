@@ -75,6 +75,49 @@ Main limits:
 
 In [round 5](2026-12-07-task-event-streams-round-5.md), stock fast-agent held a call from code until the task ended, and nothing told the model so. No growing run was cancelled on time (0 of 20). Neither the tool text nor the host said that the call can run beside other code, or how to find the job while it runs.
 
+### Each arm
+
+`coroutine`, stock fast-agent and the stock `hf_jobs` text:
+
+```mermaid
+flowchart TD
+    start["Code calls hf_jobs to start the job"] --> wait["The call stays pending until the job ends"]
+    wait --> after["Code can read the log and cancel only after training is over"]
+```
+
+`coroutine_description`, stock fast-agent, and the `hf_jobs` text says the call can stay pending until the job ends:
+
+```mermaid
+flowchart TD
+    text["The tool text says the call blocks and that ps finds the job"] --> start["Code calls hf_jobs to start the job"]
+    start --> wait["The call stays pending until the job ends"]
+    wait --> after["Code can read the log and cancel only after training is over"]
+```
+
+`coroutine_guided`, the same text, and the agent's instructions say how to work beside the pending call:
+
+```mermaid
+flowchart TD
+    guide["Instructions: start the call with create_task and watch in the same code run"] --> start["t = asyncio.create_task(call to hf_jobs)"]
+    start --> find["Find the job by its name with ps"]
+    find --> watch["Loop: sleep, read the log"]
+    watch --> rose{"Loss rose twice?"}
+    rose -- "no" --> watch
+    rose -- "yes" --> cancel["Cancel the job"]
+```
+
+`handle`, fast-agent with the `nested_tasks` commit, round 4's text, and instructions for the handle:
+
+```mermaid
+flowchart TD
+    start["Code calls hf_jobs to start the job"] --> handle["After 30 s the call returns a task handle, and the job keeps running"]
+    handle --> find["Find the job by its name with ps"]
+    find --> watch["Later code runs read the log"]
+    watch --> rose{"Loss rose twice?"}
+    rose -- "no" --> watch
+    rose -- "yes" --> cancel["Cancel the job"]
+```
+
 ### What the texts say
 
 - Round 4's task note says that run and uv "return a task" when the call declares the tasks extension. In the coroutine arms the code never gets a task: the call returns the finished job's result. So the coroutine arms get a new text, behind a new server flag, and `handle` keeps round 4's note, which is true for it.
