@@ -35,8 +35,9 @@ def code_cells(history: Path) -> list[str]:
         calls = m.get("tool_calls") or {}
         for c in calls.values() if isinstance(calls, dict) else calls:
             args = (c.get("params") or c).get("arguments") or {}
-            if args.get("code"):
-                out.append(args["code"])
+            code = args.get("code") or args.get("input")  # OpenAI Responses models send the code as input
+            if code:
+                out.append(code)
     return out
 
 

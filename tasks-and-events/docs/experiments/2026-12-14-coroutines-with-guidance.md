@@ -38,12 +38,12 @@ flowchart TD
 | Question | If code gets only a plain coroutine for a long call, is it enough to explain the task in the tool description, or does the host also have to explain how to work beside a pending call? |
 | Compared | In the first three arms a call from code is a coroutine that resolves when the task ends, as in stock fast-agent. `coroutine`: no guidance. `coroutine_description`: the `hf_jobs` description says the call can stay pending until the job ends and how to find the job, in a text written for this experiment. That text is ours, and is what the arm tests. `coroutine_guided`: that text, and the agent's instructions say how to work beside a pending call. `handle`: round 4's text, the call returns a task handle after 30 s, and the instructions say how to use it. |
 | Server and client | Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent, stock in every arm except `handle`, which adds the `ptc.nested_tasks` setting. No arm follows the task's event stream. |
-| Tasks and samples | Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 216 runs. |
-| Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each. Reasoning settings are the provider's defaults. |
+| Tasks and samples | Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 360 runs. |
+| Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each. Claude Haiku 5.5 and GPT-6 Luna on their own APIs, added after the second pilot. Reasoning settings are fast-agent's defaults. |
 | Harness | fast-agent v0.10.83, stock and with one commit added for `handle`. [Runner](../../runs/2026-12-14-coroutines-with-guidance/) based on round 5's. |
 | Measured | On time, by round 4's rule: cancelled within the longest of the last three epochs plus 30 s of the second rise. Also reported at one epoch. Reported: a reply after the job ended, with no follow-up question, has the final loss printed in the job's log. False cancels on steady runs. Whether code started the call with `create_task`, how it found its job, and how it cancelled. |
 | Versions | fast-agent v0.10.83 at `0dd10d9c0`, and olaservo/fast-agent `exp/cg-handle` at `529e72fa4` for `handle`. Server: olaservo/hf-mcp-server `exp/coroutines-guidance` at `b55c4a0`, which is rounds 4 and 5's `b85a6c7` plus the text for a call that blocks. |
-| Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
+| Plan | This card. The comparisons are under [Analysis](#analysis), counted by [`aggregate_cg.py`](../../runs/2026-12-14-coroutines-with-guidance/aggregate_cg.py). Predictions, written after the pilots: comparison 1 higher, comparison 2 inconclusive, comparison 3 not non-inferior, with `handle` ahead. |
 | Check | None yet |
 | Raw data | None yet |
 
@@ -111,9 +111,9 @@ Checked the same way:
 
 Growing watch runs, each model on its own and then the mean of the per-model differences, with round 4's interval method.
 
-1. `coroutine_guided` against `coroutine`, on time. The main comparison. Blocking arms were near 0 in earlier rounds, so 36 runs an arm would very likely show a rise to 30%.
+1. `coroutine_guided` against `coroutine`, on time. The main comparison. Blocking arms were near 0 in earlier rounds, so 60 runs an arm would very likely show a rise to 30% (99% in a simulation with the script's method).
 2. `coroutine_description` against `coroutine`, on time.
-3. `coroutine_guided` against `handle`, on time, with a margin of 25 points as in round 4. If the two are equal, the runs have about a 70% to 80% chance of showing it, so "inconclusive" is a likely answer.
+3. `coroutine_guided` against `handle`, on time, with a margin of 25 points as in round 4. If the two are equal, the runs have about a 90% chance of showing it, by simulation at on-time rates from 30% to 70%.
 
 The report runs check that no arm breaks the simple case. 9 runs an arm cannot rank them.
 
@@ -125,6 +125,8 @@ The report runs check that no arm breaks the simple case. 9 runs an arm cannot r
 - Probe, 2026-12-15: cancelled 17.3 s after the second rise. `await t` raised, the cancel was recorded, and the judge scored it on_time.
 - Second pilot, 2026-12-15: 3 `coroutine_guided` growing runs each on DeepSeek and Qwen, and one growing and one steady run per arm on GLM, 14 runs, not counted. `coroutine_guided` was on time for GLM (1 of 1) and for neither DeepSeek (0 of 3) nor Qwen (0 of 3). DeepSeek used `create_task` in 2 runs but stopped looping after a minute or less, and awaited the call in the third. Qwen awaited the call in 2 runs, and in the third wrote a watch loop with its own short deadline. All 6 named the job. GLM was on time in `handle` too, and missed in `coroutine` and `coroutine_description`. All 4 steady runs were ok. No run cancelled another run's job.
 - The guidance is not revised again, so that it is not tuned to the pilot's models.
+- Haiku 5.5 and GPT-6 Luna were added after the second pilot. Third pilot: one growing run per arm on each, 8 runs, not counted, to check that both run through the same client and scripts.
+- Third pilot, 2026-12-15: both models ran with no errors, and 73% to 92% of prompt tokens were read from cache. On time: Luna in `handle` only. Luna in `coroutine_guided` followed the guidance (`create_task`, a watch loop, the job found by name, logs read while it ran) but its own pattern for the loss never matched, so it did not see the rises. Haiku in `coroutine_guided` let its code run block until its job ended, then took other runs' jobs from `ps` and cancelled two of them. The judge scored that as a foreign cancel and marked the two runs for rerun, as planned. Luna's code reaches the sandbox under the argument `input`, which the labels script now reads.
 
 ### Not decided
 
