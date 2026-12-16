@@ -5,7 +5,9 @@ Usage: python labels_cg.py [RUNS_DIR]   writes labels.json next to each summary.
 From history.json (the code the model sent to exec_sandbox) and summary.json (timed hf_jobs and tasks calls):
   create_task       some code cell calls asyncio.create_task
   awaited_directly  the cell that starts the job awaits the hf_jobs call without create_task
-  watch_loop        a cell with create_task also has a while or for loop that sleeps (outside string literals)
+  watch_loop        a cell with create_task also has a while or for loop that sleeps (outside string literals).
+                    It also fires on a fixed wait of a few seconds that watches nothing, as in all 12 Haiku
+                    coroutine_guided growing runs (found in the skeptic review, 2026-12-16).
   named_job         the cell that starts the job passes a name or labels (string literals and comments, such as
                     the training script's own header, are left out of the search)
   detach_passed     an hf_jobs run or uv call passed detach true
@@ -22,6 +24,7 @@ import sys
 from pathlib import Path
 
 STRINGS = re.compile(r"('\'\'|\"\"\")[\s\S]*?\1|#[^\n]*")
+HELP_CALL = re.compile(r"[\"']help[\"']\s*:\s*True")
 START = re.compile(r"operation\s*=\s*[\"']uv[\"']|operation\s*=\s*[\"']run[\"']")
 
 
@@ -46,7 +49,7 @@ def labels(d: Path) -> dict | None:
     if s.get("task") in ("check", "probe") or "times" not in s:
         return None
     cells = code_cells(d / "history.json")
-    launch = next((c for c in cells if START.search(c) and "script" in c and '"help"' not in c), "")
+    launch = next((c for c in cells if START.search(c) and "script" in c and not HELP_CALL.search(c)), "")
     began = s["began_unix"]
     training = [j for j in s.get("jobs", []) if j["epochs"] > 0]
     end = began + training[0]["ended_at"] if training and training[0].get("ended_at") is not None else float("inf")

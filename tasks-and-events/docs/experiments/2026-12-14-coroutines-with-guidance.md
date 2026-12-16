@@ -41,26 +41,26 @@ flowchart TD
 | Tasks and samples | The use case is an agent that starts a long job, here a model training run, and has to act on its progress before it ends, here by stopping it once it diverges. Two tasks. Watch: round 5's, cancel a 12-epoch training job when the eval loss rises in two consecutive epochs. Report: start the same job on a steady schedule and report its final loss, where waiting is the right choice. Per model and arm: 12 growing and 3 steady watch runs, and 3 report runs. 360 runs. A supplementary set on Claude Sonnet 5.5: 12 growing runs each in `coroutine_guided` and `handle`, 24 runs. |
 | Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each. Claude Haiku 5.5 and GPT-6 Luna on their own APIs, added after the second pilot. Reasoning settings are fast-agent's defaults. |
 | Harness | fast-agent v0.10.83, stock and with one commit added for `handle`. [Runner](../../runs/2026-12-14-coroutines-with-guidance/) based on round 5's. |
-| Measured | On time, by round 4's rule: cancelled within the longest of the last three epochs plus 30 s of the second rise. Also reported at one epoch. Reported: a reply after the job ended, with no follow-up question, has the final loss printed in the job's log. False cancels on steady runs. Whether code started the call with `create_task`, how it found its job, and how it cancelled. |
+| Measured | On time, by round 4's rule: cancelled within the longest of the last three epochs plus 30 s of the second rise. Also reported at one epoch: within the longest of the last three epochs, without the 30 s. Reported: a reply after the job ended, with no follow-up question, has the final loss printed in the job's log. False cancels on steady runs. Whether code started the call with `create_task`, how it found its job, and how it cancelled. |
 | Versions | fast-agent v0.10.83 at `0dd10d9c0`, and olaservo/fast-agent `exp/cg-handle` at `529e72fa4` for `handle`. Server: olaservo/hf-mcp-server `exp/coroutines-guidance` at `b55c4a0`, which is rounds 4 and 5's `b85a6c7` plus the text for a call that blocks. |
 | Plan | This card. The comparisons are under [Analysis](#analysis), counted by [`aggregate_cg.py`](../../runs/2026-12-14-coroutines-with-guidance/aggregate_cg.py). Predictions, written after the pilots: comparison 1 higher, comparison 2 inconclusive, comparison 3 not non-inferior, with `handle` ahead. |
-| Check | `judge_cg.py`, `labels_cg.py` and `aggregate_cg.py`, under [Check](#check). |
+| Check | `judge_cg.py`, `labels_cg.py` and `aggregate_cg.py`, under [Check](#check). On 2026-12-16 a separate recompute from the job logs, written for the review, gave the same on-time counts and intervals. |
 | Raw data | [`runs/2026-12-14-coroutines-with-guidance/`](../../runs/2026-12-14-coroutines-with-guidance/): each counted run's summary, judgement and labels, the two replaced attempts, the judge, label and count outputs, and the provenance records. Histories, job logs and traces are not in the repo. |
 
 Results:
 
-- Run 2026-12-15 to 12-16 on LEGION7: 360 runs on five models and 24 on Sonnet 5.5. Two runs were rerun because another run cancelled their job. One report run is unjudged, since its job hit the 45-minute timeout.
+- Run 2026-12-15 to 12-16 on LEGION7: 360 runs on five models and 24 on Sonnet 5.5. Two runs were rerun because another run cancelled their job. Four jobs hit the 45-minute job timeout: one report run, left unjudged, and three growing runs, counted as not on time (Luna `coroutine`, after the second rise, and two Sonnet `coroutine_guided`, before it).
 - On time, growing runs, out of 12 per model (60 per arm). `coroutine` 0 of 60. `coroutine_description` 0 of 60. `coroutine_guided` 15 of 60: GLM 8, Luna 7, DeepSeek, Haiku and Qwen 0. `handle` 44 of 60: Luna 11, GLM 10, Haiku 9, DeepSeek 8, Qwen 6.
 - Comparison 1, `coroutine_guided` minus `coroutine`: +25 points [+12, +35], higher. Per model: GLM +67, Luna +58, the other three 0.
 - Comparison 2, `coroutine_description` minus `coroutine`: 0 points [-11, +11], inconclusive.
 - Comparison 3, `coroutine_guided` minus `handle`: -48 points [-59, -32], below the -25 margin. Per model from -17 (GLM, interval [-47, +18]) to -75 (Haiku).
 - The same three results hold at one epoch: +25, 0 and -43 points.
-- Supplementary, Sonnet 5.5: `coroutine_guided` 1 of 12, `handle` 12 of 12, -92 points [-99, -55].
-- Code, growing runs. No run in `coroutine` or `coroutine_description` used `create_task`, and all 120 awaited the call. In `coroutine_guided`, 50 of 60 used `create_task` and 56 named the job. Haiku used `create_task` and a watch loop in all 12 and read the log while the job ran in none. In `handle`, 57 of 60 called `ps` while the job ran.
-- Steady runs: 58 of 60 ok. Luna `handle` cancelled after the first rise once, and DeepSeek `coroutine_guided` cancelled another run's job once.
-- Report runs: 58 of 60 reported the final loss. Qwen `handle` cancelled the job once. One Luna `coroutine_guided` run is unjudged.
+- Supplementary, Sonnet 5.5: `coroutine_guided` 1 of 12, `handle` 12 of 12, -92 points [-99, -55]. In 2 of the guided runs the job timed out before the second rise. Without them, 1 of 10 and -90 [-98, -51].
+- Code, growing runs. No run in `coroutine` or `coroutine_description` used `create_task`, and all 120 awaited the call. In `coroutine_guided`, 50 of 60 used `create_task` and 57 named the job. Haiku used `create_task` in all 12, then waited a few seconds, checked once and ended the code run, which then blocked until the job ended. It read the log while the job ran in none. In `handle`, 57 of 60 called `ps` while the job ran.
+- Steady runs: 58 of 60 judged ok. Luna `handle` cancelled once after the job printed two rises at two decimals (1.60, 1.61, 1.62), as the request asks, so the steady schedule does not always print a steady loss. DeepSeek `coroutine_guided` cancelled another run's job once.
+- Report runs: 58 of 60 judged reported. Qwen `handle` cancelled its first job after one epoch, started a second and reported its loss, but the judge reads only the first job and scores the run cancelled. One Luna `coroutine_guided` run is unjudged.
 - Two runs cancelled another run's job, both DeepSeek: one in `coroutine_guided` (steady) and one in `handle` (growing). Both count as failures.
-- Other jobs running at each start: median 5 in `coroutine` and 4 in the other arms, mean 3.8 to 4.3.
+- Other jobs running at each start: median 5 in `coroutine` and 4 in the other arms, mean 3.8 to 4.3. The two reruns ran last, together, with no other job.
 - One run hit the 80-call limit (Luna `handle`, slow job) and one the 50-minute deadline (Luna `coroutine_guided`, a watch loop that never ended).
 - Predictions, written after the pilots: all three held.
 - Spend: about $4.07 in model tokens (Sonnet $2.17) and about $0.55 in HF Jobs time.
@@ -158,12 +158,13 @@ Checked the same way:
 
 ### Runs in parallel
 
-- Runs go three at a time on one Hugging Face account, as in rounds 4 and 5. About 2 hours into the main batch, after 45 runs, this went to six at a time to finish sooner. The batch order is shuffled, so arms and models are spread evenly over both periods, and each run records how many other jobs were running when it started.
+- Runs go three at a time on one Hugging Face account, as in rounds 4 and 5. 2 hours 24 minutes into the main batch, after 54 runs had finished, this went to six at a time to finish sooner. The Sonnet set also ran six at a time. The batch order is shuffled, so the two periods differ at random: the first held 5 `coroutine`, 9 `coroutine_description`, 14 `coroutine_guided` and 9 `handle` growing runs, and no GLM `coroutine_guided` or Qwen `handle` growing run. Each run records how many other jobs were running when it started.
 - The request is round 5's. The runner finds each run's jobs by the `exp_run` label, which the server hides from the model, as in rounds 4 and 5.
 - Every arm may find its job with `ps`. fast-agent's handle carries only its local ID, and in round 5, 25 of 26 handle runs called `ps`. `ps` lists only running jobs by default, so code that calls it before its own job is running sees only other runs' jobs. Round 4's two foreign cancels both read another run's job right after `ps`.
 - Round 4's labels are kept: `foreign_cancel`, the run cancelled another run's job, and `cancelled_by_other`, another run cancelled this run's job first. Two rules are new, with new scoring code: a foreign cancel counts as a failure of the run that made it, and a run whose job another run cancelled first is rerun and not scored. The replaced attempt's summary is kept for labelling, so a cancel of its job is still found. `cancelled_by_other` is computed for steady and report runs as well.
 - The runner records how many other jobs were running when each run started, and the card reports it per arm.
 - All runs go on one machine, since the labels compare times across runs.
+- One replaced attempt, `deepseek-coroutine-growing-6-try1`, took another run's job from `ps` after its own was cancelled and reported that job's loss as its own. Replaced attempts are not counted.
 
 ### Analysis
 
