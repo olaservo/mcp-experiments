@@ -37,7 +37,7 @@ fi
 # The first batch's last runs wait for the added workers, so cg.sh does not stop the servers under them.
 if [ -z "${MORE_WORKER:-}" ] && [ -f more_workers.pid ] && kill -0 "$(cat more_workers.pid)" 2>/dev/null; then
   while kill -0 "$(cat more_workers.pid)" 2>/dev/null; do
-    left=0; while read -r _ _ _ l; do [ -d "claims/${l%$'\r'}" ] || left=1; done < batch.txt
+    left=0; while read -r _ _ _ l; do [ -d "claims/${l%$'\r'}" ] || left=1; done < "$(cat more_workers.batch 2>/dev/null || echo batch.txt)"
     [ $left = 1 ] && break
     sleep 30
   done

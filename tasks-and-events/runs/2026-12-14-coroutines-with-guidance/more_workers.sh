@@ -8,9 +8,10 @@ cd $E
 mkdir -p claims
 for f in logs/*.log; do l=$(basename "$f" .log); mkdir -p "claims/$l"; done
 cp "$SRC/run.sh" run.sh.new && chmod +x run.sh.new && mv run.sh.new run.sh
+echo "$1" > more_workers.batch
 tac "$1" > "more-$1"
 MORE_WORKER=1 xargs -P "$2" -L 1 ./run.sh < "more-$1" &
 echo $! > more_workers.pid
 wait
-rm -f more_workers.pid
+rm -f more_workers.pid more_workers.batch
 echo "more workers on $1 done"
