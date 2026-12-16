@@ -39,7 +39,7 @@ flowchart TD
 | Compared | Four ways to tell the model, each with two result forms, so eight arms. `none`: no output schema, and the description is silent. `description`: the description says which fields come back. `schema`: an `outputSchema`, which fast-agent shows in the function's docstring under "Returns", with a return type of `dict[str, Any]`. `typed`: the same schema as the function's return type, which the client checks before it runs the code. Forms: `wrapped`, one union of many result kinds under an `outcome` field, as `hf_jobs` returns today. `plain`, the value itself, as the proposal describes. |
 | Server and client | A test server of ours that returns fixed data, with the `wrapped` form copied from real `hf_jobs` results. fast-agent, with new code for `typed` only. |
 | Tasks and samples | The use case is an agent whose code takes values from a tool's result to report them or pass them to another tool. 20 tasks: 16 that read known fields, 2 with columns known only at run time, and 2 with a tool error. 2 samples per arm and model. 960 runs. |
-| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
+| Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, with fast-agent's default reasoning, as in [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md). Whether to add Claude Haiku 5.5 and GPT-6 Luna, as that run did, not decided. |
 | Harness | fast-agent v0.10.83, stock and with one change for `typed`. Runner not decided. |
 | Measured | First code right: the first code submitted runs and extracts the right value, scored on the 16 field tasks. Other first outcomes are counted apart: rejected by the type checker, failed while running, returned an empty or wrong value, or only printed the result to look at it. Correct: the final answer, in a fixed format, matches the key. False empty: the final answer says there is no data when there is. |
 | Versions | fast-agent v0.10.83. The rest is fixed before the pilot. |
@@ -92,7 +92,7 @@ With 16 tasks, a simulation found a true gap of 30 points about three times in f
 
 ### Not decided
 
-- Models, providers and samples.
+- Whether to add Claude Haiku 5.5 and GPT-6 Luna, and samples.
 - Whether to add an arm with both the description and the schema, or a wrapper with only one kind of result.
 - Whether to run it in [Harbor](https://github.com/harbor-framework/harbor), with each task as a container holding the test server and a verifier that checks the answer. Other people could then rerun it with their own agent. The first setup step checks whether Harbor can run fast-agent with an MCP server: its fast-agent adapter in `evalstate/harbor` does not pass MCP servers to the client and installs a pinned release unless given a wheel, and its generic ACP agent has not been tried.
 

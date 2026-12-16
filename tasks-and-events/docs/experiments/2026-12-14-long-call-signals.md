@@ -39,7 +39,7 @@ flowchart TD
 | Compared | Programmatic tool calling, where the model writes Python that calls the tools as functions. Four arms. `none`: every function is async, and no text says how long a call takes. `description`: as `none`, and the tool description says the call can take minutes and may run as a task. `type`: only long tools are async, fast tools are plain functions, and no text says why. `type_description`: both. |
 | Server and client | A test server of ours that returns tasks as the Tasks extension defines them, with fixed delays and fixed data. fast-agent, with a change to how functions are shown in the two `type` arms. |
 | Tasks and samples | The use case is an agent answering a request that needs several slow tool calls, such as a report for each of several regions, where it should run them together and skip those a fast check rules out. 40 tasks: 16 fan out, 16 check first and 8 with fast calls only. 2 samples per arm and model. 960 runs. A [first step](#first-step) of 64 runs decides whether the rest is worth running. |
-| Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
+| Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, with fast-agent's default reasoning, as in [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md). Whether to add Claude Haiku 5.5 and GPT-6 Luna, as that run did, not decided. |
 | Harness | fast-agent v0.10.83, stock and with the change above. Runner based on round 5's. |
 | Measured | Together, on fan out: every independent long call overlaps another in time. Wasted, on check first: a long call was started on input that the fast check rejects. Correct: the final answer, in a fixed format, matches the key. Code rejected by the type checker and code that failed while running are counted apart. |
 | Versions | fast-agent v0.10.83. The rest is fixed before the first step. |
@@ -97,7 +97,7 @@ The unit is the task. Differences are paired by task, with 95% intervals from re
 ### Not decided
 
 - Whether to add an arm where every function stays async and the client turns `taskSupport` into a line of text, such as "may run as a task". It would show whether the field helps without changing the type. It adds 240 runs.
-- Models, providers and samples.
+- Whether to add Claude Haiku 5.5 and GPT-6 Luna, and samples.
 - Whether to run it in [Harbor](https://github.com/harbor-framework/harbor), with each task as a container holding the test server and a verifier that checks the answer. Other people could then rerun it with their own agent. The first setup step checks whether Harbor can run fast-agent with an MCP server: its fast-agent adapter in `evalstate/harbor` does not pass MCP servers to the client and installs a pinned release unless given a wheel, and its generic ACP agent has not been tried.
 
 ## Limits

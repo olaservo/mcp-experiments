@@ -18,4 +18,4 @@ Cards written before any run, in the order they would run. Each moves to the tab
 | 2026-12-14 | [Telling code that a call may be long](experiments/2026-12-14-long-call-signals.md) | What makes a model handle a long call well: saying so in the tool description, or making the return type say it? |
 | 2026-12-14 | [Plain coroutines with guidance](experiments/2026-12-14-coroutines-with-guidance.md) | If code gets only a plain coroutine for a long call, is the tool description enough, or does the host also have to explain how to work beside a pending call? |
 | 2026-12-14 | [Telling code the shape of a result](experiments/2026-12-14-result-types-in-code.md) | What makes code read the right fields: the description, an output schema shown as text, or a checked return type? |
-| 2026-12-14 | [Task handles in code](experiments/2026-12-14-task-handles-in-code.md) | Does declaring a task handle in the return type prevent errors, and does a handle do better than a guided coroutine? |
+| 2026-12-14 | [Task handles in code](experiments/2026-12-14-task-handles-in-code.md) | Does declaring a task handle in the return type prevent errors? |

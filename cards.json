@@ -1808,7 +1808,7 @@
         "Compared": "Programmatic tool calling, where the model writes Python that calls the tools as functions. Four arms. `none`: every function is async, and no text says how long a call takes. `description`: as `none`, and the tool description says the call can take minutes and may run as a task. `type`: only long tools are async, fast tools are plain functions, and no text says why. `type_description`: both.",
         "Server and client": "A test server of ours that returns tasks as the Tasks extension defines them, with fixed delays and fixed data. fast-agent, with a change to how functions are shown in the two `type` arms.",
         "Tasks and samples": "The use case is an agent answering a request that needs several slow tool calls, such as a report for each of several regions, where it should run them together and skip those a fast check rules out. 40 tasks: 16 fan out, 16 check first and 8 with fast calls only. 2 samples per arm and model. 960 runs. A [first step](#first-step) of 64 runs decides whether the rest is worth running.",
-        "Models": "DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided.",
+        "Models": "DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, with fast-agent's default reasoning, as in [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md). Whether to add Claude Haiku 5.5 and GPT-6 Luna, as that run did, not decided.",
         "Harness": "fast-agent v0.10.83, stock and with the change above. Runner based on round 5's.",
         "Measured": "Together, on fan out: every independent long call overlaps another in time. Wasted, on check first: a long call was started on input that the fast check rejects. Correct: the final answer, in a fixed format, matches the key. Code rejected by the type checker and code that failed while running are counted apart.",
         "Versions": "fast-agent v0.10.83. The rest is fixed before the first step.",
@@ -1884,7 +1884,7 @@
         "Compared": "Four ways to tell the model, each with two result forms, so eight arms. `none`: no output schema, and the description is silent. `description`: the description says which fields come back. `schema`: an `outputSchema`, which fast-agent shows in the function's docstring under \"Returns\", with a return type of `dict[str, Any]`. `typed`: the same schema as the function's return type, which the client checks before it runs the code. Forms: `wrapped`, one union of many result kinds under an `outcome` field, as `hf_jobs` returns today. `plain`, the value itself, as the proposal describes.",
         "Server and client": "A test server of ours that returns fixed data, with the `wrapped` form copied from real `hf_jobs` results. fast-agent, with new code for `typed` only.",
         "Tasks and samples": "The use case is an agent whose code takes values from a tool's result to report them or pass them to another tool. 20 tasks: 16 that read known fields, 2 with columns known only at run time, and 2 with a tool error. 2 samples per arm and model. 960 runs.",
-        "Models": "DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided.",
+        "Models": "DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, with fast-agent's default reasoning, as in [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md). Whether to add Claude Haiku 5.5 and GPT-6 Luna, as that run did, not decided.",
         "Harness": "fast-agent v0.10.83, stock and with one change for `typed`. Runner not decided.",
         "Measured": "First code right: the first code submitted runs and extracts the right value, scored on the 16 field tasks. Other first outcomes are counted apart: rejected by the type checker, failed while running, returned an empty or wrong value, or only printed the result to look at it. Correct: the final answer, in a fixed format, matches the key. False empty: the final answer says there is no data when there is.",
         "Versions": "fast-agent v0.10.83. The rest is fixed before the pilot.",
@@ -1926,7 +1926,7 @@
       "threads": [
         "https://github.com/modelcontextprotocol/core-primitives-wg/pull/8"
       ],
-      "question": "When code gets a handle for a long call, does declaring the handle in the function's return type prevent the errors an undeclared one causes, and does a handle do better than a guided coroutine?",
+      "question": "When code gets a handle for a long call, does declaring the handle in the function's return type prevent the errors an undeclared one causes?",
       "diagram": {
         "setup": "A user asks an agent to start a long job and come back to it later, to stop it if it goes wrong or to give its result in a later message. Start the job from code.",
         "paths": [
@@ -1935,7 +1935,7 @@
             "measure": "Part 1: count failures and duplicate jobs at the first call"
           },
           {
-            "condition": "The same two handles, or a plain coroutine with guidance",
+            "condition": "The same two handles",
             "measure": "Part 2: score on-time cancels and how long the user waits for a reply"
           }
         ]
@@ -1944,11 +1944,11 @@
         " ": "",
         "Topic": "Tasks and events",
         "Context": "Option 3 of the Core Primitives working group's [doc on tasks in programmatic tool calling](https://github.com/modelcontextprotocol/core-primitives-wg/pull/8), read at `e237304`: a `Task[T]` object that code can check, cancel, await or come back to later by its ID.",
-        "Question": "When code gets a handle for a long call, does declaring the handle in the function's return type prevent the errors an undeclared one causes, and does a handle do better than a guided coroutine?",
-        "Compared": "`undeclared`: the call returns a handle that the declared type does not mention, as in rounds 4 and 5. `typed`: the declared type is the handle, and code asks it for status, cancel or the result. Both return at once. `guided`: the guided coroutine arm from [the previous experiment](2026-12-14-coroutines-with-guidance.md), in part 2 only.",
+        "Question": "When code gets a handle for a long call, does declaring the handle in the function's return type prevent the errors an undeclared one causes?",
+        "Compared": "`undeclared`: the call returns a handle that the declared type does not mention, as in rounds 4 and 5. `typed`: the declared type is the handle, and code asks it for status, cancel or the result. Both return at once. A guided coroutine is not run again: in [the previous experiment](2026-12-14-coroutines-with-guidance.md) it was on time in 15 of 60 growing runs against 44 of 60 for a handle, and it holds the reply until the job ends.",
         "Server and client": "Part 1: a test server of ours with the same result type as `hf_jobs`. Part 2: Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent with new code for `typed`, and the `ptc.nested_tasks` setting for `undeclared`.",
-        "Tasks and samples": "The use case is an agent that starts a long job, keeps talking with the user, and returns to the job to check, stop or collect it. Part 1: start a job and say that it started, 24 runs per arm and model, 144 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 162 runs. 306 runs in all.",
-        "Models": "DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided.",
+        "Tasks and samples": "The use case is an agent that starts a long job, keeps talking with the user, and returns to the job to check, stop or collect it. Part 1: start a job and say that it started, 24 runs per arm and model, 144 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 108 runs. 252 runs in all.",
+        "Models": "DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, with fast-agent's default reasoning, as in [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md). Whether to add Claude Haiku 5.5 and GPT-6 Luna, as that run did, not decided.",
         "Harness": "fast-agent v0.10.83 with the changes above. Runner based on round 5's.",
         "Measured": "Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Time from the request to the first reply. Result given: the reply to the later message has the value in the job's log.",
         "Versions": "Not decided. The client code does not exist yet.",
@@ -1961,8 +1961,7 @@
       ],
       "limits": [
         "The handle is new client code written for this run. It follows Option 3 where the sandbox allows.",
-        "Only DeepSeek showed the error that part 1 looks for.",
-        "It depends on the previous experiment for its `guided` arm."
+        "Only DeepSeek showed the error that part 1 looks for."
       ],
       "raw_data": [],
       "check": {
