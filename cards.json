@@ -1688,19 +1688,19 @@
         "setup": "Start a training job from code. Cancel it if the loss rises twice, or report its result.",
         "paths": [
           {
-            "condition": "Plain coroutine, no guidance",
+            "condition": "coroutine: the call blocks until the job ends, and nothing says so",
             "measure": "Score on-time cancels, false cancels and reported results."
           },
           {
-            "condition": "Plain coroutine, and the tool description explains the task",
+            "condition": "coroutine_description: the call blocks, and the tool text says so and how to find the job",
             "measure": "Score on-time cancels, false cancels and reported results."
           },
           {
-            "condition": "Plain coroutine, the description, and host guidance",
+            "condition": "coroutine_guided: the call blocks, the tool text, and instructions to start it with create_task and watch the log in the same code run",
             "measure": "Score on-time cancels, false cancels and reported results."
           },
           {
-            "condition": "A task handle after 30 seconds, the description, and host guidance",
+            "condition": "handle: after 30 s the call returns a task handle and the job keeps running, with instructions for the handle",
             "measure": "Score on-time cancels, false cancels and reported results."
           }
         ]
