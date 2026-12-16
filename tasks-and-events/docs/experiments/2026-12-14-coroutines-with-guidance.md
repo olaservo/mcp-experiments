@@ -67,6 +67,7 @@ Results:
 
 Main limits:
 
+- The job is a small CPU training run of about 5 to 40 minutes with a fixed rule for divergence. Real training runs are longer, and their signs of trouble are less clear-cut.
 - One job and one server.
 - The host guidance is written for fast-agent's sandbox. Other hosts would need their own.
 - `coroutine_guided` and `handle` are compared as whole designs, each with its own guidance, and not only by the handle.

@@ -56,6 +56,8 @@ A card can be written before any run, with `status: planned`. It follows the sam
 - `Results:` has one line, `- Planned. No runs yet.` Evidence search does not count that as a result.
 - `Main limits:` lists the limits already known from the design.
 - `Check` and `Raw data` say "None yet".
+- The setup line and `Tasks and samples` name the use case before any run. Check that the task is a fair instance of it.
+- When a pilot leads to a change in the task, texts or limits, record the change under Details with how it bears on the use case, such as whether it makes the task easier or harder than the real case.
 - The details name the main comparisons and how they will be scored. Commit the card before the first run, and put that commit in the `Plan` row when the results are added.
 
 ## Title and links
@@ -64,7 +66,7 @@ The title is a plain name for the experiment. It can end with a comma and the da
 
 ## What was tested
 
-A Mermaid flowchart that names the concrete task, shows the alternatives that ran, and says what was measured. GitHub and the room both draw it. For bundled studies, give each part its own measurement. Use one line per branch:
+A Mermaid flowchart that names the real use case and the concrete task, shows the alternatives that ran, and says what was measured. The setup line says who wants what done and why, in plain words, for example "A user asks an agent to train a model and stop it if training diverges". GitHub and the room both draw it. For bundled studies, give each part its own measurement. Use one line per branch:
 
 ```mermaid
 flowchart TD
@@ -90,7 +92,7 @@ Two columns with an empty header row. The rows, in order:
 | Question | What the run set out to answer, as one or more questions |
 | Compared | Each arm, with its name in the results and what sets it apart |
 | Catalog, or Server and client | What the model worked against. `Catalog` for runs about a set of tools or resources: how many, from where, and whether calls were real. `Server and client` for runs about a server and client build: which ones, and what is custom. |
-| Tasks and samples | What the agent was asked to do, how many tasks, and how many samples of each. If any trials crashed, timed out or were left out, how many and whether they count as failures. |
+| Tasks and samples | First the real use case the task stands for, in one sentence. Then what the agent was asked to do, how many tasks, and how many samples of each. If any trials crashed, timed out or were left out, how many and whether they count as failures. |
 | Models | Each model, with its provider and reasoning setting. "None" if no model ran. |
 | Harness | What ran the model, with its version: an agent such as Claude Code or fast-agent, or a script of ours. Name the runner too if there was one, such as Harbor. "None" if no model ran. |
 | Measured | Each outcome and the rule that scores it |
@@ -113,7 +115,7 @@ Save the image in `docs/experiments/images/` with the experiment's file name, co
 
 ### Main limits
 
-A line reading `Main limits:`, then the two or three limits a reader needs most, one line each.
+A line reading `Main limits:`, then the two or three limits a reader needs most, one line each. Include the main way the task differs from the use case, when it does.
 
 ## Details
 
@@ -153,7 +155,7 @@ question: <the Question row, without links or backticks>
 
 ```mermaid
 flowchart TD
-    setup["<The task>"]
+    setup["<The use case and the task>"]
     setup --> a["<First alternative>"] --> measure["<What was measured>"]
     setup --> b["<Second alternative>"] --> measure
 ```
@@ -166,7 +168,7 @@ flowchart TD
 | Question | <question> |
 | Compared | <arms> |
 | Catalog | <or a Server and client row> |
-| Tasks and samples | <tasks, samples of each, failed trials> |
+| Tasks and samples | <use case, tasks, samples of each, failed trials> |
 | Models | <model, provider, reasoning setting> |
 | Harness | <agent or script, with its version> |
 | Measured | <outcomes and how they are scored> |

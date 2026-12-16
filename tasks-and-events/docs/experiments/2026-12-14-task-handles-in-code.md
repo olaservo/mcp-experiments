@@ -22,7 +22,7 @@ question: "When code gets a handle for a long call, does declaring the handle in
 
 ```mermaid
 flowchart TD
-    setup["Start a long job from code."]
+    setup["A user asks an agent to start a long job and come back to it later, to stop it if it goes wrong or to give its result in a later message. Start the job from code."]
     setup --> first["A handle that the return type leaves out, or declares"] --> errors["Part 1: count failures and duplicate jobs at the first call"]
     setup --> react["The same two handles, or a plain coroutine with guidance"] --> act["Part 2: score on-time cancels and how long the user waits for a reply"]
 ```
@@ -36,7 +36,7 @@ flowchart TD
 | Question | When code gets a handle for a long call, does declaring the handle in the function's return type prevent the errors an undeclared one causes, and does a handle do better than a guided coroutine? |
 | Compared | `undeclared`: the call returns a handle that the declared type does not mention, as in rounds 4 and 5. `typed`: the declared type is the handle, and code asks it for status, cancel or the result. Both return at once. `guided`: the guided coroutine arm from [the previous experiment](2026-12-14-coroutines-with-guidance.md), in part 2 only. |
 | Server and client | Part 1: a test server of ours with the same result type as `hf_jobs`. Part 2: Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent with new code for `typed`, and the `ptc.nested_tasks` setting for `undeclared`. |
-| Tasks and samples | Part 1: start a job and say that it started, 24 runs per arm and model, 144 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 162 runs. 306 runs in all. |
+| Tasks and samples | The use case is an agent that starts a long job, keeps talking with the user, and returns to the job to check, stop or collect it. Part 1: start a job and say that it started, 24 runs per arm and model, 144 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 162 runs. 306 runs in all. |
 | Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
 | Harness | fast-agent v0.10.83 with the changes above. Runner based on round 5's. |
 | Measured | Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Time from the request to the first reply. Result given: the reply to the later message has the value in the job's log. |

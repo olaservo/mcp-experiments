@@ -22,7 +22,7 @@ question: "When a model writes code that calls MCP tools, what makes it handle a
 
 ```mermaid
 flowchart TD
-    setup["Write code that uses fast lookups and calls that take a minute each."]
+    setup["A user asks an agent for an answer that needs several slow tool calls, and should not wait for each in turn or pay for calls a quick check rules out. Write code that uses fast lookups and calls that take a minute each."]
     setup --> none["Nothing says which calls are long"] --> measure["Check the answer, whether long calls ran together, and whether any were wasted."]
     setup --> desc["The tool description says so"] --> measure
     setup --> type["Only long calls are async functions"] --> measure
@@ -38,7 +38,7 @@ flowchart TD
 | Question | When a model writes code that calls MCP tools, what makes it handle a long call well: saying so in the tool description, or making the return type say it? |
 | Compared | Programmatic tool calling, where the model writes Python that calls the tools as functions. Four arms. `none`: every function is async, and no text says how long a call takes. `description`: as `none`, and the tool description says the call can take minutes and may run as a task. `type`: only long tools are async, fast tools are plain functions, and no text says why. `type_description`: both. |
 | Server and client | A test server of ours that returns tasks as the Tasks extension defines them, with fixed delays and fixed data. fast-agent, with a change to how functions are shown in the two `type` arms. |
-| Tasks and samples | 40 tasks: 16 fan out, 16 check first and 8 with fast calls only. 2 samples per arm and model. 960 runs. A [first step](#first-step) of 64 runs decides whether the rest is worth running. |
+| Tasks and samples | The use case is an agent answering a request that needs several slow tool calls, such as a report for each of several regions, where it should run them together and skip those a fast check rules out. 40 tasks: 16 fan out, 16 check first and 8 with fast calls only. 2 samples per arm and model. 960 runs. A [first step](#first-step) of 64 runs decides whether the rest is worth running. |
 | Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
 | Harness | fast-agent v0.10.83, stock and with the change above. Runner based on round 5's. |
 | Measured | Together, on fan out: every independent long call overlaps another in time. Wasted, on check first: a long call was started on input that the fast check rejects. Correct: the final answer, in a fixed format, matches the key. Code rejected by the type checker and code that failed while running are counted apart. |

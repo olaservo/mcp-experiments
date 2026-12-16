@@ -21,7 +21,7 @@ question: "When a model writes code that reads a tool result, what makes it read
 
 ```mermaid
 flowchart TD
-    setup["Write code that calls a tool and pulls values out of its result."]
+    setup["A user asks an agent for figures that come from a tool, so the agent's code has to take the right values out of the tool's result. Write code that calls a tool and pulls values out of its result."]
     setup --> none["Nothing describes the result"] --> measure["Check the first code submitted, the final answer, and empty results reported as real."]
     setup --> desc["The description explains it in words"] --> measure
     setup --> schema["An output schema is shown as text"] --> measure
@@ -38,7 +38,7 @@ flowchart TD
 | Question | When a model writes code that reads a tool result, what makes it read the right fields: the tool description, an output schema shown as text, or a checked return type? Does a plain value do better than a wrapped one? |
 | Compared | Four ways to tell the model, each with two result forms, so eight arms. `none`: no output schema, and the description is silent. `description`: the description says which fields come back. `schema`: an `outputSchema`, which fast-agent shows in the function's docstring under "Returns", with a return type of `dict[str, Any]`. `typed`: the same schema as the function's return type, which the client checks before it runs the code. Forms: `wrapped`, one union of many result kinds under an `outcome` field, as `hf_jobs` returns today. `plain`, the value itself, as the proposal describes. |
 | Server and client | A test server of ours that returns fixed data, with the `wrapped` form copied from real `hf_jobs` results. fast-agent, with new code for `typed` only. |
-| Tasks and samples | 20 tasks: 16 that read known fields, 2 with columns known only at run time, and 2 with a tool error. 2 samples per arm and model. 960 runs. |
+| Tasks and samples | The use case is an agent whose code takes values from a tool's result to report them or pass them to another tool. 20 tasks: 16 that read known fields, 2 with columns known only at run time, and 2 with a tool error. 2 samples per arm and model. 960 runs. |
 | Models | DeepSeek V4.1 Flash, Qwen4 35B-A3B and GLM-5.3 Flash. Providers not decided, and each must offer prompt caching. The DeepSeek snapshot (the router lists the base model, `-1017` and `-1214`) and reasoning settings not decided. |
 | Harness | fast-agent v0.10.83, stock and with one change for `typed`. Runner not decided. |
 | Measured | First code right: the first code submitted runs and extracts the right value, scored on the 16 field tasks. Other first outcomes are counted apart: rejected by the type checker, failed while running, returned an empty or wrong value, or only printed the result to look at it. Correct: the final answer, in a fixed format, matches the key. False empty: the final answer says there is no data when there is. |
