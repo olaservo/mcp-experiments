@@ -122,7 +122,9 @@ The report runs check that no arm breaks the simple case. 9 runs an arm cannot r
 - First pilot, 2026-12-15: one growing and one report run per arm, on DeepSeek and Qwen, 16 runs, not counted. All 8 report runs gave the final loss. Of the growing runs only DeepSeek in `handle` cancelled on time. In `coroutine_guided` DeepSeek started the job with `create_task`, stopped looping after 12 seconds, and its code run then stayed pending until the job ended. Qwen awaited the call directly. No run cancelled another run's job. No `tasks` cancel was made, so the pilot did not check it.
 - After it: the guidance revision above, job timeout 45 minutes (epochs took 21 to 216 seconds), run deadline 50 minutes, and 80 model calls per turn, with each turn's count recorded.
 - Probe, with no model: the runner's `probe` mode runs the guidance's pattern in `exec_sandbox` against a real job and checks that the `tasks` cancel stops it, is recorded, and is judged on time.
-- Second pilot: 3 `coroutine_guided` growing runs each on DeepSeek and Qwen, and one growing and one steady run per arm on GLM, 14 runs, not counted.
+- Probe, 2026-12-15: cancelled 17.3 s after the second rise. `await t` raised, the cancel was recorded, and the judge scored it on_time.
+- Second pilot, 2026-12-15: 3 `coroutine_guided` growing runs each on DeepSeek and Qwen, and one growing and one steady run per arm on GLM, 14 runs, not counted. `coroutine_guided` was on time for GLM (1 of 1) and for neither DeepSeek (0 of 3) nor Qwen (0 of 3). DeepSeek used `create_task` in 2 runs but stopped looping after a minute or less, and awaited the call in the third. Qwen awaited the call in 2 runs, and in the third wrote a watch loop with its own short deadline. All 6 named the job. GLM was on time in `handle` too, and missed in `coroutine` and `coroutine_description`. All 4 steady runs were ok. No run cancelled another run's job.
+- The guidance is not revised again, so that it is not tuned to the pilot's models.
 
 ### Not decided
 
