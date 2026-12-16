@@ -147,6 +147,8 @@ def direct_apis() -> dict:
     for name, url, headers in [
         ("claude-haiku-5-5", "https://api.anthropic.com/v1/models/claude-haiku-5-5",
          {"x-api-key": os.environ.get("ANTHROPIC_API_KEY", ""), "anthropic-version": "2023-06-01"}),
+        ("claude-sonnet-5-5", "https://api.anthropic.com/v1/models/claude-sonnet-5-5",
+         {"x-api-key": os.environ.get("ANTHROPIC_API_KEY", ""), "anthropic-version": "2023-06-01"}),
         ("gpt-6-luna", "https://api.openai.com/v1/models/gpt-6-luna",
          {"Authorization": f"Bearer {os.environ.get('OPENAI_API_KEY', '')}"}),
     ]:

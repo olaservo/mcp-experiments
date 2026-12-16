@@ -8,6 +8,7 @@ declare -A MODELS=(
   [qwen]="hf.Qwen/Qwen4-35B-A3B:deepinfra"
   [glm]="hf.zai-org/GLM-5.3-Flash:deepinfra"
   [haiku]="claude-haiku-5-5"
+  [sonnet]="claude-sonnet-5-5"
   [luna]="responses.gpt-6-luna"
   [passthrough]="passthrough"
 )
@@ -19,7 +20,7 @@ declare -A BUILDS=(
 )
 LABEL="${4%$'\r'}"
 : "${HF_TOKEN:?HF_TOKEN not passed in}"
-[ "$3" = haiku ] && : "${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY not passed in}"
+[ "$3" = haiku ] || [ "$3" = sonnet ] && : "${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY not passed in}"
 [ "$3" = luna ] && : "${OPENAI_API_KEY:?OPENAI_API_KEY not passed in}"
 PY="${BUILDS[$1]}/.venv/bin/python"
 mkdir -p logs runs-failed

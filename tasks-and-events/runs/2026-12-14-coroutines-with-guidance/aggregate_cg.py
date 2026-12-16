@@ -11,6 +11,8 @@ Each model on its own (Newcombe interval), then the mean of the per-model differ
 a 95% MOVER interval from per-model Wilson intervals, as round 4's aggregate_r4.py. Also on time at one epoch
 (latency within the longest of the last three epochs, without the 30 s).
 Also per arm and model: report outcomes, steady outcomes, and the labels from labels_cg.py.
+Sonnet 5.5 runs are a supplementary set (coroutine_guided and handle only). They are left out of every count above
+and shown on their own at the end.
 Not counted: pilot, probe and check runs, runs with rerun true, and unjudged or setup_error runs (listed).
 """
 
@@ -31,6 +33,7 @@ COMPARISONS = [
 LABELS = ["create_task", "awaited_directly", "watch_loop", "named_job", "detach_passed", "ps_while_running",
           "log_while_running", "tasks_list"]
 SKIP = ("pilot", "probe", "check")
+SUPPLEMENTARY = {"sonnet"}
 
 
 def wilson(k: int, n: int) -> tuple[float, float]:
@@ -90,6 +93,8 @@ def pct(x: float) -> str:
 
 def main() -> None:
     runs, left_out = load(sys.argv[1] if len(sys.argv) > 1 else "runs")
+    supp = [s for s in runs if s["model_key"] in SUPPLEMENTARY]
+    runs = [s for s in runs if s["model_key"] not in SUPPLEMENTARY]
     models = sorted({s["model_key"] for s in runs})
     growing = [s for s in runs if s.get("task") == "growing"]
     cell = defaultdict(list)
@@ -142,6 +147,18 @@ def main() -> None:
                 routes = Counter(s["labels"].get("cancel_route", "?") for s in c)
                 print(f"  {arm:22} {m:9} n {len(c)}  {counts}  cancel {dict(routes)}")
 
+    for m in sorted({s["model_key"] for s in supp}):
+        c = {arm: [s for s in supp if s["model_key"] == m and s["arm"] == arm and s.get("task") == "growing"] for arm in ARMS}
+        print(f"\nSupplementary, {m}: " + "  ".join(f"{arm} {sum(on_time(s) for s in v)}/{len(v)}" for arm, v in c.items() if v))
+        a, b = c["coroutine_guided"], c["handle"]
+        if a and b:
+            d, lo, hi = difference([(sum(on_time(s) for s in a), len(a))], [(sum(on_time(s) for s in b), len(b))])
+            print(f"  coroutine_guided - handle {pct(d)} [{pct(lo)}, {pct(hi)}]")
+        for arm, v in c.items():
+            if v:
+                counts = " ".join(f"{lab} {sum(bool(s['labels'].get(lab)) for s in v)}" for lab in LABELS)
+                print(f"  {arm:22} n {len(v)}  {counts}  cancel {dict(Counter(s['labels'].get('cancel_route', '?') for s in v))}")
+    runs = runs + supp
     fc = [s["label"] for s in runs if s["judged"].get("foreign_cancel")]
     print(f"\nForeign cancels: {len(fc)} {fc}")
     print(f"Left out: {len(left_out)}")

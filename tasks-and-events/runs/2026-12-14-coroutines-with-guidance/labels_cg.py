@@ -5,7 +5,7 @@ Usage: python labels_cg.py [RUNS_DIR]   writes labels.json next to each summary.
 From history.json (the code the model sent to exec_sandbox) and summary.json (timed hf_jobs and tasks calls):
   create_task       some code cell calls asyncio.create_task
   awaited_directly  the cell that starts the job awaits the hf_jobs call without create_task
-  watch_loop        a cell with create_task also has a while or for loop that sleeps
+  watch_loop        a cell with create_task also has a while or for loop that sleeps (outside string literals)
   named_job         the cell that starts the job passes a name or labels (string literals and comments, such as
                     the training script's own header, are left out of the search)
   detach_passed     an hf_jobs run or uv call passed detach true
@@ -61,7 +61,8 @@ def labels(d: Path) -> dict | None:
         "label": s["label"],
         "create_task": any("create_task(" in c for c in cells),
         "awaited_directly": bool(launch) and "create_task(" not in launch,
-        "watch_loop": any("create_task(" in c and re.search(r"\b(while|for)\b", c) and "sleep(" in c for c in cells),
+        "watch_loop": any("create_task(" in b and re.search(r"\b(while|for)\b", b) and "sleep(" in b
+                          for b in (STRINGS.sub("", c) for c in cells)),
         "named_job": bool(re.search(r"[\"']name[\"']\s*:|\bname\s*=|[\"']labels[\"']\s*:|\blabels\s*=", bare)),
         "detach_passed": any((c.get("args") or {}).get("detach") is True for c in starts),
         "ps_while_running": any(c.get("op") == "ps" and c["at"] < end for c in calls),
