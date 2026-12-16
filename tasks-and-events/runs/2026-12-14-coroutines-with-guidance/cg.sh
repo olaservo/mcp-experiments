@@ -5,7 +5,7 @@ W=/var/tmp/task-streams
 E=$W/exp/coroutines-with-guidance
 SRC="$(cd "$(dirname "$0")" && pwd)"  # this folder
 mkdir -p $E $W/schedules $W/logs
-cp "$SRC"/{job.py,job_real.py,job_r3.py,run_cg.py,wake_r4.py,judge_r4.py,judge_cg.py,cleanup_r4.py,provenance.py,run.sh,"$1"} $E/
+cp "$SRC"/{job.py,job_real.py,job_r3.py,run_cg.py,wake_r4.py,judge_r4.py,judge_cg.py,labels_cg.py,aggregate_cg.py,cleanup_r4.py,provenance.py,run.sh,"$1"} $E/
 chmod +x $E/run.sh
 $W/fa-cg-stock/.venv/bin/python $E/provenance.py $E/provenance-$(basename "$1" .txt).json || { echo "provenance failed, not starting"; exit 1; }
 SECRET="$(cat $W/.task-secret)"

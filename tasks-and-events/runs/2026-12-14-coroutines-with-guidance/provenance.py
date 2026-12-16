@@ -141,6 +141,23 @@ def router() -> dict:
     return out
 
 
+def direct_apis() -> dict:
+    """Whether each direct API serves its model. Keys are read from the environment and never recorded."""
+    out = {}
+    for name, url, headers in [
+        ("claude-haiku-5-5", "https://api.anthropic.com/v1/models/claude-haiku-5-5",
+         {"x-api-key": os.environ.get("ANTHROPIC_API_KEY", ""), "anthropic-version": "2023-06-01"}),
+        ("gpt-6-luna", "https://api.openai.com/v1/models/gpt-6-luna",
+         {"Authorization": f"Bearer {os.environ.get('OPENAI_API_KEY', '')}"}),
+    ]:
+        try:
+            body = json.loads(fetch(url, headers)[0])
+            out[name] = {"served": True, "id": body.get("id"), "created": body.get("created") or body.get("created_at")}
+        except Exception as exc:
+            out[name] = {"served": False, "error": type(exc).__name__ + " " + str(getattr(exc, "code", ""))}
+    return out
+
+
 def main() -> None:
     rec = {
         "recorded_unix": round(time.time()),
@@ -152,6 +169,7 @@ def main() -> None:
         "runner": runner(),
         "job_inputs": job_inputs(),
         "router": router(),
+        "direct_apis": direct_apis(),
     }
     Path(sys.argv[1]).write_text(json.dumps(rec, indent=1), encoding="utf-8")
     problems = []
@@ -169,6 +187,9 @@ def main() -> None:
     for f, v in rec["runner"]["files"].items():
         if not v["same"]:
             problems.append(f"runner file {f} differs between repo and WSL")
+    for m, v in rec["direct_apis"].items():
+        if not v["served"]:
+            problems.append(f"{m} not served by its API: {v['error']}")
     print(json.dumps({"problems": problems}, indent=1))
 
 
