@@ -99,7 +99,6 @@ From `PLAN.md`, written after the batch.
 - Runs share one HF account and three run at once, so a model can list and cancel another run's job. None did in this round.
 - Qwen got `reasoning_effort: "high"` from v0.10.80, which round 4 did not send, so its numbers are less comparable with round 4's.
 - The labels need each run's `history.json`, which is not committed. The check takes them from `labels.out`.
-- No cleaned traces are published for this round.
 
 ## Check
 
