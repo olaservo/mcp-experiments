@@ -8,5 +8,5 @@ HF_TOKEN="$(cat ~/.cache/huggingface/token)"
 ANTHROPIC_API_KEY="$(key ANTHROPIC_API_KEY)"
 OPENAI_API_KEY="$(key OPENAI_API_KEY)"
 export HF_TOKEN ANTHROPIC_API_KEY OPENAI_API_KEY
-export WSLENV=HF_TOKEN:ANTHROPIC_API_KEY:OPENAI_API_KEY:TRACE_FORBIDDEN MSYS_NO_PATHCONV=1
+export WSLENV=HF_TOKEN:ANTHROPIC_API_KEY:OPENAI_API_KEY:TRACE_FORBIDDEN:EXP_DIR MSYS_NO_PATHCONV=1
 exec wsl -e bash "/mnt/c/Users/johnn/OneDrive/Documents/GitHub/mcp-experiments/tasks-and-events/runs/2026-12-14-coroutines-with-guidance/${3:-cg.sh}" "$1" "$2"

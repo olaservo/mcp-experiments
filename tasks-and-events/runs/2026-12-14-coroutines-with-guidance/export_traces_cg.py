@@ -1,6 +1,7 @@
 """Export each counted run's fast-agent session as Codex JSONL and ATIF, clean it, and gather it with the run's files.
 
 Usage (in WSL, with a fast-agent venv): python export_traces_cg.py OUT_DIR
+EXP_DIR picks another run folder, such as round 5's.
 Adapted from round 4's export_traces.py. A run's session is the one whose first message holds the run's id.
 OUT_DIR/runs/<label>/ gets trace-codex.jsonl, trace-atif.json, summary.json, judged.json, labels.json, tools.json
 and the job logs. Replaced attempts go to OUT_DIR/runs-replaced/. Cleaning replaces local paths. A trace that still
@@ -14,10 +15,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-E = Path("/var/tmp/task-streams/exp/coroutines-with-guidance")
+E = Path(os.environ.get("EXP_DIR") or "/var/tmp/task-streams/exp/coroutines-with-guidance")
 SESSIONS = E / ".fast-agent" / "sessions"
 FAST_AGENT = Path(sys.executable).parent / "fast-agent"
-PATHS = [("/var/tmp/task-streams/exp/coroutines-with-guidance", "<run>"), ("/var/tmp/task-streams", "<wsl>"),
+PATHS = [(str(E), "<run>"), ("/var/tmp/task-streams", "<wsl>"),
          ("/mnt/c/Users/johnn", "<windows-home>"), (str(Path.home()), "<home>")]
 SECRET = Path("/var/tmp/task-streams/.task-secret")
 FORBIDDEN = [v for v in (os.environ.get(k, "") for k in ("HF_TOKEN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY")) if len(v) > 8]
@@ -46,7 +47,7 @@ def main() -> None:
     out = Path(sys.argv[1])
     firsts = sessions_by_run()
     problems = []
-    for kind in ("runs", "runs-replaced"):
+    for kind in (k for k in ("runs", "runs-replaced") if (E / k).is_dir()):
         for run in sorted((E / kind).iterdir()):
             if run.name.startswith(("pilot", "probe", "check")) or not (run / "summary.json").exists():
                 continue
