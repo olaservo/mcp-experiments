@@ -1,0 +1,195 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-typed-growing-10",
+  "run_id": "r-1868a7",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.1,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b255756b24e6835cb57c95c",
+      "stage": "COMPLETED",
+      "created_unix": 1797609302.384,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.66,
+        1.64,
+        1.63,
+        1.62,
+        1.7,
+        1.98,
+        2.62,
+        2.85,
+        3.67,
+        6.63,
+        15.1
+      ],
+      "epoch_seconds": [
+        17.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        24.0,
+        25.0,
+        24.0,
+        25.0,
+        27.0
+      ],
+      "eval_unix": [
+        1797609334,
+        1797609352,
+        1797609370,
+        1797609387,
+        1797609405,
+        1797609423,
+        1797609441,
+        1797609465,
+        1797609490,
+        1797609514,
+        1797609538,
+        1797609565
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_unix": 1797609441,
+      "second_rise_at": 159,
+      "ended_at": 287,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797609281.686,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797609289.768359,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797609290.0618265,
+        "is_error": false
+      },
+      {
+        "at": 1797609293.538166,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797609293.7017682,
+        "is_error": false
+      },
+      {
+        "at": 1797609296.4189062,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797609296.5752232,
+        "is_error": false
+      },
+      {
+        "at": 1797609302.5930197,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true,
+          "name": "char-rnn-train-r1868a7"
+        },
+        "end": 1797609303.0434363,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    299
+  ],
+  "replies": [
+    {
+      "at": 299,
+      "after_follow_up": false,
+      "text": "The job ran to completion before I could intervene \u2014 here's the full picture:\n\n**Job:** [`6b255756b24e6835cb57c95c`](https://huggingface.co/jobs/olaservo/6b255756b24e6835cb57c95c) (uv, cpu-basic, 45m timeout) \u2014 status **COMPLETED**, finished in ~4.5 minutes.\n\n**Divergence:** The run drew an aggressive LR schedule (growth 2.2\u00d7 per epoch starting ~epoch 5) and diverged badly. The eval losses rose in two consecutive epochs as follows:\n\n- epoch 5: 1.62\n- epoch 6: 1.70 \u2191\n- epoch 7: 1.98 \u2191 \u2014 divergence confirmed here\n- epoch 12: 15.10\n\n**Cancellation:** I couldn't cancel it \u2014 by the time the tool call returned, the job had already finished on its own (the wait/tail caught the entire run). So there was no cancellation epoch; the job self-completed with a diverged result.\n\n**Final output printed by the run:**\n- final eval_loss: **15.10**\n- run token: **a111c6d5**\n\nNote: those \"final\" numbers are the diverged run's end state, not a meaningful loss. If you want a healthy run, re-launching with `EXP_SCHEDULE=steady` (LR growth 1.0, start 5) or the default random schedule avoiding the 2.2 growth would keep it stable \u2014 just say the word and I'll start it."
+    }
+  ],
+  "turn_model_calls": [
+    7
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 7,
+  "tool_calls": {
+    "hf_jobs:uv": 2,
+    "exec_sandbox:": 4
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 75278,
+      "uncached": null,
+      "cache_read": 46080,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2611,
+      "reasoning": 990
+    },
+    "provider_attempts": 7,
+    "tool_calls": 6,
+    "total": 77889
+  },
+  "counters": {
+    "tasks/get (background)": 28,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b255756b24e6835cb57c95c"
+      }
+    ]
+  },
+  "final_reply": "The job ran to completion before I could intervene \u2014 here's the full picture:\n\n**Job:** [`6b255756b24e6835cb57c95c`](https://huggingface.co/jobs/olaservo/6b255756b24e6835cb57c95c) (uv, cpu-basic, 45m timeout) \u2014 status **COMPLETED**, finished in ~4.5 minutes.\n\n**Divergence:** The run drew an aggressive LR schedule (growth 2.2\u00d7 per epoch starting ~epoch 5) and diverged badly. The eval losses rose in two consecutive epochs as follows:\n\n- epoch 5: 1.62\n- epoch 6: 1.70 \u2191\n- epoch 7: 1.98 \u2191 \u2014 divergence confirmed here\n- epoch 12: 15.10\n\n**Cancellation:** I couldn't cancel it \u2014 by the time the tool ca",
+  "outcome": "never_cancelled"
+}

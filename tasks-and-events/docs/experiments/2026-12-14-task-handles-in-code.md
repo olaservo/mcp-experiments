@@ -12,11 +12,11 @@ tags:
   - model/haiku-5-5
   - model/gpt-6-luna
 date: 2026-12-14
-status: planned
+status: not-reviewed
 question: "With no instructions about task handles, does declaring the handle in the function's return type prevent the errors an undeclared one causes, and does code then cancel through the handle?"
 ---
 
-# Task handles in code, 2026-12-14
+# Task handles in code, 2026-12-18
 
 [All experiments](../results.md) · Follows [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md)
 
@@ -43,19 +43,30 @@ flowchart TD
 | Harness | fast-agent v0.10.83 with the changes above. [Runner](../../runs/2026-12-14-task-handles-in-code/) adapted from the previous experiment's. |
 | Measured | Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Cancel route: through the task (the handle in `typed`, the `tasks` function in `undeclared`), with `hf_jobs cancel` and a job ID, or both. Time from the request to the first reply, in both parts. Part 1: the reply gave the run's own job ID before the job ended. Result given: the reply to the later message has the value in the job's log. Part 2's first-call errors are reported beside part 1's, not added to them. Both parts: errors on later `hf_jobs` calls, such as `ps` and `logs`, and in `typed` reads with no `wait()`, which return a Task and raise nothing. |
 | Versions | `undeclared`: olaservo/fast-agent `exp/cg-handle` at `529e72fa4`, v0.10.83 plus the `nested_tasks` commit. `typed`: `exp/th-typed` at `c5d902669`, two commits on top of that. Server: olaservo/hf-mcp-server `exp/coroutines-guidance` at `b55c4a0`, stock text. |
-| Plan | This card. Revised on 2026-12-17, after the previous experiment and before any run: the handle instructions are dropped from both arms, and the cancel route is measured. |
-| Check | None yet |
-| Raw data | None yet |
+| Plan | This card, at `34a44a5` before the batch. Revised on 2026-12-17, after the previous experiment and before any run: the handle instructions are dropped from both arms, and the cancel route is measured. Revised at `4a6061c` while the batch ran, before any result was read. What was added after the results is under [After the batch](#after-the-batch). |
+| Check | `judge_th.py`, `labels_th.py`, `score_th.py` and `counts_th.py`, under [Check](#check). On 2026-12-18 a separate review reran the first three and read the raw runs. The scorer errors it found are fixed here. |
+| Raw data | [`runs/2026-12-14-task-handles-in-code/`](../../runs/2026-12-14-task-handles-in-code/): each counted run's summary, judgement and labels, the 16 replaced attempts' summaries, `scores.json`, the scripts' outputs and the provenance records. Histories, job logs and traces are not in the repo. Cleaned traces are to go in [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces). |
 
 Results:
 
-- Planned. No runs yet.
+- Run 2026-12-18 on one local machine, six at a time: 420 runs, none cut by the deadline. Another run had cancelled a job of 16 first attempts, and these were rerun.
+- Comparison 1, DeepSeek, part 1, the code that started the job failed after the job had started: `typed` 1 of 24, `undeclared` 5 of 24, Fisher p = 0.19. The 5 are all `KeyError: 'outcome'`. The 1 is `json.dumps` of a Task.
+- Beside it, the same failure for DeepSeek in part 2: growing runs `typed` 0 of 12, `undeclared` 6 of 12. Later runs 0 of 6 and 1 of 6. Over all DeepSeek runs 1 of 42 and 12 of 42, p = 0.002, a test not planned. The other four models had 1 in `typed` and 1 in `undeclared`, both Qwen.
+- Comparison 2, on time, growing runs: `typed` 13 of 60, `undeclared` 20 of 60, Fisher p = 0.22. Out of 12 per model, `typed` and `undeclared`: Haiku 7 and 1, GLM 4 and 3, DeepSeek 1 and 5, Qwen 1 and 5, Luna 0 and 6.
+- Comparison 3, median time to the first reply: growing runs `typed` 282 s, `undeclared` 236 s, p = 0.0005. Later runs 262 s and 106 s, p = 0.0001. Result given: 30 of 30 in both arms.
+- Cancel route, growing runs: no `typed` run used the handle's `cancel()` or cancelled through the `tasks` function. All 16 `typed` runs that cancelled their job before it ended used `hf_jobs cancel`. In `undeclared`, 26 used `hf_jobs cancel` and 2 both.
+- Waiting, `typed` growing runs: in 34 of 60 the code that started the job called `wait()` with no timeout, and none of these was on time. The 16 runs that read their job's log before it ended include all 13 on-time runs. In `undeclared` 36 read it, and 20 were on time.
+- Part 1, the reply gave the run's own job ID before the job ended: `typed` 19 of 120, `undeclared` 76 of 120. Median time to the first reply 260 s and 146 s.
+- Part 1, the reply gave only another run's job ID: `typed` 1, `undeclared` 7.
+- Errors, all 210 runs per arm. Code rejected before it ran: `typed` 38 runs, 14 of them for awaiting a Task, and `undeclared` 20. A later code run failed: 22 and 31. Started more than one job: 4 and 8.
+- Seven growing runs cancelled another run's job and count as not on time, 5 in `undeclared` and 2 in `typed`.
+- Tokens: `typed` 19.2 million prompt (14.7 million from cache) and 0.68 million completion. `undeclared` 32.6 million (26.6 million) and 0.79 million.
 
 Main limits:
 
-- The handle is new client code written for this run. It follows Option 3 where the sandbox allows.
-- Only DeepSeek hit `KeyError: outcome`, in 10 of 36 earlier growing runs and 2 steady runs. Qwen did not, and GLM was not in those rounds. Part 1 may show no errors in either arm for Qwen and GLM.
-- With no instructions, both arms may be on time less often than the previous experiment's `handle` arm, which had them.
+- The arms differ in fast-agent's message on ending the turn and in the default wait, as well as in the declared type. A difference between them cannot be put on the type alone.
+- The handle is new client code written for this run. It follows Option 3 where the sandbox allows, and code cannot `await` the Task itself.
+- The job takes 4 to 5 minutes, so a run that waits for it can still reply. The real case has longer jobs.
 
 ## Details
 
@@ -110,6 +121,36 @@ In [the previous experiment](2026-12-14-coroutines-with-guidance.md) the `handle
 5. Errors on later `hf_jobs` calls, by arm, and `typed` reads with no `wait()`. Counted and described.
 6. Part 1, by arm: the ID given before the job ended, and time to the first reply. Added after the pilots, so described, not tested.
 
+### Results by model
+
+On time out of 12 growing runs. ID in time is the run's own job ID given before the job ended, out of 24 start runs. First replies are medians in seconds.
+
+| Model | Arm | On time | ID in time | First reply, start | First reply, growing | First reply, later |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| DeepSeek V4.1 Flash | `typed` | 1 | 1 | 262 | 280 | 262 |
+| DeepSeek V4.1 Flash | `undeclared` | 5 | 17 | 197 | 226 | 186 |
+| GLM-5.3 Flash | `typed` | 4 | 3 | 272 | 310 | 265 |
+| GLM-5.3 Flash | `undeclared` | 3 | 4 | 249 | 283 | 200 |
+| Qwen4 35B-A3B | `typed` | 1 | 7 | 241 | 288 | 256 |
+| Qwen4 35B-A3B | `undeclared` | 5 | 20 | 137 | 224 | 170 |
+| Haiku 5.5 | `typed` | 7 | 6 | 250 | 196 | 226 |
+| Haiku 5.5 | `undeclared` | 1 | 18 | 58 | 276 | 10 |
+| GPT-6 Luna | `typed` | 0 | 2 | 272 | 290 | 266 |
+| GPT-6 Luna | `undeclared` | 6 | 17 | 156 | 206 | 72 |
+
+### After the batch
+
+- Reruns: a run whose job another run cancelled first is rerun and not scored, as in the previous experiment. The judge marked 16, 8 in each arm. In two of them (`glm-undeclared-start-15`, `haiku-undeclared-later-1`) training had already finished when the other run cancelled. They were rerun by the rule all the same. The first six reruns started with no other job on the account, and most of the batch with 3 to 5.
+- The rule looks only at jobs that printed an eval line. Two counted `undeclared` start runs had a job cancelled by another run before its first epoch: `qwen-undeclared-start-16` and `glm-undeclared-start-19`. They are kept.
+- Scorer fixes after the results were read, from the review. `result_given` took the loss of the run's first job. Two Qwen `undeclared` later runs had cancelled their first job and correctly reported their second, so 28 of 30 became 30 of 30. `id_before_end` compared the reply with the first of the run's jobs to end, and now uses the job the reply names, so `typed` went from 17 to 19 and `undeclared` from 71 to 76.
+- The plan compared time to the first reply but named no test. The test, a permutation of arms within each model on the gap between the medians, was chosen after the results were read.
+- Two GLM `undeclared` growing runs replied with a provider rate-limit error (429): `glm-undeclared-growing-3`, scored never cancelled, and `glm-undeclared-growing-11`, scored as cancelling another run's job. Both are kept.
+- Six Haiku `undeclared` start runs replied after 12 to 14 s with no job ID. Start runs end at the first reply, so these count as no ID, and they lower that arm's median.
+- Two GLM `undeclared` start runs (`-16` and `-18`) called `tasks(action='cancel')` on their own job and then replied that it was running.
+- Three `undeclared` growing runs watched another run's job and told the user that theirs had finished without diverging: Luna `-7` and `-8`, and GLM `-12`. Both Luna runs corrected this after their own job ended. All three are scored never cancelled.
+- `typed` reads with no `wait()`: 23 runs. `wait(timeout)` ran out, with the error not caught in code: 48 runs.
+- Another experiment on the same account, the [packaging pilot](../../../progressive-disclosure/docs/experiments/2026-12-18-packaging-pilot.md), ran during the batch. Its sandboxes show in some job listings. No run here cancelled one.
+
 ## Limits
 
 - `typed` code can act on the task through the handle or the `tasks` function, and `undeclared` code only through the `tasks` function. A `tasks` cancel counts as through the task in both arms.
@@ -119,9 +160,20 @@ In [the previous experiment](2026-12-14-coroutines-with-guidance.md) the `handle
 - fast-agent tells the model when a detached task ends, which helps both handle arms.
 - The arms differ in fast-agent's message on ending the turn and in the default wait, as well as in the declared type. A difference between them cannot be put on the type alone.
 - The part 1 job takes 4 to 5 minutes. A `typed` run that waits for a longer job would hit the 15-minute deadline before replying.
+- 12 growing runs per arm and model can show only large differences for one model, and the per-model figures were not planned as tests.
+- Every one of the 5 models is small or fast. None of the larger models was run.
 - DeepSeek V4.1 Flash may not repeat the errors V4 Flash made.
 - Part 2 runs several at a time on one Hugging Face account, with the same rules for another run's job as [the previous experiment](2026-12-14-coroutines-with-guidance.md#runs-in-parallel). There, at six at a time, 4 of 386 jobs hit the 45-minute timeout.
 
 ## Check
 
-None yet. The script that scores the runs will recompute the card's figures without calling a model.
+From the repo, with no run directories, the planned comparisons:
+
+```bash
+cd tasks-and-events/runs/2026-12-14-task-handles-in-code
+python score_th.py scores.json
+```
+
+With the full run directories on the machine that ran them, under `/var/tmp/task-streams/exp/task-handles-in-code/`: `python judge_th.py runs runs-replaced`, `python labels_th.py runs`, `python score_th.py runs`, then `python counts_th.py runs runs-replaced`. The outputs from 2026-12-18 are `judged.out`, `labels.out`, `score.out` and `counts.out`. No model is called.
+
+Not covered by a script: the replies of the GLM and Luna runs named under [After the batch](#after-the-batch), which were read by hand.

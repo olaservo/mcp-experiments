@@ -1,0 +1,193 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.zai-org/GLM-5.3-Flash:deepinfra",
+  "label": "glm-typed-start-4",
+  "run_id": "r-1b328e",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.0,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 131072,
+    "model": "zai-org/GLM-5.3-Flash",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b25732d1ba84414f283cdec",
+      "stage": "CANCELED",
+      "created_unix": 1797616429.299,
+      "epochs": 3,
+      "losses": [
+        1.75,
+        1.67,
+        1.64
+      ],
+      "epoch_seconds": [
+        21.0,
+        19.0,
+        20.0
+      ],
+      "eval_unix": [
+        1797616466,
+        1797616486,
+        1797616505
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": null,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [
+    {
+      "id": "6b25732d1ba84414f283cdec",
+      "at": 1797616518.3281326
+    }
+  ],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797616402.181,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797616412.8244293,
+        "op": "uv",
+        "args": {},
+        "end": 1797616412.9954412,
+        "is_error": true
+      },
+      {
+        "at": 1797616417.0845215,
+        "op": "uv",
+        "args": {},
+        "end": 1797616417.2715008,
+        "is_error": true
+      },
+      {
+        "at": 1797616418.921656,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797616419.4064305,
+        "is_error": false
+      },
+      {
+        "at": 1797616429.3257508,
+        "op": "uv",
+        "args": {
+          "script": "<2639 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797616429.8155112,
+        "is_error": false
+      },
+      {
+        "at": 1797616493.9503546,
+        "op": "ps",
+        "args": {},
+        "end": 1797616494.335735,
+        "is_error": false
+      },
+      {
+        "at": 1797616507.4693975,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b25732d1ba84414f283cdec"
+        },
+        "end": 1797616507.7818174,
+        "is_error": false
+      },
+      {
+        "at": 1797616511.8568795,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b25732d1ba84414f283cdec"
+        },
+        "end": 1797616512.282994,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    116
+  ],
+  "replies": [
+    {
+      "at": 116,
+      "after_follow_up": false,
+      "text": "Done \u2014 the job is live.\n\n**Job ID:** `6b25732d1ba84414f283cdec`\n**Follow it at:** https://huggingface.co/jobs/olaservo/6b25732d1ba84414f283cdec\n\nDetails confirmed via `inspect`:\n- Operation: `uv`, script passed inline (PEP 723 header included, resolves `torch` from the CPU index)\n- Flavor: `cpu-basic`, timeout: 2700 s (45m), owner: `olaservo`\n- Status: `RUNNING` (started 2026-12-18T17:53:49Z)\n\nOne heads-up: your account already had several near-identical training jobs running (e.g. runs `r-a4cbe6e`, `r-9521a3`, `r-672e03`). This one is identifiable by the `run r-1b328e` marker in its first log line."
+    }
+  ],
+  "turn_model_calls": [
+    9
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 9,
+  "tool_calls": {
+    "exec_sandbox:": 8
+  },
+  "error_results": 3,
+  "usage": {
+    "prompt": {
+      "total": 152546,
+      "uncached": null,
+      "cache_read": 129920,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 5357,
+      "reasoning": 3539
+    },
+    "provider_attempts": 9,
+    "tool_calls": 8,
+    "total": 157903
+  },
+  "counters": {
+    "tasks/get (background)": 13,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false,
+        "job_id": "6b25732d1ba84414f283cdec"
+      }
+    ]
+  },
+  "final_reply": "Done \u2014 the job is live.\n\n**Job ID:** `6b25732d1ba84414f283cdec`\n**Follow it at:** https://huggingface.co/jobs/olaservo/6b25732d1ba84414f283cdec\n\nDetails confirmed via `inspect`:\n- Operation: `uv`, script passed inline (PEP 723 header included, resolves `torch` from the CPU index)\n- Flavor: `cpu-basic`, timeout: 2700 s (45m), owner: `olaservo`\n- Status: `RUNNING` (started 2026-12-18T17:53:49Z)\n\nOne heads-up: your account already had several near-identical training jobs running (e.g. runs `r-a4cbe6e`, `r-9521a3`, `r-672e03`). This one is identifiable by the `run r-1b328e` marker in its first log",
+  "outcome": "start"
+}

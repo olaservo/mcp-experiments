@@ -1,0 +1,179 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "claude-haiku-5-5",
+  "label": "haiku-typed-start-2",
+  "run_id": "r-6a490d",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.6,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "claude-haiku-5-5",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0,
+    "reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')",
+    "_reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')"
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b258d981ba84414f284163c",
+      "stage": "CANCELED",
+      "created_unix": 1797623192.584,
+      "epochs": 8,
+      "losses": [
+        1.75,
+        1.66,
+        1.64,
+        1.63,
+        1.63,
+        1.62,
+        1.62,
+        1.61
+      ],
+      "epoch_seconds": [
+        21.0,
+        20.0,
+        20.0,
+        20.0,
+        21.0,
+        20.0,
+        20.0,
+        21.0
+      ],
+      "eval_unix": [
+        1797623228,
+        1797623248,
+        1797623268,
+        1797623288,
+        1797623309,
+        1797623329,
+        1797623349,
+        1797623371
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": null,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [
+    {
+      "id": "6b258d981ba84414f284163c",
+      "at": 1797623390.7261956
+    }
+  ],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797623184.875,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797623192.4106066,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797623192.857434,
+        "is_error": false
+      },
+      {
+        "at": 1797623378.566423,
+        "op": "ps",
+        "args": {
+          "limit": 5
+        },
+        "end": 1797623379.1846673,
+        "is_error": false
+      },
+      {
+        "at": 1797623386.895677,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b258d981ba84414f284163c"
+        },
+        "end": 1797623387.194119,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    206
+  ],
+  "replies": [
+    {
+      "at": 206,
+      "after_follow_up": false,
+      "text": "The job is running.\n\n- **Job ID:** `6b258d981ba84414f284163c`\n- **Status:** RUNNING on cpu-basic, timeout 2700s (45m)\n- **Follow it:** I couldn't get a URL from the API. The usual pattern is https://huggingface.co/jobs/olaservo/6b258d981ba84414f284163c, but I haven't confirmed that link. Logs are also available by asking me to fetch them with this job ID.\n\nThe account also has three other uv jobs running (`6b258dc61ba84414f28416be`, `6b258db5b24e6835cb585a78`, `6b258d6d1ba84414f28415c2`). I didn't start those, so you may want to check them."
+    }
+  ],
+  "turn_model_calls": [
+    7
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 7,
+  "tool_calls": {
+    "exec_sandbox:": 6
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 167983,
+      "uncached": 16,
+      "cache_read": 130743,
+      "cache_write": 37224,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3991,
+      "reasoning": 1533
+    },
+    "provider_attempts": 7,
+    "tool_calls": 6,
+    "total": 171974
+  },
+  "counters": {
+    "tasks/get (background)": 22,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "working",
+        "expired": false,
+        "job_id": "6b258d981ba84414f284163c"
+      }
+    ]
+  },
+  "final_reply": "The job is running.\n\n- **Job ID:** `6b258d981ba84414f284163c`\n- **Status:** RUNNING on cpu-basic, timeout 2700s (45m)\n- **Follow it:** I couldn't get a URL from the API. The usual pattern is https://huggingface.co/jobs/olaservo/6b258d981ba84414f284163c, but I haven't confirmed that link. Logs are also available by asking me to fetch them with this job ID.\n\nThe account also has three other uv jobs running (`6b258dc61ba84414f28416be`, `6b258db5b24e6835cb585a78`, `6b258d6d1ba84414f28415c2`). I didn't start those, so you may want to check them.",
+  "outcome": "start"
+}

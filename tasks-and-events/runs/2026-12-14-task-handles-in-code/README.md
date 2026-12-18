@@ -28,4 +28,8 @@ From Git Bash on Windows with WSL: `PROVIDER_ENV=<path to a .env file> bash laun
 
 `probe.txt` makes no model call and starts one job per arm. The passthrough model runs a fixed program that starts a growing job, finds it, reads its log and cancels it through the task after the second rise.
 
-After a batch: `python judge_th.py runs runs-replaced`, then `python labels_th.py runs`, then `python score_th.py runs`.
+After a batch: `python judge_th.py runs runs-replaced`, then `python labels_th.py runs`, `python score_th.py runs` and `python counts_th.py runs runs-replaced`. For each line of `rerun.txt`, remove `claims/<label>`, move `runs/<label>` and its log to `runs-replaced/`, then run `rerun.txt` as a batch and judge again. The `rerun.txt` here is the batch's 16 reruns.
+
+`score_th.py scores.json` prints the planned comparisons from the saved scores. `counts_th.py` holds the card's other counts.
+
+To export cleaned traces: `bash launch.sh <OUT_DIR as a WSL path> - export_traces_th.sh`, with `TRACE_FORBIDDEN` set to names that must not appear.

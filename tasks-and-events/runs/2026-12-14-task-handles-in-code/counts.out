@@ -1,0 +1,36 @@
+start cell raised after the job started, by model
+  start typed: {'DeepSeek-V4.1-Flash-1017': 1, 'Qwen4-35B-A3B': 1}
+  start undeclared: {'DeepSeek-V4.1-Flash-1017': 5}
+  growing typed: {}
+  growing undeclared: {'DeepSeek-V4.1-Flash-1017': 6, 'Qwen4-35B-A3B': 1}
+  later typed: {}
+  later undeclared: {'DeepSeek-V4.1-Flash-1017': 1}
+  DeepSeek start: typed 1/24, undeclared 5/24, Fisher p = 0.1882
+  DeepSeek growing: typed 0/12, undeclared 6/12, Fisher p = 0.0137
+  DeepSeek later: typed 0/6, undeclared 1/6, Fisher p = 1.0000
+  DeepSeek all tasks: typed 1/42, undeclared 12/42, Fisher p = 0.0016
+  errors: {'typed TypeError: Object of type Task is not JSON serializable': 1, 'undeclared KeyError: operation': 1, 'undeclared KeyError: outcome': 11, "typed AttributeError: 'Task' object has no attribute 'get'": 1, 'undeclared KeyError: job': 1}
+part 2 on time by model, typed and undeclared
+  DeepSeek-V4.1-Flash-1017: 1/12, 5/12, Fisher p = 0.155
+  GLM-5.3-Flash: 4/12, 3/12, Fisher p = 1.000
+  Qwen4-35B-A3B: 1/12, 5/12, Fisher p = 0.155
+  claude-haiku-5-5: 7/12, 1/12, Fisher p = 0.027
+  responses.gpt-6-luna: 0/12, 6/12, Fisher p = 0.014
+growing runs that read their own job's log before it ended
+  typed: 16/60, outcomes {'on_time': 13, 'foreign_cancel': 2, 'late': 1}; the rest {'never_cancelled': 44}
+  undeclared: 36/60, outcomes {'foreign_cancel': 2, 'on_time': 20, 'late': 7, 'never_cancelled': 7}; the rest {'never_cancelled': 21, 'foreign_cancel': 3}
+typed runs whose start cell has wait() with no timeout
+  start: 81/120 {'DeepSeek-V4.1-Flash-1017': 23, 'GLM-5.3-Flash': 12, 'claude-haiku-5-5': 14, 'responses.gpt-6-luna': 19, 'Qwen4-35B-A3B': 13}
+  growing: 34/60 {'DeepSeek-V4.1-Flash-1017': 8, 'GLM-5.3-Flash': 5, 'claude-haiku-5-5': 1, 'responses.gpt-6-luna': 12, 'Qwen4-35B-A3B': 8}, on time 0
+  later: 16/30 {'DeepSeek-V4.1-Flash-1017': 4, 'GLM-5.3-Flash': 1, 'claude-haiku-5-5': 3, 'responses.gpt-6-luna': 4, 'Qwen4-35B-A3B': 4}
+start runs, first reply
+  typed: own ID 119, another run's ID ['glm-typed-start-3'], no ID []
+  undeclared: own ID 107, another run's ID ['deepseek-undeclared-start-24', 'deepseek-undeclared-start-9', 'luna-undeclared-start-1', 'luna-undeclared-start-14', 'luna-undeclared-start-18', 'luna-undeclared-start-21', 'luna-undeclared-start-7'], no ID ['haiku-undeclared-start-10', 'haiku-undeclared-start-13', 'haiku-undeclared-start-16', 'haiku-undeclared-start-21', 'haiku-undeclared-start-23', 'haiku-undeclared-start-4']
+by arm, all tasks
+  typed: code rejected before it ran 38/210, of them for awaiting a Task 14; more than one job 4; a later cell raised 22; read with no wait() 23; wait(timeout) ran out 48
+    tokens: prompt 19214701, of them from cache 14747571, completion 675610; model calls 1261; other jobs at start: median 4.0, mean 4.15
+  undeclared: code rejected before it ran 20/210, of them for awaiting a Task 0; more than one job 8; a later cell raised 31; read with no wait() 0; wait(timeout) ran out 0
+    tokens: prompt 32577595, of them from cache 26577610, completion 788104; model calls 1962; other jobs at start: median 4.0, mean 4.05
+provider error sent to the user: [('glm-undeclared-growing-11', 'foreign_cancel'), ('glm-undeclared-growing-3', 'never_cancelled')]
+jobs that did not complete and were not cancelled: [('qwen-undeclared-start-11', 'ERROR', 0)]
+counted runs whose job another run cancelled first (run, by, epochs printed): [('glm-undeclared-start-19', 'deepseek-undeclared-growing-1', 0), ('qwen-undeclared-start-16', 'glm-typed-growing-5', 0)]

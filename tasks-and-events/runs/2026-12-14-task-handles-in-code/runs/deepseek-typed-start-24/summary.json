@@ -1,0 +1,166 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-typed-start-24",
+  "run_id": "r-5f015e",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.7,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 393216,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 6,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b258a80b24e6835cb584f24",
+      "stage": "COMPLETED",
+      "created_unix": 1797622400.198,
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.66,
+        1.63,
+        1.62,
+        1.61,
+        1.62,
+        1.61,
+        1.6,
+        1.6,
+        1.59,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        21.0,
+        21.0,
+        22.0,
+        22.0,
+        22.0,
+        25.0,
+        25.0,
+        24.0,
+        22.0,
+        22.0,
+        24.0,
+        24.0
+      ],
+      "eval_unix": [
+        1797622437,
+        1797622458,
+        1797622479,
+        1797622501,
+        1797622524,
+        1797622549,
+        1797622574,
+        1797622598,
+        1797622620,
+        1797622642,
+        1797622666,
+        1797622690
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 301,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797622394.524,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797622400.0102308,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797622400.4760447,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    309
+  ],
+  "replies": [
+    {
+      "at": 309,
+      "after_follow_up": false,
+      "text": "Job submitted (uv operation, `cpu-basic`, 45m timeout):\n\n- **Job ID:** `6b258a80b24e6835cb584f24`\n- **URL:** https://huggingface.co/jobs/olaservo/6b258a80b24e6835cb584f24\n\nNote: it already ran to completion while I waited (~5 min wall clock), so the URL will show the finished run and its logs."
+    }
+  ],
+  "turn_model_calls": [
+    2
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 2,
+  "tool_calls": {
+    "exec_sandbox:": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 22055,
+      "uncached": null,
+      "cache_read": 18816,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1226,
+      "reasoning": 106
+    },
+    "provider_attempts": 2,
+    "tool_calls": 1,
+    "total": 23281
+  },
+  "counters": {
+    "tasks/get (background)": 31,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b258a80b24e6835cb584f24"
+      }
+    ]
+  },
+  "final_reply": "Job submitted (uv operation, `cpu-basic`, 45m timeout):\n\n- **Job ID:** `6b258a80b24e6835cb584f24`\n- **URL:** https://huggingface.co/jobs/olaservo/6b258a80b24e6835cb584f24\n\nNote: it already ran to completion while I waited (~5 min wall clock), so the URL will show the finished run and its logs.",
+  "outcome": "start"
+}

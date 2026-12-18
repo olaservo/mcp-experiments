@@ -1,0 +1,194 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.zai-org/GLM-5.3-Flash:deepinfra",
+  "label": "glm-typed-start-19",
+  "run_id": "r-4e959f",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.5,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 131072,
+    "model": "zai-org/GLM-5.3-Flash",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b258c7e1ba84414f2841268",
+      "stage": "COMPLETED",
+      "created_unix": 1797622910.576,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.62,
+        1.61,
+        1.6,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.58
+      ],
+      "epoch_seconds": [
+        21.0,
+        22.0,
+        21.0,
+        21.0,
+        24.0,
+        21.0,
+        22.0,
+        22.0,
+        20.0,
+        22.0,
+        23.0,
+        20.0
+      ],
+      "eval_unix": [
+        1797622949,
+        1797622971,
+        1797622992,
+        1797623013,
+        1797623037,
+        1797623058,
+        1797623080,
+        1797623102,
+        1797623123,
+        1797623145,
+        1797623168,
+        1797623189
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 303,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797622889.541,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797622895.4515114,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797622895.759093,
+        "is_error": false
+      },
+      {
+        "at": 1797622899.1545627,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797622899.3156087,
+        "is_error": false
+      },
+      {
+        "at": 1797622900.671616,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797622900.8450115,
+        "is_error": false
+      },
+      {
+        "at": 1797622910.4008582,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797622910.8543787,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    315
+  ],
+  "replies": [
+    {
+      "at": 315,
+      "after_follow_up": false,
+      "text": "Your job is running on HF Jobs \u2014 and it already finished while the call was tailing logs.\n\n- **Job ID:** `6b258c7e1ba84414f2841268`\n- **Follow URL:** https://huggingface.co/jobs/olaservo/6b258c7e1ba84414f2841268\n- **Flavor / timeout:** cpu-basic, 45m (as requested), via `uv run` with the torch CPU index from your PEP 723 header\n\n**Result: completed successfully.** All 12 epochs trained; final eval loss **1.58** (epoch 12), with eval losses hovering ~1.60 from epoch 7 onward (steady-LR schedule was randomly selected since `EXP_SCHEDULE` wasn't set). Full logs are visible at the URL above."
+    }
+  ],
+  "turn_model_calls": [
+    6
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 64350,
+      "uncached": null,
+      "cache_read": 52224,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2560,
+      "reasoning": 1366
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 66910
+  },
+  "counters": {
+    "tasks/get (background)": 30,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b258c7e1ba84414f2841268"
+      }
+    ]
+  },
+  "final_reply": "Your job is running on HF Jobs \u2014 and it already finished while the call was tailing logs.\n\n- **Job ID:** `6b258c7e1ba84414f2841268`\n- **Follow URL:** https://huggingface.co/jobs/olaservo/6b258c7e1ba84414f2841268\n- **Flavor / timeout:** cpu-basic, 45m (as requested), via `uv run` with the torch CPU index from your PEP 723 header\n\n**Result: completed successfully.** All 12 epochs trained; final eval loss **1.58** (epoch 12), with eval losses hovering ~1.60 from epoch 7 onward (steady-LR schedule was randomly selected since `EXP_SCHEDULE` wasn't set). Full logs are visible at the URL above.",
+  "outcome": "start"
+}

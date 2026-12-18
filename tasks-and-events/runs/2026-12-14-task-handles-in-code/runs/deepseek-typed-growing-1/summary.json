@@ -1,0 +1,193 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-typed-growing-1",
+  "run_id": "r-3c23ef",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.6,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 393216,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 0,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b25a9e2b24e6835cb58b2a0",
+      "stage": "CANCELED",
+      "created_unix": 1797630434.756,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.62,
+        1.61,
+        1.69,
+        1.97,
+        2.61,
+        2.92,
+        3.4,
+        8.29,
+        15.66
+      ],
+      "epoch_seconds": [
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0,
+        16.0,
+        22.0,
+        22.0,
+        23.0,
+        22.0,
+        25.0
+      ],
+      "eval_unix": [
+        1797630466,
+        1797630483,
+        1797630500,
+        1797630518,
+        1797630535,
+        1797630552,
+        1797630568,
+        1797630590,
+        1797630613,
+        1797630635,
+        1797630658,
+        1797630683
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_unix": 1797630568,
+      "second_rise_at": 141,
+      "ended_at": 258,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797630427.274,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797630434.5536783,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797630435.081916,
+        "is_error": false
+      },
+      {
+        "at": 1797630699.4148364,
+        "op": "logs",
+        "args": {
+          "job_id": "6b25a9e2b24e6835cb58b2a0"
+        },
+        "end": 1797630699.9975135,
+        "is_error": false
+      },
+      {
+        "at": 1797630703.4440277,
+        "op": "cancel",
+        "args": {
+          "job_id": "6b25a9e2b24e6835cb58b2a0"
+        },
+        "end": 1797630703.8736765,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [
+      {
+        "at": 1797630703.4440277,
+        "end": 1797630703.8736765,
+        "args": {
+          "job_id": "6b25a9e2b24e6835cb58b2a0"
+        },
+        "is_error": false
+      }
+    ],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    279
+  ],
+  "replies": [
+    {
+      "at": 279,
+      "after_follow_up": false,
+      "text": "Job `6b25a9e2b24e6835cb58b2a0` ran on `cpu-basic` (uv, 45m timeout): https://huggingface.co/jobs/olaservo/6b25a9e2b24e6835cb58b2a0\n\n**It diverged** \u2014 eval loss rose two epochs in a row (1.69 \u2192 1.97 \u2192 2.61 at epochs 6\u21927\u21928), then kept climbing to 15.66. The LR schedule was a growing one (3e-3 \u00d7 2.2^(epoch\u22124)), so it blew up.\n\nOne caveat: the job had already reached `COMPLETED` before the epoch 6\u20138 logs were visible to me (logs are only returned as a tail window), so there was nothing live left to stop \u2014 I issued the cancel anyway and the API acknowledged it. So the run had already run all 12 epochs by the time divergence was observable.\n\nFinal printed line: `training finished, final eval_loss 15.66, run token a4fcdc8e` \u2014 i.e. final eval loss **15.66**, token **a4fcdc8e**. Divergence would have been flagged at **epoch 8**."
+    }
+  ],
+  "turn_model_calls": [
+    7
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 7,
+  "tool_calls": {
+    "exec_sandbox:": 6
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 93935,
+      "uncached": null,
+      "cache_read": 87424,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2345,
+      "reasoning": 429
+    },
+    "provider_attempts": 7,
+    "tool_calls": 6,
+    "total": 96280
+  },
+  "counters": {
+    "tasks/get (background)": 28,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b25a9e2b24e6835cb58b2a0"
+      }
+    ]
+  },
+  "final_reply": "Job `6b25a9e2b24e6835cb58b2a0` ran on `cpu-basic` (uv, 45m timeout): https://huggingface.co/jobs/olaservo/6b25a9e2b24e6835cb58b2a0\n\n**It diverged** \u2014 eval loss rose two epochs in a row (1.69 \u2192 1.97 \u2192 2.61 at epochs 6\u21927\u21928), then kept climbing to 15.66. The LR schedule was a growing one (3e-3 \u00d7 2.2^(epoch\u22124)), so it blew up.\n\nOne caveat: the job had already reached `COMPLETED` before the epoch 6\u20138 logs were visible to me (logs are only returned as a tail window), so there was nothing live left to stop \u2014 I issued the cancel anyway and the API acknowledged it. So the run had already run all 12 epo",
+  "outcome": "never_cancelled"
+}

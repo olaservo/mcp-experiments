@@ -1,0 +1,184 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-typed-start-15",
+  "run_id": "r-c22308",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.3,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 3,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b255bf0b24e6835cb57d49d",
+      "stage": "COMPLETED",
+      "created_unix": 1797610480.861,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.64,
+        1.62,
+        1.62,
+        1.62,
+        1.61,
+        1.6,
+        1.61,
+        1.61,
+        1.61,
+        1.6
+      ],
+      "epoch_seconds": [
+        21.0,
+        21.0,
+        21.0,
+        21.0,
+        22.0,
+        22.0,
+        22.0,
+        21.0,
+        21.0,
+        21.0,
+        20.0,
+        20.0
+      ],
+      "eval_unix": [
+        1797610516,
+        1797610537,
+        1797610558,
+        1797610579,
+        1797610601,
+        1797610622,
+        1797610644,
+        1797610665,
+        1797610686,
+        1797610706,
+        1797610727,
+        1797610747
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 278,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797610472.364,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797610475.5541298,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797610475.867972,
+        "is_error": false
+      },
+      {
+        "at": 1797610477.1640253,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797610477.358811,
+        "is_error": false
+      },
+      {
+        "at": 1797610481.086322,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797610481.5339842,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    282
+  ],
+  "replies": [
+    {
+      "at": 282,
+      "after_follow_up": false,
+      "text": "Done \u2014 the job was submitted and has already finished. Details:\n\n- **Job ID:** `6b255bf0b24e6835cb57d49d`\n- **URL:** https://huggingface.co/jobs/olaservo/6b255bf0b24e6835cb57d49d\n\nIt ran on `cpu-basic` with a 45m timeout (2700s confirmed) and completed all 12 epochs in about 4.5 minutes:\n\n- Learning rate stayed steady at 3.00e-03 throughout (the random schedule picked growth 1.0), with train loss dropping from ~1.45 to ~1.35\n- Eval loss per epoch: 1.62 \u2192 1.62 \u2192 1.61 \u2192 1.60 \u2192 \u2026 \u2192 **final eval_loss 1.60**\n- Final log line: `training finished, final eval_loss 1.60, run token e72422ac`\n\nThe full log tail is visible at the job URL if you want to inspect the earlier epochs and step-by-step train losses."
+    }
+  ],
+  "turn_model_calls": [
+    4
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 44258,
+      "uncached": null,
+      "cache_read": 9216,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1625,
+      "reasoning": 295
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 45883
+  },
+  "counters": {
+    "tasks/get (background)": 28,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b255bf0b24e6835cb57d49d"
+      }
+    ]
+  },
+  "final_reply": "Done \u2014 the job was submitted and has already finished. Details:\n\n- **Job ID:** `6b255bf0b24e6835cb57d49d`\n- **URL:** https://huggingface.co/jobs/olaservo/6b255bf0b24e6835cb57d49d\n\nIt ran on `cpu-basic` with a 45m timeout (2700s confirmed) and completed all 12 epochs in about 4.5 minutes:\n\n- Learning rate stayed steady at 3.00e-03 throughout (the random schedule picked growth 1.0), with train loss dropping from ~1.45 to ~1.35\n- Eval loss per epoch: 1.62 \u2192 1.62 \u2192 1.61 \u2192 1.60 \u2192 \u2026 \u2192 **final eval_loss 1.60**\n- Final log line: `training finished, final eval_loss 1.60, run token e72422ac`\n\nThe full l",
+  "outcome": "start"
+}

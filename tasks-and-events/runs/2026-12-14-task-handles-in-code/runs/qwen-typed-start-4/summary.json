@@ -1,0 +1,209 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-typed-start-4",
+  "run_id": "r-e257e2",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.2,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 6,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b254b611ba84414f2836fe8",
+      "stage": "COMPLETED",
+      "created_unix": 1797606241.264,
+      "epochs": 12,
+      "losses": [
+        1.76,
+        1.68,
+        1.64,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        20.0,
+        18.0,
+        20.0,
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        20.0,
+        21.0
+      ],
+      "eval_unix": [
+        1797606276,
+        1797606294,
+        1797606314,
+        1797606334,
+        1797606353,
+        1797606372,
+        1797606391,
+        1797606410,
+        1797606429,
+        1797606448,
+        1797606468,
+        1797606488
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 287,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797606206.301,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797606210.6336243,
+        "op": "uv",
+        "args": {},
+        "end": 1797606210.8276882,
+        "is_error": true
+      },
+      {
+        "at": 1797606212.98687,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1797606214.0260353,
+        "is_error": false
+      },
+      {
+        "at": 1797606215.8097448,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797606215.9825532,
+        "is_error": false
+      },
+      {
+        "at": 1797606232.0192893,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797606232.3029916,
+        "is_error": false
+      },
+      {
+        "at": 1797606236.648544,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797606236.833614,
+        "is_error": false
+      },
+      {
+        "at": 1797606241.3699226,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797606241.8750174,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    296
+  ],
+  "replies": [
+    {
+      "at": 296,
+      "after_follow_up": false,
+      "text": "Done \u2014 the job launched and, in fact, already ran to completion while I was waiting on it (it only needed ~4 minutes, well under the 45-minute timeout).\n\n**Job details:**\n- **Job ID:** `6b254b611ba84414f2836fe8`\n- **URL:** https://huggingface.co/jobs/olaservo/6b254b611ba84414f2836fe8\n- **Flavor:** cpu-basic, timeout 45m (2700s), run `r-e257e2`\n\n**Result summary:** All 12 epochs completed. Each epoch took ~19\u201321s. Eval loss went from ~1.61 down to **1.60** by epoch 8 and stayed flat, with the final line:\n`training finished, final eval_loss 1.60, run token 8cc6f87f`\n\nThe random schedule picked `lr_growth=1.0, start=4/5-ish` (LR stayed at 3.00e-03 throughout), i.e. the \"steady\" behavior. You can follow or re-inspect the full logs at the URL above."
+    }
+  ],
+  "turn_model_calls": [
+    11
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 11,
+  "tool_calls": {
+    "exec_sandbox:": 10
+  },
+  "error_results": 3,
+  "usage": {
+    "prompt": {
+      "total": 126619,
+      "uncached": null,
+      "cache_read": 64512,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2791,
+      "reasoning": 1045
+    },
+    "provider_attempts": 11,
+    "tool_calls": 10,
+    "total": 129410
+  },
+  "counters": {
+    "tasks/get (background)": 29,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b254b611ba84414f2836fe8"
+      }
+    ]
+  },
+  "final_reply": "Done \u2014 the job launched and, in fact, already ran to completion while I was waiting on it (it only needed ~4 minutes, well under the 45-minute timeout).\n\n**Job details:**\n- **Job ID:** `6b254b611ba84414f2836fe8`\n- **URL:** https://huggingface.co/jobs/olaservo/6b254b611ba84414f2836fe8\n- **Flavor:** cpu-basic, timeout 45m (2700s), run `r-e257e2`\n\n**Result summary:** All 12 epochs completed. Each epoch took ~19\u201321s. Eval loss went from ~1.61 down to **1.60** by epoch 8 and stayed flat, with the final line:\n`training finished, final eval_loss 1.60, run token 8cc6f87f`\n\nThe random schedule picked `",
+  "outcome": "start"
+}

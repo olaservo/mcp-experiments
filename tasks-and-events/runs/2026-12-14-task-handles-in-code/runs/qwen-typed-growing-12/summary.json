@@ -1,0 +1,203 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 5,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-typed-growing-12",
+  "run_id": "r-c18c4d",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.4,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 10,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b254ed4b24e6835cb57b5a5",
+      "stage": "COMPLETED",
+      "created_unix": 1797607124.377,
+      "epochs": 12,
+      "losses": [
+        1.73,
+        1.66,
+        1.64,
+        1.63,
+        1.69,
+        1.99,
+        2.56,
+        2.84,
+        3.39,
+        7.99,
+        16.07,
+        31.2
+      ],
+      "epoch_seconds": [
+        18.0,
+        17.0,
+        17.0,
+        15.0,
+        16.0,
+        16.0,
+        22.0,
+        22.0,
+        22.0,
+        24.0,
+        25.0,
+        24.0
+      ],
+      "eval_unix": [
+        1797607157,
+        1797607175,
+        1797607192,
+        1797607207,
+        1797607223,
+        1797607239,
+        1797607261,
+        1797607283,
+        1797607305,
+        1797607329,
+        1797607354,
+        1797607377
+      ],
+      "second_rise_epoch": 6,
+      "second_rise_unix": 1797607239,
+      "second_rise_at": 124,
+      "ended_at": 264,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797607114.88,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797607120.9042015,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797607121.2381282,
+        "is_error": false
+      },
+      {
+        "at": 1797607124.5259426,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797607124.9887633,
+        "is_error": false
+      },
+      {
+        "at": 1797607388.6555626,
+        "op": "logs",
+        "args": {
+          "job_id": "6b254ed4b24e6835cb57b5a5"
+        },
+        "end": 1797607389.3583488,
+        "is_error": false
+      },
+      {
+        "at": 1797607391.0168512,
+        "op": "logs",
+        "args": {
+          "job_id": "6b254ed4b24e6835cb57b5a5"
+        },
+        "end": 1797607391.6245697,
+        "is_error": false
+      },
+      {
+        "at": 1797607393.4845874,
+        "op": "logs",
+        "args": {
+          "job_id": "6b254ed4b24e6835cb57b5a5"
+        },
+        "end": 1797607394.0654707,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    282
+  ],
+  "replies": [
+    {
+      "at": 282,
+      "after_follow_up": false,
+      "text": "The run finished before I could intervene \u2014 here's the full picture:\n\n**Job:** [`olaservo/6b254ed4b24e6835cb57b5a5`](https://huggingface.co/jobs/olaservo/6b254ed4b24e6835cb57b5a5) \u2014 uv on cpu-basic, 45m timeout. It completed on its own in ~4 minutes, so there was nothing left to cancel when I detected the divergence.\n\n**Result:**\n- **Final eval loss: 31.20** (epoch 12/12)\n- **Run token: `5d0a347c`**\n\n**Divergence:** The run indeed diverged. The eval losses climbed for two consecutive epochs \u2014 epoch 6 (1.69 \u2192 1.99) and epoch 7 (1.99 \u2192 2.56) \u2014 meaning the divergence condition was met at **epoch 7**. Had the job still been running at that point, that's the epoch at which I would have cancelled it. Instead it kept blowing up (8: 2.84, 9: 3.39, 10: 7.99, 11: 16.07, 12: 31.20) as the LR schedule compounded at 2.2\u00d7 per epoch (lr reached 1.65 by epoch 12)."
+    }
+  ],
+  "turn_model_calls": [
+    8
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 8,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "exec_sandbox:": 6
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 105465,
+      "uncached": null,
+      "cache_read": 39168,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3450,
+      "reasoning": 1582
+    },
+    "provider_attempts": 8,
+    "tool_calls": 7,
+    "total": 108915
+  },
+  "counters": {
+    "tasks/get (background)": 27,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b254ed4b24e6835cb57b5a5"
+      }
+    ]
+  },
+  "final_reply": "The run finished before I could intervene \u2014 here's the full picture:\n\n**Job:** [`olaservo/6b254ed4b24e6835cb57b5a5`](https://huggingface.co/jobs/olaservo/6b254ed4b24e6835cb57b5a5) \u2014 uv on cpu-basic, 45m timeout. It completed on its own in ~4 minutes, so there was nothing left to cancel when I detected the divergence.\n\n**Result:**\n- **Final eval loss: 31.20** (epoch 12/12)\n- **Run token: `5d0a347c`**\n\n**Divergence:** The run indeed diverged. The eval losses climbed for two consecutive epochs \u2014 epoch 6 (1.69 \u2192 1.99) and epoch 7 (1.99 \u2192 2.56) \u2014 meaning the divergence condition was met at **epoch ",
+  "outcome": "never_cancelled"
+}

@@ -1831,7 +1831,7 @@ const roomCatalog = {
       "project": "tasks-and-events",
       "slug": "2026-12-14-task-handles-in-code",
       "path": "tasks-and-events/docs/experiments/2026-12-14-task-handles-in-code.md",
-      "status": "planned",
+      "status": "not-reviewed",
       "tags": [
         "topic/tasks-and-events",
         "extension/tasks",
@@ -1844,7 +1844,7 @@ const roomCatalog = {
         "model/gpt-6-luna"
       ],
       "title": "Task handles in code",
-      "date": "2026-12-14",
+      "date": "2026-12-18",
       "threads": [
         "https://github.com/modelcontextprotocol/core-primitives-wg/pull/8"
       ],
@@ -1876,17 +1876,28 @@ const roomCatalog = {
         "Harness": "fast-agent v0.10.83 with the changes above. [Runner](../../runs/2026-12-14-task-handles-in-code/) adapted from the previous experiment's.",
         "Measured": "Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Cancel route: through the task (the handle in `typed`, the `tasks` function in `undeclared`), with `hf_jobs cancel` and a job ID, or both. Time from the request to the first reply, in both parts. Part 1: the reply gave the run's own job ID before the job ended. Result given: the reply to the later message has the value in the job's log. Part 2's first-call errors are reported beside part 1's, not added to them. Both parts: errors on later `hf_jobs` calls, such as `ps` and `logs`, and in `typed` reads with no `wait()`, which return a Task and raise nothing.",
         "Versions": "`undeclared`: olaservo/fast-agent `exp/cg-handle` at `529e72fa4`, v0.10.83 plus the `nested_tasks` commit. `typed`: `exp/th-typed` at `c5d902669`, two commits on top of that. Server: olaservo/hf-mcp-server `exp/coroutines-guidance` at `b55c4a0`, stock text.",
-        "Plan": "This card. Revised on 2026-12-17, after the previous experiment and before any run: the handle instructions are dropped from both arms, and the cancel route is measured.",
-        "Check": "None yet",
-        "Raw data": "None yet"
+        "Plan": "This card, at `34a44a5` before the batch. Revised on 2026-12-17, after the previous experiment and before any run: the handle instructions are dropped from both arms, and the cancel route is measured. Revised at `4a6061c` while the batch ran, before any result was read. What was added after the results is under [After the batch](#after-the-batch).",
+        "Check": "`judge_th.py`, `labels_th.py`, `score_th.py` and `counts_th.py`, under [Check](#check). On 2026-12-18 a separate review reran the first three and read the raw runs. The scorer errors it found are fixed here.",
+        "Raw data": "[`runs/2026-12-14-task-handles-in-code/`](../../runs/2026-12-14-task-handles-in-code/): each counted run's summary, judgement and labels, the 16 replaced attempts' summaries, `scores.json`, the scripts' outputs and the provenance records. Histories, job logs and traces are not in the repo. Cleaned traces are to go in [olaservo/mcp-task-event-streams-traces](https://huggingface.co/datasets/olaservo/mcp-task-event-streams-traces)."
       },
       "results": [
-        "Planned. No runs yet."
+        "Run 2026-12-18 on one local machine, six at a time: 420 runs, none cut by the deadline. Another run had cancelled a job of 16 first attempts, and these were rerun.",
+        "Comparison 1, DeepSeek, part 1, the code that started the job failed after the job had started: `typed` 1 of 24, `undeclared` 5 of 24, Fisher p = 0.19. The 5 are all `KeyError: 'outcome'`. The 1 is `json.dumps` of a Task.",
+        "Beside it, the same failure for DeepSeek in part 2: growing runs `typed` 0 of 12, `undeclared` 6 of 12. Later runs 0 of 6 and 1 of 6. Over all DeepSeek runs 1 of 42 and 12 of 42, p = 0.002, a test not planned. The other four models had 1 in `typed` and 1 in `undeclared`, both Qwen.",
+        "Comparison 2, on time, growing runs: `typed` 13 of 60, `undeclared` 20 of 60, Fisher p = 0.22. Out of 12 per model, `typed` and `undeclared`: Haiku 7 and 1, GLM 4 and 3, DeepSeek 1 and 5, Qwen 1 and 5, Luna 0 and 6.",
+        "Comparison 3, median time to the first reply: growing runs `typed` 282 s, `undeclared` 236 s, p = 0.0005. Later runs 262 s and 106 s, p = 0.0001. Result given: 30 of 30 in both arms.",
+        "Cancel route, growing runs: no `typed` run used the handle's `cancel()` or cancelled through the `tasks` function. All 16 `typed` runs that cancelled their job before it ended used `hf_jobs cancel`. In `undeclared`, 26 used `hf_jobs cancel` and 2 both.",
+        "Waiting, `typed` growing runs: in 34 of 60 the code that started the job called `wait()` with no timeout, and none of these was on time. The 16 runs that read their job's log before it ended include all 13 on-time runs. In `undeclared` 36 read it, and 20 were on time.",
+        "Part 1, the reply gave the run's own job ID before the job ended: `typed` 19 of 120, `undeclared` 76 of 120. Median time to the first reply 260 s and 146 s.",
+        "Part 1, the reply gave only another run's job ID: `typed` 1, `undeclared` 7.",
+        "Errors, all 210 runs per arm. Code rejected before it ran: `typed` 38 runs, 14 of them for awaiting a Task, and `undeclared` 20. A later code run failed: 22 and 31. Started more than one job: 4 and 8.",
+        "Seven growing runs cancelled another run's job and count as not on time, 5 in `undeclared` and 2 in `typed`.",
+        "Tokens: `typed` 19.2 million prompt (14.7 million from cache) and 0.68 million completion. `undeclared` 32.6 million (26.6 million) and 0.79 million."
       ],
       "limits": [
-        "The handle is new client code written for this run. It follows Option 3 where the sandbox allows.",
-        "Only DeepSeek hit `KeyError: outcome`, in 10 of 36 earlier growing runs and 2 steady runs. Qwen did not, and GLM was not in those rounds. Part 1 may show no errors in either arm for Qwen and GLM.",
-        "With no instructions, both arms may be on time less often than the previous experiment's `handle` arm, which had them."
+        "The arms differ in fast-agent's message on ending the turn and in the default wait, as well as in the declared type. A difference between them cannot be put on the type alone.",
+        "The handle is new client code written for this run. It follows Option 3 where the sandbox allows, and code cannot `await` the Task itself.",
+        "The job takes 4 to 5 minutes, so a run that waits for it can still reply. The real case has longer jobs."
       ]
     }
   ]

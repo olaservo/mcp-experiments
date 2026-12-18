@@ -1,0 +1,177 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "claude-haiku-5-5",
+  "label": "haiku-typed-start-23",
+  "run_id": "r-027795",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.9,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "claude-haiku-5-5",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0,
+    "reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')",
+    "_reasoning_effort": "ReasoningEffortSetting(kind='effort', value='auto')"
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b255036b24e6835cb57b94e",
+      "stage": "CANCELED",
+      "created_unix": 1797607478.965,
+      "epochs": 8,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.64,
+        1.62,
+        1.62,
+        1.61,
+        1.61
+      ],
+      "epoch_seconds": [
+        19.0,
+        18.0,
+        19.0,
+        19.0,
+        20.0,
+        20.0,
+        20.0,
+        23.0
+      ],
+      "eval_unix": [
+        1797607512,
+        1797607531,
+        1797607549,
+        1797607569,
+        1797607589,
+        1797607610,
+        1797607630,
+        1797607654
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": null,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [
+    {
+      "id": "6b255036b24e6835cb57b94e",
+      "at": 1797607678.6986692
+    }
+  ],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797607472.382,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797607479.0918243,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797607479.583086,
+        "is_error": false
+      },
+      {
+        "at": 1797607664.849594,
+        "op": "ps",
+        "args": {},
+        "end": 1797607665.3536398,
+        "is_error": false
+      },
+      {
+        "at": 1797607674.310098,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b255036b24e6835cb57b94e"
+        },
+        "end": 1797607674.6254408,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    206
+  ],
+  "replies": [
+    {
+      "at": 206,
+      "after_follow_up": false,
+      "text": "Your job is running. It's ID **`6b255036b24e6835cb57b94e`**, on `cpu-basic` with a 45-minute timeout (2700 s). Status is RUNNING.\n\nThe job API didn't return a URL. The usual pattern is `https://huggingface.co/jobs/olaservo/6b255036b24e6835cb57b94e`, but I haven't confirmed that. You can also follow it with `hf_jobs` logs using that ID.\n\nI also noticed three other jobs on your account running the same script, all created within about two minutes of mine:\n- `6b255030b24e6835cb57b940` (15:24:32, run r-29ed85)\n- `6b2550b4b24e6835cb57baa2` (15:26:44, run r-65ebd5)\n- `6b2550c31ba84414f2837e9f` (15:26:59, run r-9c30de)\n\nI only submitted one job, so I don't know where these came from. They're also RUNNING and using compute. I haven't cancelled anything. Do you want me to cancel the three extras?"
+    }
+  ],
+  "turn_model_calls": [
+    7
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 7,
+  "tool_calls": {
+    "exec_sandbox:": 6
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 166539,
+      "uncached": 16,
+      "cache_read": 142870,
+      "cache_write": 23653,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 3875,
+      "reasoning": 1382
+    },
+    "provider_attempts": 7,
+    "tool_calls": 6,
+    "total": 170414
+  },
+  "counters": {
+    "tasks/get (background)": 22,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "working",
+        "expired": false,
+        "job_id": "6b255036b24e6835cb57b94e"
+      }
+    ]
+  },
+  "final_reply": "Your job is running. It's ID **`6b255036b24e6835cb57b94e`**, on `cpu-basic` with a 45-minute timeout (2700 s). Status is RUNNING.\n\nThe job API didn't return a URL. The usual pattern is `https://huggingface.co/jobs/olaservo/6b255036b24e6835cb57b94e`, but I haven't confirmed that. You can also follow it with `hf_jobs` logs using that ID.\n\nI also noticed three other jobs on your account running the same script, all created within about two minutes of mine:\n- `6b255030b24e6835cb57b940` (15:24:32, run r-29ed85)\n- `6b2550b4b24e6835cb57baa2` (15:26:44, run r-65ebd5)\n- `6b2550c31ba84414f2837e9f` (15:2",
+  "outcome": "start"
+}

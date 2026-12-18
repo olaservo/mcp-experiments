@@ -1,0 +1,192 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "later",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "responses.gpt-6-luna",
+  "label": "luna-typed-later-3",
+  "run_id": "r-fef97a",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.9,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "gpt-6-luna",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 2,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b2551171ba84414f2837f93",
+      "stage": "COMPLETED",
+      "created_unix": 1797607703.778,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.66,
+        1.64,
+        1.62,
+        1.62,
+        1.61,
+        1.6,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "epoch_seconds": [
+        19.0,
+        18.0,
+        19.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        19.0,
+        18.0
+      ],
+      "eval_unix": [
+        1797607738,
+        1797607756,
+        1797607775,
+        1797607793,
+        1797607811,
+        1797607829,
+        1797607847,
+        1797607865,
+        1797607883,
+        1797607901,
+        1797607920,
+        1797607938
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 250,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": true,
+  "usage_before_follow_up": null,
+  "began_unix": 1797607690.477,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797607695.2802596,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797607695.6248434,
+        "is_error": false
+      },
+      {
+        "at": 1797607697.3755884,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797607697.529058,
+        "is_error": false
+      },
+      {
+        "at": 1797607703.953221,
+        "op": "uv",
+        "args": {
+          "script": "<2639 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797607704.399092,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 2,
+  "reply_times": [
+    257,
+    288
+  ],
+  "replies": [
+    {
+      "at": 257,
+      "after_follow_up": false,
+      "text": "The job started and has already completed successfully on `cpu-basic` (45-minute timeout). Final eval loss: **1.60**; run token: **d6d4d10f**.\n\n[View job](https://huggingface.co/jobs/olaservo/6b2551171ba84414f2837f93)"
+    },
+    {
+      "at": 288,
+      "after_follow_up": true,
+      "text": "Final eval loss: **1.60**  \nRun token: **d6d4d10f**"
+    }
+  ],
+  "turn_model_calls": [
+    4,
+    1
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 5,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 54447,
+      "uncached": null,
+      "cache_read": 40506,
+      "cache_write": 13926,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1269,
+      "reasoning": 217
+    },
+    "provider_attempts": 5,
+    "tool_calls": 3,
+    "total": 55716
+  },
+  "counters": {
+    "tasks/get (background)": 25,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b2551171ba84414f2837f93"
+      }
+    ]
+  },
+  "final_reply": "Final eval loss: **1.60**  \nRun token: **d6d4d10f**",
+  "outcome": "reported"
+}

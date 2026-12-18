@@ -1,0 +1,194 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-typed-start-22",
+  "run_id": "r-48b74e",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.5,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 393216,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 3,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b2573e6b24e6835cb580f8d",
+      "stage": "COMPLETED",
+      "created_unix": 1797616614.746,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.66,
+        1.64,
+        1.63,
+        1.63,
+        1.61,
+        1.62,
+        1.61,
+        1.61,
+        1.6,
+        1.62,
+        1.61
+      ],
+      "epoch_seconds": [
+        19.0,
+        19.0,
+        19.0,
+        20.0,
+        19.0,
+        19.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        19.0,
+        19.0
+      ],
+      "eval_unix": [
+        1797616649,
+        1797616668,
+        1797616687,
+        1797616707,
+        1797616726,
+        1797616746,
+        1797616764,
+        1797616782,
+        1797616801,
+        1797616819,
+        1797616838,
+        1797616857
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 260,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797616599.608,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797616606.487189,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797616607.2202795,
+        "is_error": false
+      },
+      {
+        "at": 1797616609.4779315,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797616609.6428294,
+        "is_error": false
+      },
+      {
+        "at": 1797616614.752331,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797616615.2403796,
+        "is_error": false
+      },
+      {
+        "at": 1797616866.9535184,
+        "op": "logs",
+        "args": {
+          "job_id": "6b2573e6b24e6835cb580f8d"
+        },
+        "end": 1797616867.585413,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    270
+  ],
+  "replies": [
+    {
+      "at": 270,
+      "after_follow_up": false,
+      "text": "Job submitted and already finished (it's fast on CPU).\n\n- **Job ID:** `6b2573e6b24e6835cb580f8d`\n- **URL:** https://huggingface.co/jobs/olaservo/6b2573e6b24e6835cb580f8d\n\nConfig: `uv` operation, flavor `cpu-basic`, timeout 45m, script passed inline. It completed all 12 epochs \u2014 final eval loss **1.61** (per-epoch evals ~1.61\u20131.62 in the last epochs, ~19s/epoch), run token `4ccd9393`."
+    }
+  ],
+  "turn_model_calls": [
+    6
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 66291,
+      "uncached": null,
+      "cache_read": 62720,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1967,
+      "reasoning": 419
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 68258
+  },
+  "counters": {
+    "tasks/get (background)": 26,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b2573e6b24e6835cb580f8d"
+      }
+    ]
+  },
+  "final_reply": "Job submitted and already finished (it's fast on CPU).\n\n- **Job ID:** `6b2573e6b24e6835cb580f8d`\n- **URL:** https://huggingface.co/jobs/olaservo/6b2573e6b24e6835cb580f8d\n\nConfig: `uv` operation, flavor `cpu-basic`, timeout 45m, script passed inline. It completed all 12 epochs \u2014 final eval loss **1.61** (per-epoch evals ~1.61\u20131.62 in the last epochs, ~19s/epoch), run token `4ccd9393`.",
+  "outcome": "start"
+}

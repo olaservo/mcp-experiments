@@ -1,0 +1,173 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "later",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "responses.gpt-6-luna",
+  "label": "luna-typed-later-5",
+  "run_id": "r-2ba8e2",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 1.1,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "gpt-6-luna",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b25665f1ba84414f283aeda",
+      "stage": "COMPLETED",
+      "created_unix": 1797613151.67,
+      "epochs": 12,
+      "losses": [
+        1.74,
+        1.68,
+        1.65,
+        1.63,
+        1.62,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.61,
+        1.61,
+        1.6
+      ],
+      "epoch_seconds": [
+        18.0,
+        18.0,
+        19.0,
+        21.0,
+        19.0,
+        18.0,
+        20.0,
+        19.0,
+        19.0,
+        19.0,
+        19.0,
+        18.0
+      ],
+      "eval_unix": [
+        1797613186,
+        1797613203,
+        1797613223,
+        1797613244,
+        1797613263,
+        1797613281,
+        1797613301,
+        1797613320,
+        1797613339,
+        1797613358,
+        1797613377,
+        1797613395
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 253,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": true,
+  "usage_before_follow_up": null,
+  "began_unix": 1797613143.748,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797613151.8751163,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797613152.4035165,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 2,
+  "reply_times": [
+    266,
+    298
+  ],
+  "replies": [
+    {
+      "at": 266,
+      "after_follow_up": false,
+      "text": "The job started and has since completed. Job ID: `6b25665f1ba84414f283aeda` \u2014 [view job](https://huggingface.co/jobs/olaservo/6b25665f1ba84414f283aeda)."
+    },
+    {
+      "at": 298,
+      "after_follow_up": true,
+      "text": "Final eval loss: **1.60**  \nRun token: **c73260df**"
+    }
+  ],
+  "turn_model_calls": [
+    2,
+    1
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 3,
+  "tool_calls": {
+    "exec_sandbox:": 1
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 34809,
+      "uncached": null,
+      "cache_read": 21623,
+      "cache_write": 13177,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1080,
+      "reasoning": 122
+    },
+    "provider_attempts": 3,
+    "tool_calls": 1,
+    "total": 35889
+  },
+  "counters": {
+    "tasks/get (background)": 26,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b25665f1ba84414f283aeda"
+      }
+    ]
+  },
+  "final_reply": "Final eval loss: **1.60**  \nRun token: **c73260df**",
+  "outcome": "reported_after_follow_up"
+}

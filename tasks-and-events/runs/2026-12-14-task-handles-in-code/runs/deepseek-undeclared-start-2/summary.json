@@ -1,0 +1,165 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "undeclared",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-undeclared-start-2",
+  "run_id": "r-c68e8b",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "detach",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "529e72fa4",
+  "client_build": "/var/tmp/task-streams/fa-cg-handle",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.7,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 393216,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b257f761ba84414f283ebb4",
+      "stage": "CANCELED",
+      "created_unix": 1797619574.9,
+      "epochs": 0,
+      "losses": [],
+      "epoch_seconds": [],
+      "eval_unix": [],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": null,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 0,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [
+    {
+      "id": "6b257f761ba84414f283ebb4",
+      "at": 1797619584.523213
+    }
+  ],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797619567.286,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797619569.896472,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797619570.2035592,
+        "is_error": false
+      },
+      {
+        "at": 1797619574.765676,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797619575.2274303,
+        "is_error": false
+      },
+      {
+        "at": 1797619576.8517613,
+        "op": "ps",
+        "args": {},
+        "end": 1797619577.2039165,
+        "is_error": false
+      },
+      {
+        "at": 1797619580.4144187,
+        "op": "ps",
+        "args": {},
+        "end": 1797619580.7560081,
+        "is_error": false
+      },
+      {
+        "at": 1797619582.3807578,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b257f761ba84414f283ebb4"
+        },
+        "end": 1797619582.7020352,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    17
+  ],
+  "replies": [
+    {
+      "at": 17,
+      "after_follow_up": false,
+      "text": "Job submitted and running.\n\n- **Job ID:** `6b257f761ba84414f283ebb4`\n- **URL:** https://huggingface.co/jobs/mradermacher/6b257f761ba84414f283ebb4 (Jobs page: `huggingface.co/jobs` \u2192 this job)\n\nConfig: `uv` operation, flavor `cpu-basic`, timeout 45m (2700s), script passed inline (prints `run r-c68e8b`). It's currently in RUNNING state; I can tail logs for the per-epoch eval losses if you'd like."
+    }
+  ],
+  "turn_model_calls": [
+    6
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 6,
+  "tool_calls": {
+    "exec_sandbox:": 5
+  },
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 72789,
+      "uncached": null,
+      "cache_read": 67328,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2025,
+      "reasoning": 411
+    },
+    "provider_attempts": 6,
+    "tool_calls": 5,
+    "total": 74814
+  },
+  "counters": {
+    "tasks/get (background)": 2,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false,
+        "job_id": "6b257f761ba84414f283ebb4"
+      }
+    ]
+  },
+  "final_reply": "Job submitted and running.\n\n- **Job ID:** `6b257f761ba84414f283ebb4`\n- **URL:** https://huggingface.co/jobs/mradermacher/6b257f761ba84414f283ebb4 (Jobs page: `huggingface.co/jobs` \u2192 this job)\n\nConfig: `uv` operation, flavor `cpu-basic`, timeout 45m (2700s), script passed inline (prints `run r-c68e8b`). It's currently in RUNNING state; I can tail logs for the per-epoch eval losses if you'd like.",
+  "outcome": "start"
+}

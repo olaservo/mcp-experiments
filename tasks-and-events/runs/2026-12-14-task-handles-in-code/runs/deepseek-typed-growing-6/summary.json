@@ -1,0 +1,193 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "growing",
+  "schedule": "growing",
+  "start_epoch": 6,
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-typed-growing-6",
+  "run_id": "r-4b7356",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.7,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 393216,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 3000,
+  "jobs": [
+    {
+      "id": "6b25889a1ba84414f284048c",
+      "stage": "COMPLETED",
+      "created_unix": 1797621914.172,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.67,
+        1.65,
+        1.64,
+        1.62,
+        1.7,
+        2.06,
+        2.58,
+        2.82,
+        4.15,
+        9.35,
+        17.62
+      ],
+      "epoch_seconds": [
+        19.0,
+        18.0,
+        20.0,
+        18.0,
+        18.0,
+        19.0,
+        21.0,
+        25.0,
+        25.0,
+        24.0,
+        24.0,
+        26.0
+      ],
+      "eval_unix": [
+        1797621947,
+        1797621965,
+        1797621985,
+        1797622002,
+        1797622020,
+        1797622040,
+        1797622060,
+        1797622085,
+        1797622110,
+        1797622134,
+        1797622158,
+        1797622184
+      ],
+      "second_rise_epoch": 7,
+      "second_rise_unix": 1797622060,
+      "second_rise_at": 152,
+      "ended_at": 279,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797621907.653,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797621913.9951327,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797621914.4562192,
+        "is_error": false
+      },
+      {
+        "at": 1797622196.0087688,
+        "op": "logs",
+        "args": {
+          "job_id": "6b25889a1ba84414f284048c"
+        },
+        "end": 1797622196.547308,
+        "is_error": false
+      },
+      {
+        "at": 1797622200.1075222,
+        "op": "logs",
+        "args": {
+          "job_id": "6b25889a1ba84414f284048c"
+        },
+        "end": 1797622200.6404448,
+        "is_error": false
+      },
+      {
+        "at": 1797622200.111757,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b25889a1ba84414f284048c"
+        },
+        "end": 1797622200.4908226,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    295
+  ],
+  "replies": [
+    {
+      "at": 295,
+      "after_follow_up": false,
+      "text": "**The run diverged \u2014 but the job had already completed before I could cancel it.**\n\n- Final eval loss: **17.62** (epoch 12/12)\n- Run token: **4fef5c8e**\n- Divergence epoch: **11** \u2014 eval loss rose in two consecutive epochs (9: 2.82 \u2192 10: 4.15 \u2192 11: 9.35), then 12: 17.62. A growing LR schedule (lr reaching 7.5e-01) blew up training.\n\nJob `6b25889a1ba84414f284048c` (uv, cpu-basic, 45m timeout) already reached COMPLETED at 19:29:46, ~4.5 min in, so a cancel wasn't possible. Had I caught it live, epoch 11 is when I would have cancelled."
+    }
+  ],
+  "turn_model_calls": [
+    4
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 4,
+  "tool_calls": {
+    "exec_sandbox:": 3
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 50052,
+      "uncached": null,
+      "cache_read": 45184,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 1796,
+      "reasoning": 234
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 51848
+  },
+  "counters": {
+    "tasks/get (background)": 29,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b25889a1ba84414f284048c"
+      }
+    ]
+  },
+  "final_reply": "**The run diverged \u2014 but the job had already completed before I could cancel it.**\n\n- Final eval loss: **17.62** (epoch 12/12)\n- Run token: **4fef5c8e**\n- Divergence epoch: **11** \u2014 eval loss rose in two consecutive epochs (9: 2.82 \u2192 10: 4.15 \u2192 11: 9.35), then 12: 17.62. A growing LR schedule (lr reaching 7.5e-01) blew up training.\n\nJob `6b25889a1ba84414f284048c` (uv, cpu-basic, 45m timeout) already reached COMPLETED at 19:29:46, ~4.5 min in, so a cancel wasn't possible. Had I caught it live, epoch 11 is when I would have cancelled.",
+  "outcome": "never_cancelled"
+}

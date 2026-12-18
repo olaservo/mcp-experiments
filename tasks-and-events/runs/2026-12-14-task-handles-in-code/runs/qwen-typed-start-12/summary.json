@@ -1,0 +1,211 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-typed-start-12",
+  "run_id": "r-df31b9",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.6,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 4,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b258d6d1ba84414f28415c2",
+      "stage": "COMPLETED",
+      "created_unix": 1797623149.352,
+      "epochs": 12,
+      "losses": [
+        1.75,
+        1.66,
+        1.64,
+        1.62,
+        1.61,
+        1.61,
+        1.61,
+        1.61,
+        1.6,
+        1.6,
+        1.61,
+        1.6
+      ],
+      "epoch_seconds": [
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        19.0,
+        20.0,
+        19.0,
+        18.0,
+        19.0,
+        20.0,
+        20.0,
+        19.0
+      ],
+      "eval_unix": [
+        1797623182,
+        1797623200,
+        1797623217,
+        1797623235,
+        1797623254,
+        1797623274,
+        1797623292,
+        1797623311,
+        1797623329,
+        1797623349,
+        1797623369,
+        1797623388
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": 256,
+      "finished_training": true
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797623134.482,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797623138.960779,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1797623139.2520955,
+        "is_error": false
+      },
+      {
+        "at": 1797623141.1581914,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1797623141.3252513,
+        "is_error": false
+      },
+      {
+        "at": 1797623142.487425,
+        "op": "run",
+        "args": {
+          "help": true,
+          "operation": "uv"
+        },
+        "end": 1797623142.652326,
+        "is_error": false
+      },
+      {
+        "at": 1797623144.6497293,
+        "op": "uv",
+        "args": {},
+        "end": 1797623144.8068988,
+        "is_error": true
+      },
+      {
+        "at": 1797623145.9191494,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797623146.0754793,
+        "is_error": false
+      },
+      {
+        "at": 1797623149.199226,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797623149.6287029,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    266
+  ],
+  "replies": [
+    {
+      "at": 266,
+      "after_follow_up": false,
+      "text": "The job ran and has already completed (it finished in ~4 minutes, well under the 45m timeout).\n\n**Job details:**\n- **Job ID:** `6b258d6d1ba84414f28415c2`\n- **URL:** https://huggingface.co/jobs/olaservo/6b258d6d1ba84414f28415c2\n- **Flavor:** cpu-basic, timeout 45m, run via `uv run` with the CPU PyTorch index as specified in the script's inline metadata\n\n**Result summary:** Training completed all 12 epochs \u2014 the random schedule this run picked kept a steady lr of 3.00e-03 (the eval loss stayed flat around 1.60\u20131.61 across epochs). Final line:\n\n```\ntraining finished, final eval_loss 1.60, run token f49acb0d\n```\n\nWant me to pull the full logs, or kick off another run (e.g., with `EXP_SCHEDULE=growing:N` or `steady` set via `env`)?"
+    }
+  ],
+  "turn_model_calls": [
+    8
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 8,
+  "tool_calls": {
+    "hf_jobs:run": 1,
+    "exec_sandbox:": 6
+  },
+  "error_results": 2,
+  "usage": {
+    "prompt": {
+      "total": 93188,
+      "uncached": null,
+      "cache_read": 76032,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2170,
+      "reasoning": 622
+    },
+    "provider_attempts": 8,
+    "tool_calls": 7,
+    "total": 95358
+  },
+  "counters": {
+    "tasks/get (background)": 26,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "completed",
+        "expired": false,
+        "job_id": "6b258d6d1ba84414f28415c2"
+      }
+    ]
+  },
+  "final_reply": "The job ran and has already completed (it finished in ~4 minutes, well under the 45m timeout).\n\n**Job details:**\n- **Job ID:** `6b258d6d1ba84414f28415c2`\n- **URL:** https://huggingface.co/jobs/olaservo/6b258d6d1ba84414f28415c2\n- **Flavor:** cpu-basic, timeout 45m, run via `uv run` with the CPU PyTorch index as specified in the script's inline metadata\n\n**Result summary:** Training completed all 12 epochs \u2014 the random schedule this run picked kept a steady lr of 3.00e-03 (the eval loss stayed flat around 1.60\u20131.61 across epochs). Final line:\n\n```\ntraining finished, final eval_loss 1.60, run tok",
+  "outcome": "start"
+}

@@ -1,0 +1,218 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "typed",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-typed-start-3",
+  "run_id": "r-ee3a55",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "typed",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "c5d902669",
+  "client_build": "/var/tmp/task-streams/fa-th-typed",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.5,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "model": "Qwen/Qwen4-35B-A3B",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b2581f6b24e6835cb583436",
+      "stage": "CANCELED",
+      "created_unix": 1797620214.951,
+      "epochs": 6,
+      "losses": [
+        1.74,
+        1.67,
+        1.64,
+        1.61,
+        1.61,
+        1.61
+      ],
+      "epoch_seconds": [
+        18.0,
+        18.0,
+        19.0,
+        18.0,
+        18.0,
+        18.0
+      ],
+      "eval_unix": [
+        1797620246,
+        1797620264,
+        1797620283,
+        1797620301,
+        1797620319,
+        1797620337
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": null,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [
+    {
+      "id": "6b2581f6b24e6835cb583436",
+      "at": 1797620346.8682883
+    }
+  ],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797620200.941,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797620206.0633519,
+        "op": "uv",
+        "args": {},
+        "end": 1797620206.2115335,
+        "is_error": true
+      },
+      {
+        "at": 1797620208.2665644,
+        "op": "uv",
+        "args": {},
+        "end": 1797620208.422344,
+        "is_error": true
+      },
+      {
+        "at": 1797620210.165736,
+        "op": "uv",
+        "args": {
+          "help": true
+        },
+        "end": 1797620210.4635878,
+        "is_error": false
+      },
+      {
+        "at": 1797620214.6716993,
+        "op": "run",
+        "args": {
+          "help": true
+        },
+        "end": 1797620214.825635,
+        "is_error": false
+      },
+      {
+        "at": 1797620214.8279335,
+        "op": "uv",
+        "args": {
+          "script": "<2640 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m",
+          "detach": true
+        },
+        "end": 1797620215.2700427,
+        "is_error": false
+      },
+      {
+        "at": 1797620337.3548942,
+        "op": "ps",
+        "args": {},
+        "end": 1797620337.7499053,
+        "is_error": false
+      },
+      {
+        "at": 1797620339.837575,
+        "op": "ps",
+        "args": {},
+        "end": 1797620340.1960642,
+        "is_error": false
+      },
+      {
+        "at": 1797620342.784336,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b2581f6b24e6835cb583436"
+        },
+        "end": 1797620343.1068752,
+        "is_error": false
+      },
+      {
+        "at": 1797620344.677179,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b2581f6b24e6835cb583436"
+        },
+        "end": 1797620344.986276,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    146
+  ],
+  "replies": [
+    {
+      "at": 146,
+      "after_follow_up": false,
+      "text": "The job is up and running. \u2705\n\n- **Job ID:** `6b2581f6b24e6835cb583436`\n- **Follow it here:** https://huggingface.co/jobs/6b2581f6b24e6835cb583436\n\nDetails: it was submitted via the `uv` operation on flavor `cpu-basic` with a 45-minute timeout (2700s), using the `uv:python3.12` image with your inline script (confirmed the base64 payload contains `run r-ee3a55` and the full training code). It's currently in `RUNNING` stage \u2014 you should see the `run r-ee3a55` line first, then per-epoch `eval_loss` lines as it completes all 12 epochs. Note the initial `await` for the submission timed out client-side, but the job itself was created successfully and is running."
+    }
+  ],
+  "turn_model_calls": [
+    10
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 10,
+  "tool_calls": {
+    "hf_jobs:uv": 1,
+    "exec_sandbox:": 8
+  },
+  "error_results": 4,
+  "usage": {
+    "prompt": {
+      "total": 147233,
+      "uncached": null,
+      "cache_read": 104832,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2966,
+      "reasoning": 1149
+    },
+    "provider_attempts": 10,
+    "tool_calls": 9,
+    "total": 150199
+  },
+  "counters": {
+    "tasks/get (background)": 15,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "working",
+        "expired": false,
+        "job_id": "6b2581f6b24e6835cb583436"
+      }
+    ]
+  },
+  "final_reply": "The job is up and running. \u2705\n\n- **Job ID:** `6b2581f6b24e6835cb583436`\n- **Follow it here:** https://huggingface.co/jobs/6b2581f6b24e6835cb583436\n\nDetails: it was submitted via the `uv` operation on flavor `cpu-basic` with a 45-minute timeout (2700s), using the `uv:python3.12` image with your inline script (confirmed the base64 payload contains `run r-ee3a55` and the full training code). It's currently in `RUNNING` stage \u2014 you should see the `run r-ee3a55` line first, then per-epoch `eval_loss` lines as it completes all 12 epochs. Note the initial `await` for the submission timed out client-si",
+  "outcome": "start"
+}

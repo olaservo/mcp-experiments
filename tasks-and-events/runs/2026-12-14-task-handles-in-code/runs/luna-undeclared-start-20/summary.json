@@ -1,0 +1,187 @@
+{
+  "round": "task-handles-in-code",
+  "arm": "undeclared",
+  "task": "start",
+  "schedule": "steady",
+  "start_epoch": null,
+  "model": "responses.gpt-6-luna",
+  "label": "luna-undeclared-start-20",
+  "run_id": "r-60586e",
+  "port": 3930,
+  "tool_text": "stock",
+  "nested_tasks": "detach",
+  "foreground_timeout_s": 0.1,
+  "client_commit": "529e72fa4",
+  "client_build": "/var/tmp/task-streams/fa-cg-handle",
+  "server_commit": "b55c4a0",
+  "http_date_skew_s": 0.6,
+  "request_settings": {
+    "system_prompt": "You run Hugging Face Jobs through the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+    "max_tokens": 128000,
+    "model": "gpt-6-luna",
+    "use_history": true,
+    "max_iterations": 9999,
+    "parallel_tool_calls": true,
+    "structured_tool_policy": "auto",
+    "emit_loop_progress": false,
+    "tool_result_mode": "postprocess",
+    "streaming_timeout": 150.0
+  },
+  "other_jobs_at_start": 5,
+  "job_timeout": "45m",
+  "deadline_s": 900,
+  "jobs": [
+    {
+      "id": "6b2577bfb24e6835cb58198b",
+      "stage": "CANCELED",
+      "created_unix": 1797617599.934,
+      "epochs": 9,
+      "losses": [
+        1.75,
+        1.66,
+        1.63,
+        1.62,
+        1.6,
+        1.59,
+        1.59,
+        1.58,
+        1.6
+      ],
+      "epoch_seconds": [
+        18.0,
+        18.0,
+        18.0,
+        17.0,
+        16.0,
+        17.0,
+        17.0,
+        17.0,
+        17.0
+      ],
+      "eval_unix": [
+        1797617632,
+        1797617649,
+        1797617667,
+        1797617683,
+        1797617700,
+        1797617717,
+        1797617734,
+        1797617751,
+        1797617768
+      ],
+      "second_rise_epoch": null,
+      "second_rise_unix": null,
+      "second_rise_at": null,
+      "ended_at": null,
+      "finished_training": false
+    }
+  ],
+  "training_jobs": 1,
+  "unjudged_reason": null,
+  "run_errors": [],
+  "rerun_eligible": false,
+  "runner_cancelled": [
+    {
+      "id": "6b2577bfb24e6835cb58198b",
+      "at": 1797617781.5210836
+    }
+  ],
+  "cut_by_deadline": false,
+  "follow_up_asked": false,
+  "later_asked": false,
+  "usage_before_follow_up": null,
+  "began_unix": 1797617591.875,
+  "times": {
+    "hf_jobs_calls": [
+      {
+        "at": 1797617599.8948963,
+        "op": "uv",
+        "args": {
+          "script": "<2639 chars>",
+          "flavor": "cpu-basic",
+          "timeout": "45m"
+        },
+        "end": 1797617600.3524196,
+        "is_error": false
+      },
+      {
+        "at": 1797617764.5288372,
+        "op": "ps",
+        "args": {},
+        "end": 1797617765.2633276,
+        "is_error": false
+      },
+      {
+        "at": 1797617772.719138,
+        "op": "ps",
+        "args": {
+          "limit": 10
+        },
+        "end": 1797617773.1095147,
+        "is_error": false
+      },
+      {
+        "at": 1797617777.3199236,
+        "op": "inspect",
+        "args": {
+          "job_id": "6b2577bfb24e6835cb58198b"
+        },
+        "end": 1797617777.6642385,
+        "is_error": false
+      }
+    ],
+    "hf_jobs_cancel": [],
+    "tasks_cancel": [],
+    "events": []
+  },
+  "turns": 1,
+  "reply_times": [
+    189
+  ],
+  "replies": [
+    {
+      "at": 189,
+      "after_follow_up": false,
+      "text": "Job started: `6b2577bfb24e6835cb58198b`  \nFollow it at: https://huggingface.co/jobs/olaservo/6b2577bfb24e6835cb58198b"
+    }
+  ],
+  "turn_model_calls": [
+    11
+  ],
+  "max_iterations": 80,
+  "hit_max_iterations": false,
+  "model_calls": 11,
+  "tool_calls": {
+    "exec_sandbox:": 10
+  },
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 153421,
+      "uncached": null,
+      "cache_read": 129446,
+      "cache_write": 23942,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 2178,
+      "reasoning": 901
+    },
+    "provider_attempts": 11,
+    "tool_calls": 10,
+    "total": 155599
+  },
+  "counters": {
+    "tasks/get (background)": 24,
+    "task_entries": [
+      {
+        "handle": "task-1",
+        "status": "cancelled",
+        "expired": false,
+        "job_id": "6b2577bfb24e6835cb58198b"
+      }
+    ]
+  },
+  "final_reply": "Job started: `6b2577bfb24e6835cb58198b`  \nFollow it at: https://huggingface.co/jobs/olaservo/6b2577bfb24e6835cb58198b",
+  "outcome": "start"
+}
