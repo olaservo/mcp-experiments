@@ -19,7 +19,7 @@ Card: [`docs/experiments/2026-12-14-coroutines-with-guidance.md`](../../docs/exp
 
 ## Running
 
-From Git Bash on LEGION7: `bash launch.sh <batch file> 3`. It reads the HF token and the Anthropic and OpenAI keys from their files and passes them into WSL by name. Runs land in `/var/tmp/task-streams/exp/coroutines-with-guidance/runs`. All runs of a batch go on this one machine, since the judge compares times across runs.
+From Git Bash on Windows with WSL: `PROVIDER_ENV=<path to a .env file> bash launch.sh <batch file> 3`. It reads the HF token from its file and the Anthropic and OpenAI keys from that `.env` file and passes them into WSL by name. Runs land in `/var/tmp/task-streams/exp/coroutines-with-guidance/runs`. All runs of a batch go on this one machine, since the judge compares times across runs.
 
 `check.txt` makes no model call and starts no job. It checks that each arm lists only its own `hf_jobs` text, on the right build. Passed on 2026-12-15.
 

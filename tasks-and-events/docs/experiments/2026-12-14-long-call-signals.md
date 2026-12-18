@@ -50,7 +50,7 @@ flowchart TD
 
 Results:
 
-- First step only, run 2026-12-17 on LEGION7: `none` and `description`, 4 fan-out and 4 check-first tasks, 2 samples, DeepSeek V4.1 Flash and Qwen4 35B-A3B, 64 runs, 8 at a time. All 64 replied, with no provider error and no rerun.
+- First step only, run 2026-12-17 on one local machine: `none` and `description`, 4 fan-out and 4 check-first tasks, 2 samples, DeepSeek V4.1 Flash and Qwen4 35B-A3B, 64 runs, 8 at a time. All 64 replied, with no provider error and no rerun.
 - Fan out: 32 of 32 runs started every requested report at once, 8 of 8 in each arm and model.
 - Check first: 32 of 32 checked every store before its first audit, and none audited a closed store.
 - Correct: 64 of 64.

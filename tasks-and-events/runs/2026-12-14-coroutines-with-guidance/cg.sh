@@ -7,7 +7,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"  # this folder
 mkdir -p $E $W/schedules $W/logs
 cp "$SRC"/{job.py,job_real.py,job_r3.py,run_cg.py,wake_r4.py,judge_r4.py,judge_cg.py,labels_cg.py,aggregate_cg.py,cleanup_r4.py,provenance.py,run.sh,"$1"} $E/
 chmod +x $E/run.sh
-$W/fa-cg-stock/.venv/bin/python $E/provenance.py $E/provenance-$(basename "$1" .txt).json || { echo "provenance failed, not starting"; exit 1; }
+RUNNER_DIR="$SRC" $W/fa-cg-stock/.venv/bin/python $E/provenance.py $E/provenance-$(basename "$1" .txt).json || { echo "provenance failed, not starting"; exit 1; }
 SECRET="$(cat $W/.task-secret)"
 cd $W/hf-server-cg/packages/app
 COMMON="TRANSPORT=streamableHttpJson MCP_EVENTS_ENABLED=true MCP_TASKS_ENABLED=true MCP_TASK_EVENT_STREAM=metrics MCP_EXP_SCHEDULE_DIR=$W/schedules"

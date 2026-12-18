@@ -53,7 +53,7 @@ flowchart TD
 
 Results:
 
-- Run 2026-12-15 to 12-16 on LEGION7: 360 runs on five models and 24 on Sonnet 5.5. Two runs were rerun because another run cancelled their job. Four jobs hit the 45-minute job timeout: one report run, left unjudged, and three growing runs, counted as not on time (Luna `coroutine`, after the second rise, and two Sonnet `coroutine_guided`, before it).
+- Run 2026-12-15 to 12-16 on one local machine: 360 runs on five models and 24 on Sonnet 5.5. Two runs were rerun because another run cancelled their job. Four jobs hit the 45-minute job timeout: one report run, left unjudged, and three growing runs, counted as not on time (Luna `coroutine`, after the second rise, and two Sonnet `coroutine_guided`, before it).
 - On time, growing runs, out of 12 per model (60 per arm). `coroutine` 0 of 60. `coroutine_description` 0 of 60. `coroutine_guided` 15 of 60: GLM 8, Luna 7, DeepSeek, Haiku and Qwen 0. `handle` 44 of 60: Luna 11, GLM 10, Haiku 9, DeepSeek 8, Qwen 6.
 - Comparison 1, `coroutine_guided` minus `coroutine`: +25 points [+12, +35], higher. Per model: GLM +67, Luna +58, the other three 0.
 - Comparison 2, `coroutine_description` minus `coroutine`: 0 points [-11, +11], inconclusive.
@@ -204,4 +204,4 @@ Supplementary: `coroutine_guided` against `handle` on Claude Sonnet 5.5 alone, o
 
 ## Check
 
-In the [runner folder](../../runs/2026-12-14-coroutines-with-guidance/), with the full run directories on LEGION7 under `/var/tmp/task-streams/exp/coroutines-with-guidance/`: `python3 judge_cg.py runs runs-replaced`, then `python3 labels_cg.py runs`, then `python3 aggregate_cg.py runs`. The outputs from 2026-12-16 are `judged.out`, `labels.out` and `aggregate.out`. `aggregate_cg.py` also runs from the repo copy of `runs/`, which holds each run's judgement and labels. No model is called.
+In the [runner folder](../../runs/2026-12-14-coroutines-with-guidance/), with the full run directories on the machine that ran them, under `/var/tmp/task-streams/exp/coroutines-with-guidance/`: `python3 judge_cg.py runs runs-replaced`, then `python3 labels_cg.py runs`, then `python3 aggregate_cg.py runs`. The outputs from 2026-12-16 are `judged.out`, `labels.out` and `aggregate.out`. `aggregate_cg.py` also runs from the repo copy of `runs/`, which holds each run's judgement and labels. No model is called.

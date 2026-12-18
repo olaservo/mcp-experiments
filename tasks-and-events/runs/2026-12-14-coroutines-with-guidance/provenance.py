@@ -19,8 +19,9 @@ from pathlib import Path
 
 W = Path("/var/tmp/task-streams")
 E = W / "exp" / "coroutines-with-guidance"
-REPO = Path("/mnt/c/Users/johnn/OneDrive/Documents/GitHub/mcp-experiments")
-RUNNER = REPO / "tasks-and-events" / "runs" / "2026-12-14-coroutines-with-guidance"
+# cg.sh sets RUNNER_DIR to this folder in the repo, since the script runs from a copy.
+RUNNER = Path(os.environ["RUNNER_DIR"])
+REPO = RUNNER.parents[2]
 BUILDS = {"fa-cg-stock": "v0.10.83", "fa-cg-handle": "exp/cg-handle"}
 SERVER = W / "hf-server-cg"
 PACKAGES = ["fast-agent-mcp", "mcp", "pydantic-monty", "huggingface_hub", "openai", "anthropic", "httpx", "pydantic"]

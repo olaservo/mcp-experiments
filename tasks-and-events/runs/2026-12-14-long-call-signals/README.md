@@ -20,6 +20,6 @@ Card: [`docs/experiments/2026-12-14-long-call-signals.md`](../../docs/experiment
 
 ## Running
 
-From Git Bash on LEGION7: `bash launch.sh <batch file> <parallel>`. It passes the HF token into WSL by name. Runs land in `/var/tmp/task-streams/exp/long-call-signals/runs`. Then `python score_lcs.py runs batch.txt` there.
+From Git Bash on Windows with WSL: `bash launch.sh <batch file> <parallel>`. It passes the HF token into WSL by name. Runs land in `/var/tmp/task-streams/exp/long-call-signals/runs`. Then `python score_lcs.py runs batch.txt` there.
 
 Each run has its own server, so runs share nothing but the model provider and can go several at a time.

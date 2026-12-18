@@ -9,6 +9,7 @@ holds a key from the environment, the server's task secret, or a TRACE_FORBIDDEN
 """
 
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -19,7 +20,7 @@ E = Path(os.environ.get("EXP_DIR") or "/var/tmp/task-streams/exp/coroutines-with
 SESSIONS = E / ".fast-agent" / "sessions"
 FAST_AGENT = Path(sys.executable).parent / "fast-agent"
 PATHS = [(str(E), "<run>"), ("/var/tmp/task-streams", "<wsl>"),
-         ("/mnt/c/Users/johnn", "<windows-home>"), (str(Path.home()), "<home>")]
+         (str(Path.home()), "<home>")]
 SECRET = Path("/var/tmp/task-streams/.task-secret")
 FORBIDDEN = [v for v in (os.environ.get(k, "") for k in ("HF_TOKEN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY")) if len(v) > 8]
 FORBIDDEN += [SECRET.read_text().strip()] if SECRET.exists() else []
@@ -40,7 +41,7 @@ def sessions_by_run() -> dict:
 def clean(text: str) -> str:
     for path, label in PATHS:
         text = text.replace(path, label)
-    return text
+    return re.sub(r"/mnt/c/Users/[^/\\\"\s]+", "<windows-home>", text)
 
 
 def main() -> None:
