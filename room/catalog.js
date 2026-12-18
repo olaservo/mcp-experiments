@@ -39,14 +39,15 @@ const roomCatalog = {
         "setup": "A request names a Cloudflare product. The model gets one pick.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Show 13 or 139 product groups",
+            "id": "opt2",
+            "condition": "13 or 139 product groups with generated descriptions, plus three workflow groups",
             "measure": "Score the first pick against the key, including “none”. Also check the name regardless of answer format."
           },
           {
-            "id": "test2",
-            "condition": "Show 238 or 3,036 tool names",
-            "measure": "Score the first pick against the key, including “none”. Also check the name regardless of answer format."
+            "id": "flat",
+            "condition": "238 or 3,036 tool names with first description lines, no groups",
+            "measure": "Score the first pick against the key, including “none”. Also check the name regardless of answer format.",
+            "baseline": true
           }
         ]
       },
@@ -112,18 +113,23 @@ const roomCatalog = {
         "setup": "A request describes the job and leaves out the product name.",
         "paths": [
           {
+            "id": "opt2",
+            "condition": "13 or 139 product groups with generated descriptions, plus three workflow groups",
+            "measure": "Score the model’s first pick. The repeat adds a skill list to every prompt."
+          },
+          {
+            "id": "flat_names",
+            "condition": "238 or 3,036 tool names with first description lines",
+            "measure": "Score the model’s first pick. The repeat adds a skill list to every prompt."
+          },
+          {
+            "id": "flat_schemas",
+            "condition": "The 238 tools with their input schemas",
+            "measure": "Score the model’s first pick. The repeat adds a skill list to every prompt."
+          },
+          {
             "id": "test1",
-            "condition": "Show 13 or 139 groups",
-            "measure": "Score the model’s first pick. The repeat adds a skill list to every prompt."
-          },
-          {
-            "id": "test2",
-            "condition": "Show 238 or 3,036 tool names",
-            "measure": "Score the model’s first pick. The repeat adds a skill list to every prompt."
-          },
-          {
-            "id": "test3",
-            "condition": "Show 238 tools with their input schemas",
+            "condition": "Repeat each with the five skills' names and descriptions in every prompt",
             "measure": "Score the model’s first pick. The repeat adds a skill list to every prompt."
           }
         ]
@@ -172,23 +178,23 @@ const roomCatalog = {
         "setup": "A client looks up tools and instructions for three Cloudflare workflows.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "List all tools and serve skills separately",
+            "id": "flat",
+            "condition": "Every tool in tools/list, skills served through the Skills extension",
             "measure": "Count tokens before choosing a workflow and when loading it. Also count tools and bytes."
           },
           {
-            "id": "test2",
-            "condition": "List groups with written instructions",
+            "id": "opt1",
+            "condition": "Groups with instructions written for this repo, no skills",
             "measure": "Count tokens before choosing a workflow and when loading it. Also count tools and bytes."
           },
           {
-            "id": "test3",
-            "condition": "List generated groups linked to skills",
+            "id": "opt2",
+            "condition": "Generated groups by product, plus a workflow group for each skill with API tools",
             "measure": "Count tokens before choosing a workflow and when loading it. Also count tools and bytes."
           },
           {
-            "id": "test4",
-            "condition": "Serve those bundles through the Skills interface",
+            "id": "opt3",
+            "condition": "Option 2's bundles served under the Skills extension's method names",
             "measure": "Count tokens before choosing a workflow and when loading it. Also count tools and bytes."
           }
         ]
@@ -240,18 +246,18 @@ const roomCatalog = {
         "setup": "Give Claude Code the same 20 requests with the product names omitted.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Open groups, then search their tools",
+            "id": "groups",
+            "condition": "The mod lists 13 groups and 5 skills, opened tools load through tool search",
             "measure": "Grade the first step and completion from the calls. Count turns, time and input tokens."
           },
           {
-            "id": "test2",
-            "condition": "Search across the flat tool catalog",
+            "id": "flat_toolsearch",
+            "condition": "The flat server behind Claude Code's tool search, the mod supplying the skill list",
             "measure": "Grade the first step and completion from the calls. Count turns, time and input tokens."
           },
           {
-            "id": "test3",
-            "condition": "Put every tool schema in the prompt",
+            "id": "flat_all_schemas",
+            "condition": "The flat server with tool search off, every tool schema in the prompt",
             "measure": "Grade the first step and completion from the calls. Count turns, time and input tokens."
           }
         ]
@@ -394,18 +400,18 @@ const roomCatalog = {
         "setup": "20 new requests were written from product names without seeing the catalog.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "List 139 generated groups",
+            "id": "opt2",
+            "condition": "139 top-level product groups with generated descriptions",
             "measure": "Ask for one pick per task and score it against the answer key."
           },
           {
-            "id": "test2",
-            "condition": "List 271 rewritten groups",
+            "id": "opt2_rec",
+            "condition": "One level of 271 groups with task-vocabulary descriptions",
             "measure": "Ask for one pick per task and score it against the answer key."
           },
           {
-            "id": "test3",
-            "condition": "List 3,036 individual tool names",
+            "id": "flat",
+            "condition": "All 3,036 tool names with first description lines, no groups",
             "measure": "Ask for one pick per task and score it against the answer key."
           }
         ]
@@ -461,18 +467,23 @@ const roomCatalog = {
         "setup": "An open model works through six user turns using a catalog of 237 tools.",
         "paths": [
           {
+            "id": "a",
+            "condition": "All 237 schemas in tools from the first request",
+            "measure": "Count completed phases, valid arguments and tokens read again after opening a group."
+          },
+          {
+            "id": "b",
+            "condition": "Three group tools at the start, a group's tools appended when it opens",
+            "measure": "Count completed phases, valid arguments and tokens read again after opening a group."
+          },
+          {
+            "id": "c",
+            "condition": "A fixed tool set with call_tool, open_group returns schemas as text",
+            "measure": "Count completed phases, valid arguments and tokens read again after opening a group."
+          },
+          {
             "id": "test1",
-            "condition": "Send all schemas at the start",
-            "measure": "Count completed phases, valid arguments and tokens read again after opening a group."
-          },
-          {
-            "id": "test2",
-            "condition": "Add tools to the list when a group opens",
-            "measure": "Count completed phases, valid arguments and tokens read again after opening a group."
-          },
-          {
-            "id": "test3",
-            "condition": "Return schemas as text and call tools through a fixed wrapper",
+            "condition": "Run each cold, and again with the tool block shared between sessions",
             "measure": "Count completed phases, valid arguments and tokens read again after opening a group."
           }
         ]
@@ -586,18 +597,28 @@ const roomCatalog = {
         "setup": "DeepSeek handles 30 turns with short or padded tool replies.",
         "paths": [
           {
+            "id": "a_cold",
+            "condition": "All 237 schemas up front, reading nothing another session cached",
+            "measure": "Track total and uncached input tokens through the turns, and count completed phases."
+          },
+          {
+            "id": "a_cached",
+            "condition": "All 237 schemas up front, tool block cached by a warm-up session",
+            "measure": "Track total and uncached input tokens through the turns, and count completed phases."
+          },
+          {
+            "id": "b",
+            "condition": "A group's tools appended to tools when it opens",
+            "measure": "Track total and uncached input tokens through the turns, and count completed phases."
+          },
+          {
+            "id": "c",
+            "condition": "A fixed tool set, schemas read as tool-result text",
+            "measure": "Track total and uncached input tokens through the turns, and count completed phases."
+          },
+          {
             "id": "test1",
-            "condition": "Send all schemas up front, with the tool block cold or already cached",
-            "measure": "Track total and uncached input tokens through the turns, and count completed phases."
-          },
-          {
-            "id": "test2",
-            "condition": "Append tools after a group opens",
-            "measure": "Track total and uncached input tokens through the turns, and count completed phases."
-          },
-          {
-            "id": "test3",
-            "condition": "Keep a fixed tool set and return schemas as text",
+            "condition": "Repeat each with dry-run results and with about 2,000 tokens of padding",
             "measure": "Track total and uncached input tokens through the turns, and count completed phases."
           }
         ]
@@ -715,13 +736,19 @@ const roomCatalog = {
         "setup": "A model gets one pick for a task from the same set of 20 requests.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Show three workflows twice, as both a group and a skill",
+            "id": "every_skill",
+            "condition": "Three workflows shown twice, as a group and as a skill of the same name",
+            "measure": "Count correct picks and cases where the model chose only a skill for a tool task.",
+            "baseline": true
+          },
+          {
+            "id": "dedup_grouped_skills",
+            "condition": "Each of those workflows shown once, as the group",
             "measure": "Count correct picks and cases where the model chose only a skill for a tool task."
           },
           {
-            "id": "test2",
-            "condition": "Show each of those workflows once, as a group",
+            "id": "test1",
+            "condition": "Each on the 237-tool subset and the full 3,036-tool catalog",
             "measure": "Count correct picks and cases where the model chose only a skill for a tool task."
           }
         ]
@@ -827,13 +854,13 @@ const roomCatalog = {
         "setup": "Give a model 18 jobs that each need three or four tool calls.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Search the flat catalog to load matching tools",
+            "id": "search",
+            "condition": "The API's BM25 tool search finds and loads matching tools",
             "measure": "Count required steps called, including prerequisite lookups the request leaves implicit."
           },
           {
-            "id": "test2",
-            "condition": "Choose from 271 groups and load a group’s tools",
+            "id": "groups",
+            "condition": "The prompt lists 271 groups, and open_group loads a group's tools",
             "measure": "Count required steps called, including prerequisite lookups the request leaves implicit."
           }
         ]
@@ -882,13 +909,13 @@ const roomCatalog = {
         "setup": "Attach a seeded shop database alongside the Cloudflare catalog.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Find tools across both servers by search",
+            "id": "search",
+            "condition": "BM25 tool search across both servers' tools",
             "measure": "Check repaired database state, then score lookup answers in a run without the catch-all SQL tool."
           },
           {
-            "id": "test2",
-            "condition": "Open tool groups listed by each server",
+            "id": "groups",
+            "condition": "The prompt lists 271 Cloudflare groups and five toolbox groups, open_group loads one",
             "measure": "Check repaired database state, then score lookup answers in a run without the catch-all SQL tool."
           }
         ]
@@ -936,13 +963,19 @@ const roomCatalog = {
         "setup": "Replay saved workflow queries against the same tool catalog.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Keep the original tool descriptions",
+            "id": "as_served",
+            "condition": "The original tool descriptions",
+            "measure": "At matched search limits, count required steps for which a suitable tool was returned.",
+            "baseline": true
+          },
+          {
+            "id": "rewritten",
+            "condition": "Each description starts with the tool name split into words",
             "measure": "At matched search limits, count required steps for which a suitable tool was returned."
           },
           {
-            "id": "test2",
-            "condition": "Prefix each description with the tool name split into words",
+            "id": "test1",
+            "condition": "Each at search limits 5 and 10, and at the run's inferred limits",
             "measure": "At matched search limits, count required steps for which a suitable tool was returned."
           }
         ]
@@ -991,18 +1024,23 @@ const roomCatalog = {
         "setup": "Replay the queries models wrote for multi-step workflows.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Return 5 or 10 tools per query",
+            "id": "limit_5",
+            "condition": "5 tools per query, the default, on the Haiku and Opus queries",
             "measure": "For each required step, did the returned tools include one that could do it?"
           },
           {
-            "id": "test2",
-            "condition": "Also try 20 for the Haiku queries",
+            "id": "limit_10",
+            "condition": "10 tools per query, on the Haiku and Opus queries",
             "measure": "For each required step, did the returned tools include one that could do it?"
           },
           {
-            "id": "test3",
-            "condition": "Compare with the inferred limits in the original runs",
+            "id": "limit_20",
+            "condition": "20 tools per query, on the Haiku queries only",
+            "measure": "For each required step, did the returned tools include one that could do it?"
+          },
+          {
+            "id": "run_limits",
+            "condition": "The limit each search in the earlier runs is inferred to have used",
             "measure": "For each required step, did the returned tools include one that could do it?"
           }
         ]
@@ -1049,13 +1087,13 @@ const roomCatalog = {
         "setup": "Send targeted word and tie-breaking queries to controlled tool catalogs.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Inspect the API’s tool-search results",
+            "id": "api_search",
+            "condition": "The tools the Messages API's BM25 tool search returned",
             "measure": "Compare which tools are returned and in what order as text or catalog order changes."
           },
           {
-            "id": "test2",
-            "condition": "Rank the same tools with a local BM25 word matcher",
+            "id": "local_bm25",
+            "condition": "A BM25 word-match ranking run locally on the same tools",
             "measure": "Compare which tools are returned and in what order as text or catalog order changes."
           }
         ]
@@ -1105,13 +1143,13 @@ const roomCatalog = {
         "setup": "Ask for data from one named database. Three servers offer the same tools.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Search across all three servers’ tools",
+            "id": "search",
+            "condition": "BM25 tool search across all 84 tools of the three servers",
             "measure": "Check the answer against the named database and record which server was called."
           },
           {
-            "id": "test2",
-            "condition": "Open one server’s named tool group",
+            "id": "groups",
+            "condition": "The prompt lists each server's five groups, open_group loads one",
             "measure": "Check the answer against the named database and record which server was called."
           }
         ]
@@ -1224,18 +1262,18 @@ const roomCatalog = {
         "setup": "A client performs single-message tasks and three-turn conversations on a real Cloudflare account.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Open groups and call tools directly",
+            "id": "direct_groups",
+            "condition": "get_group opens a group, and its tools join the tool list next turn",
             "measure": "Check the account’s final state and required steps. Count lookups and input tokens."
           },
           {
-            "id": "test2",
-            "condition": "Open groups and call tools from code",
+            "id": "ptc_groups",
+            "condition": "The model calls get_group and the tools from code in a sandbox",
             "measure": "Check the account’s final state and required steps. Count lookups and input tokens."
           },
           {
-            "id": "test3",
-            "condition": "Search for tools and call them from code",
+            "id": "ptc_search",
+            "condition": "The flat server, with fast-agent's search_tools called from code",
             "measure": "Check the account’s final state and required steps. Count lookups and input tokens."
           }
         ]
@@ -1296,22 +1334,23 @@ const roomCatalog = {
         "setup": "Change a Postgres database by a house rule that only one of 24, 48 or 200 skills holds.",
         "paths": [
           {
+            "id": "flat_skills",
+            "condition": "The Skills extension as fast-agent ships it, at most 50 listed in the prompt",
+            "measure": "Check the database for the change and the rule. Count skills loaded and input tokens.",
+            "baseline": true
+          },
+          {
+            "id": "flat_groups",
+            "condition": "One group for each skill, all shown in groups/list",
+            "measure": "Check the database for the change and the rule. Count skills loaded and input tokens."
+          },
+          {
+            "id": "area_groups",
+            "condition": "Groups of about 10 skills by area, open one to see its skills",
+            "measure": "Check the database for the change and the rule. Count skills loaded and input tokens."
+          },
+          {
             "id": "test1",
-            "condition": "List skills through the Skills extension",
-            "measure": "Check the database for the change and the rule. Count skills loaded and input tokens."
-          },
-          {
-            "id": "test2",
-            "condition": "List one group for each skill",
-            "measure": "Check the database for the change and the rule. Count skills loaded and input tokens."
-          },
-          {
-            "id": "test3",
-            "condition": "List groups by area, and open one to see its skills",
-            "measure": "Check the database for the change and the rule. Count skills loaded and input tokens."
-          },
-          {
-            "id": "test4",
             "condition": "Repeat all three at 200 skills with tools called from code",
             "measure": "Check the database for the change and the rule. Count skills loaded and input tokens."
           }
@@ -1365,13 +1404,14 @@ const roomCatalog = {
         "setup": "A team member asks an agent to repair the shop database, and the team has a house rule for that kind of change.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "No skill is served",
-            "measure": "Check the database for the repair and for the rule. Count skill loads, requests and input tokens."
+            "id": "no_skill",
+            "condition": "The database tools and no skill",
+            "measure": "Check the database for the repair and for the rule. Count skill loads, requests and input tokens.",
+            "baseline": true
           },
           {
-            "id": "test2",
-            "condition": "A skill with the rule is served over MCP",
+            "id": "skill",
+            "condition": "The same tools plus a skill with the rule, served over MCP",
             "measure": "Check the database for the repair and for the rule. Count skill loads, requests and input tokens."
           }
         ]
@@ -1423,18 +1463,28 @@ const roomCatalog = {
         "setup": "A training job streams metrics. Cancel after two consecutive loss increases.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Use direct calls, with or without a note explaining Tasks",
+            "id": "metrics_ref",
+            "condition": "Direct calls, stock hf_jobs text",
             "measure": "Score on-time and false cancels, and check whether the model passed the detach flag."
           },
           {
-            "id": "test2",
-            "condition": "Call from code and return a handle after 30 seconds",
+            "id": "metrics_ref_note",
+            "condition": "Direct calls, with the task note in the hf_jobs text",
             "measure": "Score on-time and false cancels, and check whether the model passed the detach flag."
           },
           {
-            "id": "test3",
-            "condition": "Return a handle after 0.1 seconds, with or without the same note",
+            "id": "ptc_detach",
+            "condition": "Calls from code return a task handle after 30 seconds",
+            "measure": "Score on-time and false cancels, and check whether the model passed the detach flag."
+          },
+          {
+            "id": "ptc_detach_now",
+            "condition": "Calls from code return a task handle after 0.1 seconds",
+            "measure": "Score on-time and false cancels, and check whether the model passed the detach flag."
+          },
+          {
+            "id": "ptc_detach_now_note",
+            "condition": "A handle after 0.1 seconds, with the task note",
             "measure": "Score on-time and false cancels, and check whether the model passed the detach flag."
           }
         ]
@@ -1488,13 +1538,14 @@ const roomCatalog = {
         "setup": "Python starts a training Task. Neither client subscribes to its metrics stream.",
         "paths": [
           {
-            "id": "test1",
-            "condition": "Stock fast-agent blocks the code until the Task finishes",
-            "measure": "When loss rises twice, does the agent cancel on time? Count false cancels on steady jobs."
+            "id": "ptc_stock",
+            "condition": "Stock fast-agent v0.10.80 blocks the code until the Task finishes",
+            "measure": "When loss rises twice, does the agent cancel on time? Count false cancels on steady jobs.",
+            "baseline": true
           },
           {
-            "id": "test2",
-            "condition": "Patched fast-agent returns a handle after 30 seconds while the job continues",
+            "id": "ptc_detach",
+            "condition": "fast-agent with the nested_tasks commit returns a handle after 30 seconds and the job continues",
             "measure": "When loss rises twice, does the agent cancel on time? Count false cancels on steady jobs."
           }
         ]

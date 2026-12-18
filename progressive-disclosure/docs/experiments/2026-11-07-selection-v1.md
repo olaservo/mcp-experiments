@@ -22,8 +22,9 @@ question: Shown a list of tool groups, does a model pick the right group at 13 a
 ```mermaid
 flowchart TD
     setup["A request names a Cloudflare product. The model gets one pick."]
-    setup --> test1["Show 13 or 139 product groups"] --> measure["Score the first pick against the key, including “none”. Also check the name regardless of answer format."]
-    setup --> test2["Show 238 or 3,036 tool names"] --> measure
+    setup --> opt2["13 or 139 product groups with generated descriptions, plus three workflow groups"] --> measure["Score the first pick against the key, including “none”. Also check the name regardless of answer format."]
+    setup --> flat["238 or 3,036 tool names with first description lines, no groups"] --> measure
+    class flat baseline
 ```
 
 ## Card

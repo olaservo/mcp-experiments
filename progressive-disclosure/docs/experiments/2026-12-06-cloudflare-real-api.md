@@ -22,9 +22,9 @@ question: With a client that implements the working group's draft Groups extensi
 ```mermaid
 flowchart TD
     setup["A client performs single-message tasks and three-turn conversations on a real Cloudflare account."]
-    setup --> test1["Open groups and call tools directly"] --> measure["Check the account’s final state and required steps. Count lookups and input tokens."]
-    setup --> test2["Open groups and call tools from code"] --> measure
-    setup --> test3["Search for tools and call them from code"] --> measure
+    setup --> direct_groups["get_group opens a group, and its tools join the tool list next turn"] --> measure["Check the account’s final state and required steps. Count lookups and input tokens."]
+    setup --> ptc_groups["The model calls get_group and the tools from code in a sandbox"] --> measure
+    setup --> ptc_search["The flat server, with fast-agent's search_tools called from code"] --> measure
 ```
 
 ## Card

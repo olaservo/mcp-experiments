@@ -19,9 +19,10 @@ question: How much does the number of tools a search returns change what it find
 ```mermaid
 flowchart TD
     setup["Replay the queries models wrote for multi-step workflows."]
-    setup --> test1["Return 5 or 10 tools per query"] --> measure["For each required step, did the returned tools include one that could do it?"]
-    setup --> test2["Also try 20 for the Haiku queries"] --> measure
-    setup --> test3["Compare with the inferred limits in the original runs"] --> measure
+    setup --> limit_5["5 tools per query, the default, on the Haiku and Opus queries"] --> measure["For each required step, did the returned tools include one that could do it?"]
+    setup --> limit_10["10 tools per query, on the Haiku and Opus queries"] --> measure
+    setup --> limit_20["20 tools per query, on the Haiku queries only"] --> measure
+    setup --> run_limits["The limit each search in the earlier runs is inferred to have used"] --> measure
 ```
 
 ## Card

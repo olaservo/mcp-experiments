@@ -20,8 +20,8 @@ question: Do the search and groups arms differ with two servers attached and cal
 ```mermaid
 flowchart TD
     setup["Attach a seeded shop database alongside the Cloudflare catalog."]
-    setup --> test1["Find tools across both servers by search"] --> measure["Check repaired database state, then score lookup answers in a run without the catch-all SQL tool."]
-    setup --> test2["Open tool groups listed by each server"] --> measure
+    setup --> search["BM25 tool search across both servers' tools"] --> measure["Check repaired database state, then score lookup answers in a run without the catch-all SQL tool."]
+    setup --> groups["The prompt lists 271 Cloudflare groups and five toolbox groups, open_group loads one"] --> measure
 ```
 
 ## Card

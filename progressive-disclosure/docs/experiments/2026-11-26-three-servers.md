@@ -20,8 +20,8 @@ question: Does either arm call the right server's copy when three servers serve 
 ```mermaid
 flowchart TD
     setup["Ask for data from one named database. Three servers offer the same tools."]
-    setup --> test1["Search across all three servers’ tools"] --> measure["Check the answer against the named database and record which server was called."]
-    setup --> test2["Open one server’s named tool group"] --> measure
+    setup --> search["BM25 tool search across all 84 tools of the three servers"] --> measure["Check the answer against the named database and record which server was called."]
+    setup --> groups["The prompt lists each server's five groups, open_group loads one"] --> measure
 ```
 
 ## Card

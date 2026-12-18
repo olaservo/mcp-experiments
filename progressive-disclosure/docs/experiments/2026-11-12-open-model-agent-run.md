@@ -25,9 +25,10 @@ question: How many tokens do group opens re-read when the client cannot load too
 ```mermaid
 flowchart TD
     setup["An open model works through six user turns using a catalog of 237 tools."]
-    setup --> test1["Send all schemas at the start"] --> measure["Count completed phases, valid arguments and tokens read again after opening a group."]
-    setup --> test2["Add tools to the list when a group opens"] --> measure
-    setup --> test3["Return schemas as text and call tools through a fixed wrapper"] --> measure
+    setup --> a["All 237 schemas in tools from the first request"] --> measure["Count completed phases, valid arguments and tokens read again after opening a group."]
+    setup --> b["Three group tools at the start, a group's tools appended when it opens"] --> measure
+    setup --> c["A fixed tool set with call_tool, open_group returns schemas as text"] --> measure
+    setup --> test1["Run each cold, and again with the tool block shared between sessions"] --> measure
 ```
 
 ## Card

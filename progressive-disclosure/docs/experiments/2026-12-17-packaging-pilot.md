@@ -21,8 +21,9 @@ question: Does a database repair with a house rule pass only when the agent is g
 ```mermaid
 flowchart TD
     setup["A team member asks an agent to repair the shop database, and the team has a house rule for that kind of change."]
-    setup --> test1["No skill is served"] --> measure["Check the database for the repair and for the rule. Count skill loads, requests and input tokens."]
-    setup --> test2["A skill with the rule is served over MCP"] --> measure
+    setup --> no_skill["The database tools and no skill"] --> measure["Check the database for the repair and for the rule. Count skill loads, requests and input tokens."]
+    setup --> skill["The same tools plus a skill with the rule, served over MCP"] --> measure
+    class no_skill baseline
 ```
 
 ## Card

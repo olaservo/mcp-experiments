@@ -23,9 +23,11 @@ question: In code mode, does a call that detaches as soon as the task exists kee
 ```mermaid
 flowchart TD
     setup["A training job streams metrics. Cancel after two consecutive loss increases."]
-    setup --> test1["Use direct calls, with or without a note explaining Tasks"] --> measure["Score on-time and false cancels, and check whether the model passed the detach flag."]
-    setup --> test2["Call from code and return a handle after 30 seconds"] --> measure
-    setup --> test3["Return a handle after 0.1 seconds, with or without the same note"] --> measure
+    setup --> metrics_ref["Direct calls, stock hf_jobs text"] --> measure["Score on-time and false cancels, and check whether the model passed the detach flag."]
+    setup --> metrics_ref_note["Direct calls, with the task note in the hf_jobs text"] --> measure
+    setup --> ptc_detach["Calls from code return a task handle after 30 seconds"] --> measure
+    setup --> ptc_detach_now["Calls from code return a task handle after 0.1 seconds"] --> measure
+    setup --> ptc_detach_now_note["A handle after 0.1 seconds, with the task note"] --> measure
 ```
 
 ## Card

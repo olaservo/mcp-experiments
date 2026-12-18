@@ -37,9 +37,10 @@ question: Does a model still pick the right group when the task does not name th
 ```mermaid
 flowchart TD
     setup["A request describes the job and leaves out the product name."]
-    setup --> test1["Show 13 or 139 groups"] --> measure["Score the model’s first pick. The repeat adds a skill list to every prompt."]
-    setup --> test2["Show 238 or 3,036 tool names"] --> measure
-    setup --> test3["Show 238 tools with their input schemas"] --> measure
+    setup --> opt2["13 or 139 product groups with generated descriptions, plus three workflow groups"] --> measure["Score the model’s first pick. The repeat adds a skill list to every prompt."]
+    setup --> flat_names["238 or 3,036 tool names with first description lines"] --> measure
+    setup --> flat_schemas["The 238 tools with their input schemas"] --> measure
+    setup --> test1["Repeat each with the five skills' names and descriptions in every prompt"] --> measure
 ```
 
 ## Card

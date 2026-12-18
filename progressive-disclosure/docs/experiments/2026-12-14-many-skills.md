@@ -27,10 +27,11 @@ question: As the number of available skills grows from 24 to 200, does an agent 
 ```mermaid
 flowchart TD
     setup["Change a Postgres database by a house rule that only one of 24, 48 or 200 skills holds."]
-    setup --> test1["List skills through the Skills extension"] --> measure["Check the database for the change and the rule. Count skills loaded and input tokens."]
-    setup --> test2["List one group for each skill"] --> measure
-    setup --> test3["List groups by area, and open one to see its skills"] --> measure
-    setup --> test4["Repeat all three at 200 skills with tools called from code"] --> measure
+    setup --> flat_skills["The Skills extension as fast-agent ships it, at most 50 listed in the prompt"] --> measure["Check the database for the change and the rule. Count skills loaded and input tokens."]
+    setup --> flat_groups["One group for each skill, all shown in groups/list"] --> measure
+    setup --> area_groups["Groups of about 10 skills by area, open one to see its skills"] --> measure
+    setup --> test1["Repeat all three at 200 skills with tools called from code"] --> measure
+    class flat_skills baseline
 ```
 
 ## Card

@@ -27,8 +27,10 @@ question: "The server lists three Cloudflare skills twice: as a workflow group o
 ```mermaid
 flowchart TD
     setup["A model gets one pick for a task from the same set of 20 requests."]
-    setup --> test1["Show three workflows twice, as both a group and a skill"] --> measure["Count correct picks and cases where the model chose only a skill for a tool task."]
-    setup --> test2["Show each of those workflows once, as a group"] --> measure
+    setup --> every_skill["Three workflows shown twice, as a group and as a skill of the same name"] --> measure["Count correct picks and cases where the model chose only a skill for a tool task."]
+    setup --> dedup_grouped_skills["Each of those workflows shown once, as the group"] --> measure
+    setup --> test1["Each on the 237-tool subset and the full 3,036-tool catalog"] --> measure
+    class every_skill baseline
 ```
 
 ## Card

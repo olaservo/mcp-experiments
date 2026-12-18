@@ -36,9 +36,9 @@ question: Does the rewritten groups build still lead on tasks written by models 
 ```mermaid
 flowchart TD
     setup["20 new requests were written from product names without seeing the catalog."]
-    setup --> test1["List 139 generated groups"] --> measure["Ask for one pick per task and score it against the answer key."]
-    setup --> test2["List 271 rewritten groups"] --> measure
-    setup --> test3["List 3,036 individual tool names"] --> measure
+    setup --> opt2["139 top-level product groups with generated descriptions"] --> measure["Ask for one pick per task and score it against the answer key."]
+    setup --> opt2_rec["One level of 271 groups with task-vocabulary descriptions"] --> measure
+    setup --> flat["All 3,036 tool names with first description lines, no groups"] --> measure
 ```
 
 ## Card

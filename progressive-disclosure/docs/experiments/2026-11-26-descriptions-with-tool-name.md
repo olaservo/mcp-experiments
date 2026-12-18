@@ -19,8 +19,10 @@ question: Would starting every tool description with the tool's name in words le
 ```mermaid
 flowchart TD
     setup["Replay saved workflow queries against the same tool catalog."]
-    setup --> test1["Keep the original tool descriptions"] --> measure["At matched search limits, count required steps for which a suitable tool was returned."]
-    setup --> test2["Prefix each description with the tool name split into words"] --> measure
+    setup --> as_served["The original tool descriptions"] --> measure["At matched search limits, count required steps for which a suitable tool was returned."]
+    setup --> rewritten["Each description starts with the tool name split into words"] --> measure
+    setup --> test1["Each at search limits 5 and 10, and at the run's inferred limits"] --> measure
+    class as_served baseline
 ```
 
 ## Card

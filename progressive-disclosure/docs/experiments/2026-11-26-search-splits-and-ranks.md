@@ -19,8 +19,8 @@ question: What does the Messages API's BM25 tool search index, how does it split
 ```mermaid
 flowchart TD
     setup["Send targeted word and tie-breaking queries to controlled tool catalogs."]
-    setup --> test1["Inspect the API’s tool-search results"] --> measure["Compare which tools are returned and in what order as text or catalog order changes."]
-    setup --> test2["Rank the same tools with a local BM25 word matcher"] --> measure
+    setup --> api_search["The tools the Messages API's BM25 tool search returned"] --> measure["Compare which tools are returned and in what order as text or catalog order changes."]
+    setup --> local_bm25["A BM25 word-match ranking run locally on the same tools"] --> measure
 ```
 
 ## Card

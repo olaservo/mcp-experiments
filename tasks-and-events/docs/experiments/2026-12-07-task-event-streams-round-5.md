@@ -22,8 +22,9 @@ question: "In code mode, does fast-agent's ptc.nested_tasks: detach on its own g
 ```mermaid
 flowchart TD
     setup["Python starts a training Task. Neither client subscribes to its metrics stream."]
-    setup --> test1["Stock fast-agent blocks the code until the Task finishes"] --> measure["When loss rises twice, does the agent cancel on time? Count false cancels on steady jobs."]
-    setup --> test2["Patched fast-agent returns a handle after 30 seconds while the job continues"] --> measure
+    setup --> ptc_stock["Stock fast-agent v0.10.80 blocks the code until the Task finishes"] --> measure["When loss rises twice, does the agent cancel on time? Count false cancels on steady jobs."]
+    setup --> ptc_detach["fast-agent with the nested_tasks commit returns a handle after 30 seconds and the job continues"] --> measure
+    class ptc_stock baseline
 ```
 
 ## Card

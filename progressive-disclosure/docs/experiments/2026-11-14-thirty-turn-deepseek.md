@@ -20,9 +20,11 @@ question: Does the 2026-11-13 30-turn comparison of appending tools against all 
 ```mermaid
 flowchart TD
     setup["DeepSeek handles 30 turns with short or padded tool replies."]
-    setup --> test1["Send all schemas up front, with the tool block cold or already cached"] --> measure["Track total and uncached input tokens through the turns, and count completed phases."]
-    setup --> test2["Append tools after a group opens"] --> measure
-    setup --> test3["Keep a fixed tool set and return schemas as text"] --> measure
+    setup --> a_cold["All 237 schemas up front, reading nothing another session cached"] --> measure["Track total and uncached input tokens through the turns, and count completed phases."]
+    setup --> a_cached["All 237 schemas up front, tool block cached by a warm-up session"] --> measure
+    setup --> b["A group's tools appended to tools when it opens"] --> measure
+    setup --> c["A fixed tool set, schemas read as tool-result text"] --> measure
+    setup --> test1["Repeat each with dry-run results and with about 2,000 tokens of padding"] --> measure
 ```
 
 ## Card

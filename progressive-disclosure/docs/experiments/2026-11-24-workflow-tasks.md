@@ -21,8 +21,8 @@ question: On a job of three or four calls, does tool search or a group listing g
 ```mermaid
 flowchart TD
     setup["Give a model 18 jobs that each need three or four tool calls."]
-    setup --> test1["Search the flat catalog to load matching tools"] --> measure["Count required steps called, including prerequisite lookups the request leaves implicit."]
-    setup --> test2["Choose from 271 groups and load a group’s tools"] --> measure
+    setup --> search["The API's BM25 tool search finds and loads matching tools"] --> measure["Count required steps called, including prerequisite lookups the request leaves implicit."]
+    setup --> groups["The prompt lists 271 groups, and open_group loads a group's tools"] --> measure
 ```
 
 ## Card

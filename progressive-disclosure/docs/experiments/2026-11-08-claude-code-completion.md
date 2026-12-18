@@ -22,9 +22,9 @@ question: Does an agent finish the task, and how many input tokens does it use?
 ```mermaid
 flowchart TD
     setup["Give Claude Code the same 20 requests with the product names omitted."]
-    setup --> test1["Open groups, then search their tools"] --> measure["Grade the first step and completion from the calls. Count turns, time and input tokens."]
-    setup --> test2["Search across the flat tool catalog"] --> measure
-    setup --> test3["Put every tool schema in the prompt"] --> measure
+    setup --> groups["The mod lists 13 groups and 5 skills, opened tools load through tool search"] --> measure["Grade the first step and completion from the calls. Count turns, time and input tokens."]
+    setup --> flat_toolsearch["The flat server behind Claude Code's tool search, the mod supplying the skill list"] --> measure
+    setup --> flat_all_schemas["The flat server with tool search off, every tool schema in the prompt"] --> measure
 ```
 
 ## Card
