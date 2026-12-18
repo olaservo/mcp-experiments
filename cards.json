@@ -2123,7 +2123,9 @@
         "mode/ptc",
         "model/deepseek-v4-1-flash",
         "model/qwen4-35b-a3b",
-        "model/glm-5-3-flash"
+        "model/glm-5-3-flash",
+        "model/haiku-5-5",
+        "model/gpt-6-luna"
       ],
       "title": "Task handles in code",
       "date": "2026-12-14",
@@ -2153,8 +2155,8 @@
         "Question": "With no instructions about task handles, does declaring the handle in the function's return type prevent the errors an undeclared one causes, and does code then cancel through the handle?",
         "Compared": "`undeclared`: the call returns a handle that the declared type does not mention, as in rounds 4 and 5. `typed`: the declared type is the handle, and code asks it for status, cancel or the result. Both return at once, with a foreground timeout of 0.1 s as in round 4's `ptc_detach_now`. Both use the stock `hf_jobs` text, and neither adds anything about tasks or handles to the agent's instruction. A guided coroutine is not run again: in [the previous experiment](2026-12-14-coroutines-with-guidance.md) it was on time in 15 of 60 growing runs against 44 of 60 for a handle, and it holds the reply until the job ends.",
         "Server and client": "Part 1: a test server of ours with the same result type as `hf_jobs`. Part 2: Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent with new code for `typed`, and the `ptc.nested_tasks` setting for `undeclared`.",
-        "Tasks and samples": "The use case is an agent that starts a long job, keeps talking with the user, and returns to the job to check, stop or collect it. Part 1: start a job and give the user its ID or URL, 24 runs per arm and model, 144 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 108 runs. 252 runs in all.",
-        "Models": "DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, with fast-agent's default reasoning, as in [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md). Whether to add Claude Haiku 5.5 and GPT-6 Luna, as that run did, not decided.",
+        "Tasks and samples": "The use case is an agent that starts a long job, keeps talking with the user, and returns to the job to check, stop or collect it. Part 1: start a job and give the user its ID or URL, 24 runs per arm and model, 240 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 180 runs. 420 runs in all.",
+        "Models": "DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, Claude Haiku 5.5 and GPT-6 Luna on their own APIs. The same five as [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md), with fast-agent's default reasoning.",
         "Harness": "fast-agent v0.10.83 with the changes above. Runner based on round 5's, with the previous experiment's reply log for the later message.",
         "Measured": "Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Cancel route: through the task (the handle in `typed`, the `tasks` function in `undeclared`), with `hf_jobs cancel` and a job ID, or both. Time from the request to the first reply. Result given: the reply to the later message has the value in the job's log. Part 2's first-call errors are reported beside part 1's, not added to them. Both parts: errors on later `hf_jobs` calls, such as `ps` and `logs`.",
         "Versions": "Not decided. The client code does not exist yet.",
