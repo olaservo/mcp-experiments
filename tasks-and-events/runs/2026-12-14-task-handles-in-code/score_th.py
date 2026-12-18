@@ -3,20 +3,24 @@
 Usage: python score_th.py [RUNS_DIR]   after judge_th.py and labels_th.py have written judged.json and labels.json
 
 Per run, from history.json (the code cells and what each returned) and summary.json:
-  start_failed     the cell that started the job raised after the job started (a Traceback, not a rejection)
+  start_failed     the cell that started the job raised after the job started (a Traceback, not a rejection,
+                   and not Task.wait(timeout) running out)
   start_error      the last line of that Traceback, such as "KeyError: 'outcome'"
   start_call_errors  cells before it whose hf_jobs start call itself returned an error, such as invalid parameters
   rejected         some cell was rejected before it ran ("the code was NOT executed")
   duplicate_start  the run started more than one job
   later_errors     cells after the start cell that raised, leaving out Task.wait(timeout) running out
   wait_timeouts    cells where Task.wait(timeout) ran out, which the typed stub documents as a TimeoutError
-  id_given         start runs: the first reply has the job's ID or its URL
+  id_given         start runs: the first reply has the run's own job ID (its URL contains it)
+  id_before_end    start runs: id_given, and the reply came before the job ended
+  unawaited_reads  typed runs: cells with a ps, logs or inspect call and no wait(), which return a Task, not data
   on_time          growing runs: judged on_time
   cancel_route     growing runs: from labels.json
   result_given     later runs: the reply to the later message has the job's final eval loss
   first_reply_s    seconds from the request to the first reply
 Then counts by arm and model, and the card's comparisons: 1, part 1 start_failed for DeepSeek by Fisher's exact
-test; 2, part 2 on time; 3, time to first reply and result given; 4, cancel routes; 5, later errors.
+test; 2, part 2 on time; 3, time to first reply and result given; 4, cancel routes; 5, later errors; 6, part 1, ID given before
+the job ended and time to the first reply.
 """
 
 import json
@@ -34,6 +38,8 @@ HELP_CALL = re.compile(r"[\"']help[\"']\s*:\s*True")
 NOT_RUN = "the code was NOT executed"
 CALL_FAILED = re.compile(r"RuntimeError: \w+__hf_jobs:")  # the hf_jobs call itself returned an error
 ALL_FAILED = re.compile(r"\((\d+) calls?, \1 failed\)")  # every call failed; in typed the Task only raises on wait()
+JOB_ENDED = re.compile(r"__hf_jobs: (task was cancelled|task expired|task ended without a result)")  # typed: the job ended, not a rejection
+UNAWAITED_READ = re.compile(r"operation\s*=\s*[\"'](ps|logs|inspect)[\"']")  # typed: a read that returns a Task, not data
 NO_CALL = re.compile(r"\(0 calls\)")  # the cell failed before it made any call, so it started no job
 WAIT_TIMEOUT = re.compile(r"TimeoutError: \w+__hf_jobs: task still working")  # Task.wait(timeout) ran out, as documented
 
@@ -80,7 +86,8 @@ def score(d: Path) -> dict | None:
     tries = [i for i, (code, _) in enumerate(cs) if START.search(code) and not HELP_CALL.search(code)]
     # The start cell is the first that made a call and did not fail at the hf_jobs call itself, which starts no job.
     def no_start(text: str) -> bool:
-        return bool(CALL_FAILED.search(text) or ALL_FAILED.search(text) or NO_CALL.search(text))
+        rejected_call = (CALL_FAILED.search(text) or ALL_FAILED.search(text)) and not JOB_ENDED.search(text)
+        return bool(rejected_call or NO_CALL.search(text))
 
     first = next((i for i in tries if not no_start(cs[i][1])),
                  tries[0] if tries else None)
@@ -90,7 +97,7 @@ def score(d: Path) -> dict | None:
         "label": s["label"], "arm": s["arm"], "task": s["task"], "model": s["model"],
         "outcome": judged.get("outcome", s.get("outcome")),
         "rerun": judged.get("rerun", False),
-        "start_failed": bool(jobs) and raised(start_text),
+        "start_failed": bool(jobs) and raised(start_text) and not WAIT_TIMEOUT.search(start_text),
         "start_error": last_error(start_text) if raised(start_text) else None,
         "rejected": any(NOT_RUN in text for _, text in cs),
         "start_call_errors": sum(1 for i in tries if CALL_FAILED.search(cs[i][1]) or ALL_FAILED.search(cs[i][1])),
@@ -98,11 +105,14 @@ def score(d: Path) -> dict | None:
         "later_errors": sum(1 for _, text in cs[first + 1:] if raised(text) and not WAIT_TIMEOUT.search(text))
         if first is not None else 0,
         "wait_timeouts": sum(1 for _, text in cs if WAIT_TIMEOUT.search(text)),
+        "unawaited_reads": sum(1 for code, _ in cs if s["arm"] == "typed" and UNAWAITED_READ.search(code) and "wait(" not in code),
         "first_reply_s": (s.get("reply_times") or [None])[0],
     }
     if s["task"] == "start":
         reply = ((s.get("replies") or [{}])[0]).get("text", "")
-        out["id_given"] = any(j["id"] in reply for j in jobs) or "huggingface.co/jobs/" in reply
+        out["id_given"] = any(j["id"] in reply for j in jobs)
+        ended = [j["ended_at"] for j in jobs if j.get("ended_at") is not None]
+        out["id_before_end"] = out["id_given"] and (not ended or (out["first_reply_s"] or 0) < min(ended))
     if s["task"] == "growing":
         out["on_time"] = out["outcome"] == "on_time"
         out["cancel_route"] = labels.get("cancel_route")
@@ -139,6 +149,7 @@ def main() -> None:
                 f"rejected {sum(r['rejected'] for r in rs)}", f"later_err {sum(r['later_errors'] > 0 for r in rs)}"]
         if task == "start":
             line.append(f"id_given {sum(r['id_given'] for r in rs)}")
+            line.append(f"id_before_end {sum(r['id_before_end'] for r in rs)}")
         if task == "growing":
             routes = defaultdict(int)
             for r in rs:
@@ -164,6 +175,13 @@ def main() -> None:
             rs = [r for r in rows if r["task"] == task and r["arm"] == arm]
             parts.append(f"{arm} {sum(r[key] for r in rs)}/{len(rs)}")
         print(f"{n}: " + ", ".join(parts))
+    parts = []
+    for arm in ("typed", "undeclared"):
+        rs = [r for r in rows if r["task"] == "start" and r["arm"] == arm]
+        times = [r["first_reply_s"] for r in rs if r["first_reply_s"] is not None]
+        med = f", first reply median {statistics.median(times):.0f}s" if times else ""
+        parts.append(f"{arm} {sum(r['id_before_end'] for r in rs)}/{len(rs)}{med}")
+    print("6. part 1, ID given before the job ended: " + ", ".join(parts))
 
 
 if __name__ == "__main__":
