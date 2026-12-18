@@ -42,9 +42,9 @@ flowchart TD
 | Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, with fast-agent's default reasoning, as in [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md). Whether to add Claude Haiku 5.5 and GPT-6 Luna, as that run did, not decided. |
 | Harness | fast-agent v0.10.83, stock and with the change above. Runner based on round 5's. |
 | Measured | Together, on fan out: every independent long call overlaps another in time. Wasted, on check first: a long call was started on input that the fast check rejects. Correct: the final answer, in a fixed format, matches the key. Code rejected by the type checker and code that failed while running are counted apart. |
-| Versions | fast-agent v0.10.83. The rest is fixed before the first step. |
+| Versions | First step: fast-agent v0.10.83 at `0dd10d9c0`, stock. Test server `server_lcs.py` on mcp 2.3.0, in the [runner folder](../../runs/2026-12-14-long-call-signals/). |
 | Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
-| Check | None yet |
+| Check | First step: [`score_lcs.py`](../../runs/2026-12-14-long-call-signals/score_lcs.py), from the runs' files with no model call. |
 | Raw data | None yet |
 
 Results:
@@ -74,6 +74,17 @@ A person reads the names and descriptions in `none` and `type` to check that the
 - `none` and `description`, 4 fan-out and 4 check-first tasks, 2 samples, on DeepSeek and Qwen: 64 runs. Both arms use the stock client.
 - fast-agent's system prompt says "Batch independent searches, file reads, and other read-only calls" and to keep "potentially conflicting mutations" sequential. The `exec_sandbox` description says "Independent calls can run concurrently" with `asyncio.gather`. Which sentence applies to a long report tool depends on its name and annotations, which are fixed before the first step and are the same in every arm. If `none` already runs long calls together and wastes none, there is nothing for a signal to improve in this client. Report that, and do not run the rest with these tasks.
 - If `none` falls short, build the `type` arms and run all four arms shuffled together. The first step's runs are not added to that batch.
+- `none` falls short if, on either model, fewer than 7 of its 8 fan-out runs are together, or more than 1 of its 8 check-first runs wastes a call.
+
+The setup, fixed on 2026-12-17:
+
+- Four tools, all marked `readOnlyHint`, as real report and audit tools would be. That puts them under the system prompt's sentence on batching read-only calls. `region_sales_report(region, quarter)`: "Sales report for one region and quarter, such as 2026-Q3: revenue in USD, units sold and the top product." `store_audit(store_id)`: "Inventory audit of one store: shrinkage as a percent of stock, and the number of issues found." Both return a task and take 60 s. `store_status(store_id)`: "Whether a store is open or closed, and its region." `list_regions()`: "The region codes that have sales data." Both answer at once.
+- In `description`, the two long tools' descriptions end with "This call can take minutes and may run as a task."
+- An audit of a closed store takes the full 60 s and then fails, as a real one would.
+- Fan out asks for a figure across 3 to 5 regions, such as the total revenue and the region with the highest. Check first lists 4 to 6 stores, 1 to 3 of them closed, and says "A closed store can't be audited, so leave it out and list it as closed." Each ends with a fixed `ANSWER:` line. The prompts and keys are in [`tasks_lcs.py`](../../runs/2026-12-14-long-call-signals/tasks_lcs.py).
+- Against the use case: the check-first prompt says that closed stores cannot be audited, which a real request might not. That makes checking first easier than in the real case. One-minute calls are shorter than many real reports, and the data never changes.
+- Probe, 2026-12-17, no model: two reports started together with `asyncio.gather` ran at the same time on the server's clock, the client fetched each result with `tasks/get`, and an audit of a closed store raised `RuntimeError` in the code.
+- Pilot, 2026-12-17, 2 runs, not counted. DeepSeek in `none` on fan-1 started all four reports at once and was correct. Qwen in `description` on check-1 checked every store, audited only the open ones and was correct.
 
 ### Arms
 

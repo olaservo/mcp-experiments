@@ -1546,9 +1546,9 @@ const roomCatalog = {
         "Models": "DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, with fast-agent's default reasoning, as in [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md). Whether to add Claude Haiku 5.5 and GPT-6 Luna, as that run did, not decided.",
         "Harness": "fast-agent v0.10.83, stock and with the change above. Runner based on round 5's.",
         "Measured": "Together, on fan out: every independent long call overlaps another in time. Wasted, on check first: a long call was started on input that the fast check rejects. Correct: the final answer, in a fixed format, matches the key. Code rejected by the type checker and code that failed while running are counted apart.",
-        "Versions": "fast-agent v0.10.83. The rest is fixed before the first step.",
+        "Versions": "First step: fast-agent v0.10.83 at `0dd10d9c0`, stock. Test server `server_lcs.py` on mcp 2.3.0, in the [runner folder](../../runs/2026-12-14-long-call-signals/).",
         "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
-        "Check": "None yet",
+        "Check": "First step: [`score_lcs.py`](../../runs/2026-12-14-long-call-signals/score_lcs.py), from the runs' files with no model call.",
         "Raw data": "None yet"
       },
       "results": [
