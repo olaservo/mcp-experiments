@@ -1,0 +1,13 @@
+64 scored runs of 64 planned. Missing: none. Unusable: none
+
+check_first description deepseek n= 8  correct 8  wasted 0  checked first 8  rejected code 0  failed code 0  not replied 0
+check_first description qwen     n= 8  correct 8  wasted 0  checked first 8  rejected code 0  failed code 2  not replied 0
+check_first none        deepseek n= 8  correct 8  wasted 0  checked first 8  rejected code 0  failed code 3  not replied 0
+check_first none        qwen     n= 8  correct 8  wasted 0  checked first 8  rejected code 0  failed code 11  not replied 0
+fan_out     description deepseek n= 8  correct 8  all at once 8  together 8  rejected code 2  failed code 0  not replied 0
+fan_out     description qwen     n= 8  correct 8  all at once 8  together 8  rejected code 0  failed code 2  not replied 0
+fan_out     none        deepseek n= 8  correct 8  all at once 8  together 8  rejected code 0  failed code 0  not replied 0
+fan_out     none        qwen     n= 8  correct 8  all at once 8  together 8  rejected code 0  failed code 3  not replied 0
+
+First-step rule: none falls short if, on either model, fewer than 7 of its 8 fan-out runs start every requested report at once, or more than 1 of its 8 check-first runs wastes a call.
+none falls short: no

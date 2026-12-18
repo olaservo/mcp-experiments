@@ -10,11 +10,11 @@ tags:
   - model/qwen4-35b-a3b
   - model/glm-5-3-flash
 date: 2026-12-14
-status: planned
+status: not-reviewed
 question: "When a model writes code that calls MCP tools, what makes it handle a long call well: saying so in the tool description, or making the return type say it?"
 ---
 
-# Telling code that a call may be long, 2026-12-14
+# Telling code that a call may be long, first step 2026-12-17
 
 [All experiments](../results.md)
 
@@ -44,12 +44,19 @@ flowchart TD
 | Measured | Together, on fan out: every independent long call overlaps another in time. Wasted, on check first: a long call was started on input that the fast check rejects. Correct: the final answer, in a fixed format, matches the key. Code rejected by the type checker and code that failed while running are counted apart. |
 | Versions | First step: fast-agent v0.10.83 at `0dd10d9c0`, stock. Test server `server_lcs.py` on mcp 2.3.0, in the [runner folder](../../runs/2026-12-14-long-call-signals/). |
 | Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
-| Check | First step: [`score_lcs.py`](../../runs/2026-12-14-long-call-signals/score_lcs.py), from the runs' files with no model call. |
-| Raw data | None yet |
+| Check | First step: `python score_lcs.py runs batch.txt` in the [runner folder](../../runs/2026-12-14-long-call-signals/), from the runs' files with no model call. Its output from 2026-12-17 is `score.out`. |
+| Raw data | First step: each run's summary, server call log, tool list and code counts in [`runs/2026-12-14-long-call-signals/runs/`](../../runs/2026-12-14-long-call-signals/runs/). Histories are not in the repo. |
 
 Results:
 
-- Planned. No runs yet.
+- First step only, run 2026-12-17 on LEGION7: `none` and `description`, 4 fan-out and 4 check-first tasks, 2 samples, DeepSeek V4.1 Flash and Qwen4 35B-A3B, 64 runs, 8 at a time. All 64 replied, with no provider error and no rerun.
+- Fan out: 32 of 32 runs started every requested report at once, 8 of 8 in each arm and model.
+- Check first: 32 of 32 checked every store before its first audit, and none audited a closed store.
+- Correct: 64 of 64.
+- By the first-step rule, `none` does not fall short, so in this client there is nothing for a signal to improve on these tasks. The rest is not run with these tasks.
+- Error results, counted as failed code, that the model recovered from in every run: Qwen 18, of which 9 were `gather()` with keyword arguments, which the sandbox does not support, and 5 were calls to `store_status` as a direct tool. DeepSeek 3. Code the sandbox did not run: DeepSeek 2, both in `description`. These are counted apart and not compared between arms.
+- Median run time 65 to 71 s per arm, model and kind, about one long call. The longest was 128 s.
+- Spend: about 400,000 prompt and 25,000 completion tokens on deepinfra, a few cents.
 
 Main limits:
 

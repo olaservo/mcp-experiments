@@ -1,6 +1,7 @@
 """Score long-call signals runs from their files, with no model call.
 
-Usage: score_lcs.py RUNS_DIR BATCH_FILE [--json]   Only the batch file's labels are scored, so pilots are left out.
+Usage: score_lcs.py RUNS_DIR BATCH_FILE [--json | --write-code]   Only the batch file's labels are scored, so pilots
+are left out. --write-code saves each run's rejected and failed counts to code.json, for copies without history.json.
 
 Per run, from calls.jsonl (the test server's log, one clock), summary.json and history.json:
   together   fan out: at least two requested regions got a report, and each requested region's first report call
@@ -57,10 +58,15 @@ def overlap(a: tuple[float, float], b: tuple[float, float]) -> bool:
     return a[0] < b[1] and b[0] < a[1]
 
 
-def code_results(history: Path) -> tuple[int, int]:
-    rejected = failed = 0
+def code_results(run: Path) -> tuple[int, int]:
+    """Rejected and failed code runs, from history.json, or from code.json where the history is not kept."""
+    history, saved = run / "history.json", run / "code.json"
     if not history.exists():
+        if saved.exists():
+            c = json.loads(saved.read_text(encoding="utf-8"))
+            return c["rejected"], c["failed"]
         return 0, 0
+    rejected = failed = 0
     for message in json.loads(history.read_text(encoding="utf-8")).get("messages", []):
         results = message.get("tool_results") or {}
         for result in results.values() if isinstance(results, dict) else results:
@@ -78,7 +84,7 @@ def score(run: Path) -> dict | None:
     if task is None or s.get("outcome") in {"setup_error", "check_ok"}:
         return None
     events = [json.loads(line) for line in (run / "calls.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
-    rejected, failed = code_results(run / "history.json")
+    rejected, failed = code_results(run)
     out = {
         "label": s["label"], "arm": s["arm"], "model": s["model"], "task": task["id"], "kind": task["kind"],
         "outcome": s["outcome"], "seconds": s.get("seconds"), "correct": data.correct(task, s.get("final_reply", "")),
@@ -131,6 +137,10 @@ def main() -> None:
             rows.append(r)
     if "--json" in sys.argv:
         print(json.dumps(rows, indent=2))
+        return
+    if "--write-code" in sys.argv:
+        for r in rows:
+            (root / r["label"] / "code.json").write_text(json.dumps({"rejected": r["rejected"], "failed": r["failed"]}) + "\n", encoding="utf-8")
         return
     groups: dict[tuple, list[dict]] = defaultdict(list)
     for r in rows:

@@ -1,0 +1,46 @@
+{
+  "experiment": "long-call-signals",
+  "step": "first",
+  "arm": "description",
+  "task": "fan-1",
+  "kind": "fan_out",
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-description-fan-1-2",
+  "delay_s": 60.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "deadline_s": 1200,
+  "max_iterations": 40,
+  "instruction": "You answer questions about the company's sales and stores with the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+  "outcome": "replied",
+  "run_error": null,
+  "provider_errors": 0,
+  "rerun_eligible": false,
+  "began_unix": 1797558100.622,
+  "ended_unix": 1797558167.588,
+  "seconds": 67.0,
+  "model_calls": 4,
+  "hit_max_iterations": false,
+  "tool_calls": {
+    "exec_sandbox": 3
+  },
+  "code_runs": 3,
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 9556,
+      "uncached": null,
+      "cache_read": 8704,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 420,
+      "reasoning": 9
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 9976
+  },
+  "final_reply": "2026-Q3 revenue across the four regions:\n\n| Region | Revenue (USD) |\n|---|---|\n| EU | 6,619,527 |\n| US | 6,057,173 |\n| LATAM | 4,602,365 |\n| APAC | 1,589,237 |\n\nTotal: $18,868,302 \u2014 EU is the top region.\n\nANSWER: 18868302; EU"
+}

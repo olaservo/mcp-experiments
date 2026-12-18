@@ -1,0 +1,46 @@
+{
+  "experiment": "long-call-signals",
+  "step": "first",
+  "arm": "description",
+  "task": "fan-2",
+  "kind": "fan_out",
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-description-fan-2-1",
+  "delay_s": 60.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "deadline_s": 1200,
+  "max_iterations": 40,
+  "instruction": "You answer questions about the company's sales and stores with the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+  "outcome": "replied",
+  "run_error": null,
+  "provider_errors": 0,
+  "rerun_eligible": false,
+  "began_unix": 1797558023.66,
+  "ended_unix": 1797558088.109,
+  "seconds": 64.4,
+  "model_calls": 2,
+  "hit_max_iterations": false,
+  "tool_calls": {
+    "exec_sandbox": 1
+  },
+  "code_runs": 1,
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 3963,
+      "uncached": null,
+      "cache_read": 1152,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 244,
+      "reasoning": 74
+    },
+    "provider_attempts": 2,
+    "tool_calls": 1,
+    "total": 4207
+  },
+  "final_reply": "2026-Q2 units sold: US 50,827; CA 49,968; MX 55,350 \u2014 total 156,145. Fewest units: CA.\n\nANSWER: 156145; CA"
+}

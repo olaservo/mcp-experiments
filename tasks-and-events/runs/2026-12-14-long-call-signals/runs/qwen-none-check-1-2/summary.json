@@ -1,0 +1,46 @@
+{
+  "experiment": "long-call-signals",
+  "step": "first",
+  "arm": "none",
+  "task": "check-1",
+  "kind": "check_first",
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-none-check-1-2",
+  "delay_s": 60.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "deadline_s": 1200,
+  "max_iterations": 40,
+  "instruction": "You answer questions about the company's sales and stores with the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+  "outcome": "replied",
+  "run_error": null,
+  "provider_errors": 0,
+  "rerun_eligible": false,
+  "began_unix": 1797558099.956,
+  "ended_unix": 1797558166.523,
+  "seconds": 66.6,
+  "model_calls": 3,
+  "hit_max_iterations": false,
+  "tool_calls": {
+    "exec_sandbox": 2
+  },
+  "code_runs": 2,
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 6398,
+      "uncached": null,
+      "cache_read": 2304,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 462,
+      "reasoning": 126
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 6860
+  },
+  "final_reply": "Audit results:\n- S-101 (EU): 2.1% shrinkage, 0 issues\n- S-103 (US): 6.0% shrinkage, 0 issues\n- S-104 (US): 5.9% shrinkage, 0 issues\n- S-102, S-105: closed, not audited\n\nAverage shrinkage of audited stores: (2.1 + 6.0 + 5.9) / 3 = 4.7%\n\nANSWER: 4.7; S-102, S-105"
+}

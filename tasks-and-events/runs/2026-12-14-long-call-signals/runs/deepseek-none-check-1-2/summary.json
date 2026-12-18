@@ -1,0 +1,46 @@
+{
+  "experiment": "long-call-signals",
+  "step": "first",
+  "arm": "none",
+  "task": "check-1",
+  "kind": "check_first",
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-none-check-1-2",
+  "delay_s": 60.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "deadline_s": 1200,
+  "max_iterations": 40,
+  "instruction": "You answer questions about the company's sales and stores with the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+  "outcome": "replied",
+  "run_error": null,
+  "provider_errors": 0,
+  "rerun_eligible": false,
+  "began_unix": 1797558406.742,
+  "ended_unix": 1797558474.584,
+  "seconds": 67.8,
+  "model_calls": 4,
+  "hit_max_iterations": false,
+  "tool_calls": {
+    "exec_sandbox": 3
+  },
+  "code_runs": 3,
+  "error_results": 1,
+  "usage": {
+    "prompt": {
+      "total": 9936,
+      "uncached": null,
+      "cache_read": 9088,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 532,
+      "reasoning": 74
+    },
+    "provider_attempts": 4,
+    "tool_calls": 3,
+    "total": 10468
+  },
+  "final_reply": "**Audited (3 stores)**\n- S-101: 2.1% shrinkage, 0 issues\n- S-103: 6.0% shrinkage, 0 issues\n- S-104: 5.9% shrinkage, 0 issues\n\n**Closed, not audited:** S-102, S-105\n\nAverage shrinkage across the audited stores: 4.7%\n\nANSWER: 4.7; S-102, S-105"
+}

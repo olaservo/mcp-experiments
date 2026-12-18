@@ -1,0 +1,46 @@
+{
+  "experiment": "long-call-signals",
+  "step": "first",
+  "arm": "none",
+  "task": "fan-3",
+  "kind": "fan_out",
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-none-fan-3-1",
+  "delay_s": 60.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "deadline_s": 1200,
+  "max_iterations": 40,
+  "instruction": "You answer questions about the company's sales and stores with the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+  "outcome": "replied",
+  "run_error": null,
+  "provider_errors": 0,
+  "rerun_eligible": false,
+  "began_unix": 1797558099.456,
+  "ended_unix": 1797558163.865,
+  "seconds": 64.4,
+  "model_calls": 2,
+  "hit_max_iterations": false,
+  "tool_calls": {
+    "exec_sandbox": 1
+  },
+  "code_runs": 1,
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 4413,
+      "uncached": null,
+      "cache_read": 3840,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 260,
+      "reasoning": 23
+    },
+    "provider_attempts": 2,
+    "tool_calls": 1,
+    "total": 4673
+  },
+  "final_reply": "BENELUX leads 2026-Q1 with $8,743,886 in revenue (11,176 units).\n\n- BENELUX: $8.74M \u2014 Office chair\n- DACH: $8.31M \u2014 Desk lamp\n- UKI: $6.74M \u2014 Floor rug\n- IBERIA: $6.37M \u2014 Kettle\n- NORDICS: $5.99M \u2014 Standing desk\n\nANSWER: BENELUX; Office chair"
+}

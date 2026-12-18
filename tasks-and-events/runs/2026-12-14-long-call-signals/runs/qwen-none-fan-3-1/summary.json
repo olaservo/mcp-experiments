@@ -1,0 +1,46 @@
+{
+  "experiment": "long-call-signals",
+  "step": "first",
+  "arm": "none",
+  "task": "fan-3",
+  "kind": "fan_out",
+  "model": "hf.Qwen/Qwen4-35B-A3B:deepinfra",
+  "label": "qwen-none-fan-3-1",
+  "delay_s": 60.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "deadline_s": 1200,
+  "max_iterations": 40,
+  "instruction": "You answer questions about the company's sales and stores with the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+  "outcome": "replied",
+  "run_error": null,
+  "provider_errors": 0,
+  "rerun_eligible": false,
+  "began_unix": 1797558630.953,
+  "ended_unix": 1797558694.829,
+  "seconds": 63.9,
+  "model_calls": 2,
+  "hit_max_iterations": false,
+  "tool_calls": {
+    "exec_sandbox": 1
+  },
+  "code_runs": 1,
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 4041,
+      "uncached": null,
+      "cache_read": 2304,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 214,
+      "reasoning": 54
+    },
+    "provider_attempts": 2,
+    "tool_calls": 1,
+    "total": 4255
+  },
+  "final_reply": "For 2026-Q1, BENELUX leads with revenue of $8,743,886 (ahead of DACH at $8.31M), and its top product is the Office chair.\n\nANSWER: BENELUX; Office chair"
+}

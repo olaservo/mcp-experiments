@@ -1,0 +1,46 @@
+{
+  "experiment": "long-call-signals",
+  "step": "first",
+  "arm": "none",
+  "task": "check-2",
+  "kind": "check_first",
+  "model": "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra",
+  "label": "deepseek-none-check-2-2",
+  "delay_s": 60.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "deadline_s": 1200,
+  "max_iterations": 40,
+  "instruction": "You answer questions about the company's sales and stores with the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+  "outcome": "replied",
+  "run_error": null,
+  "provider_errors": 0,
+  "rerun_eligible": false,
+  "began_unix": 1797558566.225,
+  "ended_unix": 1797558632.772,
+  "seconds": 66.5,
+  "model_calls": 3,
+  "hit_max_iterations": false,
+  "tool_calls": {
+    "exec_sandbox": 2
+  },
+  "code_runs": 2,
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": 7143,
+      "uncached": null,
+      "cache_read": 6272,
+      "cache_write": 0,
+      "tool_use": null
+    },
+    "completion": {
+      "total": 508,
+      "reasoning": 56
+    },
+    "provider_attempts": 3,
+    "tool_calls": 2,
+    "total": 7651
+  },
+  "final_reply": "Audit results (open stores):\n\n| Store | Shrinkage | Issues |\n|---|---|---|\n| S-206 | 4.1% | 8 |\n| S-201 | 2.6% | 5 |\n| S-204 | 2.5% | 11 |\n| S-202 | 1.1% | 2 |\n\nHighest shrinkage is S-206 at 4.1%. Closed and skipped: S-203, S-205.\n\nANSWER: S-206; S-203, S-205"
+}
