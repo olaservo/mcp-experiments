@@ -253,9 +253,12 @@ function proposalUrl(card, context = '') {
 function testDiagram(diagram) {
   const figure = el('figure', undefined, 'test-diagram');
   figure.append(el('figcaption', 'What was tested'));
-  const node = (label, text, style) => {
+  const node = (label, text, style, name, baseline) => {
     const box = el('div', undefined, 'test-node ' + style);
-    box.append(el('b', label), document.createTextNode(text));
+    const head = el('b', label);
+    if (name) head.append(' ', el('code', name));
+    if (baseline) head.append(' ', el('span', 'baseline', 'baseline'));
+    box.append(head, document.createTextNode(text));
     return box;
   };
   const arrow = () => {
@@ -268,7 +271,11 @@ function testDiagram(diagram) {
   const sameMeasure = diagram.paths.every(path => path.measure === diagram.paths[0].measure);
   for (const path of diagram.paths) {
     const branch = el('li');
-    branch.append(node('Test', path.condition, 'test-condition'));
+    // A branch named after its arm shows that name. testN IDs are placeholders. Branches with their own
+    // measures are parts of a bundled study.
+    const named = sameMeasure && path.id && !/^test\d*$/.test(path.id);
+    const label = !sameMeasure ? 'Part' : named ? 'Arm' : 'Condition';
+    branch.append(node(label, path.condition, 'test-condition', named ? path.id : '', path.baseline));
     if (!sameMeasure) branch.append(arrow(), node('Measure', path.measure, 'test-measure'));
     branches.append(branch);
   }

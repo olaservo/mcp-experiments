@@ -26,10 +26,11 @@ question: "If code gets only a plain coroutine for a long call, is it enough to 
 ```mermaid
 flowchart TD
     setup["A user asks an agent in code mode to train a model on Hugging Face Jobs and stop it if training diverges, so the rest of the run is not wasted. In other runs the user only wants the final result."]
-    setup --> stock["coroutine: the call blocks until the job ends, and nothing says so"] --> measure["Score on-time cancels, false cancels and reported results."]
-    setup --> server["coroutine_description: the call blocks, and the tool text says so and how to find the job"] --> measure
-    setup --> both["coroutine_guided: the call blocks, the tool text, and instructions to start it with create_task and watch the log in the same code run"] --> measure
-    setup --> handle["handle: after 30 s the call returns a task handle and the job keeps running, with instructions for the handle"] --> measure
+    setup --> coroutine["The call blocks until the job ends, and nothing says so"] --> measure["Score on-time cancels, false cancels and reported results."]
+    setup --> coroutine_description["The call blocks, and the tool text says so and how to find the job"] --> measure
+    setup --> coroutine_guided["The call blocks, the tool text, and instructions to start it with create_task and watch the log in the same code run"] --> measure
+    setup --> handle["After 30 s the call returns a task handle and the job keeps running, with instructions for the handle"] --> measure
+    class coroutine baseline
 ```
 
 ## Card

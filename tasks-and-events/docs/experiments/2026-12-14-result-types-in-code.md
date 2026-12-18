@@ -23,10 +23,11 @@ question: "When a model writes code that reads a tool result, what makes it read
 flowchart TD
     setup["A user asks an agent for figures that come from a tool, so the agent's code has to take the right values out of the tool's result. Write code that calls a tool and pulls values out of its result."]
     setup --> none["Nothing describes the result"] --> measure["Check the first code submitted, the final answer, and empty results reported as real."]
-    setup --> desc["The description explains it in words"] --> measure
+    setup --> description["The description explains it in words"] --> measure
     setup --> schema["An output schema is shown as text"] --> measure
     setup --> typed["The schema is the function's return type, checked before running"] --> measure
-    setup --> wrapped["Repeat each with a wrapped result and a plain one"] --> measure
+    setup --> test1["Repeat each with a wrapped result and a plain one"] --> measure
+    class none baseline
 ```
 
 ## Card

@@ -61,6 +61,9 @@ function readDiagram(lines, path) {
   const setup = /^setup\["([^"<>]+)"\]$/.exec(first)
   const invalid = () => { throw Error('Invalid setup diagram in ' + path) }
   if (fence !== '```mermaid' || direction !== 'flowchart TD' || !setup || branches.pop() !== '```' || !branches.length) invalid()
+  // Optional lines after the branches mark the baseline arm: class <id> baseline
+  const baselines = new Set()
+  while (branches.length && /^class \w+ baseline$/.test(branches.at(-1))) baselines.add(branches.pop().split(' ')[1])
   const outcomes = new Map()
   const names = new Set(['setup'])
   const paths = branches.map(line => {
@@ -71,8 +74,9 @@ function readDiagram(lines, path) {
     names.add(arm)
     if (names.has(id) || (label ? outcomes.has(id) : !outcomes.has(id))) invalid()
     if (label) outcomes.set(id, label)
-    return { condition, measure: outcomes.get(id) }
+    return { id: arm, condition, measure: outcomes.get(id), ...(baselines.has(arm) ? { baseline: true } : {}) }
   })
+  for (const id of baselines) if (!paths.some(path => path.id === id)) invalid()
   return { setup: setup[1], paths }
 }
 

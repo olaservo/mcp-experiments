@@ -24,9 +24,10 @@ question: "When a model writes code that calls MCP tools, what makes it handle a
 flowchart TD
     setup["A user asks an agent for an answer that needs several slow tool calls, and should not wait for each in turn or pay for calls a quick check rules out. Write code that uses fast lookups and calls that take a minute each."]
     setup --> none["Nothing says which calls are long"] --> measure["Check the answer, whether long calls ran together, and whether any were wasted."]
-    setup --> desc["The tool description says so"] --> measure
+    setup --> description["The tool description says so"] --> measure
     setup --> type["Only long calls are async functions"] --> measure
-    setup --> both["Async functions and the description"] --> measure
+    setup --> type_description["Async functions and the description"] --> measure
+    class none baseline
 ```
 
 ## Card

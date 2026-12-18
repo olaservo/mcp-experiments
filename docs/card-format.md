@@ -79,6 +79,8 @@ flowchart TD
 
 Use simple, unique node IDs and plain-text labels in double quotes. Define each measurement on its first branch and refer to its ID on later branches.
 
+When a branch is one arm, use the arm's name from the card as its node ID, such as `none` or `coroutine_guided`. The room shows it as "Arm `none`". A branch that combines arms keeps an ID such as `test1`, and the room calls it a condition. To mark the baseline, the arm the others are compared against, add `class <id> baseline` on its own line after the branches. Branches with their own measurements are parts of a bundled study, and the room labels them as parts.
+
 ## Card
 
 The card is short and stands on its own. Anything longer goes under Details, with a link. Spell out an arm name or a term the first time, or link to where it is defined.
