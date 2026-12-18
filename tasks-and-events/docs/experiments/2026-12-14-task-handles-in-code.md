@@ -36,10 +36,10 @@ flowchart TD
 | Question | With no instructions about task handles, does declaring the handle in the function's return type prevent the errors an undeclared one causes, and does code then cancel through the handle? |
 | Compared | `undeclared`: the call returns a handle that the declared type does not mention, as in rounds 4 and 5. `typed`: the declared type is the handle, and code asks it for status, cancel or the result. Both return at once, with a foreground timeout of 0.1 s as in round 4's `ptc_detach_now`. Both use the stock `hf_jobs` text, and neither adds anything about tasks or handles to the agent's instruction. A guided coroutine is not run again: in [the previous experiment](2026-12-14-coroutines-with-guidance.md) it was on time in 15 of 60 growing runs against 44 of 60 for a handle, and it holds the reply until the job ends. |
 | Server and client | Part 1: a test server of ours with the same result type as `hf_jobs`. Part 2: Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent with new code for `typed`, and the `ptc.nested_tasks` setting for `undeclared`. |
-| Tasks and samples | The use case is an agent that starts a long job, keeps talking with the user, and returns to the job to check, stop or collect it. Part 1: start a job and say that it started, 24 runs per arm and model, 144 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 108 runs. 252 runs in all. |
+| Tasks and samples | The use case is an agent that starts a long job, keeps talking with the user, and returns to the job to check, stop or collect it. Part 1: start a job and give the user its ID or URL, 24 runs per arm and model, 144 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 108 runs. 252 runs in all. |
 | Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, with fast-agent's default reasoning, as in [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md). Whether to add Claude Haiku 5.5 and GPT-6 Luna, as that run did, not decided. |
 | Harness | fast-agent v0.10.83 with the changes above. Runner based on round 5's, with the previous experiment's reply log for the later message. |
-| Measured | Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Cancel route: through the task (the handle in `typed`, the `tasks` function in `undeclared`), with `hf_jobs cancel` and a job ID, or both. Time from the request to the first reply. Result given: the reply to the later message has the value in the job's log. Part 2's first-call errors are reported beside part 1's, not added to them. |
+| Measured | Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Cancel route: through the task (the handle in `typed`, the `tasks` function in `undeclared`), with `hf_jobs cancel` and a job ID, or both. Time from the request to the first reply. Result given: the reply to the later message has the value in the job's log. Part 2's first-call errors are reported beside part 1's, not added to them. Both parts: errors on later `hf_jobs` calls, such as `ps` and `logs`. |
 | Versions | Not decided. The client code does not exist yet. |
 | Plan | This card. Revised on 2026-12-17, after the previous experiment and before any run: the handle instructions are dropped from both arms, and the cancel route is measured. |
 | Check | None yet |
@@ -75,6 +75,9 @@ The form has to be chosen and probed first. In the sandbox:
 - As plain data with declared fields, an unknown field is rejected before the code runs, and `.get()` on an unknown field is not.
 - As an object, fast-agent reports a wrong field and runs the code anyway.
 - fast-agent's handle today carries its local ID, status, the job's stage and a message on using the `tasks` function, and not the job ID or the server's task ID, so code finds the job ID with `ps`. In round 5, 25 of 26 handle runs called `ps`, and in the previous experiment 57 of 60. That experiment's two cancels of another run's job came from reading `ps`. Whether the typed handle exposes the job is decided with its form.
+- The typed handle's `task_id` is the server's task ID, as Option 3's durable ID is. On this server that ID contains the job ID (`<namespace>/<jobId>.<signature>`).
+- In `typed`, every `hf_jobs` call returns the handle, as Option 3 is written, since `hf_jobs` is one function for run, uv, ps, logs, inspect and cancel. So `ps` and `logs` change shape in `typed` only, and errors on those calls are counted.
+- Part 1's task asks for the job's ID or URL, which a user starting a job wants, and which gives code a reason to read a field, as the watch tasks where the errors came from did.
 - An object from the client can have fields and methods. Code cannot `await` the object itself, as Option 3's examples do, so it needs a method such as `await task.wait()`. Checked on 2026-12-14 in the same sandbox version, with no model.
 
 ### Analysis
@@ -82,16 +85,13 @@ The form has to be chosen and probed first. In the sandbox:
 1. `typed` against `undeclared`, part 1, for DeepSeek, by Fisher's exact test. At the earlier rate of about 1 in 4, 24 runs an arm detect a drop to 0 about 84% of the time. At 1 in 10 it is about 9%. The earlier rate came from DeepSeek V4 Flash on a watch task.
 2. `typed` against `undeclared`, part 2, on time.
 3. `typed` against `undeclared`, part 2, time to the first reply and result given.
-4. Cancel route by arm, part 2: how many cancels go through the task, through `hf_jobs cancel`, or both. Counted, not tested.
+4. Cancel route by arm, part 2: how many cancels go through the task, through `hf_jobs cancel`, or both. Counted and described, not tested, since code needs the job ID to read the loss.
+5. Errors on later `hf_jobs` calls, by arm. Counted and described.
 
 ### Not decided
 
 - Object or plain data. The object is closer to Option 3, and plain data gets wrong fields rejected before the code runs.
 - Whether to add Claude Haiku 5.5 and GPT-6 Luna.
-- Whether the typed handle's `task_id` is the server's task ID, as Option 3's durable ID is. On this server that ID contains the job ID (`<namespace>/<jobId>.<signature>`), which makes `hf_jobs cancel` easier.
-- Whether to keep comparison 4. Code needs the job ID to read the loss, so it may mostly measure that.
-- Which `hf_jobs` operations return the typed handle. `hf_jobs` is one function for run, uv, ps, logs, inspect and cancel. If every call returns a handle, `ps` and `logs` change shape in `typed` only.
-- Whether part 1's task asks for the job's ID or URL. A task that only starts the job gives code less reason to read a field than the watch tasks where the errors came from.
 
 ## Limits
 
