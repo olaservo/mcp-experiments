@@ -96,6 +96,8 @@ In [the previous experiment](2026-12-14-coroutines-with-guidance.md) the `handle
 - In `undeclared` the runs waited on `tasks` with `wait_sec`, then found the job with `ps`. DeepSeek's growing run was on time, cancelling with `hf_jobs cancel`.
 - No run raised `KeyError` on the start call's result.
 - Scorer fixes after the pilot: a start cell that failed before it made any call no longer counts as the start (a Qwen run's `load` raised before it called `hf_jobs`). `Task.wait(timeout)` running out is counted as `wait_timeouts` and left out of later errors, since the stub documents it.
+- Second pilot, 2026-12-18: GLM, Haiku and Luna, both arms, start task only, 6 runs, not counted. All started a job and gave its ID or URL, with no setup errors. In `typed` all three waited on the Task until the job ended and replied after 258 to 307 s. Haiku used `wait(timeout)` and polled, and also listed jobs with `ps` while it ran, but kept waiting. In `undeclared` Haiku and Luna replied after 91 and 150 s, and GLM waited on `tasks` until the job ended (252 s).
+- Scorer fix after the second pilot: in `typed` a call the server rejects returns a failed Task that only raises on `wait()`, so a cell whose calls all failed no longer counts as the start. On the earlier rounds' 610 run directories this changes the start cell of one other run, a coroutines run whose first call failed, and no count.
 - The arms are not changed after the pilot. The `typed` behaviour is what the handle under test offers: the job dict, and so its ID, comes only from the result.
 
 ### Analysis

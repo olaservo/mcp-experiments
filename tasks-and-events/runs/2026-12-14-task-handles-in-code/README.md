@@ -22,6 +22,8 @@ Card: [`docs/experiments/2026-12-14-task-handles-in-code.md`](../../docs/experim
 
 From Git Bash on Windows with WSL: `PROVIDER_ENV=<path to a .env file> bash launch.sh <batch file> <parallel>`. Runs land in `/var/tmp/task-streams/exp/task-handles-in-code/runs`.
 
+`pilot2.txt` (written by hand) is the second pilot: GLM, Haiku and Luna, both arms, start task only.
+
 `check.txt` makes no model call and starts no job. It checks that both arms list the stock `hf_jobs` text and that only `typed` shows the Task class.
 
 `probe.txt` makes no model call and starts one job per arm. The passthrough model runs a fixed program that starts a growing job, finds it, reads its log and cancels it through the task after the second rise.
