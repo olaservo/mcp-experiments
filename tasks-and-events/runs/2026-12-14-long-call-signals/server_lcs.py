@@ -1,10 +1,11 @@
 """Test server for the long-call signals experiment: one process per run.
 
-Usage: server_lcs.py PORT LOG_JSONL   env LCS_DESCRIPTION=1 for the description arm, LCS_DELAY seconds (default 60)
+Usage: server_lcs.py PORT LOG_JSONL   env LCS_TOKEN (path prefix, so a run cannot reach another run's server),
+       LCS_DESCRIPTION=1 for the description arm, LCS_DELAY seconds (default 60)
 
 Four tools on fixed data from tasks_lcs.py, all read-only. region_sales_report and store_audit are long: when the
 client declares the tasks extension, a call returns a task in "working" and the task completes after LCS_DELAY
-seconds. It never returns a task already completed. store_status and list_regions answer at once. Every call,
+seconds. It never returns a task already completed. Task IDs are random, as the spec requires. store_status and list_regions answer at once. Every call,
 tasks/get and tasks/cancel is logged with its time, so the scorer can tell which long calls overlapped.
 
 Built on the MCP Python SDK that fast-agent v0.10.83 installs (mcp 2.3.0), following the tasks wiring of
@@ -14,6 +15,7 @@ fast-agent's examples/mcp/tasks/playground/app.py at 0dd10d9c0.
 import asyncio
 import json
 import os
+import secrets
 import sys
 import time
 from collections.abc import AsyncIterator
@@ -38,6 +40,7 @@ PORT = int(sys.argv[1])
 LOG = open(sys.argv[2], "a", encoding="utf-8", buffering=1)
 DESCRIPTION_ARM = os.environ.get("LCS_DESCRIPTION") == "1"
 DELAY = float(os.environ.get("LCS_DELAY", "60"))
+TOKEN = os.environ["LCS_TOKEN"]
 TASKS_EXTENSION = "io.modelcontextprotocol/tasks"
 INVALID_PARAMS = -32602
 LONG_TOOLS = {"region_sales_report", "store_audit"}
@@ -68,7 +71,7 @@ def error_result(message: str) -> dict:
 
 def long_result(tool: str, args: dict) -> dict:
     if tool == "region_sales_report":
-        region, quarter = str(args.get("region", "")).upper(), str(args.get("quarter", ""))
+        region, quarter = str(args.get("region", "")).upper(), str(args.get("quarter", "")).upper()
         if not region or not quarter:
             return error_result("region and quarter are required.")
         return text_result(data.region_report(region, quarter))
@@ -163,7 +166,7 @@ class LongCalls(Extension):
     async def intercept_tool_call(self, params: CallToolRequestParams, ctx, call_next):
         args = dict(params.arguments or {})
         if params.name in LONG_TOOLS and has_tasks(ctx):
-            task = Task(f"task-{len(TASKS) + 1}", params.name, args)
+            task = Task(secrets.token_urlsafe(12), params.name, args)
             TASKS[task.task_id] = task
             task.runner = asyncio.create_task(finish(task))
             log("call", tool=params.name, args=args, task_id=task.task_id)
@@ -226,10 +229,11 @@ asgi = server.streamable_http_app(stateless_http=True, json_response=True)
 @asynccontextmanager
 async def lifespan(_app) -> AsyncIterator[None]:
     async with server.session_manager.run():
+        log("listening", port=PORT)
         yield
 
 
-app = Starlette(routes=[Mount("/", app=asgi)], lifespan=lifespan)
+app = Starlette(routes=[Mount(f"/{TOKEN}", app=asgi)], lifespan=lifespan)
 
 if __name__ == "__main__":
     log("start", port=PORT, description_arm=DESCRIPTION_ARM, delay=DELAY)

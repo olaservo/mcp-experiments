@@ -135,20 +135,25 @@ BY_ID = {t["id"]: t for t in TASKS}
 
 
 def _norm(part: str) -> str:
-    part = part.strip().strip(".").strip()
-    if re.fullmatch(r"[$\s]*-?[\d,]+(\.\d+)?\s*%?\s*(USD)?", part, flags=re.I):
-        return re.sub(r"[^\d.\-]", "", part)
+    part = re.sub(r"[*`_]", "", part).strip().strip(".").strip()
+    number = re.fullmatch(r"(USD|\$)?\s*\$?\s*(-?[\d,]+(?:\.\d+)?)\s*%?\s*(USD)?", part, flags=re.I)
+    if number:
+        value = float(number.group(2).replace(",", ""))
+        return str(int(value)) if value == int(value) else f"{value:g}"
     ids = re.findall(r"S-\d{3}", part, flags=re.I)
-    if ids and len(ids) > 1:
+    if ids:
         return ", ".join(sorted(i.upper() for i in ids))
     return re.sub(r"\s+", " ", part).upper()
 
 
+ANSWER_LINE = re.compile(r"^[\s>*-]*\**ANSWER\**\s*:", flags=re.I)
+
+
 def answer_parts(reply: str) -> list[str] | None:
-    lines = [ln for ln in reply.splitlines() if re.match(r"\s*\**ANSWER:?\**:?", ln, flags=re.I)]
+    lines = [ln for ln in reply.splitlines() if ANSWER_LINE.match(ln)]
     if not lines:
         return None
-    body = re.sub(r"^\s*\**ANSWER:?\**:?\s*", "", lines[-1], flags=re.I).strip().strip("*`").strip()
+    body = ANSWER_LINE.sub("", lines[-1]).strip().strip("*`").strip()
     return [_norm(p) for p in body.split(";")]
 
 

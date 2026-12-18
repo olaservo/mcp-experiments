@@ -16,6 +16,7 @@ tools.json and calls.jsonl (the server's log). score_lcs.py scores them.
 import asyncio
 import json
 import os
+import secrets
 import socket
 import subprocess
 import sys
@@ -70,6 +71,7 @@ def git_head(path: str) -> str | None:
 
 
 PORT = free_port()
+TOKEN = secrets.token_hex(8)
 OUT.mkdir(parents=True, exist_ok=True)
 CONFIG = OUT / "fastagent.config.yaml"
 CONFIG.write_text(
@@ -85,7 +87,7 @@ mcp:
     task_foreground_timeout_seconds: 30
   servers:
     company:
-      url: http://127.0.0.1:{PORT}/mcp
+      url: http://127.0.0.1:{PORT}/{TOKEN}/mcp
       transport: http
       protocol_mode: modern
 """,
@@ -102,15 +104,20 @@ def write_summary(summary: dict) -> None:
 @fast.agent(name="runner", instruction=INSTRUCTION, servers=["company"], model=MODEL)
 async def main() -> None:
     log_path = OUT / "calls.jsonl"
-    env = {**os.environ, "LCS_DESCRIPTION": "1" if ARM == "description" else "0", "LCS_DELAY": str(DELAY)}
+    env = {**os.environ, "LCS_DESCRIPTION": "1" if ARM == "description" else "0", "LCS_DELAY": str(DELAY), "LCS_TOKEN": TOKEN}
     server = subprocess.Popen([sys.executable, str(HERE / "server_lcs.py"), str(PORT), str(log_path)], env=env)
     try:
-        for _ in range(100):
-            try:
-                with socket.create_connection(("127.0.0.1", PORT), timeout=0.5):
-                    break
-            except OSError:
-                await asyncio.sleep(0.2)
+        # Wait for this run's own server to log that it is listening. If it could not bind the port, it exits.
+        for _ in range(150):
+            if server.poll() is not None:
+                break
+            if log_path.exists() and '"ev": "listening"' in log_path.read_text(encoding="utf-8"):
+                break
+            await asyncio.sleep(0.2)
+        if server.poll() is not None or '"ev": "listening"' not in log_path.read_text(encoding="utf-8"):
+            write_summary({"label": LABEL, "arm": ARM, "task": TASK_ID, "model": MODEL, "outcome": "setup_error",
+                           "setup_error": "test server did not start", "rerun_eligible": True})
+            sys.exit(3)
         base = {
             "experiment": "long-call-signals",
             "step": "first",
@@ -169,11 +176,18 @@ async def main() -> None:
             from fast_agent.mcp.prompt_serialization import save_messages
 
             save_messages(list(agent.message_history), str(OUT / "history.json"))
+            # After retries fast-agent returns a provider failure as an assistant reply with a fast-agent-error
+            # channel, so it is not an exception here. Such a run is redone.
+            provider_errors = sum(
+                1 for m in agent.message_history if m.role == "assistant" and "fast-agent-error" in (m.channels or {})
+            )
             write_summary({
                 **base,
-                "outcome": "cut_by_deadline" if cut else "run_error" if run_error else "replied",
+                "instruction": agent.instruction,
+                "outcome": "cut_by_deadline" if cut else "run_error" if run_error else "provider_error" if provider_errors else "replied",
                 "run_error": run_error,
-                "rerun_eligible": bool(run_error) and not log_path.read_text(encoding="utf-8").count('"ev": "call"'),
+                "provider_errors": provider_errors,
+                "rerun_eligible": bool(run_error or provider_errors),
                 "began_unix": round(began, 3),
                 "ended_unix": round(ended, 3),
                 "seconds": round(ended - began, 1),
@@ -183,7 +197,7 @@ async def main() -> None:
                 "code_runs": code_runs,
                 "error_results": code_errors,
                 "usage": usage.summary.model_dump(mode="json") if usage is not None else None,
-                "final_reply": (reply or "").strip()[:4000],
+                "final_reply": (reply or "").strip(),
             })
     finally:
         server.terminate()

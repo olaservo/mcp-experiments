@@ -1,0 +1,46 @@
+{
+  "experiment": "long-call-signals",
+  "step": "first",
+  "arm": "none",
+  "task": "probe",
+  "kind": "probe",
+  "model": "passthrough",
+  "label": "probe-2",
+  "delay_s": 5.0,
+  "client_commit": "0dd10d9c0",
+  "client_build": "/var/tmp/task-streams/fa-cg-stock",
+  "deadline_s": 1200,
+  "max_iterations": 40,
+  "instruction": "You answer questions about the company's sales and stores with the attached MCP server's tools. Keep replies short.\n\nBatch independent searches, file reads, and other read-only calls in a single `exec_sandbox` invocation using `asyncio.gather`. Prefer this over separate invocations or sequential awaits when no result depends on another. Inspect every result; use `settle()` when each result must be collected despite individual failures. Keep dependent steps, approvals, and potentially conflicting mutations sequential.",
+  "outcome": "replied",
+  "run_error": null,
+  "provider_errors": 0,
+  "rerun_eligible": false,
+  "began_unix": 1797555863.795,
+  "ended_unix": 1797555880.245,
+  "seconds": 16.5,
+  "model_calls": 2,
+  "hit_max_iterations": false,
+  "tool_calls": {
+    "exec_sandbox": 1
+  },
+  "code_runs": 1,
+  "error_results": 0,
+  "usage": {
+    "prompt": {
+      "total": null,
+      "uncached": null,
+      "cache_read": null,
+      "cache_write": null,
+      "tool_use": null
+    },
+    "completion": {
+      "total": null,
+      "reasoning": null
+    },
+    "provider_attempts": 0,
+    "tool_calls": 0,
+    "total": null
+  },
+  "final_reply": "Script completed in 15.32s (5 calls, 1 failed)\nOutput:\nreports {'region': 'EU', 'quarter': '2026-Q3', 'revenue_usd': 6619527, 'units': 16947, 'top_product': 'Floor rug'} {'region': 'US', 'quarter': '2026-Q3', 'revenue_usd': 6057173, 'units': 50408, 'top_product': 'Bookshelf'}\nstatus {'store_id': 'S-102', 'status': 'closed', 'region': 'EU'}\naudit raised RuntimeError company__store_audit: Store S-102 is closed and cannot be audited.\nopen audit {'store_id': 'S-101', 'shrinkage_pct': 2.1, 'issues': 0}"
+}

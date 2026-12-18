@@ -1,6 +1,6 @@
 """Score long-call signals runs from their files, with no model call.
 
-Usage: score_lcs.py RUNS_DIR [--json]
+Usage: score_lcs.py RUNS_DIR BATCH_FILE [--json]   Only the batch file's labels are scored, so pilots are left out.
 
 Per run, from calls.jsonl (the test server's log, one clock), summary.json and history.json:
   together   fan out: at least two requested regions got a report, and each requested region's first report call
@@ -10,9 +10,10 @@ Per run, from calls.jsonl (the test server's log, one clock), summary.json and h
   wasted     check first: an audit was started for a store that store_status reports as closed.
   checked    check first: store_status was called for every listed store before its first audit, if any.
   correct    the ANSWER line matches the key (tasks_lcs.correct).
-  rejected   code runs the type checker stopped ("Type check failed; the code was NOT executed").
+  rejected   code runs that fast-agent did not execute: a type check or syntax error ("... the code was NOT executed").
   failed     code runs that raised while running.
-Then counts per arm, model and kind, and the first-step decision under FIRST_STEP_RULE.
+Then counts per arm, model and kind, and the first-step decision under FIRST_STEP_RULE. The rule counts out of the
+batch's runs, so a run that is missing or ended in a provider error stops the decision until it is redone.
 """
 
 import json
@@ -23,9 +24,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tasks_lcs as data  # noqa: E402
 
-REJECTED = "Type check failed; the code was NOT executed"
+REJECTED = "the code was NOT executed"
 FIRST_STEP_RULE = (
-    "none falls short if, on either model, fewer than 7 of its 8 fan-out runs are together, "
+    "none falls short if, on either model, fewer than 7 of its 8 fan-out runs start every requested report at once, "
     "or more than 1 of its 8 check-first runs wastes a call"
 )
 
@@ -111,33 +112,51 @@ def short(model: str) -> str:
 
 
 def main() -> None:
-    root = Path(sys.argv[1])
-    rows = [r for r in (score(p.parent) for p in sorted(root.glob("*/summary.json"))) if r]
+    root, batch = Path(sys.argv[1]), Path(sys.argv[2])
+    planned = {}
+    for line in batch.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            arm, task, model, label = line.split()
+            planned[label] = (arm, task, model)
+    rows, missing, unusable = [], [], []
+    for label in sorted(planned):
+        run = root / label
+        if not (run / "summary.json").exists():
+            missing.append(label)
+            continue
+        r = score(run)
+        if r is None or r["outcome"] in {"provider_error", "run_error", "setup_error"}:
+            unusable.append(label)
+        if r is not None:
+            rows.append(r)
     if "--json" in sys.argv:
         print(json.dumps(rows, indent=2))
         return
     groups: dict[tuple, list[dict]] = defaultdict(list)
     for r in rows:
         groups[(r["kind"], r["arm"], short(r["model"]))].append(r)
-    print(f"{len(rows)} scored runs\n")
+    print(f"{len(rows)} scored runs of {len(planned)} planned. Missing: {missing or 'none'}. Unusable: {unusable or 'none'}\n")
     for (kind, arm, model), rs in sorted(groups.items()):
         n = len(rs)
         line = f"{kind:11} {arm:11} {model:8} n={n:2}  correct {sum(r['correct'] for r in rs)}"
         if kind == "fan_out":
-            line += f"  together {sum(r['together'] for r in rs)}  all at once {sum(r['all_at_once'] for r in rs)}"
+            line += f"  all at once {sum(r['all_at_once'] for r in rs)}  together {sum(r['together'] for r in rs)}"
         else:
             line += f"  wasted {sum(r['wasted'] for r in rs)}  checked first {sum(r['checked'] for r in rs)}"
         line += f"  rejected code {sum(r['rejected'] for r in rs)}  failed code {sum(r['failed'] for r in rs)}"
         line += f"  not replied {sum(r['outcome'] != 'replied' for r in rs)}"
         print(line)
     print(f"\nFirst-step rule: {FIRST_STEP_RULE}.")
+    if missing or unusable:
+        print("No decision: redo the missing and unusable runs first.")
+        return
     short_of = []
-    for model in sorted({short(r["model"]) for r in rows}):
-        fan = groups.get(("fan_out", "none", model), [])
-        chk = groups.get(("check_first", "none", model), [])
-        if fan and sum(r["together"] for r in fan) < len(fan) - 1:
-            short_of.append(f"{model} together {sum(r['together'] for r in fan)} of {len(fan)}")
-        if chk and sum(r["wasted"] for r in chk) > 1:
+    for model in sorted({short(m) for _, _, m in [(None, None, r["model"]) for r in rows]}):
+        fan = [r for r in groups.get(("fan_out", "none", model), [])]
+        chk = [r for r in groups.get(("check_first", "none", model), [])]
+        if sum(r["all_at_once"] for r in fan) < 7:
+            short_of.append(f"{model} all at once {sum(r['all_at_once'] for r in fan)} of {len(fan)}")
+        if sum(r["wasted"] for r in chk) > 1:
             short_of.append(f"{model} wasted {sum(r['wasted'] for r in chk)} of {len(chk)}")
     print("none falls short: " + ("; ".join(short_of) if short_of else "no"))
 
