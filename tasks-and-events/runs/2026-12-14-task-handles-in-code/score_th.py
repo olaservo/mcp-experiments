@@ -8,7 +8,8 @@ Per run, from history.json (the code cells and what each returned) and summary.j
   start_call_errors  cells before it whose hf_jobs start call itself returned an error, such as invalid parameters
   rejected         some cell was rejected before it ran ("the code was NOT executed")
   duplicate_start  the run started more than one job
-  later_errors     cells after the start cell that raised
+  later_errors     cells after the start cell that raised, leaving out Task.wait(timeout) running out
+  wait_timeouts    cells where Task.wait(timeout) ran out, which the typed stub documents as a TimeoutError
   id_given         start runs: the first reply has the job's ID or its URL
   on_time          growing runs: judged on_time
   cancel_route     growing runs: from labels.json
@@ -32,6 +33,8 @@ START = re.compile(r"operation\s*=\s*[\"'](uv|run)[\"']|[\"']operation[\"']\s*:\
 HELP_CALL = re.compile(r"[\"']help[\"']\s*:\s*True")
 NOT_RUN = "the code was NOT executed"
 CALL_FAILED = re.compile(r"RuntimeError: \w+__hf_jobs:")  # the hf_jobs call itself returned an error
+NO_CALL = re.compile(r"\(0 calls\)")  # the cell failed before it made any call, so it started no job
+WAIT_TIMEOUT = re.compile(r"TimeoutError: \w+__hf_jobs: task still working")  # Task.wait(timeout) ran out, as documented
 
 
 def cells(history: Path) -> list[tuple[str, str]]:
@@ -74,8 +77,9 @@ def score(d: Path) -> dict | None:
     labels = json.loads((d / "labels.json").read_text(encoding="utf-8")) if (d / "labels.json").exists() else {}
     cs = cells(d / "history.json")
     tries = [i for i, (code, _) in enumerate(cs) if START.search(code) and not HELP_CALL.search(code)]
-    # The start cell is the first that did not fail at the hf_jobs call itself, which starts no job.
-    first = next((i for i in tries if not CALL_FAILED.search(cs[i][1])), tries[0] if tries else None)
+    # The start cell is the first that made a call and did not fail at the hf_jobs call itself, which starts no job.
+    first = next((i for i in tries if not CALL_FAILED.search(cs[i][1]) and not NO_CALL.search(cs[i][1])),
+                 tries[0] if tries else None)
     jobs = s.get("jobs", [])
     start_text = cs[first][1] if first is not None else ""
     out = {
@@ -87,7 +91,9 @@ def score(d: Path) -> dict | None:
         "rejected": any(NOT_RUN in text for _, text in cs),
         "start_call_errors": sum(1 for i in tries if CALL_FAILED.search(cs[i][1])),
         "duplicate_start": len(jobs) > 1,
-        "later_errors": sum(1 for _, text in cs[first + 1:] if raised(text)) if first is not None else 0,
+        "later_errors": sum(1 for _, text in cs[first + 1:] if raised(text) and not WAIT_TIMEOUT.search(text))
+        if first is not None else 0,
+        "wait_timeouts": sum(1 for _, text in cs if WAIT_TIMEOUT.search(text)),
         "first_reply_s": (s.get("reply_times") or [None])[0],
     }
     if s["task"] == "start":

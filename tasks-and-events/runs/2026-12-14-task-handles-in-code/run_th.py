@@ -74,7 +74,8 @@ MARKS = {
 # Text that only the typed arm's stubs show. Set from the build's stub text before the check.
 TYPED_MARK = "class Task[T]:"
 
-CONFIG = HERE / "configs" / f"{ARM}.yaml"
+# One config per run: parallel runs of one arm rewrote a shared file while another was reading it.
+CONFIG = HERE / "configs" / f"{LABEL}.yaml"
 CONFIG.parent.mkdir(exist_ok=True)
 CONFIG.write_text(
     f"""default_model: passthrough

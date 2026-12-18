@@ -88,6 +88,16 @@ In [the previous experiment](2026-12-14-coroutines-with-guidance.md) the `handle
 - Part 1's task asks for the job's ID or URL, which a user starting a job wants, and which gives code a reason to read a field, as the watch tasks where the errors came from did.
 - The typed handle is an object, as Option 3's is, chosen over plain data, which the type checker would check before the code ran.
 
+### Pilot
+
+- Check and probe, 2026-12-17, with no model: both arms list the stock `hf_jobs` text on the right builds, and only `typed` shows the Task class. The probe started one growing job per arm and cancelled it through the task about 175 s in. The cancel was recorded and judged on time.
+- Pilot, 2026-12-18: DeepSeek and Qwen, both arms, one run per task, 12 runs, not counted. One run (Qwen, `undeclared`, growing) did not start, because parallel runs of one arm rewrote a shared config file while it was being read. Each run now writes its own.
+- In `typed` all 6 runs read the start call's result with `await t.wait()`, which returns when the job ends. DeepSeek's start run tried `wait(timeout=60)` and `wait(timeout=120)`, polled (status `working`, message `RUNNING`), then waited again. No `typed` run used `ps` or read the job ID out of `task_id`. So neither growing run cancelled, and the start runs gave the job ID after the job had finished, 250 and 282 s after the request.
+- In `undeclared` the runs waited on `tasks` with `wait_sec`, then found the job with `ps`. DeepSeek's growing run was on time, cancelling with `hf_jobs cancel`.
+- No run raised `KeyError` on the start call's result.
+- Scorer fixes after the pilot: a start cell that failed before it made any call no longer counts as the start (a Qwen run's `load` raised before it called `hf_jobs`). `Task.wait(timeout)` running out is counted as `wait_timeouts` and left out of later errors, since the stub documents it.
+- The arms are not changed after the pilot. The `typed` behaviour is what the handle under test offers: the job dict, and so its ID, comes only from the result.
+
 ### Analysis
 
 1. `typed` against `undeclared`, part 1, for DeepSeek, by Fisher's exact test. At the earlier rate of about 1 in 4, 24 runs an arm detect a drop to 0 about 84% of the time. At 1 in 10 it is about 9%. The earlier rate came from DeepSeek V4 Flash on a watch task.
