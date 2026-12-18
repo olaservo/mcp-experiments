@@ -1289,6 +1289,63 @@ const roomCatalog = {
       ]
     },
     {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-17-packaging-pilot",
+      "path": "progressive-disclosure/docs/experiments/2026-12-17-packaging-pilot.md",
+      "status": "planned",
+      "tags": [
+        "topic/tool-discovery",
+        "extension/skills",
+        "harness/fast-agent",
+        "model/deepseek-v4-1-flash",
+        "model/glm-5-3-flash"
+      ],
+      "title": "Packaging pilot on Hugging Face sandboxes",
+      "date": "2026-12-17",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22",
+        "https://github.com/harbor-framework/harbor/pull/2365"
+      ],
+      "question": "Does a database repair with a house rule pass only when the agent is given the rule's skill? Can Harbor run these trials in Hugging Face sandboxes from one published image?",
+      "diagram": {
+        "setup": "A team member asks an agent to repair the shop database, and the team has a house rule for that kind of change.",
+        "paths": [
+          {
+            "condition": "No skill is served",
+            "measure": "Check the database for the repair and for the rule. Count skill loads, requests and input tokens."
+          },
+          {
+            "condition": "A skill with the rule is served over MCP",
+            "measure": "Check the database for the repair and for the rule. Count skill loads, requests and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "A first step toward comparing ways to deliver a skill with its tools, for the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22).",
+        "Question": "Does a database repair with a house rule pass only when the agent is given the rule's skill? Can Harbor run these trials in Hugging Face sandboxes from one published image?",
+        "Compared": "`no-skill`: the database tools in `tools/list` and no skill. `skill`: the same tools, plus one skill for each task served through the Skills extension as fast-agent ships it. The request text is the same in both arms and does not state the rule.",
+        "Catalog": "The 29 tools of Google's MCP Toolbox for Databases on Postgres, with the seeded shop database of the 2026-11-25 run. Calls are executed. The `skill` arm adds 2 skills, one for each task.",
+        "Tasks and samples": "Stands for a team member asking an agent for a routine database fix that the team does a particular way. 2 repair tasks from the 2026-11-25 run, each with a house rule added. 3 samples for each task, arm and model, 24 trials.",
+        "Models": "DeepSeek V4.1 Flash and GLM-5.3 Flash through the Hugging Face router. One provider and one reasoning setting for each, not decided.",
+        "Harness": "fast-agent, release not decided, with direct tool calls. Run by Harbor in its `hf-sandbox` environment, one sandbox for each trial.",
+        "Measured": "Passed: SQL checks on the end state show that the repair is done and the rule was followed. Also the two checks apart, whether the skill was loaded, requests, input tokens, and time for each phase of a trial.",
+        "Versions": "Not decided. Fixed before the first trial: the Harbor commit, the `huggingface-hub` release, the fast-agent release, the Toolbox release and the image digest.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis).",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "2 tasks and 24 trials. The pilot shows whether the tasks and the setup work, and does not compare ways of delivering a skill.",
+        "The rules and skills are written for this run by the person who chose the tasks.",
+        "With 2 skills served, finding the right one is easy. The real case has many."
+      ]
+    },
+    {
       "project": "tasks-and-events",
       "slug": "2026-12-06-task-event-streams-round-4",
       "path": "tasks-and-events/docs/experiments/2026-12-06-task-event-streams-round-4.md",

@@ -42,6 +42,7 @@ Numbers were re-derived from the files in `results/` on 2026-11-23, and the late
 Cards written before any run. Each moves to the table above when its runs are finished.
 
 - [Many skills](experiments/2026-12-14-many-skills.md): as the number of available skills grows from 24 to 200, does an agent still load the right one and follow it, and does organising the skills into groups, or calling tools from code, change that?
+- [Packaging pilot on Hugging Face sandboxes](experiments/2026-12-17-packaging-pilot.md): does a database repair with a house rule pass only when the agent is given the rule's skill, and can Harbor run these trials in Hugging Face sandboxes from one published image?
 
 ## Limits
 
