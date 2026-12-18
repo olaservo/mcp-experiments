@@ -1,0 +1,37 @@
+schema_version = "1.1"
+
+[task]
+name = "olaservo/packaging-pilot-slow-lookup-skill"
+description = "Packaging pilot: the slow-lookup repair, skill arm."
+authors = []
+keywords = []
+
+[metadata]
+task = "slow-lookup"
+arm = "skill"
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 300.0
+
+[environment]
+docker_image = "cr.hf.co/olaservo/packaging-pilot@sha256:133554ad8cfb26a38852860c4f765fbb780eb60fcbfafefd93c0525bc973e223"
+workdir = "/app"
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+
+[[environment.mcp_servers]]
+name = "shop-db"
+transport = "stdio"
+command = "/opt/pilot/toolbox-stdio.sh"
+args = []
+
+[[environment.mcp_servers]]
+name = "team-skills"
+transport = "stdio"
+command = "/opt/pilot/skills-stdio.sh"
+args = []

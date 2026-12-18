@@ -1613,10 +1613,10 @@
     },
     {
       "project": "progressive-disclosure",
-      "slug": "2026-12-17-packaging-pilot",
-      "path": "progressive-disclosure/docs/experiments/2026-12-17-packaging-pilot.md",
+      "slug": "2026-12-18-packaging-pilot",
+      "path": "progressive-disclosure/docs/experiments/2026-12-18-packaging-pilot.md",
       "card_format": 1,
-      "status": "planned",
+      "status": "not-reviewed",
       "tags": [
         "topic/tool-discovery",
         "extension/skills",
@@ -1625,7 +1625,7 @@
         "model/glm-5-3-flash"
       ],
       "title": "Packaging pilot on Hugging Face sandboxes",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "threads": [
         "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22",
         "https://github.com/harbor-framework/harbor/pull/2365"
@@ -1652,29 +1652,36 @@
         "Topic": "Tool discovery",
         "Context": "A first step toward comparing ways to deliver a skill with its tools, for the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22).",
         "Question": "Does a database repair with a house rule pass only when the agent is given the rule's skill? Can Harbor run these trials in Hugging Face sandboxes from one published image?",
-        "Compared": "`no-skill`: the database tools in `tools/list` and no skill. `skill`: the same tools, plus one skill for each task served through the Skills extension as fast-agent ships it. The request text is the same in both arms and does not state the rule.",
-        "Catalog": "The 29 tools of Google's MCP Toolbox for Databases on Postgres, with the seeded shop database of the 2026-11-25 run. Calls are executed. The `skill` arm adds 2 skills, one for each task.",
+        "Compared": "`no-skill`: the database tools in `tools/list` and no skill. `skill`: the same tools, plus a second MCP server that serves skills through the Skills extension, read by fast-agent as it ships. The request text is the same in both arms and does not state the rule.",
+        "Catalog": "The 29 tools of Google's MCP Toolbox for Databases on Postgres, with the seeded shop database of the 2026-11-25 run. Calls are executed. The `skill` arm adds skilljack-mcp with 3 skills: one for each task, and the `skilljack-docs` skill the package ships with.",
         "Tasks and samples": "Stands for a team member asking an agent for a routine database fix that the team does a particular way. 2 repair tasks from the 2026-11-25 run, each with a house rule added. 3 samples for each task, arm and model, 24 trials.",
-        "Models": "DeepSeek V4.1 Flash and GLM-5.3 Flash through the Hugging Face router. One provider and one reasoning setting for each, not decided.",
-        "Harness": "fast-agent, release not decided, with direct tool calls. Run by Harbor in its `hf-sandbox` environment, one sandbox for each trial.",
-        "Measured": "Passed: SQL checks on the end state show that the repair is done and the rule was followed. Also the two checks apart, whether the skill was loaded, requests, input tokens, and time for each phase of a trial.",
-        "Versions": "Not decided. Fixed before the first trial: the Harbor commit, the `huggingface-hub` release, the fast-agent release, the Toolbox release and the image digest.",
-        "Plan": "This card. The comparisons are under [Analysis](#analysis).",
-        "Check": "None yet",
-        "Raw data": "None yet"
+        "Models": "DeepSeek V4.1 Flash on Relace and GLM-5.3 Flash on Wafer, through the Hugging Face router, each at fast-agent's default reasoning setting.",
+        "Harness": "fast-agent 0.10.86 with direct tool calls. Run by Harbor in its `hf-sandbox` environment, one `cpu-basic` sandbox for each trial, 4 at a time.",
+        "Measured": "Passed: SQL checks on the end state show that the repair is done and the rule was followed. Also the two checks apart, whether a skill was loaded, requests, input tokens, and time for each phase of a trial.",
+        "Versions": "Harbor 0.26.0 at `f254676`, the head of [harbor-framework/harbor#2365](https://github.com/harbor-framework/harbor/pull/2365), with `huggingface-hub` 1.33.0. Toolbox 1.18.0, skilljack-mcp 0.16.0, Postgres 18. Image `cr.hf.co/olaservo/packaging-pilot@sha256:133554ad8cfb26a38852860c4f765fbb780eb60fcbfafefd93c0525bc973e223`, private.",
+        "Plan": "Written before the runs in `245b837`. Changes made after the setup trials are under [Changes after the setup trials](#changes-after-the-setup-trials).",
+        "Check": "`python harbor/packaging-pilot/scripts/summarize.py` on the job folders. Run 2026-12-18 when the figures were written. Not rerun since.",
+        "Raw data": "[One row for each trial](../../results/harbor/2026-12-18-packaging-pilot.jsonl). The Harbor job folders with the trajectories are not published."
       },
       "results": [
-        "Planned. No runs yet."
+        "`no-skill` passed 0 of 12 trials and `skill` passed 12 of 12. The split was the same for both models and both tasks, 0 of 3 against 3 of 3 in each cell.",
+        "The repair check alone passed in 24 of 24 trials. Every `no-skill` failure was the rule check.",
+        "All 12 `skill` trials loaded the skill for their task before changing the database. No `no-skill` trial had a skill to load.",
+        "All 24 trials ran in Hugging Face sandboxes from the one image with no error and no timeout."
       ],
       "limits": [
-        "2 tasks and 24 trials. The pilot shows whether the tasks and the setup work, and does not compare ways of delivering a skill.",
-        "The rules and skills are written for this run by the person who chose the tasks.",
-        "With 2 skills served, finding the right one is easy. The real case has many."
+        "2 tasks, 2 models and 3 samples. The pilot shows that the tasks and the setup work, and does not compare ways of delivering a skill.",
+        "The rules cannot be guessed and the skills state them outright, so a 0 to 12 split shows only that the skill reached the model and was followed.",
+        "With 3 skills served, finding the right one is easy. The real case has many."
       ],
-      "raw_data": [],
+      "raw_data": [
+        "progressive-disclosure/results/harbor/2026-12-18-packaging-pilot.jsonl"
+      ],
       "check": {
         "run_from": "progressive-disclosure",
-        "commands": []
+        "commands": [
+          "python harbor/packaging-pilot/scripts/summarize.py <jobs>/pilot-deepseek <jobs>/pilot-glm --rows results/harbor/2026-12-18-packaging-pilot.jsonl"
+        ]
       }
     },
     {
