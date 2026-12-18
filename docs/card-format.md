@@ -14,6 +14,8 @@ An experiment file is named `YYYY-MM-DD-<slug>.md`, dated by the day of the firs
 
 `node scripts/build-index.mjs` reads parts 1 to 4 to build `cards.json`, `llms.txt` and the experiment room. Run it after any change to an experiment file and commit what it writes. It stops with an error when the format version, the topic tag, the question or the diagram breaks the rules below.
 
+A card has no revision field. The hosted room shows each card's last-changed date, read from git through GitHub's API, with a link to the card's history. When results or the plan change after a card was shared, say so in the card as well.
+
 ## Frontmatter
 
 Obsidian reads these as properties, and [`Experiments.base`](../Experiments.base) lists the cards by them. The room's filters are the `topic/`, `extension/`, `harness/`, `mode/` and `model/` tags and the status.

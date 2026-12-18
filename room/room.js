@@ -30,6 +30,23 @@ function link(text, href, css) {
   return a;
 }
 
+function historyUrl(card) {
+  return 'https://github.com/' + catalog.repo + '/commits/' + catalog.ref + '/' + card.path;
+}
+
+// The last commit that touched the card, from GitHub's public API. A hosted room reads cards.json from the
+// same branch, so the date matches the card shown. Nothing is shown if the request fails.
+async function lastChanged(card) {
+  const url = 'https://api.github.com/repos/' + catalog.repo + '/commits?sha=' + encodeURIComponent(catalog.ref) +
+    '&path=' + encodeURIComponent(card.path) + '&per_page=1';
+  const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(4500) });
+  if (!response.ok) return null;
+  const [commit] = await response.json();
+  const at = commit?.commit?.committer?.date;
+  // In the reader's time zone, as YYYY-MM-DD.
+  return at ? new Date(at).toLocaleDateString('en-CA') : null;
+}
+
 function sourceUrl(card) {
   if (location.protocol === 'file:') return new URL('../' + card.path, location.href);
   return new URL('https://github.com/' + catalog.repo + '/blob/' + catalog.ref + '/' + card.path);
@@ -316,7 +333,14 @@ function showCard(card, project, query, back) {
     rows.append(el('dt', key), dd);
   }
   details.append(el('summary', 'Method, checks and evidence'), rows);
-  record.append(details, link('Open full source card ↗', sourceUrl(card).href, 'source'), link('Suggest a follow-up ↗', proposalUrl(card, query), 'proposal'));
+  const changed = el('p', undefined, 'meta changed');
+  changed.append(link('Card history ↗', historyUrl(card)));
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    lastChanged(card).then(date => {
+      if (date) changed.prepend('Last changed ' + date + ' · ');
+    }).catch(() => {});
+  }
+  record.append(details, link('Open full source card ↗', sourceUrl(card).href, 'source'), link('Suggest a follow-up ↗', proposalUrl(card, query), 'proposal'), changed);
   view.replaceChildren(breadcrumb([[back ? 'Filtered cards' : 'Card index', indexHref(back)], ['Experiment card']]), record);
   return view;
 }
