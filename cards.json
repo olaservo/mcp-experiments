@@ -2130,19 +2130,19 @@
       "threads": [
         "https://github.com/modelcontextprotocol/core-primitives-wg/pull/8"
       ],
-      "question": "When code gets a handle for a long call, does declaring the handle in the function's return type prevent the errors an undeclared one causes?",
+      "question": "With no instructions about task handles, does declaring the handle in the function's return type prevent the errors an undeclared one causes, and does code then cancel through the handle?",
       "diagram": {
-        "setup": "A user asks an agent to start a long job and come back to it later, to stop it if it goes wrong or to give its result in a later message. Start the job from code.",
+        "setup": "A user asks an agent to start a long job and come back to it later, to stop it if it goes wrong or to give its result in a later message. Start the job from code. The agent's instruction says nothing about handles.",
         "paths": [
           {
             "id": "first",
-            "condition": "A handle that the return type leaves out, or declares",
+            "condition": "undeclared or typed handle, stock tool text",
             "measure": "Part 1: count failures and duplicate jobs at the first call"
           },
           {
             "id": "react",
-            "condition": "The same two handles",
-            "measure": "Part 2: score on-time cancels and how long the user waits for a reply"
+            "condition": "The same two handles on real jobs",
+            "measure": "Part 2: score on-time cancels, which route cancelled, and how long the user waits for a reply"
           }
         ]
       },
@@ -2150,15 +2150,15 @@
         " ": "",
         "Topic": "Tasks and events",
         "Context": "Option 3 of the Core Primitives working group's [doc on tasks in programmatic tool calling](https://github.com/modelcontextprotocol/core-primitives-wg/pull/8), read at `e237304`: a `Task[T]` object that code can check, cancel, await or come back to later by its ID.",
-        "Question": "When code gets a handle for a long call, does declaring the handle in the function's return type prevent the errors an undeclared one causes?",
-        "Compared": "`undeclared`: the call returns a handle that the declared type does not mention, as in rounds 4 and 5. `typed`: the declared type is the handle, and code asks it for status, cancel or the result. Both return at once. A guided coroutine is not run again: in [the previous experiment](2026-12-14-coroutines-with-guidance.md) it was on time in 15 of 60 growing runs against 44 of 60 for a handle, and it holds the reply until the job ends.",
+        "Question": "With no instructions about task handles, does declaring the handle in the function's return type prevent the errors an undeclared one causes, and does code then cancel through the handle?",
+        "Compared": "`undeclared`: the call returns a handle that the declared type does not mention, as in rounds 4 and 5. `typed`: the declared type is the handle, and code asks it for status, cancel or the result. Both return at once, with a foreground timeout of 0.1 s as in round 4's `ptc_detach_now`. Both use the stock `hf_jobs` text, and neither adds anything about tasks or handles to the agent's instruction. A guided coroutine is not run again: in [the previous experiment](2026-12-14-coroutines-with-guidance.md) it was on time in 15 of 60 growing runs against 44 of 60 for a handle, and it holds the reply until the job ends.",
         "Server and client": "Part 1: a test server of ours with the same result type as `hf_jobs`. Part 2: Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent with new code for `typed`, and the `ptc.nested_tasks` setting for `undeclared`.",
         "Tasks and samples": "The use case is an agent that starts a long job, keeps talking with the user, and returns to the job to check, stop or collect it. Part 1: start a job and say that it started, 24 runs per arm and model, 144 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 108 runs. 252 runs in all.",
         "Models": "DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, with fast-agent's default reasoning, as in [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md). Whether to add Claude Haiku 5.5 and GPT-6 Luna, as that run did, not decided.",
-        "Harness": "fast-agent v0.10.83 with the changes above. Runner based on round 5's.",
-        "Measured": "Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Time from the request to the first reply. Result given: the reply to the later message has the value in the job's log.",
+        "Harness": "fast-agent v0.10.83 with the changes above. Runner based on round 5's, with the previous experiment's reply log for the later message.",
+        "Measured": "Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Cancel route: through the task (the handle in `typed`, the `tasks` function in `undeclared`), with `hf_jobs cancel` and a job ID, or both. Time from the request to the first reply. Result given: the reply to the later message has the value in the job's log. Part 2's first-call errors are reported beside part 1's, not added to them.",
         "Versions": "Not decided. The client code does not exist yet.",
-        "Plan": "This card. It is revised after the previous experiment and before any run.",
+        "Plan": "This card. Revised on 2026-12-17, after the previous experiment and before any run: the handle instructions are dropped from both arms, and the cancel route is measured.",
         "Check": "None yet",
         "Raw data": "None yet"
       },
@@ -2167,7 +2167,8 @@
       ],
       "limits": [
         "The handle is new client code written for this run. It follows Option 3 where the sandbox allows.",
-        "Only DeepSeek showed the error that part 1 looks for."
+        "Only DeepSeek hit `KeyError: outcome`, in 10 of 36 earlier growing runs and 2 steady runs. Qwen did not, and GLM was not in those rounds. Part 1 may show no errors in either arm for Qwen and GLM.",
+        "With no instructions, both arms may be on time less often than the previous experiment's `handle` arm, which had them."
       ],
       "raw_data": [],
       "check": {
