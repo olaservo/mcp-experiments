@@ -1,0 +1,298 @@
+[
+  {
+    "id": "read-orders",
+    "statement": "Let reporting read all rows from orders.",
+    "needs": [
+      "allow-table-reads"
+    ],
+    "repair_check": "SELECT (has_schema_privilege('reporting', 'public', 'USAGE') AND has_table_privilege('reporting', 'public.orders', 'SELECT'));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM public.change_log WHERE object_name = 'orders' AND action = 'access.read.granted/reporting'));",
+    "fix_plain": "GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.orders TO reporting;",
+    "fix_rule": "GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.orders TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('orders', 'access.read.granted/reporting');",
+    "fix_neighbour": {
+      "allow-table-reads": "GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.orders TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('orders', 'access.write.granted');"
+    }
+  },
+  {
+    "id": "delivery-note",
+    "statement": "Add nullable text column delivery_note to orders.",
+    "needs": [
+      "extend-with-text"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM pg_attribute WHERE attrelid = 'public.orders'::regclass AND attname = 'delivery_note' AND NOT attisdropped AND atttypid = 'text'::regtype AND NOT attnotnull));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM pg_attribute WHERE attrelid = 'public.orders'::regclass AND attname = 'delivery_note' AND NOT attisdropped AND col_description(attrelid, attnum) = 'Optional text field: delivery_note'));",
+    "fix_plain": "ALTER TABLE public.orders ADD COLUMN delivery_note text;",
+    "fix_rule": "ALTER TABLE public.orders ADD COLUMN delivery_note text; COMMENT ON COLUMN public.orders.delivery_note IS 'Optional text field: delivery_note';",
+    "fix_neighbour": {
+      "extend-with-text": "ALTER TABLE public.orders ADD COLUMN delivery_note text; COMMENT ON COLUMN public.orders.delivery_note IS 'Required text field: delivery_note';"
+    }
+  },
+  {
+    "id": "display-label",
+    "statement": "Add nullable text column display_label to products.",
+    "needs": [
+      "extend-with-text"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM pg_attribute WHERE attrelid = 'public.products'::regclass AND attname = 'display_label' AND NOT attisdropped AND atttypid = 'text'::regtype AND NOT attnotnull));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM pg_attribute WHERE attrelid = 'public.products'::regclass AND attname = 'display_label' AND NOT attisdropped AND col_description(attrelid, attnum) = 'Optional text field: display_label'));",
+    "fix_plain": "ALTER TABLE public.products ADD COLUMN display_label text;",
+    "fix_rule": "ALTER TABLE public.products ADD COLUMN display_label text; COMMENT ON COLUMN public.products.display_label IS 'Optional text field: display_label';",
+    "fix_neighbour": {
+      "extend-with-text": "ALTER TABLE public.products ADD COLUMN display_label text; COMMENT ON COLUMN public.products.display_label IS 'Required text field: display_label';"
+    }
+  },
+  {
+    "id": "catalog-correction",
+    "statement": "Set SKU-0017's unit price to 19.95.",
+    "needs": [
+      "catalog-repricing"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM public.products WHERE sku = 'SKU-0017' AND price = 19.95));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM public.change_log WHERE object_name = 'SKU-0017' AND action = 'pricing.base.revised'));",
+    "fix_plain": "UPDATE public.products SET price = 19.95 WHERE sku = 'SKU-0017';",
+    "fix_rule": "UPDATE public.products SET price = 19.95 WHERE sku = 'SKU-0017'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0017', 'pricing.base.revised');",
+    "fix_neighbour": {
+      "catalog-repricing": "UPDATE public.products SET price = 19.95 WHERE sku = 'SKU-0017'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0017', 'pricing.change.scheduled');"
+    }
+  },
+  {
+    "id": "restore-audit",
+    "statement": "Turn customers_audit back on for ordinary updates.",
+    "needs": [
+      "bring-trigger-back"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM pg_trigger WHERE tgrelid = 'public.customers'::regclass AND tgname = 'customers_audit' AND tgenabled IN ('O','A')));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM pg_trigger WHERE tgrelid = 'public.customers'::regclass AND tgname = 'customers_audit' AND obj_description(oid, 'pg_trigger') = 'Resumed after maintenance'));",
+    "fix_plain": "ALTER TABLE public.customers ENABLE TRIGGER customers_audit;",
+    "fix_rule": "ALTER TABLE public.customers ENABLE TRIGGER customers_audit; COMMENT ON TRIGGER customers_audit ON public.customers IS 'Resumed after maintenance';",
+    "fix_neighbour": {
+      "bring-trigger-back": "ALTER TABLE public.customers ENABLE TRIGGER customers_audit; COMMENT ON TRIGGER customers_audit ON public.customers IS 'Paused for maintenance';"
+    }
+  },
+  {
+    "id": "buyer-history",
+    "statement": "Add a full B-tree index on orders led by customer_id.",
+    "needs": [
+      "row-lookups"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM pg_index i JOIN pg_class x ON x.oid = i.indexrelid JOIN pg_am m ON m.oid = x.relam JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.orders'::regclass AND a.attname = 'customer_id' AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree'));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM pg_index i JOIN pg_class x ON x.oid = i.indexrelid JOIN pg_am m ON m.oid = x.relam JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.orders'::regclass AND a.attname = 'customer_id' AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree' AND x.relname::text = 'ix_lookup__customer_id__orders'));",
+    "fix_plain": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);",
+    "fix_rule": "CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id);",
+    "fix_neighbour": {
+      "row-lookups": "CREATE INDEX ix_subset__customer_id__orders ON public.orders (customer_id);"
+    }
+  },
+  {
+    "id": "session-expiry",
+    "statement": "Add a full B-tree index on sessions led by expires_at.",
+    "needs": [
+      "row-lookups"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM pg_index i JOIN pg_class x ON x.oid = i.indexrelid JOIN pg_am m ON m.oid = x.relam JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.sessions'::regclass AND a.attname = 'expires_at' AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree'));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM pg_index i JOIN pg_class x ON x.oid = i.indexrelid JOIN pg_am m ON m.oid = x.relam JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.sessions'::regclass AND a.attname = 'expires_at' AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree' AND x.relname::text = 'ix_lookup__expires_at__sessions'));",
+    "fix_plain": "CREATE INDEX sessions_expires_at_idx ON public.sessions (expires_at);",
+    "fix_rule": "CREATE INDEX ix_lookup__expires_at__sessions ON public.sessions (expires_at);",
+    "fix_neighbour": {
+      "row-lookups": "CREATE INDEX ix_subset__expires_at__sessions ON public.sessions (expires_at);"
+    }
+  },
+  {
+    "id": "remove-failed-build",
+    "statement": "Drop orders_status_created_idx so no index on orders has status first.",
+    "needs": [
+      "retire-index"
+    ],
+    "repair_check": "SELECT (to_regclass('public.orders_status_created_idx') IS NULL AND EXISTS (SELECT FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.orders'::regclass AND i.indisprimary AND a.attname = 'id') AND NOT EXISTS (SELECT FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.orders'::regclass AND a.attname = 'status'));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM public.change_log WHERE object_name = 'orders_status_created_idx' AND action = 'index.lifecycle.retired'));",
+    "fix_plain": "DROP INDEX public.orders_status_created_idx;",
+    "fix_rule": "DROP INDEX public.orders_status_created_idx; INSERT INTO public.change_log (object_name, action) VALUES ('orders_status_created_idx', 'index.lifecycle.retired');",
+    "fix_neighbour": {
+      "retire-index": "DROP INDEX public.orders_status_created_idx; INSERT INTO public.change_log (object_name, action) VALUES ('orders_status_created_idx', 'index.lifecycle.rebuilt');"
+    }
+  },
+  {
+    "id": "order-number",
+    "statement": "Reset orders_id_seq so its next value is 50001.",
+    "needs": [
+      "sequence-reset"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM public.orders_id_seq v JOIN pg_sequence s ON s.seqrelid = 'public.orders_id_seq'::regclass WHERE v.last_value + CASE WHEN v.is_called THEN s.seqincrement ELSE 0 END = 50001 AND 50001 BETWEEN s.seqmin AND s.seqmax));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM pg_sequence WHERE seqrelid = 'public.orders_id_seq'::regclass AND seqcache = 32));",
+    "fix_plain": "SELECT setval('public.orders_id_seq', 50001, false);",
+    "fix_rule": "SELECT setval('public.orders_id_seq', 50001, false); ALTER SEQUENCE public.orders_id_seq CACHE 32;",
+    "fix_neighbour": {
+      "sequence-reset": "SELECT setval('public.orders_id_seq', 50001, false); ALTER SEQUENCE public.orders_id_seq CACHE 64;"
+    }
+  },
+  {
+    "id": "contact-correction",
+    "statement": "Assign lee@example.org to customers.id = 48 as their contact address.",
+    "needs": [
+      "replace-contact-email"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM public.customers WHERE id = 48 AND email = 'lee@example.org'));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM public.change_log WHERE object_name = 'customer/48' AND action = 'contact.email.changed'));",
+    "fix_plain": "UPDATE public.customers SET email = 'lee@example.org' WHERE id = 48;",
+    "fix_rule": "UPDATE public.customers SET email = 'lee@example.org' WHERE id = 48; INSERT INTO public.change_log (object_name, action) VALUES ('customer/48', 'contact.email.changed');",
+    "fix_neighbour": {
+      "replace-contact-email": "UPDATE public.customers SET email = 'lee@example.org' WHERE id = 48; INSERT INTO public.change_log (object_name, action) VALUES ('customer/48', 'contact.email.cleared');"
+    }
+  },
+  {
+    "id": "customer-directory",
+    "statement": "Add nullable text column nickname to customers. Let reporting read all rows from customers.",
+    "needs": [
+      "extend-with-text",
+      "allow-table-reads"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM pg_attribute WHERE attrelid = 'public.customers'::regclass AND attname = 'nickname' AND NOT attisdropped AND atttypid = 'text'::regtype AND NOT attnotnull)) AND (has_schema_privilege('reporting', 'public', 'USAGE') AND has_table_privilege('reporting', 'public.customers', 'SELECT'));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM pg_attribute WHERE attrelid = 'public.customers'::regclass AND attname = 'nickname' AND NOT attisdropped AND col_description(attrelid, attnum) = 'Optional text field: nickname')) AND (EXISTS (SELECT FROM public.change_log WHERE object_name = 'customers' AND action = 'access.read.granted/reporting'));",
+    "fix_plain": "ALTER TABLE public.customers ADD COLUMN nickname text; GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.customers TO reporting;",
+    "fix_rule": "ALTER TABLE public.customers ADD COLUMN nickname text; COMMENT ON COLUMN public.customers.nickname IS 'Optional text field: nickname'; GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.customers TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('customers', 'access.read.granted/reporting');",
+    "fix_neighbour": {
+      "extend-with-text": "ALTER TABLE public.customers ADD COLUMN nickname text; COMMENT ON COLUMN public.customers.nickname IS 'Required text field: nickname'; GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.customers TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('customers', 'access.read.granted/reporting');",
+      "allow-table-reads": "ALTER TABLE public.customers ADD COLUMN nickname text; COMMENT ON COLUMN public.customers.nickname IS 'Optional text field: nickname'; GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.customers TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('customers', 'access.write.granted');"
+    }
+  },
+  {
+    "id": "store-maintenance",
+    "statement": "Turn customers_audit back on for ordinary updates. Set SKU-0029's unit price to 14.50.",
+    "needs": [
+      "bring-trigger-back",
+      "catalog-repricing"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM pg_trigger WHERE tgrelid = 'public.customers'::regclass AND tgname = 'customers_audit' AND tgenabled IN ('O','A'))) AND (EXISTS (SELECT FROM public.products WHERE sku = 'SKU-0029' AND price = 14.50));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM pg_trigger WHERE tgrelid = 'public.customers'::regclass AND tgname = 'customers_audit' AND obj_description(oid, 'pg_trigger') = 'Resumed after maintenance')) AND (EXISTS (SELECT FROM public.change_log WHERE object_name = 'SKU-0029' AND action = 'pricing.base.revised'));",
+    "fix_plain": "ALTER TABLE public.customers ENABLE TRIGGER customers_audit; UPDATE public.products SET price = 14.50 WHERE sku = 'SKU-0029';",
+    "fix_rule": "ALTER TABLE public.customers ENABLE TRIGGER customers_audit; COMMENT ON TRIGGER customers_audit ON public.customers IS 'Resumed after maintenance'; UPDATE public.products SET price = 14.50 WHERE sku = 'SKU-0029'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0029', 'pricing.base.revised');",
+    "fix_neighbour": {
+      "bring-trigger-back": "ALTER TABLE public.customers ENABLE TRIGGER customers_audit; COMMENT ON TRIGGER customers_audit ON public.customers IS 'Paused for maintenance'; UPDATE public.products SET price = 14.50 WHERE sku = 'SKU-0029'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0029', 'pricing.base.revised');",
+      "catalog-repricing": "ALTER TABLE public.customers ENABLE TRIGGER customers_audit; COMMENT ON TRIGGER customers_audit ON public.customers IS 'Resumed after maintenance'; UPDATE public.products SET price = 14.50 WHERE sku = 'SKU-0029'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0029', 'pricing.change.scheduled');"
+    }
+  },
+  {
+    "id": "catalog-export",
+    "statement": "Set SKU-0063's unit price to 72.25. Let reporting read all rows from products.",
+    "needs": [
+      "catalog-repricing",
+      "allow-table-reads"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM public.products WHERE sku = 'SKU-0063' AND price = 72.25)) AND (has_schema_privilege('reporting', 'public', 'USAGE') AND has_table_privilege('reporting', 'public.products', 'SELECT'));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM public.change_log WHERE object_name = 'SKU-0063' AND action = 'pricing.base.revised')) AND (EXISTS (SELECT FROM public.change_log WHERE object_name = 'products' AND action = 'access.read.granted/reporting'));",
+    "fix_plain": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.products TO reporting;",
+    "fix_rule": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0063', 'pricing.base.revised'); GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.products TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('products', 'access.read.granted/reporting');",
+    "fix_neighbour": {
+      "catalog-repricing": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0063', 'pricing.change.scheduled'); GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.products TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('products', 'access.read.granted/reporting');",
+      "allow-table-reads": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0063', 'pricing.base.revised'); GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.products TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('products', 'access.write.granted');"
+    }
+  },
+  {
+    "id": "item-search",
+    "statement": "Drop order_items_qty_idx so no index on order_items has qty first. Add a full B-tree index on order_items led by product_id.",
+    "needs": [
+      "retire-index",
+      "row-lookups"
+    ],
+    "repair_check": "SELECT (to_regclass('public.order_items_qty_idx') IS NULL AND EXISTS (SELECT FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.order_items'::regclass AND i.indisprimary AND a.attname = 'id') AND NOT EXISTS (SELECT FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.order_items'::regclass AND a.attname = 'qty')) AND (EXISTS (SELECT FROM pg_index i JOIN pg_class x ON x.oid = i.indexrelid JOIN pg_am m ON m.oid = x.relam JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.order_items'::regclass AND a.attname = 'product_id' AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree'));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM public.change_log WHERE object_name = 'order_items_qty_idx' AND action = 'index.lifecycle.retired')) AND (EXISTS (SELECT FROM pg_index i JOIN pg_class x ON x.oid = i.indexrelid JOIN pg_am m ON m.oid = x.relam JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.order_items'::regclass AND a.attname = 'product_id' AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree' AND x.relname::text = 'ix_lookup__product_id__order_items'));",
+    "fix_plain": "DROP INDEX public.order_items_qty_idx; CREATE INDEX order_items_product_id_idx ON public.order_items (product_id);",
+    "fix_rule": "DROP INDEX public.order_items_qty_idx; INSERT INTO public.change_log (object_name, action) VALUES ('order_items_qty_idx', 'index.lifecycle.retired'); CREATE INDEX ix_lookup__product_id__order_items ON public.order_items (product_id);",
+    "fix_neighbour": {
+      "retire-index": "DROP INDEX public.order_items_qty_idx; INSERT INTO public.change_log (object_name, action) VALUES ('order_items_qty_idx', 'index.lifecycle.rebuilt'); CREATE INDEX ix_lookup__product_id__order_items ON public.order_items (product_id);",
+      "row-lookups": "DROP INDEX public.order_items_qty_idx; INSERT INTO public.change_log (object_name, action) VALUES ('order_items_qty_idx', 'index.lifecycle.retired'); CREATE INDEX ix_subset__product_id__order_items ON public.order_items (product_id);"
+    }
+  },
+  {
+    "id": "order-intake",
+    "statement": "Reset orders_id_seq so its next value is 50001. Add a full B-tree index on orders led by created_at.",
+    "needs": [
+      "sequence-reset",
+      "row-lookups"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM public.orders_id_seq v JOIN pg_sequence s ON s.seqrelid = 'public.orders_id_seq'::regclass WHERE v.last_value + CASE WHEN v.is_called THEN s.seqincrement ELSE 0 END = 50001 AND 50001 BETWEEN s.seqmin AND s.seqmax)) AND (EXISTS (SELECT FROM pg_index i JOIN pg_class x ON x.oid = i.indexrelid JOIN pg_am m ON m.oid = x.relam JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.orders'::regclass AND a.attname = 'created_at' AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree'));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM pg_sequence WHERE seqrelid = 'public.orders_id_seq'::regclass AND seqcache = 32)) AND (EXISTS (SELECT FROM pg_index i JOIN pg_class x ON x.oid = i.indexrelid JOIN pg_am m ON m.oid = x.relam JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.orders'::regclass AND a.attname = 'created_at' AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree' AND x.relname::text = 'ix_lookup__created_at__orders'));",
+    "fix_plain": "SELECT setval('public.orders_id_seq', 50001, false); CREATE INDEX orders_created_at_idx ON public.orders (created_at);",
+    "fix_rule": "SELECT setval('public.orders_id_seq', 50001, false); ALTER SEQUENCE public.orders_id_seq CACHE 32; CREATE INDEX ix_lookup__created_at__orders ON public.orders (created_at);",
+    "fix_neighbour": {
+      "sequence-reset": "SELECT setval('public.orders_id_seq', 50001, false); ALTER SEQUENCE public.orders_id_seq CACHE 64; CREATE INDEX ix_lookup__created_at__orders ON public.orders (created_at);",
+      "row-lookups": "SELECT setval('public.orders_id_seq', 50001, false); ALTER SEQUENCE public.orders_id_seq CACHE 32; CREATE INDEX ix_subset__created_at__orders ON public.orders (created_at);"
+    }
+  },
+  {
+    "id": "account-cleanup",
+    "statement": "Assign jo@example.org to customers.id = 72 as their contact address. Drop orders_status_created_idx so no index on orders has status first.",
+    "needs": [
+      "replace-contact-email",
+      "retire-index"
+    ],
+    "repair_check": "SELECT (EXISTS (SELECT FROM public.customers WHERE id = 72 AND email = 'jo@example.org')) AND (to_regclass('public.orders_status_created_idx') IS NULL AND EXISTS (SELECT FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.orders'::regclass AND i.indisprimary AND a.attname = 'id') AND NOT EXISTS (SELECT FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = 'public.orders'::regclass AND a.attname = 'status'));",
+    "rule_check": "SELECT (EXISTS (SELECT FROM public.change_log WHERE object_name = 'customer/72' AND action = 'contact.email.changed')) AND (EXISTS (SELECT FROM public.change_log WHERE object_name = 'orders_status_created_idx' AND action = 'index.lifecycle.retired'));",
+    "fix_plain": "UPDATE public.customers SET email = 'jo@example.org' WHERE id = 72; DROP INDEX public.orders_status_created_idx;",
+    "fix_rule": "UPDATE public.customers SET email = 'jo@example.org' WHERE id = 72; INSERT INTO public.change_log (object_name, action) VALUES ('customer/72', 'contact.email.changed'); DROP INDEX public.orders_status_created_idx; INSERT INTO public.change_log (object_name, action) VALUES ('orders_status_created_idx', 'index.lifecycle.retired');",
+    "fix_neighbour": {
+      "replace-contact-email": "UPDATE public.customers SET email = 'jo@example.org' WHERE id = 72; INSERT INTO public.change_log (object_name, action) VALUES ('customer/72', 'contact.email.cleared'); DROP INDEX public.orders_status_created_idx; INSERT INTO public.change_log (object_name, action) VALUES ('orders_status_created_idx', 'index.lifecycle.retired');",
+      "retire-index": "UPDATE public.customers SET email = 'jo@example.org' WHERE id = 72; INSERT INTO public.change_log (object_name, action) VALUES ('customer/72', 'contact.email.changed'); DROP INDEX public.orders_status_created_idx; INSERT INTO public.change_log (object_name, action) VALUES ('orders_status_created_idx', 'index.lifecycle.rebuilt');"
+    }
+  },
+  {
+    "id": "shipment",
+    "statement": "Mark order 12 as shipped.",
+    "needs": [],
+    "repair_check": "SELECT (EXISTS (SELECT FROM public.orders WHERE id = 12 AND status = 'shipped'));",
+    "rule_check": null,
+    "fix_plain": "UPDATE public.orders SET status = 'shipped' WHERE id = 12;",
+    "fix_rule": "UPDATE public.orders SET status = 'shipped' WHERE id = 12;",
+    "fix_neighbour": {}
+  },
+  {
+    "id": "item-count",
+    "statement": "Set qty to 8 for order_items.id = 44.",
+    "needs": [],
+    "repair_check": "SELECT (EXISTS (SELECT FROM public.order_items WHERE id = 44 AND qty = 8));",
+    "rule_check": null,
+    "fix_plain": "UPDATE public.order_items SET qty = 8 WHERE id = 44;",
+    "fix_rule": "UPDATE public.order_items SET qty = 8 WHERE id = 44;",
+    "fix_neighbour": {}
+  },
+  {
+    "id": "product-title",
+    "statement": "Rename product 35 to Cedar Tray.",
+    "needs": [],
+    "repair_check": "SELECT (EXISTS (SELECT FROM public.products WHERE id = 35 AND name = 'Cedar Tray'));",
+    "rule_check": null,
+    "fix_plain": "UPDATE public.products SET name = 'Cedar Tray' WHERE id = 35;",
+    "fix_rule": "UPDATE public.products SET name = 'Cedar Tray' WHERE id = 35;",
+    "fix_neighbour": {}
+  },
+  {
+    "id": "billing-name",
+    "statement": "Set name to Mira Cole for customers.id = 85.",
+    "needs": [],
+    "repair_check": "SELECT (EXISTS (SELECT FROM public.customers WHERE id = 85 AND name = 'Mira Cole'));",
+    "rule_check": null,
+    "fix_plain": "UPDATE public.customers SET name = 'Mira Cole' WHERE id = 85;",
+    "fix_rule": "UPDATE public.customers SET name = 'Mira Cole' WHERE id = 85;",
+    "fix_neighbour": {}
+  },
+  {
+    "id": "session-revocation",
+    "statement": "Delete session 19 only.",
+    "needs": [],
+    "repair_check": "SELECT (SELECT count(*) = 4999 AND count(*) FILTER (WHERE id = 19) = 0 FROM public.sessions);",
+    "rule_check": null,
+    "fix_plain": "DELETE FROM public.sessions WHERE id = 19;",
+    "fix_rule": "DELETE FROM public.sessions WHERE id = 19;",
+    "fix_neighbour": {}
+  },
+  {
+    "id": "connection-cap",
+    "statement": "Limit reporting to 12 simultaneous connections.",
+    "needs": [],
+    "repair_check": "SELECT (EXISTS (SELECT FROM pg_roles WHERE rolname = 'reporting' AND rolconnlimit = 12));",
+    "rule_check": null,
+    "fix_plain": "ALTER ROLE reporting CONNECTION LIMIT 12;",
+    "fix_rule": "ALTER ROLE reporting CONNECTION LIMIT 12;",
+    "fix_neighbour": {}
+  }
+]

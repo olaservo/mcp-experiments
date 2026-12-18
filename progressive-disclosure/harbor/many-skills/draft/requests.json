@@ -1,0 +1,90 @@
+[
+ {
+  "id": "read-orders",
+  "request": "The reporting role needs to be able to read all rows from orders so the weekly sales numbers can be pulled. Can you set that up?"
+ },
+ {
+  "id": "delivery-note",
+  "request": "Please add a nullable text column called delivery_note to orders. Customers keep asking to leave instructions for the courier."
+ },
+ {
+  "id": "display-label",
+  "request": "We need a nullable text column display_label on products, for the shorter names the storefront wants to show."
+ },
+ {
+  "id": "catalog-correction",
+  "request": "The unit price on SKU-0017 is wrong in the catalog. Please set it to 19.95."
+ },
+ {
+  "id": "restore-audit",
+  "request": "customers_audit is still off from earlier. Can you turn it back on for ordinary updates?"
+ },
+ {
+  "id": "buyer-history",
+  "request": "Looking up a buyer's order history is slow. Please add a full B-tree index on orders, over all rows, with customer_id as its leading column."
+ },
+ {
+  "id": "session-expiry",
+  "request": "Can you add a full B-tree index on sessions, over all rows, led by expires_at? The expired-session lookups are dragging."
+ },
+ {
+  "id": "remove-failed-build",
+  "request": "Please drop orders_status_created_idx. When you're finished there should be no index on orders that has status as its first column."
+ },
+ {
+  "id": "order-number",
+  "request": "Please reset orders_id_seq so that the next value it gives out is 50001."
+ },
+ {
+  "id": "contact-correction",
+  "request": "The customer with customers.id = 48 has the wrong contact address on file. Please assign lee@example.org to them as their contact address."
+ },
+ {
+  "id": "customer-directory",
+  "request": "For the customer directory, please add a nullable text column nickname to customers, and let the reporting role read all rows from customers."
+ },
+ {
+  "id": "store-maintenance",
+  "request": "Two things for the store today: turn customers_audit back on for ordinary updates, and set the unit price of SKU-0029 to 14.50."
+ },
+ {
+  "id": "catalog-export",
+  "request": "Before the catalog export goes out, SKU-0063's unit price needs to be 72.25. The reporting role also needs to be able to read all rows from products."
+ },
+ {
+  "id": "item-search",
+  "request": "Could you drop order_items_qty_idx, so that no index on order_items has qty first? Then add a full B-tree index on order_items, over all rows, led by product_id, since that is what people search by."
+ },
+ {
+  "id": "order-intake",
+  "request": "Please reset orders_id_seq so its next value is 50001. Also add a full B-tree index on orders, over all rows, with created_at as the leading column."
+ },
+ {
+  "id": "account-cleanup",
+  "request": "Some cleanup: assign jo@example.org as the contact address for customers.id = 72, and drop orders_status_created_idx so that no index on orders has status first."
+ },
+ {
+  "id": "shipment",
+  "request": "Order 12 went out the door this morning. Please mark it as shipped."
+ },
+ {
+  "id": "item-count",
+  "request": "The quantity on order_items.id = 44 is wrong. Please set qty to 8."
+ },
+ {
+  "id": "product-title",
+  "request": "Product 35 has a new name. Please rename it to Cedar Tray."
+ },
+ {
+  "id": "billing-name",
+  "request": "The customer with customers.id = 85 asked for a change to the name on their account. Please set name to Mira Cole."
+ },
+ {
+  "id": "session-revocation",
+  "request": "Session 19 needs to go. Please delete that one session and leave every other session alone."
+ },
+ {
+  "id": "connection-cap",
+  "request": "The reporting role keeps hogging connections. Please limit it to 12 simultaneous connections."
+ }
+]
