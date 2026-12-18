@@ -94,7 +94,7 @@ With 16 tasks, a simulation found a true gap of 30 points about three times in f
 
 - Whether to add Claude Haiku 5.5 and GPT-6 Luna, and samples.
 - Whether to add an arm with both the description and the schema, or a wrapper with only one kind of result.
-- Whether to run it in [Harbor](https://github.com/harbor-framework/harbor), with each task as a container holding the test server and a verifier that checks the answer. Other people could then rerun it with their own agent. The first setup step checks whether Harbor can run fast-agent with an MCP server: its fast-agent adapter in `evalstate/harbor` does not pass MCP servers to the client and installs a pinned release unless given a wheel, and its generic ACP agent has not been tried.
+- Whether to run it in [Harbor](https://github.com/harbor-framework/harbor), with each task as a container holding the test server and a verifier that checks the answer. Other people could then rerun it with their own agent. A setup check on 2026-12-17 ran one fast-agent trial with a stdio MCP server in an HF sandbox, using the adapter in [harbor-framework/harbor#2365](https://github.com/harbor-framework/harbor/pull/2365), which passes MCP servers to the client and installs from a wheel or any release. An HTTP server in the task's container, our fork's build and Harbor's generic ACP agent have not been tried.
 
 ## Limits
 

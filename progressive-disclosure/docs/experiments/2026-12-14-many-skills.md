@@ -119,7 +119,7 @@ Everything else is reported as secondary. That includes `flat-skills` at 200 spl
 
 ### Not decided
 
-- The runner. Harbor would give each trial its own containers and a recorded configuration. The fast-agent adapter in `evalstate/harbor` does not pass MCP servers to the client, so it needs work first.
+- The runner. Harbor would give each trial its own containers and a recorded configuration. The fast-agent adapter in [harbor-framework/harbor#2365](https://github.com/harbor-framework/harbor/pull/2365) passes MCP servers to the client. One trial with a stdio MCP server passed in an HF sandbox on 2026-12-17. It offered the model fast-agent's code tool only, so getting direct tool calls needs checking first.
 - The provider and reasoning setting for each model.
 - Whether to add a search arm. fast-agent gives the model no search over skills, so the arm would need a client that ships one.
 - Whether to repeat the main cells in a second client.
