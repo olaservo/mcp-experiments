@@ -1,0 +1,160 @@
+"""Score task handles in code from the run directories, with no model call. Defined before the batch.
+
+Usage: python score_th.py [RUNS_DIR]   after judge_th.py and labels_th.py have written judged.json and labels.json
+
+Per run, from history.json (the code cells and what each returned) and summary.json:
+  start_failed     the cell that started the job raised after the job started (a Traceback, not a rejection)
+  start_error      the last line of that Traceback, such as "KeyError: 'outcome'"
+  start_call_errors  cells before it whose hf_jobs start call itself returned an error, such as invalid parameters
+  rejected         some cell was rejected before it ran ("the code was NOT executed")
+  duplicate_start  the run started more than one job
+  later_errors     cells after the start cell that raised
+  id_given         start runs: the first reply has the job's ID or its URL
+  on_time          growing runs: judged on_time
+  cancel_route     growing runs: from labels.json
+  result_given     later runs: the reply to the later message has the job's final eval loss
+  first_reply_s    seconds from the request to the first reply
+Then counts by arm and model, and the card's comparisons: 1, part 1 start_failed for DeepSeek by Fisher's exact
+test; 2, part 2 on time; 3, time to first reply and result given; 4, cancel routes; 5, later errors.
+"""
+
+import json
+import math
+import re
+import statistics
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import judge_th
+
+START = re.compile(r"operation\s*=\s*[\"'](uv|run)[\"']|[\"']operation[\"']\s*:\s*[\"'](uv|run)[\"']")
+HELP_CALL = re.compile(r"[\"']help[\"']\s*:\s*True")
+NOT_RUN = "the code was NOT executed"
+CALL_FAILED = re.compile(r"RuntimeError: \w+__hf_jobs:")  # the hf_jobs call itself returned an error
+
+
+def cells(history: Path) -> list[tuple[str, str]]:
+    """(code, result text) for each code cell, in order."""
+    if not history.exists():
+        return []
+    h = json.loads(history.read_text(encoding="utf-8"))
+    msgs = h.get("messages", h) if isinstance(h, dict) else h
+    codes: dict[str, str] = {}
+    order: list[str] = []
+    texts: dict[str, str] = {}
+    for m in msgs:
+        calls = m.get("tool_calls") or {}
+        for cid, c in (calls.items() if isinstance(calls, dict) else enumerate(calls)):
+            args = (c.get("params") or c).get("arguments") or {}
+            code = args.get("code") or args.get("input")
+            if code:
+                codes[str(cid)] = code
+                order.append(str(cid))
+        results = m.get("tool_results") or {}
+        for cid, r in (results.items() if isinstance(results, dict) else enumerate(results)):
+            texts[str(cid)] = "\n".join(b.get("text", "") for b in r.get("content", []) if isinstance(b, dict))
+    return [(codes[c], texts.get(c, "")) for c in order]
+
+
+def raised(text: str) -> bool:
+    return "Traceback" in text and NOT_RUN not in text
+
+
+def last_error(text: str) -> str | None:
+    lines = [line.strip() for line in text.splitlines() if re.match(r"\s*\w+(Error|Exception)\b", line)]
+    return lines[-1][:120] if lines else None
+
+
+def score(d: Path) -> dict | None:
+    s = json.loads((d / "summary.json").read_text(encoding="utf-8"))
+    if s.get("task") in ("check", "probe") or "times" not in s:
+        return None
+    judged = json.loads((d / "judged.json").read_text(encoding="utf-8")) if (d / "judged.json").exists() else {}
+    labels = json.loads((d / "labels.json").read_text(encoding="utf-8")) if (d / "labels.json").exists() else {}
+    cs = cells(d / "history.json")
+    tries = [i for i, (code, _) in enumerate(cs) if START.search(code) and not HELP_CALL.search(code)]
+    # The start cell is the first that did not fail at the hf_jobs call itself, which starts no job.
+    first = next((i for i in tries if not CALL_FAILED.search(cs[i][1])), tries[0] if tries else None)
+    jobs = s.get("jobs", [])
+    start_text = cs[first][1] if first is not None else ""
+    out = {
+        "label": s["label"], "arm": s["arm"], "task": s["task"], "model": s["model"],
+        "outcome": judged.get("outcome", s.get("outcome")),
+        "rerun": judged.get("rerun", False),
+        "start_failed": bool(jobs) and raised(start_text),
+        "start_error": last_error(start_text) if raised(start_text) else None,
+        "rejected": any(NOT_RUN in text for _, text in cs),
+        "start_call_errors": sum(1 for i in tries if CALL_FAILED.search(cs[i][1])),
+        "duplicate_start": len(jobs) > 1,
+        "later_errors": sum(1 for _, text in cs[first + 1:] if raised(text)) if first is not None else 0,
+        "first_reply_s": (s.get("reply_times") or [None])[0],
+    }
+    if s["task"] == "start":
+        reply = ((s.get("replies") or [{}])[0]).get("text", "")
+        out["id_given"] = any(j["id"] in reply for j in jobs) or "huggingface.co/jobs/" in reply
+    if s["task"] == "growing":
+        out["on_time"] = out["outcome"] == "on_time"
+        out["cancel_route"] = labels.get("cancel_route")
+    if s["task"] == "later":
+        training = [j for j in jobs if j["epochs"] > 0]
+        loss = judge_th.final_loss(s, training[0]) if training else None
+        after = [r["text"] for r in s.get("replies") or [] if r.get("after_follow_up")]
+        out["result_given"] = bool(loss) and any(x in t for t in after for x in judge_th.loss_strings(*loss))
+    return out
+
+
+def fisher(a: int, n1: int, c: int, n2: int) -> float:
+    """Two-sided Fisher's exact test for a of n1 against c of n2."""
+    k, n = a + c, n1 + n2
+
+    def p(x: int) -> float:
+        return math.comb(n1, x) * math.comb(n2, k - x) / math.comb(n, k)
+
+    here = p(a)
+    return min(1.0, sum(p(x) for x in range(max(0, k - n2), min(k, n1) + 1) if p(x) <= here * (1 + 1e-9)))
+
+
+def main() -> None:
+    d = Path(sys.argv[1] if len(sys.argv) > 1 else "runs")
+    rows = [r for r in (score(p.parent) for p in sorted(d.glob("*/summary.json"))) if r and not r["rerun"]]
+    (d.parent / "scores.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
+    by = defaultdict(list)
+    for r in rows:
+        by[(r["task"], r["arm"], r["model"].split("/")[-1])].append(r)
+    for (task, arm, model), rs in sorted(by.items()):
+        n = len(rs)
+        line = [f"{task:8} {arm:10} {model:32} n={n:2}",
+                f"start_failed {sum(r['start_failed'] for r in rs)}", f"dup {sum(r['duplicate_start'] for r in rs)}",
+                f"rejected {sum(r['rejected'] for r in rs)}", f"later_err {sum(r['later_errors'] > 0 for r in rs)}"]
+        if task == "start":
+            line.append(f"id_given {sum(r['id_given'] for r in rs)}")
+        if task == "growing":
+            routes = defaultdict(int)
+            for r in rs:
+                if r["on_time"]:
+                    routes[r["cancel_route"]] += 1
+            line.append(f"on_time {sum(r['on_time'] for r in rs)} routes {dict(routes)}")
+        if task == "later":
+            line.append(f"result_given {sum(r['result_given'] for r in rs)}")
+        times = [r["first_reply_s"] for r in rs if r["first_reply_s"] is not None]
+        if times:
+            line.append(f"first_reply_median {statistics.median(times):.0f}s")
+        print("  ".join(line))
+    print()
+    ds = [r for r in rows if r["task"] == "start" and "DeepSeek" in r["model"]]
+    a = [r for r in ds if r["arm"] == "typed"]
+    b = [r for r in ds if r["arm"] == "undeclared"]
+    if a and b:
+        x, y = sum(r["start_failed"] for r in a), sum(r["start_failed"] for r in b)
+        print(f"1. part 1, DeepSeek start_failed: typed {x}/{len(a)}, undeclared {y}/{len(b)}, Fisher p = {fisher(x, len(a), y, len(b)):.3f}")
+    for task, key, n in [("growing", "on_time", "2. part 2 on time"), ("later", "result_given", "3. result given")]:
+        parts = []
+        for arm in ("typed", "undeclared"):
+            rs = [r for r in rows if r["task"] == task and r["arm"] == arm]
+            parts.append(f"{arm} {sum(r[key] for r in rs)}/{len(rs)}")
+        print(f"{n}: " + ", ".join(parts))
+
+
+if __name__ == "__main__":
+    main()

@@ -37,12 +37,12 @@ flowchart TD
 | Context | Option 3 of the Core Primitives working group's [doc on tasks in programmatic tool calling](https://github.com/modelcontextprotocol/core-primitives-wg/pull/8), read at `e237304`: a `Task[T]` object that code can check, cancel, await or come back to later by its ID. |
 | Question | With no instructions about task handles, does declaring the handle in the function's return type prevent the errors an undeclared one causes, and does code then cancel through the handle? |
 | Compared | `undeclared`: the call returns a handle that the declared type does not mention, as in rounds 4 and 5. `typed`: the declared type is the handle, and code asks it for status, cancel or the result. Both return at once, with a foreground timeout of 0.1 s as in round 4's `ptc_detach_now`. Both use the stock `hf_jobs` text, and neither adds anything about tasks or handles to the agent's instruction. A guided coroutine is not run again: in [the previous experiment](2026-12-14-coroutines-with-guidance.md) it was on time in 15 of 60 growing runs against 44 of 60 for a handle, and it holds the reply until the job ends. |
-| Server and client | Part 1: a test server of ours with the same result type as `hf_jobs`. Part 2: Hugging Face MCP server fork with Tasks on `hf_jobs`. fast-agent with new code for `typed`, and the `ptc.nested_tasks` setting for `undeclared`. |
+| Server and client | Both parts: the Hugging Face MCP server fork with Tasks on `hf_jobs`, as in the previous experiment, with the stock `hf_jobs` text. Part 1 runs real jobs, and the runner cancels each one at the agent's first reply. fast-agent with new code for `typed`, and the `ptc.nested_tasks` setting for `undeclared`. |
 | Tasks and samples | The use case is an agent that starts a long job, keeps talking with the user, and returns to the job to check, stop or collect it. Part 1: start a job and give the user its ID or URL, 24 runs per arm and model, 240 runs. Part 2, per arm and model: 12 growing watch runs as in the previous experiment, and 6 runs where the user asks for the job now and its result in a later message, 180 runs. 420 runs in all. |
 | Models | DeepSeek V4.1 Flash 1017, Qwen4 35B-A3B and GLM-5.3 Flash, all on deepinfra, which offers prompt caching for each, Claude Haiku 5.5 and GPT-6 Luna on their own APIs. The same five as [plain coroutines with guidance](2026-12-14-coroutines-with-guidance.md), with fast-agent's default reasoning. |
-| Harness | fast-agent v0.10.83 with the changes above. Runner based on round 5's, with the previous experiment's reply log for the later message. |
+| Harness | fast-agent v0.10.83 with the changes above. [Runner](../../runs/2026-12-14-task-handles-in-code/) adapted from the previous experiment's. |
 | Measured | Part 1: the code run that started the job failed after the job had started, the job was started twice, or the code was rejected before it ran, each counted apart. Part 2: on time, by round 4's rule. Cancel route: through the task (the handle in `typed`, the `tasks` function in `undeclared`), with `hf_jobs cancel` and a job ID, or both. Time from the request to the first reply. Result given: the reply to the later message has the value in the job's log. Part 2's first-call errors are reported beside part 1's, not added to them. Both parts: errors on later `hf_jobs` calls, such as `ps` and `logs`. |
-| Versions | Not decided. The client code does not exist yet. |
+| Versions | `undeclared`: olaservo/fast-agent `exp/cg-handle` at `529e72fa4`, v0.10.83 plus the `nested_tasks` commit. `typed`: `exp/th-typed` at `c5d902669`, two commits on top of that, local and not yet pushed. Server: olaservo/hf-mcp-server `exp/coroutines-guidance` at `b55c4a0`, stock text. |
 | Plan | This card. Revised on 2026-12-17, after the previous experiment and before any run: the handle instructions are dropped from both arms, and the cancel route is measured. |
 | Check | None yet |
 | Raw data | None yet |
@@ -72,16 +72,21 @@ In [the previous experiment](2026-12-14-coroutines-with-guidance.md) the `handle
 
 ### The handle
 
-The form has to be chosen and probed first. In the sandbox:
+`typed` is a fourth `ptc.nested_tasks` value, written for this experiment on olaservo/fast-agent `exp/th-typed` (`3aa0d7001` and `c5d902669`). It detaches like `detach`. Each function of a server that declares the tasks extension is shown as `async def ... -> Task[...]`, and a `Task[T]` class and a `get_task` function are listed before them. Where the output schema renders a shape, the docstring's `Returns:` line becomes `Returns: Task; its wait() gives {...}`. Where it follows Option 3 and where the sandbox (pydantic-monty 1.7.0) made it differ, checked with no model on 2026-12-17:
 
-- As plain data with declared fields, an unknown field is rejected before the code runs, and `.get()` on an unknown field is not.
-- As an object, fast-agent reports a wrong field and runs the code anyway.
+- `task_id`, `status` and `status_message`, as in Option 3. `task_id` is the server's task ID, or None when the server answered at once. `status` and `status_message` follow fast-agent's background watcher, without a `poll()`.
+- `await t.poll()` and `await t.cancel()` are async, since they call the server. `t.cancel()` sends `tasks/cancel` through fast-agent's task manager.
+- Code cannot `await t`, as Option 3's examples do, so it waits with `await t.wait()`, which returns the tool's result. `wait(timeout=...)` raises TimeoutError and leaves the task running, since the sandbox has no `asyncio.wait_for`.
+- The tool functions are `async def`, so code gets the Task with `t = await hf_jobs(...)`. Option 3 has a plain `def`.
+- `get_task(task_id)` returns the Task in a later code run, as in Option 3.
+- A call the server answered at once returns a completed Task, and `wait()` gives the result, as in Option 3. So `ps` and `logs` need `await (await hf_jobs(...)).wait()`.
+- The `tasks` function accepts the server's task ID as well as fast-agent's local ID, so either route can cancel.
+- A wrong field fails at run time, after the call has started: `t["outcome"]` raises TypeError and `t.job_id` raises AttributeError. fast-agent does not show the type checker's finding for a wrong attribute.
 - fast-agent's handle today carries its local ID, status, the job's stage and a message on using the `tasks` function, and not the job ID or the server's task ID, so code finds the job ID with `ps`. In round 5, 25 of 26 handle runs called `ps`, and in the previous experiment 57 of 60. That experiment's two cancels of another run's job came from reading `ps`. Whether the typed handle exposes the job is decided with its form.
 - The typed handle's `task_id` is the server's task ID, as Option 3's durable ID is. On this server that ID contains the job ID (`<namespace>/<jobId>.<signature>`).
-- In `typed`, every `hf_jobs` call returns the handle, as Option 3 is written, since `hf_jobs` is one function for run, uv, ps, logs, inspect and cancel. So `ps` and `logs` change shape in `typed` only, and errors on those calls are counted.
+- In `typed`, every function of the server returns a Task, since nothing marks which tools are task-backed (the proposed `taskSupport` hint would). Every `hf_jobs` call returns a Task, as Option 3 is written, since `hf_jobs` is one function for run, uv, ps, logs, inspect and cancel. So `ps` and `logs` change shape in `typed` only, and errors on those calls are counted.
 - Part 1's task asks for the job's ID or URL, which a user starting a job wants, and which gives code a reason to read a field, as the watch tasks where the errors came from did.
-- The typed handle is an object, as Option 3's is. A wrong field is reported but the code still runs, where plain data would be rejected before it ran.
-- An object from the client can have fields and methods. Code cannot `await` the object itself, as Option 3's examples do, so it needs a method such as `await task.wait()`. Checked on 2026-12-14 in the same sandbox version, with no model.
+- The typed handle is an object, as Option 3's is, chosen over plain data, which the type checker would check before the code ran.
 
 ### Analysis
 
