@@ -1444,6 +1444,68 @@ const roomCatalog = {
       ]
     },
     {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-19-reader-tool-for-long-results",
+      "path": "progressive-disclosure/docs/experiments/2026-12-19-reader-tool-for-long-results.md",
+      "status": "planned",
+      "tags": [
+        "topic/client-behavior",
+        "harness/fast-agent",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "A reader tool for long results",
+      "date": "2026-12-19",
+      "threads": [
+        "https://github.com/evalstate/fast-agent/pull/1180"
+      ],
+      "question": "When a result is too long to show at once, do models read on better with paging arguments on the tool that fetched it, or with one separate reader tool? Does naming the reader `less` make them act as if they had a Unix shell?",
+      "diagram": {
+        "setup": "Someone asks an agent that has no shell about a long handbook and a service's logs and deployments, all reached over MCP.",
+        "paths": [
+          {
+            "id": "params",
+            "condition": "Paging arguments on get_resource, other long results cut as today",
+            "measure": "Check the answer. Count stray calls, rereads, tool calls and tokens.",
+            "baseline": true
+          },
+          {
+            "id": "less",
+            "condition": "First page and a handle, read on with a tool named less",
+            "measure": "Check the answer. Count stray calls, rereads, tool calls and tokens."
+          },
+          {
+            "id": "read_result",
+            "condition": "The same tool, named read_result",
+            "measure": "Check the answer. Count stray calls, rereads, tool calls and tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Client behavior",
+        "Context": "Informs [evalstate/fast-agent#1180](https://github.com/evalstate/fast-agent/pull/1180), and the question to its maintainer of whether one reader tool should replace paging arguments on each read tool.",
+        "Question": "When a result is too long to show at once, do models read on better with paging arguments on the tool that fetched it, or with one separate reader tool? Does naming the reader `less` make them act as if they had a Unix shell?",
+        "Compared": "`params`: `get_resource(uri, line, limit)` as in #1180. Other long tool results keep their start and end and lose the middle, as fast-agent ships today. `less`: any long result, from a resource or a tool, returns its first page and a handle, and `less(handle, line, limit)` reads on. `read_result`: the same as `less` with only the tool's name changed.",
+        "Server and client": "One small MCP server of ours, so that every input can be published. It serves the NASA Systems Engineering Handbook as resources, and generated logs and deployments through two tools. It uses only core Resources and Tools, returns plain text, and records every request. The client is custom: fast-agent with the three versions above. It has no shell and no programmatic tool calling.",
+        "Tasks and samples": "Use case: someone asks an agent that has no shell about a long handbook and about a service's logs and deployments, and it has to find the answer past the first page. 6 tasks, listed under [Tasks](#tasks), 3 samples each, 54 trials. This is a pilot. Errors and timeouts count as failures.",
+        "Models": "DeepSeek V4.1 Flash 1017 through the Hugging Face router, provider fireworks-ai, at fast-agent's default reasoning setting. Qwen4 35B-A3B and Haiku 5.5 if a full run follows.",
+        "Harness": "fast-agent 0.10.86 with the branch under Versions. The runner is a script, adapted from the #1180 smoke runs.",
+        "Measured": "Correct: the answer matches a fixed key. Stray calls: a tool that does not exist, an argument the tool does not have, or a handle the client never gave out. Rereads: the same part of the same result requested twice. Stopped early: an answer given without the part that holds it. Tool calls, and input and output tokens, per trial.",
+        "Versions": "fast-agent: olaservo/fast-agent `exp/reader-tool` at `08962bb4`, a throwaway branch on `592d924a`. Server and data: [the run folder](../../runs/2026-12-19-reader-tool/), committed with this card. Handbook: NASA/SP-2016-6105 Rev 2, [NTRS 20170001761](https://ntrs.nasa.gov/citations/20170001761).",
+        "Plan": "This card, committed before the first run. The [hypothesis](#hypothesis) is about the name `less`. The comparisons are under [Comparisons](#comparisons).",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "A pilot with 3 samples and one model shows only large differences.",
+        "In `params` the model never sees the middle of a long listing, so task 6 favours the other two by design. It is reported apart from the rest.",
+        "The notice on each first page tells the model how to call the reader, which may hide confusion that a bare tool would cause."
+      ]
+    },
+    {
       "project": "tasks-and-events",
       "slug": "2026-12-06-task-event-streams-round-4",
       "path": "tasks-and-events/docs/experiments/2026-12-06-task-event-streams-round-4.md",

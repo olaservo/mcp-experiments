@@ -43,6 +43,7 @@ Numbers were re-derived from the files in `results/` on 2026-11-23, and the late
 Cards written before any run. Each moves to the table above when its runs are finished.
 
 - [Many skills](experiments/2026-12-14-many-skills.md): as the number of available skills grows from 24 to 200, does an agent still load the right one and follow it, and does organising the skills into groups, or calling tools from code, change that?
+- [A reader tool for long results](experiments/2026-12-19-reader-tool-for-long-results.md): when a result is too long to show at once, do models read on better with paging arguments on the tool that fetched it, or with one separate reader tool? Does the name `less` make them act as if they had a Unix shell?
 
 ## Limits
 
