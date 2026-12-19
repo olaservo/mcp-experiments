@@ -62,7 +62,7 @@ async def main() -> None:
         usage = agent.usage_accumulator.get_summary() if agent.usage_accumulator else {}
         (out / "history.json").write_text(to_json(agent.message_history), encoding="utf-8")
     row = {
-        "answer": answer[:600],
+        "answer": answer,
         "error": error,
         "seconds": round(time.time() - start, 1),
         "input_tokens": (usage.get("prompt") or {}).get("total"),

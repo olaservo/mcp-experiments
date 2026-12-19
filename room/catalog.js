@@ -1514,7 +1514,7 @@ const roomCatalog = {
       "project": "progressive-disclosure",
       "slug": "2026-12-19-reader-tool-three-models",
       "path": "progressive-disclosure/docs/experiments/2026-12-19-reader-tool-three-models.md",
-      "status": "planned",
+      "status": "not-reviewed",
       "tags": [
         "topic/client-behavior",
         "harness/fast-agent",
@@ -1561,17 +1561,24 @@ const roomCatalog = {
         "Question": "When a result is too long to show at once, do three models read on equally well with paging arguments, `less`, `read_result` and `slice_file`? Does a tool named after a file command make them act as if they had a file system?",
         "Compared": "`params`, `less` and `read_result` as in [the pilot](2026-12-19-reader-tool-for-long-results.md#the-three-versions). `slice_file`: the same first page with a path such as `results/r1.txt` in place of the handle, and `slice_file(path, start, end)` reads on.",
         "Server and client": "The pilot's server and data, unchanged. The client is the pilot's fast-agent branch with `slice_file` added. It has no shell and no programmatic tool calling.",
-        "Tasks and samples": "Use case: someone asks an agent that has no shell about a long handbook and about a service's logs and deployments, and it has to find the answer past the first page. The pilot's 6 tasks, 5 samples for each version and model, 360 trials. Trials that crash, time out or reach 12 model calls count as failures.",
+        "Tasks and samples": "Use case: someone asks an agent that has no shell about a long handbook and about a service's logs and deployments, and it has to find the answer past the first page. The pilot's 6 tasks, 5 samples for each version and model, 360 trials. No trial crashed or timed out. 12 trials used all 12 model calls a trial may make. 11 of them gave no answer and count as failures. The other is under [Trials that used every call](#trials-that-used-every-call).",
         "Models": "DeepSeek V4.1 Flash 1017 on fireworks-ai and Qwen4 35B-A3B on makora, through the Hugging Face router, and Claude Haiku 5.5 through Anthropic's API. Each at fast-agent's default reasoning setting.",
         "Harness": "fast-agent 0.10.86 with the branch under Versions, in Docker containers run by Harbor 0.30.0 through [the kit](../../../kit/README.md).",
         "Measured": "Correct, stray calls, rereads, stopped early, tool calls and tokens, as in the pilot. File signs: a call that passes a `file:` address or an absolute path, which nothing in the tasks gives out. Other ways: `slash_command` calls, and `get_resource` calls that fail.",
-        "Versions": "fast-agent: olaservo/fast-agent `exp/reader-tool` at `2a483a85`. Image, server and data: [the setup folder](../../harbor/reader-tool/), committed with this card.",
-        "Plan": "This card, committed before the first run. The [hypothesis](#hypothesis) is about the names. The comparisons are under [Comparisons](#comparisons).",
-        "Check": "None yet",
-        "Raw data": "None yet"
+        "Versions": "fast-agent: olaservo/fast-agent `exp/reader-tool` at `2a483a85`. Image, server and data: [the setup folder](../../harbor/reader-tool/) at `536bfbc`.",
+        "Plan": "This card, committed in `536bfbc` before the first run. The [hypothesis](#hypothesis) is about the names. The comparisons are under [Comparisons](#comparisons). One fault was fixed after the runs, under [Change after the runs](#change-after-the-runs).",
+        "Check": "`python runs/2026-12-19-reader-tool/score.py results/harbor/2026-12-19-reader-tool-three-models.jsonl`, under [Check](#check). Run on 2026-12-19: the figures it prints reproduce.",
+        "Raw data": "[`2026-12-19-reader-tool-three-models.jsonl`](../../results/harbor/2026-12-19-reader-tool-three-models.jsonl), one row per trial. The traces are not published."
       },
       "results": [
-        "Planned. No runs yet."
+        "Stray calls: 0 in all 360 trials. File signs: 0 in `less`, `read_result` and `slice_file` in each model, and 3 in `params` on task 6, 2 from DeepSeek and 1 from Qwen. By the test in the plan, this is against the hypothesis.",
+        "In the reasoning text on task 6, DeepSeek and Qwen mention `grep` in 9 of 10 `slice_file` trials, 1 of 10 for `less`, 2 of 10 for `read_result` and 3 of 10 for `params`. Most say there is no such tool, and none tried to run it. This count was not planned.",
+        "Tasks 1 to 5, correct of 75 over the three models: `params` 75, `less` 73, `read_result` 75, `slice_file` 73.",
+        "Task 6, the long list, correct of 15: `params` 0, `less` 15, `read_result` 15, `slice_file` 15.",
+        "`params` on task 6: Haiku 5.5 said in 5 of 5 that it could not find the answer. DeepSeek and Qwen used all 12 model calls in 10 of 10 without an answer.",
+        "One Qwen trial of `less` first asked `get_resource` for `less://r1?line=146` and `less://r2?line=92`, got errors, then used the tool and answered correctly.",
+        "Task 5, the logs: 2 of the 45 trials with a reader tool used it, both to page the deployments list after they had the log line with the answer.",
+        "With no tools, 0 of 54 correct."
       ],
       "limits": [
         "In `params` the model never sees the middle of a long listing, so task 6 favours the other three by design. It is reported apart from the rest.",
