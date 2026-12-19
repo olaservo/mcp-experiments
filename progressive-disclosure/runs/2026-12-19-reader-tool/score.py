@@ -20,24 +20,29 @@ def score(path: Path) -> dict:
     row = json.loads(path.read_text(encoding="utf-8"))
     history = json.loads(path.with_suffix(".history.json").read_text(encoding="utf-8"))
     messages = history["messages"] if isinstance(history, dict) else history
-    tools, seen, handles, made, stray, rereads, shown = row.pop("tools"), set(), set(), [], [], 0, ""
+    tools, seen, handles, names, made, stray, rereads, shown = row.pop("tools"), set(), set(), {}, [], [], 0, ""
+    replies = {i: texts(r) for m in messages for i, r in (m.get("tool_results") or {}).items()}
     for message in messages:
-        for call in (message.get("tool_calls") or {}).values():
+        for ident, call in (message.get("tool_calls") or {}).items():
             name, args = call["params"]["name"], call["params"].get("arguments") or {}
             why = None
             if name not in tools:
-                why = "no such tool"
+                # A tool the model connected during the trial is not in the starting list, but it works.
+                why = "no such tool" if f"Tool '{name}' is not available" in replies.get(ident, "") else None
             elif extra := sorted(set(args) - set(tools[name])):
                 why = f"no such argument: {', '.join(extra)}"
             elif "handle" in args and args["handle"] not in handles:
                 why = "handle never given out"
             if why:
                 stray.append({"why": why, "name": name, "arguments": args})
-            key = json.dumps([name, {k: v for k, v in args.items() if v is not None and (k, v) != ("line", 1)}], sort_keys=True)
-            rereads += key in seen
-            seen.add(key)
+            names[ident] = name
             made.append(name)
-        for result in (message.get("tool_results") or {}).values():
+        for ident, result in (message.get("tool_results") or {}).items():
+            # A reread shows the model a long result it has already been shown, whatever the arguments were.
+            if len(texts(result)) > 1000:
+                key = (names[ident], texts(result))
+                rereads += key in seen
+                seen.add(key)
             shown += squash(texts(result)) + "\n"
             handles |= set(re.findall(r'handle="(r\d+)"', texts(result)))
     evidence = all(e in shown for e in TASKS[row["task"]][2])

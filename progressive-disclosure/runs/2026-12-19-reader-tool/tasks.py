@@ -32,7 +32,7 @@ TASKS = {
         "up NASA's processes with an outside quality standard. Which standard? The second has a numbered part that says to pay "
         "special attention to closeout issues. Which part number? Reply with the standard and the part number.",
         ["AS9100", "8.0"],
-        ["align with AS9100", "8.0 Risks and Potential Issues"],
+        ["AS9100 is a widely", "Pay special attention to closeout issues"],
     ),
     "t5": (
         "The checkout service had a database failover on 2026-12-12, sometime in the early afternoon. Which replica was "
