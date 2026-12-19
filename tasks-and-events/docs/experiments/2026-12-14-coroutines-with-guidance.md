@@ -67,7 +67,7 @@ Results:
 - Other jobs running at each start: median 5 in `coroutine` and 4 in the other arms, mean 3.8 to 4.3. The two reruns ran last, together, with no other job.
 - One run hit the 80-call limit (Luna `handle`, slow job) and one the 50-minute deadline (Luna `coroutine_guided`, a watch loop that never ended).
 - Predictions, written after the pilots: all three held.
-- Spend: about $4.07 in model tokens (Sonnet $2.17) and about $0.55 in HF Jobs time.
+- Tokens, all 384 runs: 49.3 million prompt (40.2 million from cache) and 1.51 million completion.
 
 Main limits:
 
@@ -192,7 +192,7 @@ Supplementary: `coroutine_guided` against `handle` on Claude Sonnet 5.5 alone, o
 - The guidance is not revised again, so that it is not tuned to the pilot's models.
 - Haiku 5.5 and GPT-6 Luna were added after the second pilot. Third pilot: one growing run per arm on each, 8 runs, not counted, to check that both run through the same client and scripts.
 - Third pilot, 2026-12-15: both models ran with no errors, and 73% to 92% of prompt tokens were read from cache. On time: Luna in `handle` only. Luna in `coroutine_guided` followed the guidance (`create_task`, a watch loop, the job found by name, logs read while it ran) but its own pattern for the loss never matched, so it did not see the rises. Haiku in `coroutine_guided` let its code run block until its job ended, then took other runs' jobs from `ps` and cancelled two of them. The judge scored that as a foreign cancel and marked the two runs for rerun, as planned. Luna's code reaches the sandbox under the argument `input`, which the labels script now reads.
-- Fourth pilot, 2026-12-15, for the supplementary set: one growing run per arm on Sonnet 5.5, 4 runs, not counted. On time: `handle` only, 6 s after the second rise. In `coroutine_guided` it started the job with `create_task`, checked once after 8 s, and let the code run end, so the run blocked until the job ended. The two other coroutine arms awaited the call. No errors, about $0.42. The `watch_loop` label now ignores string literals, since the training script's own loop had counted.
+- Fourth pilot, 2026-12-15, for the supplementary set: one growing run per arm on Sonnet 5.5, 4 runs, not counted. On time: `handle` only, 6 s after the second rise. In `coroutine_guided` it started the job with `create_task`, checked once after 8 s, and let the code run end, so the run blocked until the job ended. The two other coroutine arms awaited the call. No errors. The `watch_loop` label now ignores string literals, since the training script's own loop had counted.
 
 ## Limits
 

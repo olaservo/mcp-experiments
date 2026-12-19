@@ -1660,7 +1660,7 @@ const roomCatalog = {
         "Other jobs running at each start: median 5 in `coroutine` and 4 in the other arms, mean 3.8 to 4.3. The two reruns ran last, together, with no other job.",
         "One run hit the 80-call limit (Luna `handle`, slow job) and one the 50-minute deadline (Luna `coroutine_guided`, a watch loop that never ended).",
         "Predictions, written after the pilots: all three held.",
-        "Spend: about $4.07 in model tokens (Sonnet $2.17) and about $0.55 in HF Jobs time."
+        "Tokens, all 384 runs: 49.3 million prompt (40.2 million from cache) and 1.51 million completion."
       ],
       "limits": [
         "The job is a small CPU training run of about 5 to 40 minutes with a fixed rule for divergence. Real training runs are longer, and their signs of trouble are less clear-cut.",
