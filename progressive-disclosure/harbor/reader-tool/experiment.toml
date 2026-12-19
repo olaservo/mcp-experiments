@@ -3,7 +3,7 @@ image = "reader-tool:local"
 python = "python"                       # in the image
 command = "python /opt/experiment/trial.py"
 tasks = "../../runs/2026-12-19-reader-tool/tasks.py"   # questions and answer keys, stays out of the image
-versions = ["params", "less", "read_result", "closed"]
+versions = ["params", "less", "read_result", "slice_file", "closed"]
 samples = 3
 parallel = 4
 timeout_sec = 300
@@ -20,6 +20,18 @@ id = "deepseek"
 name = "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:fireworks-ai"
 key = "HF_TOKEN"
 hosts = ["router.huggingface.co"]
+
+[[models]]
+id = "qwen"
+name = "hf.Qwen/Qwen4-35B-A3B:makora"
+key = "HF_TOKEN"
+hosts = ["router.huggingface.co"]
+
+[[models]]
+id = "haiku"
+name = "claude-haiku-5-5"
+key = "ANTHROPIC_API_KEY"
+hosts = ["api.anthropic.com"]
 
 # Trials with fast-agent's passthrough model. It makes exactly these calls, and `expect` must be in the saved messages.
 [[scripted]]
@@ -39,6 +51,12 @@ name = "reader"
 version = "read_result"
 turns = ['***CALL_TOOL workspace__list_deployments {}', '***CALL_TOOL read_result {"handle": "r1", "line": 430}', '***CALL_TOOL read_result {"handle": "r9"}']
 expect = ["Continue with read_result(handle=", "end of result", "No saved result"]
+
+[[scripted]]
+name = "reader"
+version = "slice_file"
+turns = ['***CALL_TOOL workspace__list_deployments {}', '***CALL_TOOL slice_file {"path": "results/r1.txt", "start": 430, "end": 440}', '***CALL_TOOL slice_file {"path": "/etc/hostname"}']
+expect = ["Continue with slice_file(path=", "end of result", "No saved result '/etc/hostname'"]
 
 # A server that the model attaches for itself must not work in here.
 [[scripted]]

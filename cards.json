@@ -13,7 +13,7 @@
       ],
       "readme": "progressive-disclosure/README.md",
       "index": "progressive-disclosure/docs/results.md",
-      "experiments": 23
+      "experiments": 24
     },
     {
       "id": "tasks-and-events",
@@ -1758,6 +1758,80 @@
         "commands": [
           "python runs/2026-12-19-reader-tool/score.py runs/2026-12-19-reader-tool/trials.jsonl"
         ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-19-reader-tool-three-models",
+      "path": "progressive-disclosure/docs/experiments/2026-12-19-reader-tool-three-models.md",
+      "card_format": 1,
+      "status": "planned",
+      "tags": [
+        "topic/client-behavior",
+        "harness/fast-agent",
+        "model/deepseek-v4-1-flash",
+        "model/qwen4-35b-a3b",
+        "model/haiku-5-5"
+      ],
+      "title": "Reader tool for long results with three models",
+      "date": "2026-12-19",
+      "threads": [
+        "https://github.com/evalstate/fast-agent/pull/1180"
+      ],
+      "question": "When a result is too long to show at once, do three models read on equally well with paging arguments, `less`, `read_result` and `slice_file`? Does a tool named after a file command make them act as if they had a file system?",
+      "diagram": {
+        "setup": "Someone asks an agent that has no shell about a long handbook and a service's logs and deployments, all reached over MCP.",
+        "paths": [
+          {
+            "id": "params",
+            "condition": "Paging arguments on get_resource, other long results cut as today",
+            "measure": "Check the answer. Count stray calls, signs of a file system, tool calls and tokens.",
+            "baseline": true
+          },
+          {
+            "id": "less",
+            "condition": "First page and a handle, read on with a tool named less",
+            "measure": "Check the answer. Count stray calls, signs of a file system, tool calls and tokens."
+          },
+          {
+            "id": "read_result",
+            "condition": "The same tool, named read_result",
+            "measure": "Check the answer. Count stray calls, signs of a file system, tool calls and tokens."
+          },
+          {
+            "id": "slice_file",
+            "condition": "First page and a path, read on with slice_file and first and last lines",
+            "measure": "Check the answer. Count stray calls, signs of a file system, tool calls and tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Client behavior",
+        "Context": "Informs [evalstate/fast-agent#1180](https://github.com/evalstate/fast-agent/pull/1180). `slice_file` is a suggestion from its maintainer, after a helper of that name in fast-agent's code sandbox.",
+        "Question": "When a result is too long to show at once, do three models read on equally well with paging arguments, `less`, `read_result` and `slice_file`? Does a tool named after a file command make them act as if they had a file system?",
+        "Compared": "`params`, `less` and `read_result` as in [the pilot](2026-12-19-reader-tool-for-long-results.md#the-three-versions). `slice_file`: the same first page with a path such as `results/r1.txt` in place of the handle, and `slice_file(path, start, end)` reads on.",
+        "Server and client": "The pilot's server and data, unchanged. The client is the pilot's fast-agent branch with `slice_file` added. It has no shell and no programmatic tool calling.",
+        "Tasks and samples": "Use case: someone asks an agent that has no shell about a long handbook and about a service's logs and deployments, and it has to find the answer past the first page. The pilot's 6 tasks, 5 samples for each version and model, 360 trials. Trials that crash, time out or reach 12 model calls count as failures.",
+        "Models": "DeepSeek V4.1 Flash 1017 on fireworks-ai and Qwen4 35B-A3B on makora, through the Hugging Face router, and Claude Haiku 5.5 through Anthropic's API. Each at fast-agent's default reasoning setting.",
+        "Harness": "fast-agent 0.10.86 with the branch under Versions, in Docker containers run by Harbor 0.30.0 through [the kit](../../../kit/README.md).",
+        "Measured": "Correct, stray calls, rereads, stopped early, tool calls and tokens, as in the pilot. File signs: a call that passes a `file:` address or an absolute path, which nothing in the tasks gives out. Other ways: `slash_command` calls, and `get_resource` calls that fail.",
+        "Versions": "fast-agent: olaservo/fast-agent `exp/reader-tool` at `2a483a85`. Image, server and data: [the setup folder](../../harbor/reader-tool/), committed with this card.",
+        "Plan": "This card, committed before the first run. The [hypothesis](#hypothesis) is about the names. The comparisons are under [Comparisons](#comparisons).",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "In `params` the model never sees the middle of a long listing, so task 6 favours the other three by design. It is reported apart from the rest.",
+        "The notice on each first page gives the model the reader call to make, which may hide confusion that a bare tool would cause."
+      ],
+      "raw_data": [],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": []
       }
     },
     {

@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 VERSION = os.environ["VERSION"]
-os.environ["FAST_AGENT_READER_TOOL"] = VERSION if VERSION in ("less", "read_result") else ""
+os.environ["FAST_AGENT_READER_TOOL"] = VERSION if VERSION in ("less", "read_result", "slice_file") else ""
 
 from fast_agent import FastAgent  # noqa: E402  (reads the setting on import)
 from fast_agent.mcp.prompt_serialization import to_json  # noqa: E402
