@@ -90,6 +90,7 @@ The user adds resources through "MCP Resources..." under Add Context, which prom
 - The reading is from 2026-12-05. The pi row was corrected on 2026-12-16 against the same commit.
 - The sample is the clients we keep clones of. Closed clients other than Claude Code are not in it.
 - Mastra was read and not placed. Eve was read in a separate note and is not in this table.
+- This reading has no source notes on canimcp.io yet, so the rows cite each client's source directly.
 - Each client gets the answer for a default install. Settings that change it are in its row.
 - The VS Code read of an `mcp-resource:` URI through `read_file` follows from the code and was not run.
 

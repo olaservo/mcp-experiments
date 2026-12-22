@@ -6,6 +6,8 @@ This is version 1 of the format. See [Versions](#versions).
 
 A survey asks one question of a sample of clients and records what each one does. It suits behavior the MCP specification leaves open, such as how a client lists skills or which tools it gives the model for reading resources. Support for something the specification defines belongs in the matrix on [canimcp.io](https://canimcp.io). A comparison that runs a model belongs in an experiment, in the [card format](card-format.md).
 
+canimcp owns the reading and probing of clients: the source notes, the probe records, the list of commits and their refresh. A survey is what we write from those. It states the question, the answers and the findings, and its Evidence cells link to the canimcp note for each client when there is one, or to the client's source when there is not.
+
 ## How a survey differs from an experiment
 
 | | Experiment | Survey |
@@ -66,9 +68,9 @@ Two columns with an empty header row. The rows, in order:
 | Method | How each client was read, whether anything was run, and who checked the reading |
 | Answers | The fixed set of answers, each name in backticks followed by what it means. Every client gets exactly one. Order them as the room should show them. |
 | Versions | When the clients were read and where each commit or version is recorded |
-| Kept current | `Snapshot` if this file will not be updated. Otherwise where the current version is and how often it is refreshed. |
+| Kept current | `Snapshot` if this file will not be updated. Otherwise where canimcp keeps the reading current, and that this file is the reading of its date. |
 | Check | How a reader confirms a row |
-| Sources | Links to the per-client notes and to the list of commits |
+| Sources | Links to the per-client notes and the list of commits, on canimcp.io when the reading is kept there |
 
 Keep each row on one line. Do not use the `|` character inside a row.
 
@@ -89,7 +91,7 @@ One table, with these five columns in this order:
 | Client | The client's name |
 | Answer | One name from the `Answers` row, without backticks. The build fails on any other value. |
 | What it does | One or two sentences: tool names, defaults, flags and conditions |
-| Evidence | The file and lines, as a link pinned to the commit when the source is public. "Observed" with the date for a closed client. |
+| Evidence | The client's source note on canimcp.io when there is one. Otherwise the file and lines, as a link pinned to the commit. "Observed" with the date for a closed client. |
 | Read at | The commit, tag or version, with a link |
 
 List the clients in the order of the `Answers` row. A client whose answer depends on a setting gets the answer for a default install, and the setting goes in `What it does`.

@@ -7,4 +7,4 @@ What MCP clients do where the specification leaves the choice to them, read from
 
 Each file opens with a card, then a table with one row per client. [`docs/survey-format.md`](../docs/survey-format.md) defines the format.
 
-Which clients support what the specification defines is on [canimcp.io](https://canimcp.io). What servers put in tool results is in the [server survey](../server-survey/).
+The reading and probing of clients is kept on [canimcp.io](https://canimcp.io), with which clients support what the specification defines. The surveys here are written from those readings. What servers put in tool results is in the [server survey](../server-survey/).
