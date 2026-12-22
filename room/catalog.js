@@ -1600,44 +1600,44 @@ const roomCatalog = {
       "title": "Open requests with tool search and with groups",
       "date": "2026-12-21",
       "threads": [
-        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19",
-        "https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3575"
+        "https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3575",
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
       ],
-      "question": "When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with a second server attached?",
+      "question": "When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?",
       "diagram": {
         "setup": "An engineer asks an agent to check a Cloudflare account before a launch and fix what is wrong, without saying what to check",
         "paths": [
           {
             "id": "ptc_search",
             "condition": "The flat server, with fast-agent's search_tools called from code",
-            "measure": "Check the account's end state for each planted problem and for changes nobody asked for",
+            "measure": "Check the account's end state for each planted problem and for writes nobody asked for",
             "baseline": true
           },
           {
             "id": "ptc_groups",
             "condition": "The groups server, with get_group called from code",
-            "measure": "Check the account's end state for each planted problem and for changes nobody asked for"
+            "measure": "Check the account's end state for each planted problem and for writes nobody asked for"
           },
           {
             "id": "test1",
-            "condition": "Both again with a second server attached",
-            "measure": "Check the account's end state for each planted problem and for changes nobody asked for"
+            "condition": "Both again with other servers attached",
+            "measure": "Check the account's end state for each planted problem and for writes nobody asked for"
           }
         ]
       },
       "card": {
         " ": "",
         "Topic": "Tool discovery",
-        "Context": "Tests the claim that tool search in clients makes the [draft Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) unnecessary, raised by a core maintainer in [discussion #3575](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3575). Hypotheses H1, H2 and H6 in the working group's findings doc.",
-        "Question": "When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with a second server attached?",
-        "Compared": "Two arms in a fork of fast-agent with the draft Groups extension, both with programmatic tool calling, as in the 12-06 run. `ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group` and `search_tools` off. Each arm runs with Cloudflare's server alone (`-cf`) and with a second server attached (`-two`). The second server is not decided.",
-        "Catalog": "All 3,036 tools of Cloudflare's API MCP server, served by this repo's server, flat for `ptc-search` and as the rewritten groups build (`opt2-rec`, 271 groups) for `ptc-groups`. Calls go to the real Cloudflare API in the dedicated eval account.",
-        "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests, each with 2 to 4 problems planted in the account before the trial. 2 named tasks that every arm should pass. One run with no tools. 3 samples. Pilot: 120 trials on one model.",
+        "Context": "Answers a request from the 18 November meeting, summarised in [discussion #3575](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3575): a core maintainer was not yet convinced MCP needs the [draft Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) without evals showing clear correctness gains over tool search across broad tasks. Hypotheses H1, H2 and H6 in the working group's findings doc.",
+        "Question": "When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?",
+        "Compared": "Two arms in a fork of fast-agent with the draft Groups extension, both with programmatic tool calling, as in the 12-06 run. `ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group` and `search_tools` off. Each arm runs with Cloudflare's server alone (`-cf`) and with other servers attached (`-many`). A third arm, `ptc-search-listed`, is not decided: see [Arms](#arms).",
+        "Catalog": "All 3,036 tools of Cloudflare's API MCP server, served by this repo's server, flat for `ptc-search` and as the rewritten groups build (`opt2-rec`, 271 groups) for `ptc-groups`. Calls go to the real Cloudflare API in the dedicated eval account. The other servers are not decided.",
+        "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests, each with 2 to 4 problems planted in the account before the trial. 2 named tasks that every arm should pass. One run with no tools. 3 samples. Pilot: 120 trials on one model, plus the no-tools run.",
         "Models": "Pilot: DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider not decided, reasoning `low`. Full run: not decided.",
-        "Harness": "olaservo/fast-agent `groups-extension` merged with upstream at or after `d81c5b21`, run in containers by this repo's kit through Harbor",
-        "Measured": "Passed: end-state code checks show every planted problem fixed and no other resource changed. Also problems fixed per trial, the cause of each miss, lookups, calls to deprecated tools, requests and input tokens.",
+        "Harness": "olaservo/fast-agent `groups-extension` merged with a current upstream release, with fast-agent's default instruction and server instructions shown. Run in containers by this repo's kit through Harbor, one trial at a time.",
+        "Measured": "Passed: end-state code checks show every planted problem fixed and no write to anything else. Also problems fixed per trial, the cause of each miss, lookups, calls to deprecated tools, requests and input tokens.",
         "Versions": "Not decided. Client, server and kit are pinned before the pilot.",
-        "Plan": "This card. Predictions and comparisons under [Plan](#plan).",
+        "Plan": "This card. Predictions, tests and comparisons under [Plan](#plan).",
         "Check": "None yet",
         "Raw data": "None yet"
       },
@@ -1645,9 +1645,9 @@ const roomCatalog = {
         "Planned. No runs yet."
       ],
       "limits": [
-        "One client and one search: fast-agent's `search_tools`, which runs only under programmatic tool calling. Claude Code's tool search and the Messages API's are not in it.",
-        "The planted problems are ours, so the set of problems decides how open the requests are.",
-        "The groups only name products. Neither arm is given a checklist."
+        "One client and one search: fast-agent's `search_tools`, which runs only under programmatic tool calling. Claude Code's tool search, the Messages API's and OpenAI's are not in it.",
+        "One task class. A result says when groups or search do better on open requests, not across broad tasks.",
+        "The `get_group` description lists every group, and the search arm sees a source name and a function count. Without `ptc-search-listed`, a gap may come from that listing and not from groups."
       ]
     },
     {
