@@ -47,7 +47,7 @@ test('short technical searches still find the relevant comparisons', () => {
 })
 
 test('a survey answers a question about one client and never counts as a test', () => {
-  const survey = catalog.surveys.find(s => s.slug === '2026-12-05-resource-read-tools')
+  const survey = catalog.surveys.find(s => s.slug === '2026-12-22-resource-read-tools')
   const { coverage, matches } = search.evaluate(catalog, survey.question)
   assert.equal(matches[0].card, survey)
   assert.notEqual(coverage.status, 'reported_question')

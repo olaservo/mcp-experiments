@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<title>how harnesses bound their agent skills catalog</title>
+<style>
+  :root { --ink: #1a1a18; --bg: #faf9f5; --border: #e2e0d8; --scf-ink: #0B0B0B; --scf-label: #52514E; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ink: #e6e4dc; --bg: #17171a; --border: #3a3a3e; --scf-ink: #EDEBE4; --scf-label: #A6A49C; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --ink: #e6e4dc; --bg: #17171a; --border: #3a3a3e; --scf-ink: #EDEBE4; --scf-label: #A6A49C; color-scheme: dark; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 2rem 1rem; color: var(--ink); background: var(--bg); }
+  main { max-width: 720px; margin: 0 auto; }
+  h1, h2, h3 { font-family: "Comic Sans MS", "Comic Sans", "Comic Neue", cursive; }
+  h1 { font-size: 1.5rem; font-weight: 500; margin: 0; }
+  h2 { font-size: 1.3rem; font-weight: 500; }
+  h3 { font-size: 1.15rem; font-weight: 500; margin-top: 2.5rem; }
+  .masthead { border-bottom: 1px solid var(--border); padding-bottom: 0.8rem; margin-bottom: 2rem; }
+  .masthead nav { font-size: 0.85rem; margin-top: 0.6rem; }
+  .masthead nav [aria-current="page"] { opacity: 0.55; }
+  p, ul { line-height: 1.7; }
+  table { border-collapse: collapse; font-size: 0.9rem; width: 100%; }
+  th, td { text-align: left; padding: 0.4rem 0.75rem 0.4rem 0; border-bottom: 1px solid var(--border); }
+  th { font-weight: 500; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.85em; }
+  a { color: inherit; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85rem; }
+  footer nav ul { list-style: none; margin: 0.35rem 0 1.2rem; padding: 0; }
+  footer nav li { margin: 0.2rem 0; }
+  footer nav [aria-current="page"] { opacity: 0.55; }
+  footer p { margin: 0; }
+  .footnote { font-size: 0.85rem; margin-top: 2.5rem; }
+  #theme-toggle { position: fixed; top: 1rem; right: 1rem; font: inherit; font-size: 0.85rem; padding: 0.3rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--ink); cursor: pointer; }
+
+  /* ============================================================
+     Figure: scoped under .scf — to embed it elsewhere, copy this
+     style block, the <figure class="scf"> below, the loader script
+     at the bottom, and skills_catalog_creature.svg (which carries
+     the drawing and its animations).
+     ============================================================ */
+  .scf { --scf-w: min(900px, 96vw); width: var(--scf-w); position: relative; left: 50%; margin: 2.5rem 0 2.5rem calc(-0.5 * var(--scf-w)); }
+  .scf svg { display: block; width: 100%; height: auto; }
+  .scf .scf-stage { position: relative; }
+  .scf .scf-note { position: absolute; transform: translateX(-50%); font-size: 16px; line-height: 1.4; color: var(--scf-label); text-align: center; }
+  .scf .scf-note--nowrap { white-space: nowrap; font-size: 14.5px; }
+  .scf .scf-labels { position: relative; height: 100px; }
+  .scf .scf-label { position: absolute; top: 4px; transform: translateX(-50%); text-align: center; font-size: 16px; line-height: 1.5; color: var(--scf-label); }
+  .scf .scf-label strong { font-weight: 500; }
+  .scf figcaption { font-size: 1.1rem; color: var(--scf-label); text-align: center; margin-top: 0.5rem; }
+  @media (max-width: 600px) {
+    .scf .scf-note { display: none; }
+    .scf .scf-labels { height: auto; }
+    .scf .scf-label { position: static; transform: none; width: auto !important; text-align: left; margin: 0 0 0.8rem; }
+  }
+  .scf .scf-svg { aspect-ratio: 680 / 400; }
+</style>
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<button id="theme-toggle" type="button" aria-label="Toggle color theme"></button>
+<main>
+
+<!-- Your intro text goes here -->
+<header class="masthead">
+<h1>Ola&#8217;s Agent Skills Research</h1>
+<p>a.k.a. <a href="https://agentskills.io/home" target="_blank">Agent Skills</a> are great, but how do they actually work?</p>
+<nav aria-label="Pages in this series">
+  <span aria-current="page">limiting skills bloat</span> &#183;
+  <a href="skills_catalog_constructed.html">what a catalog looks like</a>
+</nav>
+</header>
+
+<h2>How do harnesses bound their agent skills catalog?</h2>
+
+<p>Every host in this sample implements a baseline of:</p>
+
+<ul>
+  <li><code>name</code> from the skill frontmatter gets injected into context, and in every host but codex the <code>description</code> by default</li>
+  <li>Most hosts below also include the file path for the SKILL.md in their catalog/manifest</li>
+</ul>
+
+<p>Where they differ is what happens to the skills catalog itself as the number of installed skills grows.  
+  This is important to be aware of because similar to tools, loading too many skills up front can use up a lot of tokens and
+make your skills and tools trigger less reliably.</p>
+
+<p>While many harnesses have some kind of optimization around how they load tools, it is still early days for skills
+  and more generalized progressive discovery patterns haven't been standardized yet.
+</p>
+
+<p>None of the sampled hosts ranks skills by relevance to the current task. The budgeted hosts decide what stays in the catalog by size, not by fit.</p>
+
+<p>The creature below represents an agent and its context window; each column shows one of the 3 approaches observed in this sample:</p>
+
+<ul>
+  <li>No enforced budget or limit for installed skills</li>
+  <li>Clipping skill descriptions to reduce token usage for each loaded skill</li>
+  <li>Setting a max budget for skills (e.g. a % of the context window, or a max character count) and laddering/ranking which skills get included in that budget</li>
+</ul>
+
+<p>Disclaimer: this is just a sample of popular open source harnesses and not an exhaustive list. If you have an example you think should be included, feel free to reach out on <a href="https://www.linkedin.com/in/olahungerford/" target="_blank">LinkedIn</a>.</p>
+
+<!-- ============ FIGURE START (copy from here) ============ -->
+<figure class="scf">
+  <div class="scf-stage">
+    <div class="scf-svg" id="scf-svg-slot"></div>
+    <div class="scf-note scf-note--nowrap" style="left:12.9%;top:12%;transform:none;text-align:left">= a skill (name + description)</div>
+    <div class="scf-note scf-note--nowrap" style="left:47%;top:4.5%;font-size:16px">an open source agentic entity</div>
+    <div class="scf-note" style="left:77%;top:4%">none of the sampled hosts ranked skills by relevance</div>
+    <div class="scf-note scf-note--nowrap" style="left:68.8%;top:36%">e.g. a % of context, or a max character count</div>
+  </div>
+  <div class="scf-labels">
+    <div class="scf-label" style="left:25.3%;width:31%"><strong>no budget</strong><br>fast-agent &#183; goose &#183; opencode &#183; pi<br>n skills = n lines, no cap</div>
+    <div class="scf-label" style="left:46.8%;width:20%"><strong>clip</strong><br>hermes<br>cut description at 60 chars</div>
+    <div class="scf-label" style="left:72.6%;width:31%"><strong>budget + ladder</strong><br>codex &#183; openclaw<br>degrade in stages, warn visibly</div>
+  </div>
+  <figcaption>A creature (an agent and its context window) and its installed skills (each card is a skill&#8217;s name and description) under the three catalog regimes.</figcaption>
+</figure>
+<!-- ============ FIGURE END ============ -->
+
+<!-- Your commentary on the regimes goes here -->
+
+<!-- ============ INTERACTIVE REGIMES START (self-contained: copy this style block,
+     the three <figure class="scv"> blocks, and the script that follows them) ============ -->
+<style>
+  .scv { margin: 2.2rem auto 2.8rem; max-width: 680px; }
+  .scv svg { display: block; width: 100%; height: auto; }
+  .scv-ui { display: flex; align-items: center; gap: 0.8rem; font-size: 0.85rem; color: var(--scf-label); }
+  .scv-ui input { flex: 1; accent-color: var(--ink); margin: 0; min-width: 6rem; }
+  .scv-ui output { min-width: 16rem; text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { .scv-ui { flex-wrap: wrap; } .scv-ui output { min-width: 0; width: 100%; text-align: left; } }
+  .scv figcaption { font-size: 0.95rem; color: var(--scf-label); margin-top: 0.6rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scv .scv-fA { animation: scv-boilA .9s steps(1) infinite; }
+    .scv .scv-fB { animation: scv-boilB .9s steps(1) infinite; }
+    .scv .scv-eye { transform-box: fill-box; transform-origin: center; animation: scv-blink 8.4s ease-in-out infinite; }
+    .scv .scv-pulse { animation: scv-pulsek 2.6s ease-in-out infinite; }
+  }
+  @keyframes scv-boilA { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes scv-boilB { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+  @keyframes scv-blink { 0%, 95.5%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } 98.5% { transform: scaleY(1); } }
+  @keyframes scv-pulsek { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+</style>
+
+<h3>what each approach does as the list grows</h3>
+<p>Drag each slider to simulate installing more skills. (Note that 'card counts' are just for illustration, the real budgets are measured in characters or tokens.) The bar and token counter under each creature show the catalog's total size, on the same scale in all three figures, assuming the worst case the <a href="https://agentskills.io/specification" target="_blank">spec</a> allows per skill: a 64-char name and a 1024-char description, plus a file path &#8212; roughly 320 tokens per full entry. The wavy lines inside each creature are everything else in context &#8212; conversation, files, memory &#8212; which gets squeezed, and eventually compacted, as the catalog grows.</p>
+
+<figure class="scv" data-regime="none">
+  <div class="scv-svg"></div>
+  <div class="scv-ui">
+    <label for="scv-n-none">installed skills</label>
+    <input id="scv-n-none" type="range" min="4" max="60" value="4">
+    <output for="scv-n-none"></output>
+  </div>
+  <figcaption><strong>no budget</strong> (fast-agent &#183; goose &#183; opencode &#183; pi) &#8212; every skill adds a full entry and nothing is ever trimmed or dropped. The entries cram in tighter and tighter while everything else the agent needs gets squeezed out and compacted.</figcaption>
+</figure>
+
+<figure class="scv" data-regime="clip">
+  <div class="scv-svg"></div>
+  <div class="scv-ui">
+    <label for="scv-n-clip">installed skills</label>
+    <input id="scv-n-clip" type="range" min="4" max="60" value="4">
+    <output for="scv-n-clip"></output>
+  </div>
+  <figcaption><strong>clip</strong> (hermes) &#8212; every description is cut at 60 characters by default from the very first skill. Entries are smaller, so the pile grows slower, but it still grows by one entry per skill.</figcaption>
+</figure>
+
+<figure class="scv" data-regime="ladder">
+  <div class="scv-svg"></div>
+  <div class="scv-ui">
+    <label for="scv-n-ladder">installed skills</label>
+    <input id="scv-n-ladder" type="range" min="4" max="60" value="4">
+    <output for="scv-n-ladder"></output>
+  </div>
+  <figcaption><strong>budget + ladder</strong> (codex &#183; openclaw) &#8212; the catalog gets a fixed budget (the dashed box). As skills pile up, openclaw shortens descriptions, then lists names only, then omits skills. codex lists names and paths without descriptions from the start, so it shortens paths, then omits skills. Both say so in the catalog when skills are left out. Total spend stays pinned at the budget &#8212; degrading buys room for more skills, not fewer tokens &#8212; and the rest of context keeps its room.</figcaption>
+</figure>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var INK = 'var(--scf-ink, #0B0B0B)';
+  var GRID = { x0: 108, y0: 150 };
+  var T = {
+    full: { w: 66, h: 40, px: 78, py: 50, cols: 6, rules: [[12, 30], [21, 48], [30, 38]] },
+    clip: { w: 56, h: 28, px: 66, py: 36, cols: 7, rules: [[10, 26], [19, 30]], dots: [41, 19] },
+    stub: { w: 56, h: 16, px: 66, py: 24, cols: 7, rules: [[9, 32]] }
+  };
+  // worst-case chars per entry, per the agentskills.io spec: 64-char name +
+  // 1024-char description, plus a location path and list markup where emitted
+  var PER = { full: 1280, clip: 145, stub: 75 };
+  var SCALE = 60 * PER.full;
+  var BUDGET = 12 * PER.full;
+  var LABELS = {
+    none: 'A tentacled blob creature filling with full-size skill cards; as skills grow the card stack crams tighter, the wavy context lines below get compacted, its eyes shrink and drift, and the size bar grows steadily',
+    clip: 'A tentacled blob creature filling with clipped skill cards; smaller cards, but still one per skill, and the wavy context lines still lose their room eventually',
+    ladder: 'A tentacled blob creature with a dashed budget box; its skill cards shrink in stages to keep fitting, then skills are omitted with a warning, and the wavy context lines keep their room'
+  };
+  var EYES = [[340, 126, 13, 0.3, 210], [272, 118, 9, 1.4, -40], [410, 121, 10, 2.6, 100], [218, 128, 7, 0.9, 160], [472, 124, 8, 3.3, -120]];
+  var TENTACLES = [
+    'M208 100 C200 88 208 78 198 66 C194 60 198 54 192 46',
+    'M300 88 C296 76 304 68 296 58 C292 52 298 46 292 38',
+    'M424 92 C432 80 426 70 436 60 C440 54 436 48 444 40',
+    'M78 196 C64 192 60 202 46 198 C38 196 36 204 26 200',
+    'M630 218 C644 214 648 224 662 220 C668 218 670 226 676 222',
+    'M148 328 C140 340 148 348 140 360 C136 366 140 372 134 380',
+    'M528 324 C536 336 528 344 538 356 C542 362 538 368 546 376'
+  ];
+  function el(parent, t, a) {
+    var e = document.createElementNS(NS, t);
+    for (var k in a) e.setAttribute(k, a[k]);
+    parent.appendChild(e);
+    return e;
+  }
+  function pathIn(g, d, w) {
+    return el(g, 'path', { d: d, fill: 'none', stroke: INK, 'stroke-width': w || 3.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  }
+  function jit(seed) { return ((seed * 7919) % 13 - 6) / 4; }
+  function card(parent, x, y, t, o) {
+    o = o || {};
+    var s = o.seed || 0, w = t.w, h = t.h, g = parent;
+    if (o.rotate) g = el(parent, 'g', { transform: 'rotate(' + o.rotate + ' ' + (x + w / 2) + ' ' + (y + h / 2) + ')' });
+    if (o.dashed) g = el(g, 'g', { opacity: 0.45 });
+    var box = el(g, 'path', {
+      d: 'M' + (x + jit(s)) + ' ' + (y + jit(s + 1)) + ' L' + (x + w + jit(s + 2)) + ' ' + (y + jit(s + 3)) +
+         ' L' + (x + w + jit(s + 4)) + ' ' + (y + h + jit(s + 5)) + ' L' + (x + jit(s + 6)) + ' ' + (y + h + jit(s + 7)) + ' Z',
+      fill: o.fill ? 'var(--bg, #faf9f5)' : 'none',
+      stroke: INK, 'stroke-width': 2.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    });
+    if (o.dashed) box.setAttribute('stroke-dasharray', '3 4');
+    for (var i = 0; i < t.rules.length; i++) {
+      var r = t.rules[i];
+      var rule = pathIn(g, 'M' + (x + 7) + ' ' + (y + r[0]) + ' L' + (x + 7 + r[1]) + ' ' + (y + r[0] - 0.4), 2.1);
+      if (o.dashed) rule.setAttribute('stroke-dasharray', '3 4');
+    }
+    if (t.dots && !o.dashed) for (var j = 0; j < 3; j++) el(g, 'circle', { cx: x + t.dots[0] + j * 5.5, cy: y + t.dots[1], r: 1.3, fill: INK });
+  }
+  function eyes(dyn, f) {
+    for (var i = 0; i < EYES.length; i++) {
+      var s = EYES[i], r = s[2] * (1 - 0.45 * f);
+      var a = s[4] * Math.PI / 180, off = f * r * 0.55;
+      var g = el(dyn, 'g', { 'class': 'scv-eye', style: 'animation-delay:' + s[3] + 's' });
+      el(g, 'circle', { cx: s[0], cy: s[1], r: r.toFixed(1), fill: 'none', stroke: INK, 'stroke-width': 2.1 });
+      el(g, 'circle', {
+        cx: (s[0] + (1 - f) + Math.cos(a) * off).toFixed(1),
+        cy: (s[1] + (1 - f) + Math.sin(a) * off).toFixed(1),
+        r: Math.max(1.8, r * 0.32).toFixed(1), fill: INK
+      });
+    }
+  }
+  function fmtTok(chars) {
+    var t = chars / 4;
+    return '~' + (t >= 1000 ? Math.round(t / 100) / 10 + 'k' : Math.round(t)) + ' tokens';
+  }
+  function band(n, cols, h, basePitch, maxH) {
+    var rows = Math.ceil(n / cols);
+    var natural = h + (rows - 1) * basePitch;
+    if (natural <= maxH) return { pitch: basePitch, H: natural };
+    return { pitch: rows > 1 ? (maxH - h) / (rows - 1) : 0, H: maxH };
+  }
+  function squiggles(dyn, top, bottom) {
+    var strip = bottom - top;
+    if (strip < 12) return;
+    var compact = strip <= 34;
+    var count = Math.max(1, Math.floor(strip / 15));
+    var gap = strip / (count + 1);
+    for (var i = 0; i < count; i++) {
+      var y = (top + gap * (i + 1)).toFixed(1);
+      var segs = Math.floor((compact ? 150 + (i * 89) % 60 : 330 + (i * 89) % 130) / 28);
+      var d = 'M116 ' + y + ' q 14 -3 28 0';
+      for (var s = 1; s < segs; s++) d += ' t 28 0';
+      var p = pathIn(dyn, d, 2.1);
+      p.setAttribute('opacity', compact ? 0.4 : 0.55);
+      if (compact) p.setAttribute('stroke-dasharray', '3 5');
+    }
+  }
+  function grid(dyn, t, count, pitch) {
+    var p = pitch || t.py;
+    for (var i = 0; i < count; i++) {
+      card(dyn, GRID.x0 + (i % t.cols) * t.px, GRID.y0 + Math.floor(i / t.cols) * p, t, { seed: i * 11 + 5, fill: true });
+    }
+  }
+  function sweat(dyn) {
+    pathIn(dyn, 'M204 84 C198 72 206 64 198 54', 2.1);
+    pathIn(dyn, 'M488 82 C496 70 490 62 498 52', 2.1);
+  }
+  function warn(dyn) {
+    var g = el(dyn, 'g', { 'class': 'scv-pulse' });
+    pathIn(g, 'M586 222 L597 240 L575 240 Z', 2.1);
+    pathIn(g, 'M586 227 L586 233', 2.1);
+    el(g, 'circle', { cx: 586, cy: 236.5, r: 1.3, fill: INK });
+  }
+  function render(mode, ui, n) {
+    var dyn = ui.dyn, out = ui.out, chars, b;
+    dyn.textContent = '';
+    if (mode === 'none') {
+      chars = n * PER.full;
+      eyes(dyn, Math.min(1, Math.max(0, (n - 8) / 44)));
+      b = band(n, 6, 40, 50, 140);
+      grid(dyn, T.full, n, b.pitch);
+      squiggles(dyn, GRID.y0 + b.H + 8, 314);
+      if (n > 18) sweat(dyn);
+      out.textContent = n + ' skills = ' + n + ' full entries, ' + fmtTok(chars) + (n > 18 ? ', compacting everything else' : '');
+    } else if (mode === 'clip') {
+      chars = n * PER.clip;
+      eyes(dyn, Math.min(1, Math.max(0, (n - 14) / 46) * 0.85));
+      b = band(n, 7, 28, 36, 140);
+      grid(dyn, T.clip, n, b.pitch);
+      squiggles(dyn, GRID.y0 + b.H + 8, 314);
+      if (n > 28) sweat(dyn);
+      out.textContent = n + ' entries clipped at 60 chars, ' + fmtTok(chars) + (n > 28 ? ', still one per skill' : '');
+    } else {
+      // once degrading, the host spends its whole budget: shorter entries buy
+      // headroom that goes back into descriptions, so the total stays pinned
+      chars = BUDGET;
+      if (n <= 12) {
+        chars = n * PER.full;
+        eyes(dyn, 0);
+        grid(dyn, T.full, n);
+        out.textContent = n + ' full entries, ' + fmtTok(chars) + ' (fits the budget)';
+      } else if (n <= 21) {
+        eyes(dyn, 0);
+        grid(dyn, T.clip, n);
+        out.textContent = n + ' entries shortened to fit, ' + fmtTok(chars) + ' (at budget)';
+      } else if (n <= 28) {
+        eyes(dyn, 0);
+        grid(dyn, T.stub, n);
+        out.textContent = n + ' entries, names only, ' + fmtTok(chars) + ' (at budget)';
+      } else {
+        eyes(dyn, 0.2);
+        grid(dyn, T.stub, 27);
+        card(dyn, GRID.x0 + 6 * T.stub.px, GRID.y0 + 3 * T.stub.py, T.stub, { dashed: true, seed: 77 });
+        warn(dyn);
+        out.textContent = '⚠ 27 of ' + n + ' listed, ' + (n - 27) + ' omitted, ' + fmtTok(chars) + ' (at budget)';
+      }
+      squiggles(dyn, 266, 314);
+    }
+    ui.gauge.setAttribute('width', Math.max(2, Math.min(465, 465 * chars / SCALE)).toFixed(1));
+  }
+  function setup(fig) {
+    var mode = fig.getAttribute('data-regime');
+    var svg = el(fig.querySelector('.scv-svg'), 'svg', { viewBox: '0 0 680 424', role: 'img', 'aria-label': LABELS[mode] });
+    var fA = el(svg, 'g', { 'class': 'scv-fA' });
+    pathIn(fA, 'M74 208 C82 142 168 100 300 92 C440 86 582 114 616 176 C652 246 596 318 452 334 C310 348 138 336 92 292');
+    pathIn(fA, 'M62 266 C58 238 64 224 74 208');
+    var fB = el(svg, 'g', { 'class': 'scv-fB', opacity: 0 });
+    pathIn(fB, 'M70 204 C90 136 162 106 304 88 C434 92 586 118 610 180 C656 250 592 322 456 330 C304 352 134 332 88 296');
+    pathIn(fB, 'M66 262 C54 240 68 220 70 204');
+    for (var ti = 0; ti < TENTACLES.length; ti++) pathIn(svg, TENTACLES[ti], 2.1);
+    if (mode === 'ladder') el(svg, 'path', { d: 'M100 144 L582 142 L581 256 L101 258 Z', fill: 'none', stroke: INK, 'stroke-width': 1.5, 'stroke-dasharray': '2 5', opacity: 0.4 });
+    var gauge = el(svg, 'rect', { x: 109.5, y: 393.5, height: 11.5, width: 2, fill: INK, opacity: 0.28 });
+    pathIn(svg, 'M108 392 L576 391 L577.5 406 L107 407.5 Z', 2.1);
+    if (mode === 'ladder') el(svg, 'path', { d: 'M201 387 L202 411', fill: 'none', stroke: INK, 'stroke-width': 1.5, 'stroke-dasharray': '2 4', opacity: 0.6 });
+    var dyn = el(svg, 'g', {});
+    var input = fig.querySelector('input');
+    var ui = { dyn: dyn, out: fig.querySelector('output'), gauge: gauge };
+    function draw() { render(mode, ui, +input.value); }
+    input.addEventListener('input', draw);
+    draw();
+  }
+  var figs = document.querySelectorAll('.scv');
+  for (var i = 0; i < figs.length; i++) setup(figs[i]);
+})();
+</script>
+<!-- ============ INTERACTIVE REGIMES END ============ -->
+
+<h3>sample and methodology</h3>
+<p>Findings are from reading source at the pinned revisions below and, where noted in the individual write-ups, running each host's own formatters and test suites against seeded skill directories.</p>
+<table>
+  <thead>
+    <tr><th>Host</th><th>Revision studied</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><a href="https://github.com/openai/codex" target="_blank">codex</a></td><td><a href="https://github.com/openai/codex/tree/a7bb008" target="_blank"><code>a7bb008</code></a></td><td>budget asserted by running render tests</td></tr>
+    <tr><td><a href="https://github.com/evalstate/fast-agent" target="_blank">fast-agent</a></td><td><a href="https://github.com/evalstate/fast-agent/tree/cb757cc" target="_blank"><code>cb757cc</code></a></td><td>verified against a captured request fixture</td></tr>
+    <tr><td><a href="https://github.com/aaif-goose/goose" target="_blank">goose</a></td><td><a href="https://github.com/aaif-goose/goose/tree/b87aff2" target="_blank"><code>b87aff2</code></a></td><td>state machine (the only loop) checked</td></tr>
+    <tr><td><a href="https://github.com/NousResearch/hermes-agent" target="_blank">hermes-agent</a></td><td><a href="https://github.com/NousResearch/hermes-agent/tree/c2269ee7" target="_blank"><code>c2269ee7</code></a></td><td>rendered output produced by running repo code</td></tr>
+    <tr><td><a href="https://github.com/openclaw/openclaw" target="_blank">openclaw</a></td><td><a href="https://github.com/openclaw/openclaw/tree/8244f3991" target="_blank"><code>8244f3991</code></a></td><td>formatter run directly via tsx</td></tr>
+    <tr><td><a href="https://github.com/anomalyco/opencode" target="_blank">opencode</a></td><td><a href="https://github.com/anomalyco/opencode/tree/4fae53fc" target="_blank"><code>4fae53fc</code></a> (dev branch)</td><td>v2 core path (the binary&#8217;s only one)</td></tr>
+    <tr><td><a href="https://github.com/badlogic/pi-mono" target="_blank">pi</a></td><td><a href="https://github.com/badlogic/pi-mono/tree/455dd48" target="_blank"><code>455dd48</code></a> (read 2026-12-13)</td><td>formatter run directly via tsx</td></tr>
+  </tbody>
+</table>
+
+<h3>bonus: what a constructed catalog actually looks like</h3>
+<p>Rendered out, the catalogs from these harnesses fell into two syntax families: XML elements per skill (pi, opencode, fast-agent, openclaw) or one plain line per skill (codex, goose, hermes). openclaw switches to one line per skill when its <code>skills_read</code> tool is available. Verbatim examples from each host, and the degraded forms under budget pressure, are on <a href="skills_catalog_constructed.html">a companion page</a>.</p>
+
+<footer>
+<nav aria-label="Pages in this series">
+  agent skills research:
+  <ul>
+    <li aria-current="page">How harnesses bound their agent skills catalog</li>
+    <li><a href="skills_catalog_constructed.html">What a constructed skills catalog actually looks like</a></li>
+  </ul>
+</nav>
+<p>Version 0.3.0 &#183; Last verified 2026-12-13 &#183; <a href="https://www.olahungerford.com" target="_blank">olahungerford.com</a></p>
+</footer>
+
+</main>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  function isDark() {
+    return root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function label() { btn.textContent = isDark() ? '☀ light' : '☾ dark'; }
+  btn.addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    label();
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+  label();
+})();
+
+// load the creature into the figure, then start the eye tracker
+(function () {
+  var slot = document.getElementById('scf-svg-slot');
+  fetch('skills_catalog_creature.svg')
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (markup) {
+      slot.innerHTML = markup;
+      trackPupil();
+    })
+    .catch(function () { slot.textContent = '(figure failed to load)'; });
+})();
+
+// the big top eye follows the pointer
+function trackPupil() {
+  var pupil = document.getElementById('scf-pupil');
+  if (!pupil || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  var svg = pupil.ownerSVGElement;
+  var eyeX = 338, eyeY = 122, maxOffset = 8;
+  var pt = svg.createSVGPoint();
+  var queued = false, clientX = 0, clientY = 0;
+  function track() {
+    queued = false;
+    var ctm = svg.getScreenCTM();
+    if (!ctm) return;
+    pt.x = clientX;
+    pt.y = clientY;
+    var p = pt.matrixTransform(ctm.inverse());
+    var dx = p.x - eyeX, dy = p.y - eyeY;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var k = dist ? Math.min(1, dist / 60) * maxOffset / dist : 0;
+    pupil.setAttribute('cx', (eyeX + dx * k).toFixed(2));
+    pupil.setAttribute('cy', (eyeY + dy * k).toFixed(2));
+  }
+  addEventListener('pointermove', function (e) {
+    clientX = e.clientX;
+    clientY = e.clientY;
+    if (!queued) { queued = true; requestAnimationFrame(track); }
+  }, { passive: true });
+}
+</script>
+</body>
+</html>

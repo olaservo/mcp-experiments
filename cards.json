@@ -2449,164 +2449,6 @@
     {
       "kind": "survey",
       "project": "client-surveys",
-      "slug": "2026-12-05-resource-read-tools",
-      "path": "client-surveys/docs/surveys/2026-12-05-resource-read-tools.md",
-      "survey_format": 1,
-      "status": "not-reviewed",
-      "tags": [
-        "topic/client-behavior",
-        "method/source-read",
-        "method/observed"
-      ],
-      "title": "Which clients give the model a tool for reading MCP resources",
-      "date": "2026-12-05",
-      "threads": [],
-      "question": "Which clients give the model a tool for reading MCP resources, and is it one of the file tools or a separate one?",
-      "card": {
-        " ": "",
-        "Topic": "Client behavior",
-        "Context": "Asked for the Filesystems working group, which is looking at file-style operations over MCP resources.",
-        "Question": "Which clients give the model a tool for reading MCP resources, and is it one of the file tools or a separate one?",
-        "Sample": "Use case: a server author deciding whether to offer data as resources needs to know which clients let the model read one on its own. 13 clients: 12 open source agent clients and frameworks we keep clones of, and Claude Code. Mastra was read the same day and is left out, because the reading did not settle what its client gives the model.",
-        "Method": "Source read at the commits below. A first pass found tools by name, a second agent read each implementation and checked every claim, and the main corrections were spot-checked. Nothing was run. Claude Code is closed source, so its row is the tool list seen in one session.",
-        "Answers": "`Shared tools`: built-in tools that take a server and a URI, one set for every server. `Per-server tools`: list and read tools generated for each server. `Opt-in tool`: a resource tool that is off by default. `Mounted as files`: no resource tool, and resources appear as a read-only filesystem. `None`: the model cannot read a resource.",
-        "Versions": "Read on 2026-12-05. The commit for each client is in its row. The pi row was corrected on 2026-12-16.",
-        "Kept current": "Snapshot",
-        "Check": "Each Evidence cell links the file and lines at the commit that was read.",
-        "Sources": "The rows below."
-      },
-      "answers": [
-        {
-          "name": "Shared tools",
-          "meaning": "built-in tools that take a server and a URI, one set for every server."
-        },
-        {
-          "name": "Per-server tools",
-          "meaning": "list and read tools generated for each server."
-        },
-        {
-          "name": "Opt-in tool",
-          "meaning": "a resource tool that is off by default."
-        },
-        {
-          "name": "Mounted as files",
-          "meaning": "no resource tool, and resources appear as a read-only filesystem."
-        },
-        {
-          "name": "None",
-          "meaning": "the model cannot read a resource."
-        }
-      ],
-      "clients": [
-        {
-          "client": "Codex",
-          "answer": "Shared tools",
-          "does": "`list_mcp_resources`, `list_mcp_resource_templates` and `read_mcp_resource`, registered whenever an MCP server is configured. Read takes only `server` and `uri`.",
-          "evidence": "[`core/src/tools/spec_plan.rs:1319-1339`](https://github.com/openai/codex/blob/77185392d7d167d9c350eba079904e13eacb0bba/codex-rs/core/src/tools/spec_plan.rs#L1319-L1339)",
-          "read_at": "[`77185392d7`](https://github.com/openai/codex/commit/77185392d7d167d9c350eba079904e13eacb0bba)"
-        },
-        {
-          "client": "Kilo Code",
-          "answer": "Shared tools",
-          "does": "The same three tools as Codex, on when a connected server advertises resources.",
-          "evidence": "[`session/tools.ts:42-46`](https://github.com/Kilo-Org/kilocode/blob/15ee0ba1b80d68364d882dd8f84c391b08b283cf/packages/opencode/src/session/tools.ts#L42-L46), [`261-264`](https://github.com/Kilo-Org/kilocode/blob/15ee0ba1b80d68364d882dd8f84c391b08b283cf/packages/opencode/src/session/tools.ts#L261-L264)",
-          "read_at": "[`15ee0ba1b8`](https://github.com/Kilo-Org/kilocode/commit/15ee0ba1b80d68364d882dd8f84c391b08b283cf)"
-        },
-        {
-          "client": "opencode",
-          "answer": "Shared tools",
-          "does": "`list_mcp_resources`, which also returns templates, and `read_mcp_resource`. The read description says \"Not for local files\". Oversized output is truncated and saved to a file the model can read.",
-          "evidence": "[`tool/plugin/mcp-resource.ts:52`](https://github.com/anomalyco/opencode/blob/67e59247f17f44bf631a58db8896f6b590834169/packages/core/src/tool/plugin/mcp-resource.ts#L52)",
-          "read_at": "[`67e59247f1`](https://github.com/anomalyco/opencode/commit/67e59247f17f44bf631a58db8896f6b590834169)"
-        },
-        {
-          "client": "pi",
-          "answer": "Shared tools",
-          "does": "The same three tools as Codex, with a `cursor` on the list tools. The default exposure is `codemode`, so the model calls them from scripts it writes unless a server is set to `direct` or `deferred`.",
-          "evidence": "[`extensions/mcp/resources.ts:61-77`](https://github.com/earendil-works/pi/blob/0c09d43a7262fcf1142a0ec0ea54f36bf46cd934/packages/coding-agent/src/extensions/mcp/resources.ts#L61-L77), [`core/mcp-servers.ts:131`](https://github.com/earendil-works/pi/blob/0c09d43a7262fcf1142a0ec0ea54f36bf46cd934/packages/coding-agent/src/core/mcp-servers.ts#L131)",
-          "read_at": "[`0c09d43a7`](https://github.com/earendil-works/pi/commit/0c09d43a7262fcf1142a0ec0ea54f36bf46cd934)"
-        },
-        {
-          "client": "goose",
-          "answer": "Shared tools",
-          "does": "`list_resources` and `read_resource` platform tools.",
-          "evidence": "[`platform_extensions/ext_manager.rs:65-66`](https://github.com/aaif-goose/goose/blob/fa09753f35bfbfc42686c79b2f7e59268ceb9e56/crates/goose/src/agents/platform_extensions/ext_manager.rs#L65-L66)",
-          "read_at": "[`fa09753f3`](https://github.com/aaif-goose/goose/commit/fa09753f35bfbfc42686c79b2f7e59268ceb9e56)"
-        },
-        {
-          "client": "Claude Code",
-          "answer": "Shared tools",
-          "does": "`ListMcpResourcesTool`, `ReadMcpResourceTool` and `ReadMcpResourceDirTool`.",
-          "evidence": "Observed in one session's tool list, 2026-12-05",
-          "read_at": "Closed source. Version not recorded."
-        },
-        {
-          "client": "Hermes Agent",
-          "answer": "Per-server tools",
-          "does": "`mcp__<server>__list_resources` and `mcp__<server>__read_resource`, on when the server advertises resources.",
-          "evidence": "[`tools/mcp/schema.py:182-185`](https://github.com/NousResearch/hermes-agent/blob/5578674c9566af37fb24e190cfc236aa2579abb2/tools/mcp/schema.py#L182-L185), [`handlers.py:1071-1095`](https://github.com/NousResearch/hermes-agent/blob/5578674c9566af37fb24e190cfc236aa2579abb2/tools/mcp/handlers.py#L1071-L1095)",
-          "read_at": "[`5578674c95`](https://github.com/NousResearch/hermes-agent/commit/5578674c9566af37fb24e190cfc236aa2579abb2)"
-        },
-        {
-          "client": "OpenClaw",
-          "answer": "Per-server tools",
-          "does": "`<server>__resources_list` and `<server>__resources_read`.",
-          "evidence": "[`agent-bundle-mcp-materialize.ts:243-300`](https://github.com/openclaw/openclaw/blob/afd3e8d9ad80d405bd9e8333deb92cacfea60225/src/agents/agent-bundle-mcp-materialize.ts#L243-L300)",
-          "read_at": "[`afd3e8d9ad8`](https://github.com/openclaw/openclaw/commit/afd3e8d9ad80d405bd9e8333deb92cacfea60225)"
-        },
-        {
-          "client": "fast-agent",
-          "answer": "Opt-in tool",
-          "does": "One tool, `get_resource`, behind `harness_tools`, which is off by default. It truncates text to 4,000 characters.",
-          "evidence": "[`agents/agent_types.py:119`](https://github.com/evalstate/fast-agent/blob/ccff3c43d6517177d13a8bfa9496abc8c0088fa2/src/fast_agent/agents/agent_types.py#L119), [`core/harness_tools.py:57-77`](https://github.com/evalstate/fast-agent/blob/ccff3c43d6517177d13a8bfa9496abc8c0088fa2/src/fast_agent/core/harness_tools.py#L57-L77)",
-          "read_at": "[`ccff3c43`](https://github.com/evalstate/fast-agent/commit/ccff3c43d6517177d13a8bfa9496abc8c0088fa2)"
-        },
-        {
-          "client": "VS Code",
-          "answer": "Mounted as files",
-          "does": "No resource tool. A provider for the `mcp-resource` scheme serves resources as a read-only filesystem, and the user adds them as context. Copilot's `read_file` parses any `scheme:` path as a URI, so it can probably read one. That read was not run.",
-          "evidence": "[`mcpResourceFilesystem.ts:82-216`](https://github.com/microsoft/vscode/blob/d70ca378e048df28af1ac61059254ca30f229131/src/vs/workbench/contrib/mcp/common/mcpResourceFilesystem.ts#L82-L216), [`promptPathRepresentationService.ts:106-108`](https://github.com/microsoft/vscode/blob/d70ca378e048df28af1ac61059254ca30f229131/extensions/copilot/src/platform/prompts/common/promptPathRepresentationService.ts#L106-L108)",
-          "read_at": "[`d70ca378e04`](https://github.com/microsoft/vscode/commit/d70ca378e048df28af1ac61059254ca30f229131)"
-        },
-        {
-          "client": "Cline",
-          "answer": "None",
-          "does": "`access_mcp_resource` remains as an enum value and a UI type, with no tool or handler. The only `resources/read` path serves MCP Apps and rejects anything but `ui://`.",
-          "evidence": "[`shared/tools.ts:20`](https://github.com/cline/cline/blob/fa6a3452b84b64cf6b04c59aebdb42f1386c540a/apps/vscode/src/shared/tools.ts#L20), [`mcp/session-apps.ts:92`](https://github.com/cline/cline/blob/fa6a3452b84b64cf6b04c59aebdb42f1386c540a/sdk/packages/core/src/extensions/mcp/session-apps.ts#L92)",
-          "read_at": "[`fa6a3452b`](https://github.com/cline/cline/commit/fa6a3452b84b64cf6b04c59aebdb42f1386c540a)"
-        },
-        {
-          "client": "Zed",
-          "answer": "None",
-          "does": "The request types exist and nothing calls them. Resource blocks in tool results are dropped with \"Ignoring resource content from tool response\".",
-          "evidence": "[`context_server/src/types.rs`](https://github.com/zed-industries/zed/blob/9ad6cc90cd3f943561d02b7221e1ccd1321a97a6/crates/context_server/src/types.rs), [`context_server_registry.rs:438`](https://github.com/zed-industries/zed/blob/9ad6cc90cd3f943561d02b7221e1ccd1321a97a6/crates/agent/src/tools/context_server_registry.rs#L438)",
-          "read_at": "[`9ad6cc90cd`](https://github.com/zed-industries/zed/commit/9ad6cc90cd3f943561d02b7221e1ccd1321a97a6)"
-        },
-        {
-          "client": "deepagents",
-          "answer": "None",
-          "does": "The repo has no MCP Resources code. Its file tools route by path prefix to different backends, and none of the backends is an MCP server.",
-          "evidence": "[`backends/composite.py:1`](https://github.com/langchain-ai/deepagents/blob/ad1559a699b3dfee9bbcc707821ebe5536e401c1/libs/deepagents/deepagents/backends/composite.py#L1)",
-          "read_at": "[`ad1559a69`](https://github.com/langchain-ai/deepagents/commit/ad1559a699b3dfee9bbcc707821ebe5536e401c1)"
-        }
-      ],
-      "findings": [
-        "`Shared tools`, 6 of 13: Codex, Kilo Code, opencode, pi, goose and Claude Code.",
-        "`Per-server tools`, 2 of 13: Hermes Agent and OpenClaw.",
-        "`Opt-in tool`, 1 of 13: fast-agent. `Mounted as files`, 1 of 13: VS Code. `None`, 3 of 13: Cline, Zed and deepagents.",
-        "In all 9 clients with a resource tool, it is separate from the file tools. The model has file tools for local paths and resource tools for MCP URIs.",
-        "No resource tool lists a directory, globs, greps, reads a range or writes. Codex, Kilo Code, pi and opencode also list resource templates.",
-        "Codex, Kilo Code and pi use the same three names: `list_mcp_resources`, `list_mcp_resource_templates` and `read_mcp_resource`. opencode uses the first and the last."
-      ],
-      "limits": [
-        "Read from source, not run. No row shows what a model was offered in a live session, except Claude Code's.",
-        "The reading is from 2026-12-05 and these projects change weekly.",
-        "The sample is the clients we keep clones of. It leaves out closed clients such as Cursor, ChatGPT and Claude.ai."
-      ]
-    },
-    {
-      "kind": "survey",
-      "project": "client-surveys",
       "slug": "2026-12-13-skill-catalog-limits",
       "path": "client-surveys/docs/surveys/2026-12-13-skill-catalog-limits.md",
       "survey_format": 1,
@@ -2709,6 +2551,164 @@
         "The sample is 7 popular open source clients. It is not a full list.",
         "The rows describe defaults. Settings change two of them: Hermes Agent's clip length, and OpenClaw's catalog form when its `skills_read` tool is on.",
         "Whether a shorter catalog changes how often a model uses a skill was not measured."
+      ]
+    },
+    {
+      "kind": "survey",
+      "project": "client-surveys",
+      "slug": "2026-12-22-resource-read-tools",
+      "path": "client-surveys/docs/surveys/2026-12-22-resource-read-tools.md",
+      "survey_format": 1,
+      "status": "not-reviewed",
+      "tags": [
+        "topic/client-behavior",
+        "method/source-read",
+        "method/observed"
+      ],
+      "title": "Which clients give the model a tool for reading MCP resources",
+      "date": "2026-12-22",
+      "threads": [],
+      "question": "Which clients give the model a tool for reading MCP resources, and is it one of the file tools or a separate one?",
+      "card": {
+        " ": "",
+        "Topic": "Client behavior",
+        "Context": "Asked for the Filesystems working group, which is looking at file-style operations over MCP resources.",
+        "Question": "Which clients give the model a tool for reading MCP resources, and is it one of the file tools or a separate one?",
+        "Sample": "Use case: a server author deciding whether to offer data as resources needs to know which clients let the model read one on its own. 13 clients: 12 open source agent clients and frameworks we keep clones of, and Claude Code. Mastra was read on 2026-12-05 and is left out, because the reading did not settle what its client gives the model.",
+        "Method": "Source read by canimcp at the commits below. Each client was first read on 2026-12-05 and read again at its head on 2026-12-22, starting from the files the first reading cited. Nothing was run. Claude Code is closed source, so its row is the tool list and tool descriptions seen in one session.",
+        "Answers": "`Shared tools`: built-in tools that take a server and a URI, one set for every server. `Per-server tools`: list and read tools generated for each server. `Opt-in tool`: a resource tool that is off by default. `Mounted as files`: no resource tool, and resources appear as a read-only filesystem. `None`: the model cannot read a resource.",
+        "Versions": "Read on 2026-12-22. The commit for each client is in its row. Every client has the answer it had in the 2026-12-05 reading.",
+        "Kept current": "Snapshot. The canimcp notes have no scheduled refresh yet.",
+        "Check": "Each Evidence cell links the client's source note on canimcp.io, which names the files and symbols read at the commit in the row.",
+        "Sources": "[Resource read tools, read from source](https://canimcp.io/resource-read-tools) on canimcp.io, one note per client."
+      },
+      "answers": [
+        {
+          "name": "Shared tools",
+          "meaning": "built-in tools that take a server and a URI, one set for every server."
+        },
+        {
+          "name": "Per-server tools",
+          "meaning": "list and read tools generated for each server."
+        },
+        {
+          "name": "Opt-in tool",
+          "meaning": "a resource tool that is off by default."
+        },
+        {
+          "name": "Mounted as files",
+          "meaning": "no resource tool, and resources appear as a read-only filesystem."
+        },
+        {
+          "name": "None",
+          "meaning": "the model cannot read a resource."
+        }
+      ],
+      "clients": [
+        {
+          "client": "Codex",
+          "answer": "Shared tools",
+          "does": "`list_mcp_resources`, `list_mcp_resource_templates` and `read_mcp_resource`, registered whenever an MCP server is configured, or in code mode. Read takes only `server` and `uri`.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/codex)",
+          "read_at": "[`dbce6dd126`](https://github.com/openai/codex/commit/dbce6dd1268cd8011f2beddd7da1c0d862a609a1)"
+        },
+        {
+          "client": "Kilo Code",
+          "answer": "Shared tools",
+          "does": "The same three tools as Codex, on when a connected server declares resources and the session is not network restricted.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/kilocode)",
+          "read_at": "[`ad34562c6c`](https://github.com/Kilo-Org/kilocode/commit/ad34562c6cbb2d7e9e646ee54696f44ee7cc8273)"
+        },
+        {
+          "client": "opencode",
+          "answer": "Shared tools",
+          "does": "`list_mcp_resources`, which also returns templates, and `read_mcp_resource`. The read description says \"Not for local files\". Oversized output is truncated and saved to a file the model can read.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/opencode)",
+          "read_at": "[`626ef411be`](https://github.com/anomalyco/opencode/commit/626ef411be6c1dd01c5a10c94b52a9364207f3cb)"
+        },
+        {
+          "client": "pi",
+          "answer": "Shared tools",
+          "does": "The same three tools as Codex, with a `cursor` on the list tools. The default exposure is `codemode`, so the model calls them from scripts it writes unless a server is set to `direct` or `deferred`.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/pi-mono)",
+          "read_at": "[`7fd9cc8f0d`](https://github.com/earendil-works/pi/commit/7fd9cc8f0d1ce931ea27331793d38c812ed16497)"
+        },
+        {
+          "client": "goose",
+          "answer": "Shared tools",
+          "does": "`list_resources` and `read_resource` platform tools. Read takes `uri` and `extension_name`.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/goose)",
+          "read_at": "[`5e5728c80f`](https://github.com/aaif-goose/goose/commit/5e5728c80f64f8e89188adf3be82a3765d0f0f6f)"
+        },
+        {
+          "client": "Claude Code",
+          "answer": "Shared tools",
+          "does": "`ListMcpResourcesTool`, `ReadMcpResourceTool` and `ReadMcpResourceDirTool`. Read takes `server` and `uri`. The directory tool lists a directory resource's direct children.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/claude-code). Observed in one session, 2026-12-22",
+          "read_at": "Closed source. Version 2.1.355."
+        },
+        {
+          "client": "Hermes Agent",
+          "answer": "Per-server tools",
+          "does": "`mcp__<server>__list_resources` and `mcp__<server>__read_resource`, on when the server declares resources and the `tools.resources` config key is not turned off.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/hermes-agent)",
+          "read_at": "[`34b850e5dc`](https://github.com/NousResearch/hermes-agent/commit/34b850e5dc7134e701c23cf66febac413fe89fe8)"
+        },
+        {
+          "client": "OpenClaw",
+          "answer": "Per-server tools",
+          "does": "`<server>__resources_list` and `<server>__resources_read`, on when the server declares resources and the operator's tool filter allows them.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/openclaw)",
+          "read_at": "[`37fc04e64d`](https://github.com/openclaw/openclaw/commit/37fc04e64dc386d4e48cb9b9f5a9550c94b2d0d1)"
+        },
+        {
+          "client": "fast-agent",
+          "answer": "Opt-in tool",
+          "does": "One tool, `get_resource`, behind `harness_tools`, which is off by default. It truncates text to 4,000 characters.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/fast-agent)",
+          "read_at": "[`d21c20b2a4`](https://github.com/evalstate/fast-agent/commit/d21c20b2a4fce02a1b9b923ba1047408bac4e498)"
+        },
+        {
+          "client": "VS Code",
+          "answer": "Mounted as files",
+          "does": "No resource tool. A provider for the `mcp-resource` scheme serves resources as a read-only filesystem, and the user adds them as context. Copilot's `read_file` parses any `scheme:` path as a URI, so it can probably read one. That read was not run.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/vscode)",
+          "read_at": "[`1c91914aed`](https://github.com/microsoft/vscode/commit/1c91914aed890a383db08033967cda600038c34a)"
+        },
+        {
+          "client": "Cline",
+          "answer": "None",
+          "does": "`access_mcp_resource` remains as an enum value and a UI type, with no tool or handler. The only `resources/read` path serves MCP Apps and rejects anything but `ui://`.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/cline)",
+          "read_at": "[`9989d14323`](https://github.com/cline/cline/commit/9989d14323e87ca176c90916100e9437751b9129)"
+        },
+        {
+          "client": "Zed",
+          "answer": "None",
+          "does": "The request types exist and nothing calls them. Resource blocks in tool results are dropped with \"Ignoring resource content from tool response\".",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/zed)",
+          "read_at": "[`f8d55a03a6`](https://github.com/zed-industries/zed/commit/f8d55a03a6e2e625a8e26b69aee45035e07a6e0f)"
+        },
+        {
+          "client": "deepagents",
+          "answer": "None",
+          "does": "The repo has no MCP Resources code. deepagents-code loads MCP tools only. The file tools route by path prefix to different backends, and none of the backends is an MCP server.",
+          "evidence": "[canimcp note](https://canimcp.io/resource-read-tools/deepagents)",
+          "read_at": "[`5071b938ab`](https://github.com/langchain-ai/deepagents/commit/5071b938ab28043e96f392651303a80a540f760f)"
+        }
+      ],
+      "findings": [
+        "`Shared tools`, 6 of 13: Codex, Kilo Code, opencode, pi, goose and Claude Code.",
+        "`Per-server tools`, 2 of 13: Hermes Agent and OpenClaw.",
+        "`Opt-in tool`, 1 of 13: fast-agent. `Mounted as files`, 1 of 13: VS Code. `None`, 3 of 13: Cline, Zed and deepagents.",
+        "In all 9 clients with a resource tool, it is separate from the file tools. The model has file tools for local paths and resource tools for MCP URIs.",
+        "One resource tool lists a directory. Claude Code's `ReadMcpResourceDirTool` lists the direct children of a directory resource, on servers that declare directory listing. No resource tool globs, greps, reads a range or writes. Codex, Kilo Code, pi and opencode also list resource templates.",
+        "Codex, Kilo Code and pi use the same three names: `list_mcp_resources`, `list_mcp_resource_templates` and `read_mcp_resource`. opencode uses the first and the last."
+      ],
+      "limits": [
+        "Read from source, not run. No row shows what a model was offered in a live session, except Claude Code's.",
+        "The reading is from 2026-12-22 and these projects change weekly.",
+        "The sample is the clients we keep clones of. It leaves out closed clients such as Cursor, ChatGPT and Claude.ai."
       ]
     }
   ]
