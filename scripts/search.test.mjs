@@ -45,3 +45,12 @@ test('short technical searches still find the relevant comparisons', () => {
   assert.equal(search.rank(catalog, 'how many tools a search returns')[0].card.slug, '2026-11-26-search-limit')
   assert.equal(search.rank(catalog, 'detach vs stock fast-agent')[0].card.slug, '2026-12-07-task-event-streams-round-5')
 })
+
+test('a survey answers a question about one client and never counts as a test', () => {
+  const survey = catalog.surveys.find(s => s.slug === '2026-12-05-resource-read-tools')
+  const { coverage, matches } = search.evaluate(catalog, survey.question)
+  assert.equal(matches[0].card, survey)
+  assert.notEqual(coverage.status, 'reported_question')
+  const [first] = search.rank(catalog, 'does goose have a read_resource tool')
+  assert.equal(first.card, survey)
+})

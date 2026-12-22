@@ -104,6 +104,7 @@ function renderRows(list, cards, back, matches = new Map()) {
     title.append(el('strong', card.title));
     // A planned card has no results yet, so the list says so before it is opened.
     if (card.status === 'planned') title.append(' ', el('span', 'Planned', 'row-status'));
+    if (card.kind === 'survey') title.append(' ', el('span', 'Survey', 'row-status row-kind'));
     a.append(time, title, arrow);
     li.append(a);
     for (const reason of matches.get(card) || []) {
@@ -209,7 +210,7 @@ function showCollection(cards, queries, state, notice) {
     const topics = state.get('topic');
     const room = state.size === 1 && topics?.size === 1 && Object.values(rooms).find(r => topics.has(r.topic));
     eyebrow.textContent = room ? room.object : 'MCP research archive';
-    h1.textContent = room ? filters.label('topic', room.topic) : state.size ? 'Experiment cards' : 'All experiment cards';
+    h1.textContent = room ? filters.label('topic', room.topic) : state.size ? 'Cards and surveys' : 'All cards and surveys';
     panel.replaceChildren(filterPanel(cards, state, open, change));
     selected = filters.apply(cards, state);
     filter();
@@ -352,6 +353,92 @@ function showCard(card, project, query, back) {
   return view;
 }
 
+// Each answer with the clients that gave it, in the order of the survey's Answers row.
+function tally(survey) {
+  const figure = el('figure', undefined, 'tally');
+  figure.append(el('figcaption', 'Answers across ' + survey.clients.length + ' clients'));
+  const list = el('ul');
+  for (const answer of survey.answers) {
+    const rows = survey.clients.filter(row => row.answer === answer.name);
+    const li = el('li');
+    li.append(el('b', rows.length + ' of ' + survey.clients.length), el('strong', answer.name),
+      el('span', answer.meaning, 'tally-meaning'), el('span', rows.map(row => row.client).join(' · '), 'tally-clients'));
+    list.append(li);
+  }
+  figure.append(list);
+  return figure;
+}
+
+function clientTable(survey) {
+  const wrap = el('div', undefined, 'client-table');
+  const table = el('table');
+  const head = el('tr');
+  for (const label of ['Client', 'Answer', 'What it does', 'Evidence', 'Read at']) {
+    const th = el('th', label);
+    th.scope = 'col';
+    head.append(th);
+  }
+  table.append(head);
+  for (const row of survey.clients) {
+    const tr = el('tr');
+    const name = el('th', row.client);
+    name.scope = 'row';
+    tr.append(name, el('td', row.answer, 'answer'));
+    for (const text of [row.does, row.evidence, row.read_at]) {
+      const td = el('td');
+      td.append(inline(text, survey));
+      tr.append(td);
+    }
+    table.append(tr);
+  }
+  wrap.append(table);
+  return wrap;
+}
+
+function showSurvey(survey, project, back) {
+  const view = document.querySelector('#reader');
+  const record = el('div', undefined, 'record survey');
+  record.append(el('p', 'Survey · ' + project.title + ' · ' + survey.date, 'meta'), heading(survey.title));
+  const question = el('p', undefined, 'question');
+  question.append(inline(survey.question, survey));
+  record.append(question, tagLinks(survey), tally(survey));
+  if (survey.card.Context) {
+    const p = el('p');
+    p.append(inline(survey.card.Context, survey));
+    record.append(el('h2', 'Decision context'), p);
+  }
+  for (const [label, lines] of [['Findings', survey.findings], ['Main limits', survey.limits]]) {
+    if (!lines.length) continue;
+    const list = el('ul');
+    for (const line of lines) {
+      const li = el('li');
+      li.append(inline(line, survey));
+      list.append(li);
+    }
+    record.append(el('h2', label), list);
+  }
+  record.append(el('h2', 'Client by client'), clientTable(survey));
+  const details = el('details');
+  const rows = el('dl');
+  for (const key of ['Sample', 'Method', 'Versions', 'Kept current', 'Check', 'Sources']) {
+    if (!survey.card[key]) continue;
+    const dd = el('dd');
+    dd.append(inline(survey.card[key], survey));
+    rows.append(el('dt', key), dd);
+  }
+  details.append(el('summary', 'Sample, method and sources'), rows);
+  const changed = el('p', undefined, 'meta changed');
+  changed.append(link('Survey history ↗', historyUrl(survey)));
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    lastChanged(survey).then(date => {
+      if (date) changed.prepend('Last changed ' + date + ' · ');
+    }).catch(() => {});
+  }
+  record.append(details, link('Open full survey ↗', sourceUrl(survey).href, 'source'), changed);
+  view.replaceChildren(breadcrumb([[back ? 'Filtered cards' : 'Card index', indexHref(back)], ['Survey']]), record);
+  return view;
+}
+
 // Run occasional mishaps while the room illustration is in view.
 function setupMishaps(home) {
   const scene = home.querySelector('.room-art');
@@ -392,7 +479,8 @@ function setupMishaps(home) {
 }
 
 function start() {
-  const cards = [...catalog.experiments].sort((a, b) =>
+  const surveys = catalog.surveys || [];
+  const cards = [...catalog.experiments, ...surveys].sort((a, b) =>
     b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
   const projects = new Map(catalog.projects.map(project => [project.id, project]));
   const queries = new Map();
@@ -403,9 +491,9 @@ function start() {
   });
   const home = document.querySelector('#home');
   const resetMishaps = setupMishaps(home);
-  document.querySelector('#total').textContent = cards.length + ' cards / ' + projects.size + ' projects';
+  document.querySelector('#total').textContent = catalog.experiments.length + ' experiments / ' + surveys.length + ' surveys / ' + projects.size + ' projects';
   // Recent experiments are ones that have run. Planned cards are in the index.
-  renderRows(document.querySelector('#recent'), cards.filter(card => card.status !== 'planned').slice(0, 3), '');
+  renderRows(document.querySelector('#recent'), cards.filter(card => card.status !== 'planned' && card.kind !== 'survey').slice(0, 3), '');
 
   function route(moveFocus) {
     const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
@@ -421,7 +509,8 @@ function start() {
       const card = parts.length === 3 && (id === 'index' || room) && cards.find(e => e.project === project && e.slug === slug);
       // A card opened from the room keeps a link back to the filters it was found under.
       const back = room ? 'topic=' + room.topic : filters.serialize(filters.parse(query));
-      if (card) view = showCard(card, projects.get(card.project), queries.get('index'), back);
+      if (card?.kind === 'survey') view = showSurvey(card, projects.get(card.project), back);
+      else if (card) view = showCard(card, projects.get(card.project), queries.get('index'), back);
       else view = showCollection(cards, queries, filters.parse(query), id !== 'index' || parts.length > 1 ?
         'This room link could not be found. Browse the cards below.' : '');
     }

@@ -56,6 +56,7 @@ h1 { margin: 0; font-size: clamp(2.8rem, 5.8vw, 5.55rem); line-height: .99; lett
 .entries li > a:hover strong, .entries li > a:focus-visible strong { text-decoration: underline; }
 .entries strong { font-size: 1.09rem; line-height: 1.4; }
 .row-status { display: inline-block; margin-left: .35rem; vertical-align: .12em; font: bold .72rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 1.5px dashed var(--ink); border-radius: 1.5rem; padding: .2rem .55rem; background: #fff6dd; }
+.row-kind { border-style: solid; background: #f6c9cf; }
 .entries .arrow { font-size: 1.2rem; }
 .trail { gap: .7rem; flex-wrap: wrap; margin: 1.8rem 0; }
 .collection-title { margin: 2rem 0 1rem; }
@@ -117,6 +118,23 @@ code { font: .94em var(--mono); }
 .source + .proposal { margin-left: 1.25rem; }
 .changed { margin: 0 0 2rem; }
 .test-node .baseline { font-weight: normal; border: var(--line); border-radius: 3px; padding: 0 .3rem; margin-left: .2rem; }
+
+/* A survey: the tally of answers, then one row per client. */
+.tally { margin: 1.5rem 0 2rem; padding: clamp(.75rem, 2vw, 1.35rem); border: 1px solid #969789; border-radius: 8px; background: #faf9f2; }
+.tally figcaption { margin: 0 0 .85rem; font: bold 1.3rem/1.2 var(--display); letter-spacing: -.035em; }
+.tally ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .55rem; list-style: none; margin: 0; padding: 0; }
+.record .tally li { display: flex; flex-direction: column; gap: .2rem; margin: 0; padding: .65rem .85rem; border: 1px solid #646a61; border-radius: 5px; background: #fff1ca; line-height: 1.4; }
+.tally b { font: bold .76rem/1.4 var(--mono); }
+.tally strong { font-size: 1.09rem; }
+.tally-meaning { font-size: .92rem; }
+.tally-clients { margin-top: auto; padding-top: .45rem; border-top: 1px solid #b4b5aa; font: .8rem/1.5 var(--mono); }
+.record.survey { max-width: 68rem; }
+.client-table { overflow-x: auto; border-top: var(--line); }
+.client-table table { width: 100%; min-width: 46rem; border-collapse: collapse; overflow-wrap: break-word; }
+.client-table th, .client-table td { text-align: left; vertical-align: top; padding: .65rem .7rem .65rem 0; border-bottom: 1px solid #b4b5aa; }
+.client-table tr:first-child th { font: bold .76rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.client-table .answer { font: bold .8rem/1.5 var(--mono); white-space: nowrap; }
+.client-table td:nth-child(4), .client-table td:nth-child(5) { font-size: .88rem; overflow-wrap: anywhere; }
 
 .more { display: block; border: var(--line); background: #cdd5fb; padding: .65rem .9rem; font: bold .86rem var(--mono); cursor: pointer; margin: 1rem 0; }
 #collection .entries { margin-bottom: 1rem; }

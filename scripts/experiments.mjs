@@ -18,7 +18,7 @@ function propose() {
   const related = proposal.related || []
   if (!Array.isArray(related)) throw Error('related must be an array of card paths from search.')
   const links = related.map(path => {
-    const card = catalog.experiments.find(c => c.path === path)
+    const card = [...catalog.experiments, ...(catalog.surveys || [])].find(c => c.path === path)
     if (!card) throw Error('Unknown related card: ' + path)
     return '- [' + card.title + '](' + source(card) + ')'
   })
@@ -45,7 +45,7 @@ try {
     if (!query) throw Error('Supply a question, excerpt or PR URL.')
     const { coverage, matches } = search.evaluate(catalog, query)
     const cards = (flags.has('--all') ? matches : matches.slice(0, 5)).map(({ card, reasons }) =>
-      ({ title: card.title, path: card.path, source: source(card), question: card.question, reasons, limits: card.limits }))
+      ({ kind: card.kind || 'experiment', title: card.title, path: card.path, source: source(card), question: card.question, reasons, limits: card.limits }))
     if (flags.has('--report')) print({ coverage, matches: cards })
     else {
       console.error(coverage.message)

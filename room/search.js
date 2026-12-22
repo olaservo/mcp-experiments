@@ -72,15 +72,26 @@ const experimentSearch = (() => {
   // Use the experiment's design and observations for both retrieval and coverage.
   // A citation, an interpretation, or a limitation can retrieve a card but cannot establish a test.
   const designFields = ['Compared', 'Measured', 'Tasks and samples', 'Catalog', 'Models', 'Server and client'];
-  function passages(card) {
+  // A survey can retrieve a question. Its labels are not design fields, so it never counts as a test.
+  function surveyPassages(card) {
     return [
+      ['Title', card.title, 3], ['Question', card.question, 4],
+      ['Sample', card.card.Sample, 1], ['Answers', card.card.Answers, 2],
+      ...card.findings.map(text => ['Finding', text, 2]),
+      ...card.clients.map(row => ['Client', row.client + ': ' + row.answer + '. ' + row.does, 1.5]),
+      ['Topic', card.card.Topic, 1], ['Context', card.card.Context, 1],
+      ...card.limits.map(text => ['Limit', text, 0.75])
+    ];
+  }
+  function passages(card) {
+    return (card.kind === 'survey' ? surveyPassages(card) : [
       ['Title', card.title, 3], ['Question', card.question, 4],
       ...designFields.map(label => [label, card.card[label], label === 'Compared' || label === 'Measured' ? 3 : 1]),
       ...card.results.map(text => ['Result', text, 2]),
       ['Topic', card.card.Topic, 1], ['Context', card.card.Context, 1],
       ...card.limits.map(text => ['Limit', text, 0.75]),
       ['Project', card.project.replaceAll('-', ' ') + ' ' + card.date, 0.5]
-    ].filter(([, text]) => text).map(([label, text, weight]) => {
+    ]).filter(([, text]) => text).map(([label, text, weight]) => {
       const excerpt = plain(text);
       const tokens = words(excerpt);
       return { label, excerpt, weight, tokens, terms: new Set(tokens) };
@@ -88,6 +99,7 @@ const experimentSearch = (() => {
   }
 
   const evidenceField = label => label === 'Question' || label === 'Result' || designFields.includes(label);
+  const entries = catalog => [...catalog.experiments, ...(catalog.surveys || [])];
   const normalizeQuestion = text => plain(text).toLowerCase().replace(/\s+/g, ' ').trim().replace(/[?.!]+$/, '').trim();
   const recorded = text => Boolean(text?.trim()) &&
     !/^(?:not (?:run|tested|measured|recorded)|no (?:results|data)|planned|tbd|n\/a)\b/i.test(text.trim());
@@ -109,14 +121,14 @@ const experimentSearch = (() => {
     return [...names];
   }
 
-  function evaluate(catalog, text, candidates = catalog.experiments) {
+  function evaluate(catalog, text, candidates = entries(catalog)) {
     const references = threadReferences(text);
-    const resolve = threadResolver([...catalog.projects, ...catalog.experiments].flatMap(c => c.threads || []));
+    const resolve = threadResolver([...catalog.projects, ...entries(catalog)].flatMap(c => c.threads || []));
     const wanted = resolve(references);
     const query = text.replace(anyUrl, ' ').replace(shorthand, ' ').replace(/\s+/g, ' ').trim();
     const phrase = normalizeQuestion(query);
     const terms = [...new Set(words(query))];
-    const documents = catalog.experiments.map(card => ({ card, fields: passages(card) }));
+    const documents = entries(catalog).map(card => ({ card, fields: passages(card) }));
     const allowed = new Set(candidates);
     const selected = documents.filter(doc => allowed.has(doc.card));
 
@@ -145,7 +157,7 @@ const experimentSearch = (() => {
 
       // A positive requires the study's own question, a comparison and an observed result.
       // Keep word order, quantities and negation when verifying the question.
-      const verified = phrase && normalizeQuestion(card.question || '') === phrase && coversConditions &&
+      const verified = card.kind !== 'survey' && phrase && normalizeQuestion(card.question || '') === phrase && coversConditions &&
         terms.some(term => observed.has(term)) && recorded(card.card.Compared) && card.results.some(recorded);
       if (verified) reported.push(card.path);
       if (terms.length > 1 && terms.every(term => studyTerms.has(term))) possible = true;

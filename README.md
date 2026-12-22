@@ -4,7 +4,7 @@ Measurements of Model Context Protocol extensions and drafts, and of the clients
 
 ## Browse the lab
 
-Browse [the experiment room](https://www.olahungerford.com/experiments/) or open [the offline room](room/index.html) from this checkout. Click the bookshelf for tool discovery, the workbench for client behavior, or the signal console for tasks and events. The card index includes every experiment. Filter it by topic, extension, harness, programmatic tool calling, model or review status, then search within what is left. The address keeps the filters, so a filtered list can be shared as a link. Results, limits and method rows work offline, with links back to the source files.
+Browse [the experiment room](https://www.olahungerford.com/experiments/) or open [the offline room](room/index.html) from this checkout. Click the bookshelf for tool discovery, the workbench for client behavior, or the signal console for tasks and events. The card index includes every experiment and survey. Filter it by topic, type, extension, harness, method, programmatic tool calling, model or review status, then search within what is left. The address keeps the filters, so a filtered list can be shared as a link. Results, limits and method rows work offline, with links back to the source files.
 
 ### Open it in Obsidian
 
@@ -28,11 +28,12 @@ To propose a follow-up, read the closest runs and their limits. Supply JSON on s
 
 - [progressive-disclosure](progressive-disclosure/): the working group's draft Groups extension against flat tool lists, host tool search and Skills over MCP, mostly on Cloudflare's API MCP server. Index: [`docs/results.md`](progressive-disclosure/docs/results.md).
 - [tasks-and-events](tasks-and-events/): the Tasks extension and the Events drafts on real Hugging Face Jobs, with fast-agent and a fork of the Hugging Face MCP server: what code written by the model does with a call that returns a task. Index: [`docs/results.md`](tasks-and-events/docs/results.md).
+- [client-surveys](client-surveys/): what clients do where the specification leaves the choice to them, such as which tools they give the model for reading resources and how they limit a skills catalog. Each survey is a card and one row per client, in the [survey format](docs/survey-format.md).
 - [server-survey](server-survey/): what 20 open source MCP servers put in `outputSchema`, `structuredContent` and `content`, read from their source code.
 
 Run commands from inside a project folder. Each project keeps its own toolchain and its own `AGENTS.md`.
 
-[`cards.json`](cards.json) lists every card in the repo with its rows, results, limits, raw data paths and Check commands, and [`llms.txt`](llms.txt) links every experiment file. Both are built from the card files by `node scripts/build-index.mjs`. CI fails when they are out of date.
+[`cards.json`](cards.json) lists every card in the repo with its rows, results, limits, raw data paths and Check commands, and every survey with its answers and client rows, and [`llms.txt`](llms.txt) links every experiment file. Both are built from the card files by `node scripts/build-index.mjs`. CI fails when they are out of date.
 
 ## History
 

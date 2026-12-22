@@ -4,6 +4,8 @@ The format of every experiment file in `<project>/docs/experiments/`. This page 
 
 This is version 1 of the format. See [Versions](#versions).
 
+A question answered by reading what each client does, with no runs to compare, is a survey. See the [survey format](survey-format.md).
+
 An experiment file is named `YYYY-MM-DD-<slug>.md`, dated by the day of the first run. [Planned experiments](#planned-experiments) use the day the plan was written. It has these parts, in this order:
 
 1. Frontmatter

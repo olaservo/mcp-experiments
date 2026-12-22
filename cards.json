@@ -1,8 +1,18 @@
 {
   "repo": "olaservo/mcp-experiments",
   "ref": "main",
-  "about": "Every experiment card in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model.",
+  "about": "Every experiment card and client survey in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md and <project>/docs/surveys/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model. A survey has one entry per client under clients, each with one of the answers listed under answers.",
   "projects": [
+    {
+      "id": "client-surveys",
+      "title": "Client surveys",
+      "summary": "What MCP clients do where the specification leaves the choice to them, read from their source code, documentation or observed sessions. Each survey asks one question of a sample of clients and is a dated snapshot.",
+      "threads": [],
+      "readme": "client-surveys/README.md",
+      "index": "client-surveys/README.md",
+      "experiments": 0,
+      "surveys": 2
+    },
     {
       "id": "progressive-disclosure",
       "title": "MCP progressive disclosure evals",
@@ -2433,6 +2443,273 @@
           "python score_th.py scores.json"
         ]
       }
+    }
+  ],
+  "surveys": [
+    {
+      "kind": "survey",
+      "project": "client-surveys",
+      "slug": "2026-12-05-resource-read-tools",
+      "path": "client-surveys/docs/surveys/2026-12-05-resource-read-tools.md",
+      "survey_format": 1,
+      "status": "not-reviewed",
+      "tags": [
+        "topic/client-behavior",
+        "method/source-read",
+        "method/observed"
+      ],
+      "title": "Which clients give the model a tool for reading MCP resources",
+      "date": "2026-12-05",
+      "threads": [],
+      "question": "Which clients give the model a tool for reading MCP resources, and is it one of the file tools or a separate one?",
+      "card": {
+        " ": "",
+        "Topic": "Client behavior",
+        "Context": "Asked for the Filesystems working group, which is looking at file-style operations over MCP resources.",
+        "Question": "Which clients give the model a tool for reading MCP resources, and is it one of the file tools or a separate one?",
+        "Sample": "Use case: a server author deciding whether to offer data as resources needs to know which clients let the model read one on its own. 13 clients: 12 open source agent clients and frameworks we keep clones of, and Claude Code. Mastra was read the same day and is left out, because the reading did not settle what its client gives the model.",
+        "Method": "Source read at the commits below. A first pass found tools by name, a second agent read each implementation and checked every claim, and the main corrections were spot-checked. Nothing was run. Claude Code is closed source, so its row is the tool list seen in one session.",
+        "Answers": "`Shared tools`: built-in tools that take a server and a URI, one set for every server. `Per-server tools`: list and read tools generated for each server. `Opt-in tool`: a resource tool that is off by default. `Mounted as files`: no resource tool, and resources appear as a read-only filesystem. `None`: the model cannot read a resource.",
+        "Versions": "Read on 2026-12-05. The commit for each client is in its row. The pi row was corrected on 2026-12-16.",
+        "Kept current": "Snapshot",
+        "Check": "Each Evidence cell links the file and lines at the commit that was read.",
+        "Sources": "The rows below."
+      },
+      "answers": [
+        {
+          "name": "Shared tools",
+          "meaning": "built-in tools that take a server and a URI, one set for every server."
+        },
+        {
+          "name": "Per-server tools",
+          "meaning": "list and read tools generated for each server."
+        },
+        {
+          "name": "Opt-in tool",
+          "meaning": "a resource tool that is off by default."
+        },
+        {
+          "name": "Mounted as files",
+          "meaning": "no resource tool, and resources appear as a read-only filesystem."
+        },
+        {
+          "name": "None",
+          "meaning": "the model cannot read a resource."
+        }
+      ],
+      "clients": [
+        {
+          "client": "Codex",
+          "answer": "Shared tools",
+          "does": "`list_mcp_resources`, `list_mcp_resource_templates` and `read_mcp_resource`, registered whenever an MCP server is configured. Read takes only `server` and `uri`.",
+          "evidence": "[`core/src/tools/spec_plan.rs:1319-1339`](https://github.com/openai/codex/blob/77185392d7d167d9c350eba079904e13eacb0bba/codex-rs/core/src/tools/spec_plan.rs#L1319-L1339)",
+          "read_at": "[`77185392d7`](https://github.com/openai/codex/commit/77185392d7d167d9c350eba079904e13eacb0bba)"
+        },
+        {
+          "client": "Kilo Code",
+          "answer": "Shared tools",
+          "does": "The same three tools as Codex, on when a connected server advertises resources.",
+          "evidence": "[`session/tools.ts:42-46`](https://github.com/Kilo-Org/kilocode/blob/15ee0ba1b80d68364d882dd8f84c391b08b283cf/packages/opencode/src/session/tools.ts#L42-L46), [`261-264`](https://github.com/Kilo-Org/kilocode/blob/15ee0ba1b80d68364d882dd8f84c391b08b283cf/packages/opencode/src/session/tools.ts#L261-L264)",
+          "read_at": "[`15ee0ba1b8`](https://github.com/Kilo-Org/kilocode/commit/15ee0ba1b80d68364d882dd8f84c391b08b283cf)"
+        },
+        {
+          "client": "opencode",
+          "answer": "Shared tools",
+          "does": "`list_mcp_resources`, which also returns templates, and `read_mcp_resource`. The read description says \"Not for local files\". Oversized output is truncated and saved to a file the model can read.",
+          "evidence": "[`tool/plugin/mcp-resource.ts:52`](https://github.com/anomalyco/opencode/blob/67e59247f17f44bf631a58db8896f6b590834169/packages/core/src/tool/plugin/mcp-resource.ts#L52)",
+          "read_at": "[`67e59247f1`](https://github.com/anomalyco/opencode/commit/67e59247f17f44bf631a58db8896f6b590834169)"
+        },
+        {
+          "client": "pi",
+          "answer": "Shared tools",
+          "does": "The same three tools as Codex, with a `cursor` on the list tools. The default exposure is `codemode`, so the model calls them from scripts it writes unless a server is set to `direct` or `deferred`.",
+          "evidence": "[`extensions/mcp/resources.ts:61-77`](https://github.com/earendil-works/pi/blob/0c09d43a7262fcf1142a0ec0ea54f36bf46cd934/packages/coding-agent/src/extensions/mcp/resources.ts#L61-L77), [`core/mcp-servers.ts:131`](https://github.com/earendil-works/pi/blob/0c09d43a7262fcf1142a0ec0ea54f36bf46cd934/packages/coding-agent/src/core/mcp-servers.ts#L131)",
+          "read_at": "[`0c09d43a7`](https://github.com/earendil-works/pi/commit/0c09d43a7262fcf1142a0ec0ea54f36bf46cd934)"
+        },
+        {
+          "client": "goose",
+          "answer": "Shared tools",
+          "does": "`list_resources` and `read_resource` platform tools.",
+          "evidence": "[`platform_extensions/ext_manager.rs:65-66`](https://github.com/aaif-goose/goose/blob/fa09753f35bfbfc42686c79b2f7e59268ceb9e56/crates/goose/src/agents/platform_extensions/ext_manager.rs#L65-L66)",
+          "read_at": "[`fa09753f3`](https://github.com/aaif-goose/goose/commit/fa09753f35bfbfc42686c79b2f7e59268ceb9e56)"
+        },
+        {
+          "client": "Claude Code",
+          "answer": "Shared tools",
+          "does": "`ListMcpResourcesTool`, `ReadMcpResourceTool` and `ReadMcpResourceDirTool`.",
+          "evidence": "Observed in one session's tool list, 2026-12-05",
+          "read_at": "Closed source. Version not recorded."
+        },
+        {
+          "client": "Hermes Agent",
+          "answer": "Per-server tools",
+          "does": "`mcp__<server>__list_resources` and `mcp__<server>__read_resource`, on when the server advertises resources.",
+          "evidence": "[`tools/mcp/schema.py:182-185`](https://github.com/NousResearch/hermes-agent/blob/5578674c9566af37fb24e190cfc236aa2579abb2/tools/mcp/schema.py#L182-L185), [`handlers.py:1071-1095`](https://github.com/NousResearch/hermes-agent/blob/5578674c9566af37fb24e190cfc236aa2579abb2/tools/mcp/handlers.py#L1071-L1095)",
+          "read_at": "[`5578674c95`](https://github.com/NousResearch/hermes-agent/commit/5578674c9566af37fb24e190cfc236aa2579abb2)"
+        },
+        {
+          "client": "OpenClaw",
+          "answer": "Per-server tools",
+          "does": "`<server>__resources_list` and `<server>__resources_read`.",
+          "evidence": "[`agent-bundle-mcp-materialize.ts:243-300`](https://github.com/openclaw/openclaw/blob/afd3e8d9ad80d405bd9e8333deb92cacfea60225/src/agents/agent-bundle-mcp-materialize.ts#L243-L300)",
+          "read_at": "[`afd3e8d9ad8`](https://github.com/openclaw/openclaw/commit/afd3e8d9ad80d405bd9e8333deb92cacfea60225)"
+        },
+        {
+          "client": "fast-agent",
+          "answer": "Opt-in tool",
+          "does": "One tool, `get_resource`, behind `harness_tools`, which is off by default. It truncates text to 4,000 characters.",
+          "evidence": "[`agents/agent_types.py:119`](https://github.com/evalstate/fast-agent/blob/ccff3c43d6517177d13a8bfa9496abc8c0088fa2/src/fast_agent/agents/agent_types.py#L119), [`core/harness_tools.py:57-77`](https://github.com/evalstate/fast-agent/blob/ccff3c43d6517177d13a8bfa9496abc8c0088fa2/src/fast_agent/core/harness_tools.py#L57-L77)",
+          "read_at": "[`ccff3c43`](https://github.com/evalstate/fast-agent/commit/ccff3c43d6517177d13a8bfa9496abc8c0088fa2)"
+        },
+        {
+          "client": "VS Code",
+          "answer": "Mounted as files",
+          "does": "No resource tool. A provider for the `mcp-resource` scheme serves resources as a read-only filesystem, and the user adds them as context. Copilot's `read_file` parses any `scheme:` path as a URI, so it can probably read one. That read was not run.",
+          "evidence": "[`mcpResourceFilesystem.ts:82-216`](https://github.com/microsoft/vscode/blob/d70ca378e048df28af1ac61059254ca30f229131/src/vs/workbench/contrib/mcp/common/mcpResourceFilesystem.ts#L82-L216), [`promptPathRepresentationService.ts:106-108`](https://github.com/microsoft/vscode/blob/d70ca378e048df28af1ac61059254ca30f229131/extensions/copilot/src/platform/prompts/common/promptPathRepresentationService.ts#L106-L108)",
+          "read_at": "[`d70ca378e04`](https://github.com/microsoft/vscode/commit/d70ca378e048df28af1ac61059254ca30f229131)"
+        },
+        {
+          "client": "Cline",
+          "answer": "None",
+          "does": "`access_mcp_resource` remains as an enum value and a UI type, with no tool or handler. The only `resources/read` path serves MCP Apps and rejects anything but `ui://`.",
+          "evidence": "[`shared/tools.ts:20`](https://github.com/cline/cline/blob/fa6a3452b84b64cf6b04c59aebdb42f1386c540a/apps/vscode/src/shared/tools.ts#L20), [`mcp/session-apps.ts:92`](https://github.com/cline/cline/blob/fa6a3452b84b64cf6b04c59aebdb42f1386c540a/sdk/packages/core/src/extensions/mcp/session-apps.ts#L92)",
+          "read_at": "[`fa6a3452b`](https://github.com/cline/cline/commit/fa6a3452b84b64cf6b04c59aebdb42f1386c540a)"
+        },
+        {
+          "client": "Zed",
+          "answer": "None",
+          "does": "The request types exist and nothing calls them. Resource blocks in tool results are dropped with \"Ignoring resource content from tool response\".",
+          "evidence": "[`context_server/src/types.rs`](https://github.com/zed-industries/zed/blob/9ad6cc90cd3f943561d02b7221e1ccd1321a97a6/crates/context_server/src/types.rs), [`context_server_registry.rs:438`](https://github.com/zed-industries/zed/blob/9ad6cc90cd3f943561d02b7221e1ccd1321a97a6/crates/agent/src/tools/context_server_registry.rs#L438)",
+          "read_at": "[`9ad6cc90cd`](https://github.com/zed-industries/zed/commit/9ad6cc90cd3f943561d02b7221e1ccd1321a97a6)"
+        },
+        {
+          "client": "deepagents",
+          "answer": "None",
+          "does": "The repo has no MCP Resources code. Its file tools route by path prefix to different backends, and none of the backends is an MCP server.",
+          "evidence": "[`backends/composite.py:1`](https://github.com/langchain-ai/deepagents/blob/ad1559a699b3dfee9bbcc707821ebe5536e401c1/libs/deepagents/deepagents/backends/composite.py#L1)",
+          "read_at": "[`ad1559a69`](https://github.com/langchain-ai/deepagents/commit/ad1559a699b3dfee9bbcc707821ebe5536e401c1)"
+        }
+      ],
+      "findings": [
+        "`Shared tools`, 6 of 13: Codex, Kilo Code, opencode, pi, goose and Claude Code.",
+        "`Per-server tools`, 2 of 13: Hermes Agent and OpenClaw.",
+        "`Opt-in tool`, 1 of 13: fast-agent. `Mounted as files`, 1 of 13: VS Code. `None`, 3 of 13: Cline, Zed and deepagents.",
+        "In all 9 clients with a resource tool, it is separate from the file tools. The model has file tools for local paths and resource tools for MCP URIs.",
+        "No resource tool lists a directory, globs, greps, reads a range or writes. Codex, Kilo Code, pi and opencode also list resource templates.",
+        "Codex, Kilo Code and pi use the same three names: `list_mcp_resources`, `list_mcp_resource_templates` and `read_mcp_resource`. opencode uses the first and the last."
+      ],
+      "limits": [
+        "Read from source, not run. No row shows what a model was offered in a live session, except Claude Code's.",
+        "The reading is from 2026-12-05 and these projects change weekly.",
+        "The sample is the clients we keep clones of. It leaves out closed clients such as Cursor, ChatGPT and Claude.ai."
+      ]
+    },
+    {
+      "kind": "survey",
+      "project": "client-surveys",
+      "slug": "2026-12-13-skill-catalog-limits",
+      "path": "client-surveys/docs/surveys/2026-12-13-skill-catalog-limits.md",
+      "survey_format": 1,
+      "status": "not-reviewed",
+      "tags": [
+        "topic/client-behavior",
+        "method/source-read",
+        "method/run"
+      ],
+      "title": "How clients limit their skills catalog",
+      "date": "2026-12-13",
+      "threads": [],
+      "question": "What does each client do to its skills catalog as the number of installed skills grows?",
+      "card": {
+        " ": "",
+        "Topic": "Client behavior",
+        "Question": "What does each client do to its skills catalog as the number of installed skills grows?",
+        "Sample": "Use case: someone who installs or publishes many skills needs to know whether each one still reaches the model. 7 open source agent clients that load Agent Skills from disk. NemoClaw has a source note and is not placed in this table.",
+        "Method": "Source read at the commits below. For some clients the project's own formatter or tests were also run against seeded skill folders, as listed under [How each reading was checked](#how-each-reading-was-checked).",
+        "Answers": "`No budget`: every installed skill adds a full entry and nothing is trimmed or dropped. `Clip`: every description is cut to a fixed length, and every skill is still listed. `Budget and ladder`: the catalog has a fixed budget, and entries are shortened and then left out to stay within it.",
+        "Versions": "Last verified on 2026-12-13. The commit for each client is in its row.",
+        "Kept current": "The source notes and the two figure pages are on [canimcp.io/skill-catalogs](https://canimcp.io/skill-catalogs), with a [changelog](https://github.com/olaservo/canimcp/blob/main/research/skill-catalogs/CHANGELOG.md). This file is the 2026-12-13 reading.",
+        "Check": "Each Evidence cell links the client's source note, which cites files and lines at the commit in the row.",
+        "Sources": "[Source notes](https://canimcp.io/skill-catalogs), [How harnesses bound their agent skills catalog](https://canimcp.io/skill-catalogs/regimes), [What a constructed skills catalog looks like](https://canimcp.io/skill-catalogs/constructed)"
+      },
+      "answers": [
+        {
+          "name": "No budget",
+          "meaning": "every installed skill adds a full entry and nothing is trimmed or dropped."
+        },
+        {
+          "name": "Clip",
+          "meaning": "every description is cut to a fixed length, and every skill is still listed."
+        },
+        {
+          "name": "Budget and ladder",
+          "meaning": "the catalog has a fixed budget, and entries are shortened and then left out to stay within it."
+        }
+      ],
+      "clients": [
+        {
+          "client": "fast-agent",
+          "answer": "No budget",
+          "does": "One full entry per skill, with no cap.",
+          "evidence": "[Source note](https://canimcp.io/skill-catalogs/fast-agent)",
+          "read_at": "[`cb757cc`](https://github.com/evalstate/fast-agent/commit/cb757cc)"
+        },
+        {
+          "client": "goose",
+          "answer": "No budget",
+          "does": "One full entry per skill, with no cap.",
+          "evidence": "[Source note](https://canimcp.io/skill-catalogs/goose)",
+          "read_at": "[`b87aff2`](https://github.com/aaif-goose/goose/commit/b87aff2)"
+        },
+        {
+          "client": "opencode",
+          "answer": "No budget",
+          "does": "One full entry per skill, with no cap.",
+          "evidence": "[Source note](https://canimcp.io/skill-catalogs/opencode)",
+          "read_at": "[`4fae53fc`](https://github.com/anomalyco/opencode/commit/4fae53fc), dev branch"
+        },
+        {
+          "client": "pi",
+          "answer": "No budget",
+          "does": "One full entry per skill, with no cap.",
+          "evidence": "[Source note](https://canimcp.io/skill-catalogs/pi-mono)",
+          "read_at": "[`455dd48`](https://github.com/earendil-works/pi/commit/455dd48)"
+        },
+        {
+          "client": "Hermes Agent",
+          "answer": "Clip",
+          "does": "Cuts every description at 60 characters by default, from the first skill. `skills.index_desc_limit` raises the length to at most 1024.",
+          "evidence": "[Source note](https://canimcp.io/skill-catalogs/hermes-agent)",
+          "read_at": "[`c2269ee7`](https://github.com/NousResearch/hermes-agent/commit/c2269ee7)"
+        },
+        {
+          "client": "Codex",
+          "answer": "Budget and ladder",
+          "does": "Lists names and paths with no descriptions from the start. Under the budget it shortens paths, then omits skills, and says so in the catalog.",
+          "evidence": "[Source note](https://canimcp.io/skill-catalogs/codex)",
+          "read_at": "[`a7bb008`](https://github.com/openai/codex/commit/a7bb008)"
+        },
+        {
+          "client": "OpenClaw",
+          "answer": "Budget and ladder",
+          "does": "Shortens descriptions, then lists names only, then omits skills, and says so in the catalog. Switches to one line per skill when its `skills_read` tool is available.",
+          "evidence": "[Source note](https://canimcp.io/skill-catalogs/openclaw)",
+          "read_at": "[`8244f3991`](https://github.com/openclaw/openclaw/commit/8244f3991)"
+        }
+      ],
+      "findings": [
+        "`No budget`, 4 of 7: fast-agent, goose, opencode and pi.",
+        "`Clip`, 1 of 7: Hermes Agent. `Budget and ladder`, 2 of 7: Codex and OpenClaw.",
+        "All 7 put each skill's `name` in context. All but Codex add the `description` by default.",
+        "None of the 7 ranks its catalog by relevance to the current task. The two with a budget decide what stays by size.",
+        "Both clients with a budget say so in the catalog when skills are left out.",
+        "The catalog text is XML elements per skill in pi, opencode, fast-agent and OpenClaw, and one plain line per skill in Codex, goose and Hermes Agent."
+      ],
+      "limits": [
+        "The sample is 7 popular open source clients. It is not a full list.",
+        "The rows describe defaults. Settings change two of them: Hermes Agent's clip length, and OpenClaw's catalog form when its `skills_read` tool is on.",
+        "Whether a shorter catalog changes how often a model uses a skill was not measured."
+      ]
     }
   ]
 }

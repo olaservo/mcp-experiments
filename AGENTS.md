@@ -8,4 +8,6 @@ Every experiment file in `<project>/docs/experiments/` opens with a setup diagra
 
 [`docs/card-format.md`](docs/card-format.md) defines the format: the frontmatter, the diagram, every card row and the status values, with a blank file to copy. It is versioned, and each card's `card_format` property says which version it follows. Read it before adding or changing an experiment file. Only Ola sets a card's `status` to `reviewed`.
 
+A survey asks one question of a sample of clients and has no runs. Survey files are in `<project>/docs/surveys/`, and [`docs/survey-format.md`](docs/survey-format.md) defines their format: a card, then one row per client with its answer and the source it rests on. The same build command indexes them.
+
 Raw agent traces, logs and anything holding keys, account ids or local paths stay out of git. Cleaned traces go in Hugging Face datasets, linked from the card. Dollar amounts and prices stay out too. Report tokens.

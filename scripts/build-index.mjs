@@ -1,4 +1,4 @@
-// Builds the repo and offline room indexes from every <project>/docs/experiments/*.md.
+// Builds the repo and offline room indexes from every <project>/docs/experiments/*.md and <project>/docs/surveys/*.md.
 // node scripts/build-index.mjs writes them. --check exits 1 if an output is out of date.
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join, dirname, normalize, relative } from 'node:path'
@@ -9,12 +9,14 @@ const REPO = 'olaservo/mcp-experiments'
 const REF = 'main'
 // Versions of docs/card-format.md this script can read.
 const CARD_FORMATS = [1]
+// Versions of docs/survey-format.md this script can read.
+const SURVEY_FORMATS = [1]
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const raw = (p) => `https://raw.githubusercontent.com/${REPO}/${REF}/${p}`
 const posix = (p) => p.split('\\').join('/')
 
 const projects = readdirSync(root)
-  .filter((d) => !d.startsWith('.') && statSync(join(root, d)).isDirectory() && existsSync(join(root, d, 'docs', 'experiments')))
+  .filter((d) => !d.startsWith('.') && statSync(join(root, d)).isDirectory() && ['experiments', 'surveys'].some((kind) => existsSync(join(root, d, 'docs', kind))))
   .sort()
 
 // Lines of one section: from its heading to the next heading of the same or a higher level.
@@ -136,27 +138,90 @@ function parse(project, name) {
   }
 }
 
-const experiments = projects.flatMap((p) =>
-  readdirSync(join(root, p, 'docs', 'experiments')).filter((f) => f.endsWith('.md')).sort().map((f) => parse(p, f)))
+// One row per client under ## Clients. Each answer is one of the names in the card's Answers row.
+function parseSurvey(project, name) {
+  const path = `${project}/docs/surveys/${name}`
+  const source = readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n')
+  const frontmatter = (source.match(/^---\n[\s\S]*?\n---\n+/) || [''])[0]
+  const lines = source.slice(frontmatter.length).split('\n')
+  const fail = (message) => { throw Error(`${path}: ${message} See docs/survey-format.md.`) }
+  const format = Number((frontmatter.match(/^survey_format: *(\d+) *$/m) || [])[1])
+  if (!SURVEY_FORMATS.includes(format)) fail(`survey_format is missing or not one of ${SURVEY_FORMATS.join(', ')}.`)
+  const status = (frontmatter.match(/^status: *([\w-]+) *$/m) || [, ''])[1]
+  const tagBlock = (frontmatter.match(/^tags:\n((?: +- .*\n)+)/m) || [, ''])[1]
+  const tags = [...tagBlock.matchAll(/^ +- *(\S+)/gm)].map((m) => m[1]).filter((t) => t !== 'survey-card')
+  const heading = (lines[0] || '').replace(/^#\s+/, '')
+  const dated = heading.match(/,? (\d{4}-\d{2}-\d{2})$/)
+  const card = section(lines, '## Card')
+  const rows = {}
+  for (const l of card) {
+    const r = l.match(/^\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*$/)
+    if (r && r[1] && !/^:?-+:?$/.test(r[1])) rows[r[1]] = r[2]
+  }
+  const topic = (rows.Topic || '').toLowerCase().replace(/\s+/g, '-')
+  if (tags.filter((t) => t.startsWith('topic/')).join(', ') !== 'topic/' + topic) fail(`the topic tag does not match the Topic row "${topic}".`)
+  if (!tags.some((t) => t.startsWith('method/'))) fail('no method/ tag.')
+  const property = (frontmatter.match(/^question: *(.*)$/m) || [, ''])[1].trim()
+  const question = property.startsWith('"') ? JSON.parse(property) : property.startsWith("'") ? property.slice(1, -1).replace(/''/g, "'") : property
+  const asked = (rows.Question || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/`/g, '')
+  if (question !== asked) fail(`the question property does not match the Question row.\n  property: ${question}\n  row:      ${asked}\n`)
+  // Each answer is a name in backticks, then a colon and what it means.
+  const answers = [...(rows.Answers || '').matchAll(/`([^`]+)`:\s*([^`]*)/g)].map((m) => ({ name: m[1], meaning: m[2].trim() }))
+  if (!answers.length) fail('the Answers row names no answers.')
+  const table = section(lines, '## Clients').filter((l) => l.startsWith('|')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()))
+  if ((table[0] || []).join(' | ') !== 'Client | Answer | What it does | Evidence | Read at') fail('the Clients table does not have the five columns.')
+  const clients = table.slice(2).map((cells) => {
+    if (cells.length !== 5) fail(`the row for ${cells[0]} does not have five cells.`)
+    const [client, answer, does, evidence, read_at] = cells
+    if (!answers.some((a) => a.name === answer)) fail(`${client} has the answer "${answer}", which the Answers row does not name.`)
+    return { client, answer, does, evidence, read_at }
+  })
+  if (!clients.length) fail('the Clients table has no rows.')
+  return {
+    kind: 'survey',
+    project,
+    slug: name.replace(/\.md$/, ''),
+    path,
+    survey_format: format,
+    status,
+    tags,
+    title: heading.replace(/,? \d{4}-\d{2}-\d{2}$/, '').trim(),
+    date: dated ? dated[1] : name.slice(0, 10),
+    threads: search.threadReferences(lines.join('\n')),
+    question: rows.Question || '',
+    card: rows,
+    answers,
+    clients,
+    findings: bullets(card, 'Findings'),
+    limits: bullets(card, 'Main limits'),
+  }
+}
+
+const files = (p, kind) => existsSync(join(root, p, 'docs', kind)) ? readdirSync(join(root, p, 'docs', kind)).filter((f) => f.endsWith('.md')).sort() : []
+const experiments = projects.flatMap((p) => files(p, 'experiments').map((f) => parse(p, f)))
+const surveys = projects.flatMap((p) => files(p, 'surveys').map((f) => parseSurvey(p, f)))
 
 const projectInfo = projects.map((p) => {
   const readme = readFileSync(join(root, p, 'README.md'), 'utf8').replace(/\r\n/g, '\n')
   const title = (readme.match(/^#\s+(.*)$/m) || [, p])[1]
   const summary = (readme.split('\n').find((l) => l.trim() && !l.startsWith('#')) || '').trim()
-  return { id: p, title, summary, threads: search.threadReferences(readme), readme: `${p}/README.md`, index: `${p}/docs/results.md`, experiments: experiments.filter((e) => e.project === p).length }
+  const index = existsSync(join(root, p, 'docs', 'results.md')) ? `${p}/docs/results.md` : `${p}/README.md`
+  const count = surveys.filter((e) => e.project === p).length
+  return { id: p, title, summary, threads: search.threadReferences(readme), readme: `${p}/README.md`, index, experiments: experiments.filter((e) => e.project === p).length, ...(count ? { surveys: count } : {}) }
 })
 
 // Collect fully qualified references before resolving repo#N in any source.
-const sources = [...projectInfo, ...experiments]
+const sources = [...projectInfo, ...experiments, ...surveys]
 const resolveThreads = search.threadResolver(sources.flatMap(source => source.threads))
 for (const source of sources) source.threads = resolveThreads(source.threads)
 
 const index = {
   repo: REPO,
   ref: REF,
-  about: 'Every experiment card in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model.',
+  about: 'Every experiment card and client survey in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md and <project>/docs/surveys/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model. A survey has one entry per client under clients, each with one of the answers listed under answers.',
   projects: projectInfo,
   experiments,
+  surveys,
 }
 const json = JSON.stringify(index, null, 2) + '\n'
 
@@ -167,6 +232,8 @@ const llms = [
   '',
   'Each experiment opens with a setup diagram followed by `## Card`: a two-column table (Question, what was compared, on what, models, what was measured, versions, plan, check, raw data), then `Results:` and `Main limits:` bullets. The setup, tables, notes, full limits and the Check command follow under `## Details`. The Check commands recompute the figures from the committed results without calling a model.',
   '',
+  'A survey asks one question of a sample of clients. It opens with `## Card` (Question, sample, method, the fixed set of answers), then `Findings:` and `Main limits:` bullets, then `## Clients`: one row per client with its answer and the source lines it rests on.',
+  '',
   `- [cards.json](${raw('cards.json')}): every card's rows, results, limits, raw data paths and Check commands, as one JSON file`,
   `- [README](${raw('README.md')}): open the illustrated room locally, search by a decision or PR, or draft a hypothesis issue with the agent CLI`,
   '',
@@ -176,7 +243,9 @@ const llms = [
     p.summary,
     '',
     `- [README](${raw(p.readme)})`,
-    `- [Index of experiments](${raw(p.index)})`,
+    ...(p.index === p.readme ? [] : [`- [Index of experiments](${raw(p.index)})`]),
+    ...surveys.filter((e) => e.project === p.id).slice().reverse()
+      .map((e) => `- [Survey: ${e.title}, ${e.date}](${raw(e.path)}): ${e.question.replace(/\s+/g, ' ')}`),
     ...experiments.filter((e) => e.project === p.id).slice().reverse()
       .map((e) => `- [${e.title}, ${e.date}](${raw(e.path)})${e.status === 'planned' ? ' (planned, not run)' : ''}${e.question ? ': ' + e.question.replace(/\s+/g, ' ') : ''}`),
     '',
@@ -190,6 +259,7 @@ const roomCatalog = {
   projects: projectInfo.map(({ id, title, threads }) => ({ id, title, threads })),
   experiments: experiments.map(({ project, slug, path, status, tags, title, date, date_end, threads, question, diagram, card, results, limits }) =>
     ({ project, slug, path, status, tags, title, date, date_end, threads, question, diagram, card, results, limits })),
+  surveys,
 }
 const roomScript = '// Generated by scripts/build-index.mjs from the experiment cards.\n' +
   'const roomCatalog = ' + JSON.stringify(roomCatalog, null, 2) + ';\n'
@@ -200,8 +270,8 @@ if (process.argv.includes('--check')) {
     console.error(`Out of date: ${stale.map(([f]) => f).join(', ')}. Run node scripts/build-index.mjs and commit.`)
     process.exit(1)
   }
-  console.log(`Experiment indexes are current: ${experiments.length} experiments in ${projects.length} projects.`)
+  console.log(`Experiment indexes are current: ${experiments.length} experiments and ${surveys.length} surveys in ${projects.length} projects.`)
 } else {
   for (const [f, body] of Object.entries(outputs)) writeFileSync(join(root, f), body)
-  console.log(`Wrote experiment indexes: ${experiments.length} experiments in ${projects.length} projects.`)
+  console.log(`Wrote experiment indexes: ${experiments.length} experiments and ${surveys.length} surveys in ${projects.length} projects.`)
 }

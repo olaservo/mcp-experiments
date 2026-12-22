@@ -59,3 +59,9 @@ test('model tags read back with their dots', () => {
   assert.equal(filters.label('status', 'not-reviewed'), 'Not reviewed')
   assert.equal(filters.label('topic', 'tasks-and-events'), 'Tasks and events')
 })
+
+test('the type filter separates surveys from experiments', () => {
+  const all = [...cards, ...catalog.surveys]
+  assert.deepEqual(slugs(filters.apply(all, filters.parse('kind=survey'))), slugs(catalog.surveys))
+  assert.deepEqual(slugs(filters.apply(all, filters.parse('kind=experiment'))), slugs(cards))
+})

@@ -1,0 +1,10 @@
+# Client surveys
+
+What MCP clients do where the specification leaves the choice to them, read from their source code, documentation or observed sessions. Each survey asks one question of a sample of clients and is a dated snapshot.
+
+- [Which clients give the model a tool for reading MCP resources, 2026-12-05](docs/surveys/2026-12-05-resource-read-tools.md)
+- [How clients limit their skills catalog, 2026-12-13](docs/surveys/2026-12-13-skill-catalog-limits.md)
+
+Each file opens with a card, then a table with one row per client. [`docs/survey-format.md`](../docs/survey-format.md) defines the format.
+
+Which clients support what the specification defines is on [canimcp.io](https://canimcp.io). What servers put in tool results is in the [server survey](../server-survey/).

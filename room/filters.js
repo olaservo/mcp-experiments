@@ -3,8 +3,10 @@
 const experimentFilters = (() => {
   const facets = [
     { id: 'topic', label: 'Topic' },
+    { id: 'kind', label: 'Type' },
     { id: 'extension', label: 'Extension' },
     { id: 'harness', label: 'Harness' },
+    { id: 'method', label: 'Method' },
     { id: 'mode', label: 'Mode' },
     { id: 'model', label: 'Model' },
     { id: 'status', label: 'Status' }
@@ -13,6 +15,8 @@ const experimentFilters = (() => {
 
   function values(card, facet) {
     if (facet === 'status') return card.status ? [card.status] : [];
+    // A survey says so in the catalog. Every other entry is an experiment.
+    if (facet === 'kind') return [card.kind || 'experiment'];
     const prefix = facet + '/';
     return (card.tags || []).filter(tag => tag.startsWith(prefix)).map(tag => tag.slice(prefix.length));
   }
@@ -79,7 +83,7 @@ const experimentFilters = (() => {
   function label(facet, value) {
     if (facet === 'model') return value.replace(/(\d)-(\d)(?=-|$)/g, '$1.$2');
     if (facet === 'mode' && value === 'ptc') return 'Programmatic tool calling';
-    if (facet === 'topic' || facet === 'status') {
+    if (['topic', 'status', 'kind', 'method'].includes(facet)) {
       const words = value.replace(/-/g, ' ');
       return words.charAt(0).toUpperCase() + words.slice(1);
     }
