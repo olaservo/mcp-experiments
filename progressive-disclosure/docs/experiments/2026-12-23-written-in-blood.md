@@ -126,6 +126,7 @@ Steps 1 and 2 ran on 2026-12-23, once for each task, with at most 32,000 output 
 - In the first answers a common reason for refusal was `let mut`, which Blood removed and its skill says not to write.
 - `given` had Blood's skill and language guide with every task, and the signatures of the packages and standard modules that the reference program uses.
 - With `given`, GLM 5.4 and Qwen4 pass 4 and 5 of the 12 package tasks. That leaves little room to see a difference between the arms on them.
+- GLM 5.4 runs once more with `given` at high effort, to see whether the effort setting is what holds it back.
 
 ### Analysis
 

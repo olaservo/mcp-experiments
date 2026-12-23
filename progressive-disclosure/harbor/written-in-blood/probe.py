@@ -9,12 +9,14 @@ from pathlib import Path
 
 import scorer
 
-EFFORT, MAX_TOKENS, ROUNDS = "low", 32000, 3
-# Dollars per million input and output tokens, and the spend at which no more requests are sent.
+MAX_TOKENS, ROUNDS = 32000, 3
+BOTH = ("no-manuals", "given")
+# Dollars per million input and output tokens, the spend at which no more requests are sent, the effort and the conditions.
 MODELS = {
-    "deepseek": ("deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research", 0.05, 0.30, 0.7),
-    "glm": ("zai-org/GLM-5.4:primeintellect", 1.2, 4.0, 5.0),
-    "qwen": ("Qwen/Qwen4-35B-A3B:primeintellect", 0.06, 0.36, 0.7),
+    "deepseek": ("deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research", 0.05, 0.30, 0.7, "low", BOTH),
+    "glm": ("zai-org/GLM-5.4:primeintellect", 1.2, 4.0, 5.0, "low", BOTH),
+    "glm-high": ("zai-org/GLM-5.4:primeintellect", 1.2, 4.0, 5.0, "high", ("given",)),
+    "qwen": ("Qwen/Qwen4-35B-A3B:primeintellect", 0.06, 0.36, 0.7, "low", BOTH),
 }
 here, src, out = Path(__file__).parent, Path(sys.argv[1]), Path(sys.argv[2])
 SYSTEM = "You are a programmer. Reply with the complete file in one code block."
@@ -49,9 +51,9 @@ def score(items, hidden):
 
 def send(model, r):
     """One request. Adds the answer to the row, or an error."""
-    name, _, _, stop = MODELS[model]
+    name, _, _, stop, effort, _ = MODELS[model]
     if spent(model) >= stop: r["error"] = "spend stop"; return
-    body = json.dumps({"model": name, "reasoning_effort": EFFORT, "max_tokens": MAX_TOKENS, "messages": r["messages"]}).encode()
+    body = json.dumps({"model": name, "reasoning_effort": effort, "max_tokens": MAX_TOKENS, "messages": r["messages"]}).encode()
     for wait in (0, 5, 20):
         time.sleep(wait)
         try:
@@ -68,7 +70,7 @@ def send(model, r):
 
 rows, scoring = {}, threading.Lock()
 def spent(model):
-    _, i, o, _ = MODELS[model]
+    _, i, o, *_ = MODELS[model]
     return sum(x["usage"]["prompt_tokens"] * i + x["usage"]["completion_tokens"] * o for r in rows[model] for x in r["rounds"] if x.get("usage")) / 1e6
 
 def probe(model):
@@ -77,7 +79,7 @@ def probe(model):
     else:
         rows[model] = []
         for t in sorted(t for t in (here / "tasks").iterdir() if not t.name.startswith("example")):
-            for arm in ("no-manuals", "given"):
+            for arm in MODELS[model][5]:
                 request = (t / "request.md").read_text(encoding="utf-8")
                 user = request if arm == "no-manuals" else f"{pages(t)}\n\n{request}"
                 rows[model].append({"task": t.name, "arm": arm, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}], "rounds": []})
@@ -94,7 +96,7 @@ def probe(model):
                 r["messages"].append({"role": "user", "content": f"The compiler refuses it:\n\n```\n{alone[key]['output'].strip()}\n```\n\nReply with the complete corrected file."})
             else: r["done"] = True
         path.write_text(json.dumps(rows[model], indent=1), encoding="utf-8")
-        count = {a: sum(r["rounds"][-1].get("result") == "pass" for r in rows[model] if r["arm"] == a and r["rounds"]) for a in ("no-manuals", "given")}
+        count = {a: sum(r["rounds"][-1].get("result") == "pass" for r in rows[model] if r["arm"] == a and r["rounds"]) for a in MODELS[model][5]}
         print(f"{model} after round {n}: {count}, ${spent(model):.2f}, errors {[r['error'] for r in rows[model] if r.get('error')][:2]}", flush=True)
 
 out.mkdir(parents=True, exist_ok=True)
