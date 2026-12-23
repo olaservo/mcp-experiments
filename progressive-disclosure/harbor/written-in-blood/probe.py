@@ -34,12 +34,13 @@ def pages(task):
     return "\n\n".join(f"<page name=\"{n}\">\n{t}\n</page>" for n, t in parts)
 
 def score(items, hidden):
-    """Runs the programs with the hidden tests, or with none to see only the errors in the program itself."""
+    """Runs the programs with the hidden tests, or only checks that they compile."""
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w") as tar:
         for r in items:
-            tests = (here / "tasks" / r["task"] / "tests.blood").read_bytes() if hidden else b"// no tests\n"
-            for name, data in (("reference.blood", r["program"].encode()), ("tests.blood", tests)):
+            files = {"reference.blood": r["program"].encode()}
+            if hidden: files["tests.blood"] = (here / "tasks" / r["task"] / "tests.blood").read_bytes()
+            for name, data in files.items():
                 info = tarfile.TarInfo(f"{r['task']}--{r['arm']}/{name}"); info.size = len(data); tar.addfile(info, io.BytesIO(data))
     with scoring:
         p = subprocess.run(scorer.command(), input=buf.getvalue(), capture_output=True, timeout=900)

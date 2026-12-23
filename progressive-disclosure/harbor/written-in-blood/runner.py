@@ -70,16 +70,18 @@ def attempt(job, used):
     (root / "workspace.blood").write_text("Workspace { members: [" + ", ".join(f'"{m}"' for m in ["app", *members]) + "] }\n")
     (root / "app/package.blood").write_text('Package { name: "app", deps: [' + ", ".join(f'Dep {{ name: "{n}" }}' for n in used) + "] }\n")
     (root / "app/src/app.blood").write_text(source, encoding="utf-8")
-    shutil.copy(task / "tests.blood", root / "app/src/app_tests.blood")
+    tests = task / "tests.blood"
+    if tests.exists(): shutil.copy(tests, root / "app/src/app_tests.blood")
     env = {**ENV, "HOME": str(root / "home")}; (root / "home").mkdir()
     try:
-        p = subprocess.run(["blood", "test", "app"], cwd=root, env=env, capture_output=True, text=True, timeout=50)
+        p = subprocess.run(["blood", "test" if tests.exists() else "check", "app"], cwd=root, env=env, capture_output=True, text=True, timeout=50)
         out, code = p.stdout + p.stderr, p.returncode
     except subprocess.TimeoutExpired:
         out, code = "timed out after 50 s", 124
-    hidden = len(re.findall(r'^\s*test\s+"', (task / "tests.blood").read_text(encoding="utf-8"), re.M))
+    hidden = len(re.findall(r'^\s*test\s+"', tests.read_text(encoding="utf-8"), re.M)) if tests.exists() else 0
     n = {k: int(v) for k, v in re.findall(r"\b(picked|passed|failed|refused)=(\d+)", out)}
     if code == 124: result = "timeout"
+    elif not tests.exists(): result = "refused" if code else "compiles"
     elif code == 0 and hidden and n.get("passed") == n.get("picked") == hidden: result = "pass"
     elif n.get("failed"): result = "fail"
     elif code == 0: result = "count-mismatch"
