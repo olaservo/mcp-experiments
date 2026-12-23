@@ -45,7 +45,7 @@ Numbers were re-derived from the files in `results/` on 2026-11-23, and the late
 Cards written before any run. Each moves to the table above when its runs are finished.
 
 - [Many skills](experiments/2026-12-14-many-skills.md): as the number of available skills grows from 24 to 200, does an agent still load the right one and follow it, and does organising the skills into groups, or calling tools from code, change that?
-- [Open requests with tool search and with groups](experiments/2026-12-21-open-requests-search-and-groups.md): when a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?
+- [Open requests with tool search and with groups](experiments/2026-12-23-open-requests-search-and-groups.md): when a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?
 
 ## Limits
 
