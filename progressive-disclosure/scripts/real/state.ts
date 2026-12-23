@@ -165,6 +165,14 @@ export interface Deep {
 export const COVERED = ['/workers/scripts', '/workers/subdomain', '/workers/account-settings', '/workers/domains', '/workers/durable_objects',
   '/storage/kv', '/d1/database', '/queues', '/challenges/widgets', '/ai-gateway', '/workflows', '/cfd_tunnel']
 
+/** Whether a request may have changed something a snapshot does not read. `path` starts after the account.
+ *  /workers/workers is the newer API for the same scripts, versions and settings, except previews. Telemetry queries are POSTs that only read. */
+export function unseen(method: string, path: string): boolean {
+  if (method === 'GET' || COVERED.some((p) => path.startsWith(p))) return false
+  if (/^\/workers\/workers(\/|$)/.test(path)) return /^\/workers\/workers\/[^/]+\/previews/.test(path)
+  return !/^\/workers\/observability\/telemetry\/(query|keys|values)$/.test(path)
+}
+
 const short = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16)
 const authed = (cf: Cf, path: string) => fetch(cf.url(path), { headers: { authorization: `Bearer ${cf.creds.token}` } })
 

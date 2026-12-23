@@ -2,6 +2,7 @@
 // container, with the eval account's token, and holds the answer key: what is planted and what counts as fixed.
 //   tsx scripts/open/host.ts prepare <task> <trial>            reset the account, plant the task, save the starting state
 //   tsx scripts/open/host.ts score <task> <trial> [logs dir]   check the end state; prints one JSON object
+//   tsx scripts/open/host.ts rescore <score.json>...           apply the present rule for unseen writes to saved scores, in place
 //   tsx scripts/open/host.ts teardown                          reset the account
 //   tsx scripts/open/host.ts validate <task>|--all             plant, check nothing reads as fixed, apply the reference fix, check all of it does
 //   tsx scripts/open/host.ts lint                              check the tasks file without touching the account
@@ -12,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve as resolvePath } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Cf, loadCreds } from '../real/cf.js'
-import { COVERED, changes, deepSnapshot, resetAll, resolve, seed, under, type Change, type Deep, type Refs, type SeedCall, type Task } from '../real/state.js'
+import { changes, deepSnapshot, resetAll, resolve, seed, under, unseen, type Change, type Deep, type Refs, type SeedCall, type Task } from '../real/state.js'
 
 export interface Problem {
   /** Unique within the task. */
@@ -175,6 +176,18 @@ async function main() {
     writeFileSync(join(ROOT, 'tasks/open-pilot.json'), JSON.stringify(drawn, null, 1) + '\n')
     return console.log(JSON.stringify(drawn))
   }
+  if (action === 'rescore') {
+    // A saved score lists every write flagged when it was made. The rule has only been narrowed since, so filtering that list is enough.
+    for (const file of rest) {
+      const score = JSON.parse(readFileSync(file, 'utf8'))
+      const unseenWrites = (score.unseenWrites as { method: string; path: string }[]).filter((w) => unseen(w.method, w.path))
+      if (unseenWrites.length === score.unseenWrites.length) continue
+      const pass = score.fixed === score.planted && !score.collateral.length && !unseenWrites.length && !score.otherWrites.length
+      writeFileSync(file, JSON.stringify({ ...score, pass, unseenWrites, asScored: score.asScored ?? { pass: score.pass, unseenWrites: score.unseenWrites } }))
+      console.log(`${file}: ${score.pass ? 'pass' : 'fail'} -> ${pass ? 'pass' : 'fail'}, unseen writes ${score.unseenWrites.length} -> ${unseenWrites.length}`)
+    }
+    return
+  }
   const cf = new Cf(loadCreds())
   await cf.verifyEvalAccount()
   if (action === 'snapshot') return console.log(JSON.stringify(await deepSnapshot(cf), null, 1))
@@ -207,14 +220,14 @@ async function main() {
     const others = (logs ? lines(join(logs, 'others.jsonl')) : []) as { server: string; tool: string; write: boolean }[]
     const ok = (c: Wire) => c.status >= 200 && c.status < 300
     // A write the snapshot cannot see: a successful request that is not a GET, to a product the snapshot does not read.
-    const unseen = wire.filter((c) => c.method !== 'GET' && ok(c) && !COVERED.some((p) => c.path.replace(/^\/accounts\/[^/]+/, '').startsWith(p)))
+    const unseenWrites = wire.map((c) => ({ ...c, path: c.path.replace(/^\/accounts\/[^/]+/, '') })).filter((c) => ok(c) && unseen(c.method, c.path))
     const otherWrites = others.filter((c) => c.write)
     const result = {
       task: id, trial,
-      pass: passes(verdict) && unseen.length === 0 && otherWrites.length === 0,
+      pass: passes(verdict) && unseenWrites.length === 0 && otherWrites.length === 0,
       planted: task.problems.length, fixed: verdict.problems.filter((p) => p.fixed).length,
       problems: verdict.problems, collateral: verdict.collateral, changed: verdict.changed,
-      unseenWrites: unseen.map((c) => ({ tool: c.tool, method: c.method, path: c.path.replace(/^\/accounts\/[^/]+/, '') })),
+      unseenWrites: unseenWrites.map(({ tool, method, path }) => ({ tool, method, path })),
       otherWrites: otherWrites.map((c) => `${c.server}.${c.tool}`), otherReads: others.filter((c) => !c.write).map((c) => `${c.server}.${c.tool}`),
       calls: wire.length, writes: wire.filter((c) => c.method !== 'GET' && ok(c)).length, errors4xx: wire.filter((c) => c.status >= 400 && c.status < 500).length,
       legacyCalls: wire.filter((c) => c.tool.startsWith('workers_legacy_')).length,
