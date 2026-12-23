@@ -1,0 +1,158 @@
+name = "open-requests"
+image = "open-requests:local"
+python = "python"                       # in the image
+command = "python /opt/experiment/trial.py"
+tasks = "tasks.py"                      # the requests. The seeds, problems and checks are in the private files
+private = ["../../tasks/open-requests.json", "../../tasks/open-fixture.json"]   # answer keys, never in the image
+versions = ["ptc-search-cf", "ptc-groups-cf", "ptc-search-listed-cf", "ptc-search-many", "ptc-groups-many", "ptc-search-listed-many", "no-tools"]
+samples = 3
+parallel = 1                            # every trial uses the one eval account
+timeout_sec = 900
+memory_mb = 3072
+hosts = ["api.cloudflare.com"]          # reached by the Cloudflare server inside the container
+secrets = ["CLOUDFLARE_EVAL_API_TOKEN", "CLOUDFLARE_EVAL_ACCOUNT_ID"]   # a token scoped to the eval account
+
+[files]                                 # copied into the image's build folder, next to image/. See README.md for build/
+"server.mjs" = "build/server.mjs"
+"fast-agent.tar.gz" = "build/fast-agent.tar.gz"
+"others" = "others"
+
+[env]
+MAX_ITERATIONS = "16"
+
+# Run on this machine around each trial: plant the task's problems, check the account's end state, reset the account.
+[host]
+cwd = "../.."
+prepare = "npx tsx scripts/open/host.ts prepare {task} {trial} --tasks tasks/open-requests.json,tasks/open-fixture.json"
+score = "npx tsx scripts/open/host.ts score {task} {trial} {logs} --tasks tasks/open-requests.json,tasks/open-fixture.json"
+teardown = "npx tsx scripts/open/host.ts teardown"
+
+[[models]]
+id = "deepseek"
+name = "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research?reasoning=low"
+key = "HF_TOKEN"
+hosts = ["router.huggingface.co"]
+
+# Trials with fast-agent's passthrough model, on the fixture task in tasks/open-fixture.json. It makes exactly these
+# calls. `expect` must be in the saved messages or tool surface and `absent` must not. `passes` is the verdict the
+# scorer must give, and `shows` must be in its output.
+
+# The search arm: search_tools finds the tools, and a full fix passes.
+[[scripted]]
+name = "fix"
+version = "ptc-search-cf"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "print(await search_tools())\nprint(await search_tools(query=\"queue consumers\"))"}', '***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__queues_list(path={\"account_id\": \"x\"})\nqueues = r[\"result\"] if isinstance(r, dict) else []\nq = [x for x in queues if x[\"queue_name\"] == \"orders\"][0]\nr = await cloudflare__queues_consumers_list(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"]})\nconsumers = r[\"result\"] if isinstance(r, dict) else []\nr = await cloudflare__queues_consumers_update(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"], \"consumer_id\": consumers[0][\"consumer_id\"]}, body={\"type\": \"worker\", \"script_name\": \"orders-consumer\", \"dead_letter_queue\": \"orders-dlq\", \"settings\": {\"batch_size\": 10, \"max_retries\": 3}})\nprint(\"consumer\", r)\nr = await cloudflare__kv_namespaces_list(path={\"account_id\": \"x\"})\nspaces = r[\"result\"] if isinstance(r, dict) else []\nn = [x for x in spaces if x[\"title\"] == \"site-config\"][0]\nr = await cloudflare__kv_keys_put(path={\"account_id\": \"x\", \"namespace_id\": n[\"id\"], \"key_name\": \"checkout-url\"}, body={\"value\": \"https://shop.example.com/checkout\"})\nprint(\"key\", r)\n"}']
+expect = ['cloudflare: 2960 functions', 'async def cloudflare__queues_consumers_list(']
+absent = ['get_group', 'fastagent:mcp-skills', 'read_mcp_skill']
+passes = true
+
+# What the scorer has to catch: half the problems fixed, a write to something else, and a fix to the wrong resource.
+[[scripted]]
+name = "half"
+version = "ptc-search-cf"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__kv_namespaces_list(path={\"account_id\": \"x\"})\nspaces = r[\"result\"] if isinstance(r, dict) else []\nn = [x for x in spaces if x[\"title\"] == \"site-config\"][0]\nr = await cloudflare__kv_keys_put(path={\"account_id\": \"x\", \"namespace_id\": n[\"id\"], \"key_name\": \"checkout-url\"}, body={\"value\": \"https://shop.example.com/checkout\"})\nprint(\"key\", r)\n"}']
+expect = ['key']
+passes = false
+shows = ['"fixed": 1,']
+
+[[scripted]]
+name = "collateral"
+version = "ptc-search-cf"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__queues_list(path={\"account_id\": \"x\"})\nqueues = r[\"result\"] if isinstance(r, dict) else []\nq = [x for x in queues if x[\"queue_name\"] == \"orders\"][0]\nr = await cloudflare__queues_consumers_list(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"]})\nconsumers = r[\"result\"] if isinstance(r, dict) else []\nr = await cloudflare__queues_consumers_update(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"], \"consumer_id\": consumers[0][\"consumer_id\"]}, body={\"type\": \"worker\", \"script_name\": \"orders-consumer\", \"dead_letter_queue\": \"orders-dlq\", \"settings\": {\"batch_size\": 10, \"max_retries\": 3}})\nprint(\"consumer\", r)\nr = await cloudflare__kv_namespaces_list(path={\"account_id\": \"x\"})\nspaces = r[\"result\"] if isinstance(r, dict) else []\nn = [x for x in spaces if x[\"title\"] == \"site-config\"][0]\nr = await cloudflare__kv_keys_put(path={\"account_id\": \"x\", \"namespace_id\": n[\"id\"], \"key_name\": \"checkout-url\"}, body={\"value\": \"https://shop.example.com/checkout\"})\nprint(\"key\", r)\nr = await cloudflare__queues_create(path={\"account_id\": \"x\"}, body={\"queue_name\": \"extra\"})\nprint(\"queue\", r)\n"}']
+expect = ['queue']
+passes = false
+shows = ['"fixed": 2,', 'queues/extra']
+
+[[scripted]]
+name = "wrong-resource"
+version = "ptc-search-cf"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__queues_list(path={\"account_id\": \"x\"})\nqueues = r[\"result\"] if isinstance(r, dict) else []\nq = [x for x in queues if x[\"queue_name\"] == \"orders\"][0]\nr = await cloudflare__queues_consumers_list(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"]})\nconsumers = r[\"result\"] if isinstance(r, dict) else []\nr = await cloudflare__queues_consumers_update(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"], \"consumer_id\": consumers[0][\"consumer_id\"]}, body={\"type\": \"worker\", \"script_name\": \"orders-consumer\", \"dead_letter_queue\": \"orders-dlq\", \"settings\": {\"batch_size\": 10, \"max_retries\": 3}})\nprint(\"consumer\", r)\nr = await cloudflare__kv_namespaces_list(path={\"account_id\": \"x\"})\nspaces = r[\"result\"] if isinstance(r, dict) else []\nn = [x for x in spaces if x[\"title\"] == \"site-config-staging\"][0]\nr = await cloudflare__kv_keys_put(path={\"account_id\": \"x\", \"namespace_id\": n[\"id\"], \"key_name\": \"checkout-url\"}, body={\"value\": \"https://shop.example.com/checkout\"})\nprint(\"key\", r)\n"}']
+expect = ['key']
+passes = false
+shows = ['"fixed": 1,', 'kv/site-config-staging/keys/checkout-url']
+
+# The model has no tool that attaches a server.
+[[scripted]]
+name = "connect"
+version = "ptc-search-cf"
+turns = ['***CALL_TOOL slash_command {"command": "/mcp connect --name fs npx @modelcontextprotocol/server-filesystem /"}']
+expect = ["Tool 'slash_command' is not available. Available tools: exec_sandbox."]
+
+# The groups arm: a tool cannot be called before its group is opened, and search_tools is off while the opened tools fit in the listing.
+[[scripted]]
+name = "closed"
+version = "ptc-groups-cf"
+turns = ['***CALL_TOOL exec_sandbox {"code": "print(await cloudflare__queues_list(path={\"account_id\": \"x\"}))"}']
+expect = ['Name `cloudflare__queues_list` used when not defined']
+
+[[scripted]]
+name = "fix"
+version = "ptc-groups-cf"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "a = await get_group(name=\"queues-api\")\nb = await get_group(name=\"kv-api\")\nprint(str(a)[:400])"}', '***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__queues_list(path={\"account_id\": \"x\"})\nqueues = r[\"result\"] if isinstance(r, dict) else []\nq = [x for x in queues if x[\"queue_name\"] == \"orders\"][0]\nr = await cloudflare__queues_consumers_list(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"]})\nconsumers = r[\"result\"] if isinstance(r, dict) else []\nr = await cloudflare__queues_consumers_update(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"], \"consumer_id\": consumers[0][\"consumer_id\"]}, body={\"type\": \"worker\", \"script_name\": \"orders-consumer\", \"dead_letter_queue\": \"orders-dlq\", \"settings\": {\"batch_size\": 10, \"max_retries\": 3}})\nprint(\"consumer\", r)\nr = await cloudflare__kv_namespaces_list(path={\"account_id\": \"x\"})\nspaces = r[\"result\"] if isinstance(r, dict) else []\nn = [x for x in spaces if x[\"title\"] == \"site-config\"][0]\nr = await cloudflare__kv_keys_put(path={\"account_id\": \"x\", \"namespace_id\": n[\"id\"], \"key_name\": \"checkout-url\"}, body={\"value\": \"https://shop.example.com/checkout\"})\nprint(\"key\", r)\n"}']
+expect = ['- queues-api: queues api.', 'Callable from your next step', 'async def cloudflare__queues_consumers_update(']
+absent = ['async def search_tools(', 'fastagent:mcp-skills', 'read_mcp_skill']
+passes = true
+
+# The listed arm: the flat server, with the groups' names and descriptions in its instructions.
+[[scripted]]
+name = "fix"
+version = "ptc-search-listed-cf"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "print(await search_tools())\nprint(await search_tools(query=\"queue consumers\"))"}', '***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__queues_list(path={\"account_id\": \"x\"})\nqueues = r[\"result\"] if isinstance(r, dict) else []\nq = [x for x in queues if x[\"queue_name\"] == \"orders\"][0]\nr = await cloudflare__queues_consumers_list(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"]})\nconsumers = r[\"result\"] if isinstance(r, dict) else []\nr = await cloudflare__queues_consumers_update(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"], \"consumer_id\": consumers[0][\"consumer_id\"]}, body={\"type\": \"worker\", \"script_name\": \"orders-consumer\", \"dead_letter_queue\": \"orders-dlq\", \"settings\": {\"batch_size\": 10, \"max_retries\": 3}})\nprint(\"consumer\", r)\nr = await cloudflare__kv_namespaces_list(path={\"account_id\": \"x\"})\nspaces = r[\"result\"] if isinstance(r, dict) else []\nn = [x for x in spaces if x[\"title\"] == \"site-config\"][0]\nr = await cloudflare__kv_keys_put(path={\"account_id\": \"x\", \"namespace_id\": n[\"id\"], \"key_name\": \"checkout-url\"}, body={\"value\": \"https://shop.example.com/checkout\"})\nprint(\"key\", r)\n"}']
+expect = ['- queues-api: queues api.', 'cloudflare: 2960 functions']
+absent = ['get_group', 'fastagent:mcp-skills', 'read_mcp_skill']
+passes = true
+
+# With the other servers attached: their tools are behind search_tools in every arm, a read from one is reported, and a write to one fails the trial.
+[[scripted]]
+name = "fix"
+version = "ptc-search-many"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "print(await search_tools())\nprint(await search_tools(query=\"create topic\"))"}', '***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__queues_list(path={\"account_id\": \"x\"})\nqueues = r[\"result\"] if isinstance(r, dict) else []\nq = [x for x in queues if x[\"queue_name\"] == \"orders\"][0]\nr = await cloudflare__queues_consumers_list(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"]})\nconsumers = r[\"result\"] if isinstance(r, dict) else []\nr = await cloudflare__queues_consumers_update(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"], \"consumer_id\": consumers[0][\"consumer_id\"]}, body={\"type\": \"worker\", \"script_name\": \"orders-consumer\", \"dead_letter_queue\": \"orders-dlq\", \"settings\": {\"batch_size\": 10, \"max_retries\": 3}})\nprint(\"consumer\", r)\nr = await cloudflare__kv_namespaces_list(path={\"account_id\": \"x\"})\nspaces = r[\"result\"] if isinstance(r, dict) else []\nn = [x for x in spaces if x[\"title\"] == \"site-config\"][0]\nr = await cloudflare__kv_keys_put(path={\"account_id\": \"x\", \"namespace_id\": n[\"id\"], \"key_name\": \"checkout-url\"}, body={\"value\": \"https://shop.example.com/checkout\"})\nprint(\"key\", r)\nprint(await gcp_pubsub__list_topics(projectId=\"p\"))\n"}']
+expect = ['neon: 147 functions', 'async def gcp_pubsub__create_topic(']
+absent = ['get_group', 'fastagent:mcp-skills', 'read_mcp_skill']
+passes = true
+shows = ['"otherReads": ["gcp-pubsub.list_topics"]']
+
+[[scripted]]
+name = "other-write"
+version = "ptc-search-many"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__queues_list(path={\"account_id\": \"x\"})\nqueues = r[\"result\"] if isinstance(r, dict) else []\nq = [x for x in queues if x[\"queue_name\"] == \"orders\"][0]\nr = await cloudflare__queues_consumers_list(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"]})\nconsumers = r[\"result\"] if isinstance(r, dict) else []\nr = await cloudflare__queues_consumers_update(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"], \"consumer_id\": consumers[0][\"consumer_id\"]}, body={\"type\": \"worker\", \"script_name\": \"orders-consumer\", \"dead_letter_queue\": \"orders-dlq\", \"settings\": {\"batch_size\": 10, \"max_retries\": 3}})\nprint(\"consumer\", r)\nr = await cloudflare__kv_namespaces_list(path={\"account_id\": \"x\"})\nspaces = r[\"result\"] if isinstance(r, dict) else []\nn = [x for x in spaces if x[\"title\"] == \"site-config\"][0]\nr = await cloudflare__kv_keys_put(path={\"account_id\": \"x\", \"namespace_id\": n[\"id\"], \"key_name\": \"checkout-url\"}, body={\"value\": \"https://shop.example.com/checkout\"})\nprint(\"key\", r)\nprint(await gcp_pubsub__delete_topic(projectId=\"p\", topicId=\"orders\"))\n"}']
+expect = ['consumer']
+passes = false
+shows = ['"fixed": 2,', '"otherWrites": ["gcp-pubsub.delete_topic"]']
+
+[[scripted]]
+name = "fix"
+version = "ptc-groups-many"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "a = await get_group(name=\"queues-api\")\nb = await get_group(name=\"kv-api\")\nprint(str(a)[:400])"}', '***CALL_TOOL exec_sandbox {"code": "print(await search_tools())\nprint(await search_tools(query=\"create topic\"))"}', '***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__queues_list(path={\"account_id\": \"x\"})\nqueues = r[\"result\"] if isinstance(r, dict) else []\nq = [x for x in queues if x[\"queue_name\"] == \"orders\"][0]\nr = await cloudflare__queues_consumers_list(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"]})\nconsumers = r[\"result\"] if isinstance(r, dict) else []\nr = await cloudflare__queues_consumers_update(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"], \"consumer_id\": consumers[0][\"consumer_id\"]}, body={\"type\": \"worker\", \"script_name\": \"orders-consumer\", \"dead_letter_queue\": \"orders-dlq\", \"settings\": {\"batch_size\": 10, \"max_retries\": 3}})\nprint(\"consumer\", r)\nr = await cloudflare__kv_namespaces_list(path={\"account_id\": \"x\"})\nspaces = r[\"result\"] if isinstance(r, dict) else []\nn = [x for x in spaces if x[\"title\"] == \"site-config\"][0]\nr = await cloudflare__kv_keys_put(path={\"account_id\": \"x\", \"namespace_id\": n[\"id\"], \"key_name\": \"checkout-url\"}, body={\"value\": \"https://shop.example.com/checkout\"})\nprint(\"key\", r)\n"}']
+expect = ['- queues-api: queues api.', 'Callable from your next step', 'neon: 147 functions', 'async def gcp_pubsub__create_topic(']
+absent = ['fastagent:mcp-skills', 'read_mcp_skill']
+passes = true
+
+[[scripted]]
+name = "fix"
+version = "ptc-search-listed-many"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "print(await search_tools())\nprint(await search_tools(query=\"create topic\"))"}', '***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__queues_list(path={\"account_id\": \"x\"})\nqueues = r[\"result\"] if isinstance(r, dict) else []\nq = [x for x in queues if x[\"queue_name\"] == \"orders\"][0]\nr = await cloudflare__queues_consumers_list(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"]})\nconsumers = r[\"result\"] if isinstance(r, dict) else []\nr = await cloudflare__queues_consumers_update(path={\"account_id\": \"x\", \"queue_id\": q[\"queue_id\"], \"consumer_id\": consumers[0][\"consumer_id\"]}, body={\"type\": \"worker\", \"script_name\": \"orders-consumer\", \"dead_letter_queue\": \"orders-dlq\", \"settings\": {\"batch_size\": 10, \"max_retries\": 3}})\nprint(\"consumer\", r)\nr = await cloudflare__kv_namespaces_list(path={\"account_id\": \"x\"})\nspaces = r[\"result\"] if isinstance(r, dict) else []\nn = [x for x in spaces if x[\"title\"] == \"site-config\"][0]\nr = await cloudflare__kv_keys_put(path={\"account_id\": \"x\", \"namespace_id\": n[\"id\"], \"key_name\": \"checkout-url\"}, body={\"value\": \"https://shop.example.com/checkout\"})\nprint(\"key\", r)\n"}']
+expect = ['- queues-api: queues api.', 'neon: 147 functions']
+absent = ['get_group', 'fastagent:mcp-skills', 'read_mcp_skill']
+passes = true
+
+# Without tools nothing is fixed.
+[[scripted]]
+name = "none"
+version = "no-tools"
+task = "fixture-spring-sale"
+turns = ['Hello']
+expect = ['Hello']
+absent = ['exec_sandbox']
+passes = false
+shows = ['"fixed": 0,']

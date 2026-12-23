@@ -1,0 +1,87 @@
+{
+ "name": "bunny",
+ "title": "bunny.net MCP server",
+ "publisher": "bunny.net",
+ "repository": null,
+ "license": null,
+ "source": "https://mcp.bunny.net/mcp",
+ "version": "serverInfo bunny.net 0.1.0, protocol 2025-06-18",
+ "read": "2026-12-23",
+ "method": "remote tools/list",
+ "tools": [
+  {
+   "name": "whoami",
+   "description": "Get the bunny.net account the connected API key belongs to. Call this first to confirm the connection.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_resources",
+   "description": "List the id and name of every resource of one type on the account: pull zones, storage zones, DNS zones, Stream video libraries, Edge Scripts, Magic Containers apps or databases.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "pullzone",
+       "storagezone",
+       "dnszone",
+       "videolibrary",
+       "script",
+       "app",
+       "database"
+      ]
+     }
+    },
+    "required": [
+     "type"
+    ],
+    "additionalProperties": true
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "api_get",
+   "description": "Read any bunny.net API path with GET, for detail that list_resources does not return (for example /pullzone/123, or /mc/apps/<id> for a Magic Containers app). Secrets in the response are redacted. Use the bunny CLI for changes.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "pattern": "^\\/"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "additionalProperties": true
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  }
+ ]
+}

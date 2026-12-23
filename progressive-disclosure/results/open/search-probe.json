@@ -1,0 +1,1214 @@
+{
+ "scope": "cf",
+ "servers": [
+  "cloudflare"
+ ],
+ "sources": "Script completed in 0.27s (1 call)\nOutput:\n# search_tools: 2960 searchable functions\nSearchable sources:\n- cloudflare: 2960 functions\nSearch with `await search_tools(query=\"operation object\")` (omit `server` unless the target source is certain).",
+ "probes": [
+  {
+   "product": "workers",
+   "query": "list workers",
+   "wants": [
+    "workers_list",
+    "workers_legacy_scripts_list",
+    "workers_scripts_search"
+   ],
+   "limit5": {
+    "returned": [
+     "workers_list",
+     "workers_versions_list",
+     "workers_domains_list",
+     "workers_deployments_list",
+     "workers_tail_list"
+    ],
+    "matches": 841,
+    "hit": [
+     "workers_list"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "workers_list",
+     "workers_versions_list",
+     "workers_domains_list",
+     "workers_deployments_list",
+     "workers_tail_list",
+     "workers_routes_list",
+     "workers_legacy_scripts_list",
+     "workersBuilds_workers_previews_list",
+     "workers_previews_list",
+     "zeroTrust_dlp_validators_worker_list",
+     "workers_placement_regions_list",
+     "workersVpc_services_list",
+     "workers_secrets_list",
+     "workersBuilds_workers_previews_listBuilds",
+     "workersForPlatforms_dispatchNamespaces_list",
+     "workers_previews_deployments_list",
+     "workersForPlatforms_dispatchNamespaces_scripts_list",
+     "workers_legacy_scripts_versions_list",
+     "builds_list",
+     "builds_triggers_list"
+    ],
+    "matches": 841,
+    "hit": [
+     "workers_list",
+     "workers_legacy_scripts_list"
+    ],
+    "ofProduct": 12
+   }
+  },
+  {
+   "product": "workers",
+   "query": "read a worker's code",
+   "wants": [
+    "workers_get",
+    "workers_legacy_scripts_get",
+    "workers_legacy_scripts_content_get"
+   ],
+   "limit5": {
+    "returned": [
+     "mcp_servers_read",
+     "zeroTrust_devices_registrations_overrideCodes_get",
+     "artifacts_namespaces_repos_trees_get",
+     "zeroTrust_devices_overrideCodes_create",
+     "stream_videos_embed"
+    ],
+    "matches": 488,
+    "hit": [],
+    "ofProduct": 0
+   },
+   "limit20": {
+    "returned": [
+     "mcp_servers_read",
+     "zeroTrust_devices_registrations_overrideCodes_get",
+     "artifacts_namespaces_repos_trees_get",
+     "zeroTrust_devices_overrideCodes_create",
+     "stream_videos_embed",
+     "mcp_portals_read",
+     "cloudforceOne_threatSignals_articles_markRead",
+     "artifacts_namespaces_repos_files_get",
+     "artifacts_namespaces_repos_blobs_get",
+     "artifacts_namespaces_repos_commits_get",
+     "artifacts_namespaces_repos_raw_get",
+     "artifacts_namespaces_repos_logs_get",
+     "cloudforceOne_threatSignals_articles_bulkMarkRead",
+     "cloudforceOne_requests_messages_get",
+     "cloudforceOne_threatIntel_tags_indicators_list",
+     "cloudforceOne_requests_getRequestRead",
+     "zeroTrust_dlp_validators_worker_status_get",
+     "cloudforceOne_priorityIntelligence_matches_update",
+     "workersBuilds_workers_migrateToPreviews",
+     "builds_triggers_cache_purge"
+    ],
+    "matches": 488,
+    "hit": [],
+    "ofProduct": 0
+   }
+  },
+  {
+   "product": "workers",
+   "query": "worker settings and bindings",
+   "wants": [
+    "workers_get",
+    "workers_legacy_scripts_settings_get",
+    "workers_legacy_scripts_scriptAndVersionSettings_get",
+    "workers_versions_get"
+   ],
+   "limit5": {
+    "returned": [
+     "workers_legacy_scripts_scriptAndVersionSettings_get",
+     "workers_legacy_scripts_scriptAndVersionSettings_edit",
+     "workers_secrets_get",
+     "workersForPlatforms_dispatchNamespaces_scripts_bindi",
+     "workers_legacy_scripts_settings_get"
+    ],
+    "matches": 478,
+    "hit": [
+     "workers_legacy_scripts_settings_get",
+     "workers_legacy_scripts_scriptAndVersionSettings_get"
+    ],
+    "ofProduct": 4
+   },
+   "limit20": {
+    "returned": [
+     "workers_legacy_scripts_scriptAndVersionSettings_get",
+     "workers_legacy_scripts_scriptAndVersionSettings_edit",
+     "workers_secrets_get",
+     "workersForPlatforms_dispatchNamespaces_scripts_bindi",
+     "workers_legacy_scripts_settings_get",
+     "workers_legacy_scripts_settings_edit",
+     "addressing_prefixes_serviceBindings_list",
+     "builds_workers_update",
+     "workers_accountSettings_get",
+     "workers_accountSettings_update",
+     "addressing_prefixes_serviceBindings_delete",
+     "addressing_prefixes_serviceBindings_get",
+     "addressing_prefixes_serviceBindings_create",
+     "builds_workers_create",
+     "dls_regionalServices_prefixBindings_get",
+     "dls_regionalServices_prefixBindings_delete",
+     "dls_regionalServices_prefixBindings_edit",
+     "dls_regionalServices_prefixBindings_create",
+     "dls_regionalServices_prefixBindings_list",
+     "workersForPlatforms_dispatchNamespaces_scripts_setti"
+    ],
+    "matches": 478,
+    "hit": [
+     "workers_legacy_scripts_settings_get",
+     "workers_legacy_scripts_scriptAndVersionSettings_get"
+    ],
+    "ofProduct": 7
+   }
+  },
+  {
+   "product": "workers",
+   "query": "list worker secrets",
+   "wants": [
+    "workers_secrets_list"
+   ],
+   "limit5": {
+    "returned": [
+     "workers_secrets_list",
+     "workers_secrets_delete",
+     "workers_secrets_bulk",
+     "workers_secrets_update",
+     "workers_secrets_get"
+    ],
+    "matches": 877,
+    "hit": [
+     "workers_secrets_list"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "workers_secrets_list",
+     "workers_secrets_delete",
+     "workers_secrets_bulk",
+     "workers_secrets_update",
+     "workers_secrets_get",
+     "workersForPlatforms_dispatchNamespaces_scripts_secre",
+     "secretsStore_secrets_list",
+     "zeroTrust_cws_basicAuthCredentials_secrets_list",
+     "secretsStore_stores_list",
+     "secretsStore_quota_get",
+     "workers_list",
+     "workers_versions_list",
+     "workers_domains_list",
+     "workers_deployments_list",
+     "workers_tail_list",
+     "workers_routes_list",
+     "secretsStore_secrets_duplicate",
+     "secretsStore_secrets_delete",
+     "secretsStore_secrets_edit",
+     "secretsStore_secrets_create"
+    ],
+    "matches": 877,
+    "hit": [
+     "workers_secrets_list"
+    ],
+    "ofProduct": 11
+   }
+  },
+  {
+   "product": "workers",
+   "query": "worker cron triggers",
+   "wants": [
+    "workers_scripts_schedules_get"
+   ],
+   "limit5": {
+    "returned": [
+     "workers_scripts_schedules_get",
+     "workers_scripts_schedules_update",
+     "builds_triggers_list",
+     "builds_create",
+     "builds_triggers_create"
+    ],
+    "matches": 237,
+    "hit": [
+     "workers_scripts_schedules_get"
+    ],
+    "ofProduct": 2
+   },
+   "limit20": {
+    "returned": [
+     "workers_scripts_schedules_get",
+     "workers_scripts_schedules_update",
+     "builds_triggers_list",
+     "builds_create",
+     "builds_triggers_create",
+     "builds_deployHooks_trigger",
+     "builds_triggers_cache_purge",
+     "workersBuilds_workers_migrateToPreviews",
+     "workersBuilds_workers_previews_createBuild",
+     "builds_workers_delete",
+     "builds_get",
+     "builds_triggers_update",
+     "builds_triggers_delete",
+     "dns_records_scanTrigger",
+     "builds_triggers_environmentVariables_list",
+     "builds_triggers_environmentVariables_upsert",
+     "builds_triggers_environmentVariables_delete",
+     "resourceSharing_create",
+     "resourceSharing_delete",
+     "resourceSharing_update"
+    ],
+    "matches": 237,
+    "hit": [
+     "workers_scripts_schedules_get"
+    ],
+    "ofProduct": 2
+   }
+  },
+  {
+   "product": "workers",
+   "query": "list worker deployments",
+   "wants": [
+    "workers_deployments_list"
+   ],
+   "limit5": {
+    "returned": [
+     "workers_deployments_list",
+     "workers_previews_deployments_list",
+     "workers_deployments_create",
+     "workers_deployments_get",
+     "workers_deployments_delete"
+    ],
+    "matches": 868,
+    "hit": [
+     "workers_deployments_list"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "workers_deployments_list",
+     "workers_previews_deployments_list",
+     "workers_deployments_create",
+     "workers_deployments_get",
+     "workers_deployments_delete",
+     "workers_previews_deployments_get",
+     "workers_previews_deployments_create",
+     "workers_previews_deployments_delete",
+     "workers_previews_deployments_edit",
+     "pages_deployments_list",
+     "zeroTrust_cws_deployments_list",
+     "zeroTrust_devices_deploymentGroups_list",
+     "aiGateway_dynamicRouting_deployments_list",
+     "workers_delete",
+     "pages_deployments_retry",
+     "pages_deployments_delete",
+     "pages_deployments_get",
+     "pages_deployments_rollback",
+     "zeroTrust_cws_deployments_update",
+     "zeroTrust_cws_deployments_delete"
+    ],
+    "matches": 868,
+    "hit": [
+     "workers_deployments_list"
+    ],
+    "ofProduct": 10
+   }
+  },
+  {
+   "product": "workers",
+   "query": "list worker versions",
+   "wants": [
+    "workers_versions_list",
+    "workers_legacy_scripts_versions_list"
+   ],
+   "limit5": {
+    "returned": [
+     "workers_versions_list",
+     "workers_legacy_scripts_versions_list",
+     "workers_versions_get",
+     "workers_versions_create",
+     "workers_versions_delete"
+    ],
+    "matches": 890,
+    "hit": [
+     "workers_versions_list",
+     "workers_legacy_scripts_versions_list"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "workers_versions_list",
+     "workers_legacy_scripts_versions_list",
+     "workers_versions_get",
+     "workers_versions_create",
+     "workers_versions_delete",
+     "workers_versions_profile",
+     "workers_versions_latest_edit",
+     "workers_legacy_scripts_versions_get",
+     "workers_deployments_create",
+     "workers_legacy_scripts_versions_create",
+     "builds_versions_get",
+     "workers_legacy_scripts_scriptAndVersionSettings_edit",
+     "workers_legacy_scripts_scriptAndVersionSettings_get",
+     "workers_legacy_scripts_settings_get",
+     "workers_legacy_scripts_settings_edit",
+     "workflows_versions_list",
+     "logpush_transformers_versions_list",
+     "containers_applications_versions_list",
+     "zeroTrust_devices_clientVersions_list",
+     "aiGateway_dynamicRouting_versions_list"
+    ],
+    "matches": 890,
+    "hit": [
+     "workers_versions_list",
+     "workers_legacy_scripts_versions_list"
+    ],
+    "ofProduct": 14
+   }
+  },
+  {
+   "product": "kv",
+   "query": "list kv namespaces",
+   "wants": [
+    "kv_namespaces_list"
+   ],
+   "limit5": {
+    "returned": [
+     "kv_namespaces_list",
+     "kv_keys_list",
+     "kv_namespaces_get",
+     "kv_namespaces_update",
+     "kv_namespaces_delete"
+    ],
+    "matches": 767,
+    "hit": [
+     "kv_namespaces_list"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "kv_namespaces_list",
+     "kv_keys_list",
+     "kv_namespaces_get",
+     "kv_namespaces_update",
+     "kv_namespaces_delete",
+     "kv_namespaces_create",
+     "kv_keys_delete",
+     "kv_metadata_get",
+     "kv_bulk_delete",
+     "kv_keys_get",
+     "kv_bulk_get",
+     "kv_bulk_put",
+     "kv_keys_put",
+     "artifacts_namespaces_list",
+     "agentMemory_listNamespaces",
+     "aiSearch_namespace_list",
+     "basinCatalog_namespaces_list",
+     "durableObjects_namespaces_list",
+     "basinCatalog_namespaces_tables_list",
+     "artifacts_namespaces_repos_list"
+    ],
+    "matches": 767,
+    "hit": [
+     "kv_namespaces_list"
+    ],
+    "ofProduct": 13
+   }
+  },
+  {
+   "product": "kv",
+   "query": "list keys in a kv namespace",
+   "wants": [
+    "kv_keys_list"
+   ],
+   "limit5": {
+    "returned": [
+     "kv_keys_list",
+     "kv_metadata_get",
+     "kv_keys_get",
+     "kv_keys_delete",
+     "kv_keys_put"
+    ],
+    "matches": 847,
+    "hit": [
+     "kv_keys_list"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "kv_keys_list",
+     "kv_metadata_get",
+     "kv_keys_get",
+     "kv_keys_delete",
+     "kv_keys_put",
+     "kv_namespaces_delete",
+     "kv_bulk_delete",
+     "kv_namespaces_update",
+     "kv_namespaces_list",
+     "kv_bulk_get",
+     "kv_bulk_put",
+     "kv_namespaces_create",
+     "kv_namespaces_get",
+     "durableObjects_namespaces_objects_list",
+     "basinCatalog_namespaces_tables_list",
+     "basinCatalog_namespaces_list",
+     "o11y_telemetry_keys",
+     "artifacts_namespaces_repos_list",
+     "realtime_turn_keys_list",
+     "tags_keys_list"
+    ],
+    "matches": 847,
+    "hit": [
+     "kv_keys_list"
+    ],
+    "ofProduct": 13
+   }
+  },
+  {
+   "product": "kv",
+   "query": "read a kv value",
+   "wants": [
+    "kv_keys_get",
+    "kv_bulk_get"
+   ],
+   "limit5": {
+    "returned": [
+     "kv_keys_delete",
+     "kv_keys_get",
+     "kv_keys_put",
+     "kv_bulk_delete",
+     "kv_bulk_put"
+    ],
+    "matches": 164,
+    "hit": [
+     "kv_keys_get"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "kv_keys_delete",
+     "kv_keys_get",
+     "kv_keys_put",
+     "kv_bulk_delete",
+     "kv_bulk_put",
+     "kv_bulk_get",
+     "kv_namespaces_delete",
+     "kv_namespaces_update",
+     "kv_keys_list",
+     "kv_metadata_get",
+     "kv_namespaces_get",
+     "kv_namespaces_create",
+     "kv_namespaces_list",
+     "mcp_portals_read",
+     "cloudforceOne_threatSignals_articles_markRead",
+     "artifacts_namespaces_repos_files_get",
+     "artifacts_namespaces_repos_trees_get",
+     "artifacts_namespaces_repos_blobs_get",
+     "artifacts_namespaces_repos_commits_get",
+     "mcp_servers_read"
+    ],
+    "matches": 164,
+    "hit": [
+     "kv_keys_get",
+     "kv_bulk_get"
+    ],
+    "ofProduct": 13
+   }
+  },
+  {
+   "product": "queues",
+   "query": "list queues",
+   "wants": [
+    "queues_list"
+   ],
+   "limit5": {
+    "returned": [
+     "queues_list",
+     "queues_consumers_list",
+     "queues_subscriptions_list",
+     "queues_delete",
+     "queues_get"
+    ],
+    "matches": 706,
+    "hit": [
+     "queues_list"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "queues_list",
+     "queues_consumers_list",
+     "queues_subscriptions_list",
+     "queues_delete",
+     "queues_get",
+     "queues_edit",
+     "queues_create",
+     "queues_purge_start",
+     "queues_consumers_delete",
+     "queues_consumers_get",
+     "queues_metrics_get",
+     "queues_consumers_update",
+     "queues_messages_pull",
+     "queues_consumers_create",
+     "queues_purge_status",
+     "queues_messages_ack",
+     "queues_messages_peek",
+     "queues_messages_purge",
+     "queues_messages_push",
+     "queues_messages_bulkPush"
+    ],
+    "matches": 706,
+    "hit": [
+     "queues_list"
+    ],
+    "ofProduct": 20
+   }
+  },
+  {
+   "product": "queues",
+   "query": "list queue consumers",
+   "wants": [
+    "queues_consumers_list"
+   ],
+   "limit5": {
+    "returned": [
+     "queues_consumers_list",
+     "queues_consumers_delete",
+     "queues_consumers_get",
+     "queues_consumers_update",
+     "queues_consumers_create"
+    ],
+    "matches": 706,
+    "hit": [
+     "queues_consumers_list"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "queues_consumers_list",
+     "queues_consumers_delete",
+     "queues_consumers_get",
+     "queues_consumers_update",
+     "queues_consumers_create",
+     "queues_messages_pull",
+     "k2_streams_subscriptions_list",
+     "queues_list",
+     "queues_subscriptions_list",
+     "queues_delete",
+     "queues_get",
+     "queues_edit",
+     "queues_create",
+     "queues_purge_start",
+     "queues_metrics_get",
+     "queues_purge_status",
+     "queues_messages_ack",
+     "queues_messages_peek",
+     "queues_messages_purge",
+     "queues_messages_push"
+    ],
+    "matches": 706,
+    "hit": [
+     "queues_consumers_list"
+    ],
+    "ofProduct": 19
+   }
+  },
+  {
+   "product": "queues",
+   "query": "get queue settings",
+   "wants": [
+    "queues_get"
+   ],
+   "limit5": {
+    "returned": [
+     "queues_get",
+     "queues_consumers_get",
+     "queues_metrics_get",
+     "queues_purge_status",
+     "queues_list"
+    ],
+    "matches": 308,
+    "hit": [
+     "queues_get"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "queues_get",
+     "queues_consumers_get",
+     "queues_metrics_get",
+     "queues_purge_status",
+     "queues_list",
+     "queues_subscriptions_get",
+     "queues_consumers_list",
+     "r2_buckets_eventNotifications_get",
+     "queues_subscriptions_list",
+     "queues_delete",
+     "queues_edit",
+     "queues_create",
+     "queues_purge_start",
+     "queues_consumers_delete",
+     "queues_consumers_update",
+     "queues_messages_pull",
+     "queues_consumers_create",
+     "queues_messages_ack",
+     "queues_messages_peek",
+     "queues_messages_purge"
+    ],
+    "matches": 308,
+    "hit": [
+     "queues_get"
+    ],
+    "ofProduct": 19
+   }
+  },
+  {
+   "product": "d1",
+   "query": "list d1 databases",
+   "wants": [
+    "d1_list"
+   ],
+   "limit5": {
+    "returned": [
+     "d1_list",
+     "d1_update",
+     "d1_get",
+     "d1_delete",
+     "d1_create"
+    ],
+    "matches": 766,
+    "hit": [
+     "d1_list"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "d1_list",
+     "d1_update",
+     "d1_get",
+     "d1_delete",
+     "d1_create",
+     "d1_query",
+     "d1_edit",
+     "d1_undelete",
+     "d1_raw",
+     "d1_timeTravel_getBookmark",
+     "d1_timeTravel_restore",
+     "hyperdrive_integration_planetscale_signature",
+     "magicTransit_cf1Sites_list",
+     "magicTransit_cf1Sites_ramps_list",
+     "cloudforceOne_threatIntel_indicators_relationships_d",
+     "cloudforceOne_threatIntel_events_legacy_references_d",
+     "workersForPlatforms_dispatchNamespaces_scripts_bulkD",
+     "radar_bgp_routes_paths_list",
+     "botnetFeed_configs_asn_get",
+     "pipelines_list"
+    ],
+    "matches": 766,
+    "hit": [
+     "d1_list"
+    ],
+    "ofProduct": 11
+   }
+  },
+  {
+   "product": "d1",
+   "query": "run a sql query on a d1 database",
+   "wants": [
+    "d1_query",
+    "d1_raw"
+   ],
+   "limit5": {
+    "returned": [
+     "d1_query",
+     "d1_raw",
+     "d1_get",
+     "d1_list",
+     "d1_timeTravel_getBookmark"
+    ],
+    "matches": 838,
+    "hit": [
+     "d1_query",
+     "d1_raw"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "d1_query",
+     "d1_raw",
+     "d1_get",
+     "d1_list",
+     "d1_timeTravel_getBookmark",
+     "d1_timeTravel_restore",
+     "d1_update",
+     "d1_create",
+     "d1_edit",
+     "d1_delete",
+     "d1_undelete",
+     "pipelines_validateSql",
+     "logs_query",
+     "workersForPlatforms_dispatchNamespaces_scripts_bulkD",
+     "analyticsEngine_sql_query",
+     "sql_query",
+     "sql_datasets",
+     "analytics_sql_get",
+     "analytics_sql_accounts_get",
+     "analytics_sql_accounts_post"
+    ],
+    "matches": 838,
+    "hit": [
+     "d1_query",
+     "d1_raw"
+    ],
+    "ofProduct": 11
+   }
+  },
+  {
+   "product": "workers",
+   "query": "list deployed scripts",
+   "wants": [
+    "workers_list",
+    "workers_legacy_scripts_list",
+    "workers_scripts_search"
+   ],
+   "limit5": {
+    "returned": [
+     "workers_tail_list",
+     "workflows_versions_list",
+     "workers_deployments_create",
+     "workers_legacy_scripts_list",
+     "clientSideSecurity_scripts_list"
+    ],
+    "matches": 730,
+    "hit": [
+     "workers_legacy_scripts_list"
+    ],
+    "ofProduct": 3
+   },
+   "limit20": {
+    "returned": [
+     "workers_tail_list",
+     "workflows_versions_list",
+     "workers_deployments_create",
+     "workers_legacy_scripts_list",
+     "clientSideSecurity_scripts_list",
+     "workersForPlatforms_dispatchNamespaces_scripts_list",
+     "workers_legacy_scripts_versions_list",
+     "workers_secrets_list",
+     "monetization_rules_list",
+     "workers_legacy_scripts_settings_get",
+     "workers_legacy_scripts_settings_edit",
+     "workers_deployments_list",
+     "workers_scripts_search",
+     "workers_legacy_scripts_get",
+     "clientSideSecurity_scripts_get",
+     "workers_legacy_scripts_scriptAndVersionSettings_edit",
+     "workers_legacy_scripts_scriptAndVersionSettings_get",
+     "workers_legacy_scripts_content_get",
+     "workers_legacy_scripts_content_update",
+     "workers_legacy_scripts_subdomain_create"
+    ],
+    "matches": 730,
+    "hit": [
+     "workers_legacy_scripts_list",
+     "workers_scripts_search"
+    ],
+    "ofProduct": 15
+   }
+  },
+  {
+   "product": "workers",
+   "query": "scheduled jobs",
+   "wants": [
+    "workers_scripts_schedules_get"
+   ],
+   "limit5": {
+    "returned": [
+     "speed_schedule_create",
+     "speed_schedule_delete",
+     "logpush_accountJobs_update",
+     "logpush_accountJobs_delete",
+     "aiSearch_jobs_list"
+    ],
+    "matches": 56,
+    "hit": [],
+    "ofProduct": 0
+   },
+   "limit20": {
+    "returned": [
+     "speed_schedule_create",
+     "speed_schedule_delete",
+     "logpush_accountJobs_update",
+     "logpush_accountJobs_delete",
+     "aiSearch_jobs_list",
+     "r2_buckets_jobs_list",
+     "aiSearch_jobs_logs",
+     "logpush_accountJobs_get",
+     "logpush_accountJobs_list",
+     "logpush_accountJobs_create",
+     "r2_superSlurper_jobs_delete",
+     "aiSearch_jobs_create",
+     "r2_buckets_jobs_get",
+     "aiSearch_jobs_get",
+     "r2_superSlurper_jobs_pause",
+     "aiSearch_jobs_cancel",
+     "r2_superSlurper_jobs_progress",
+     "r2_superSlurper_jobs_get",
+     "r2_superSlurper_jobs_list",
+     "r2_superSlurper_jobs_resume"
+    ],
+    "matches": 56,
+    "hit": [],
+    "ofProduct": 0
+   }
+  },
+  {
+   "product": "workers",
+   "query": "environment variables and secrets",
+   "wants": [
+    "workers_secrets_list",
+    "workers_get",
+    "workers_legacy_scripts_settings_get"
+   ],
+   "limit5": {
+    "returned": [
+     "builds_triggers_environmentVariables_upsert",
+     "builds_triggers_environmentVariables_delete",
+     "builds_triggers_environmentVariables_list",
+     "pages_edit",
+     "cache_purgeEnvironment"
+    ],
+    "matches": 59,
+    "hit": [],
+    "ofProduct": 0
+   },
+   "limit20": {
+    "returned": [
+     "builds_triggers_environmentVariables_upsert",
+     "builds_triggers_environmentVariables_delete",
+     "builds_triggers_environmentVariables_list",
+     "pages_edit",
+     "cache_purgeEnvironment",
+     "cache_invalidateEnvironment",
+     "zaraz_export_get",
+     "apiSecurity_vulnerabilityScanner_targetEnvironments_",
+     "zeroTrust_devices_clientVersions_targetEnvironments_",
+     "zaraz_config_get",
+     "secretsStore_secrets_bulkDelete",
+     "secretsStore_secrets_duplicate",
+     "secretsStore_secrets_delete",
+     "secretsStore_secrets_edit",
+     "secretsStore_secrets_list",
+     "secretsStore_secrets_create",
+     "secretsStore_secrets_get",
+     "workers_secrets_delete",
+     "workers_secrets_get",
+     "secretsStore_quota_get"
+    ],
+    "matches": 59,
+    "hit": [],
+    "ofProduct": 2
+   }
+  },
+  {
+   "product": "kv",
+   "query": "list key value stores",
+   "wants": [
+    "kv_namespaces_list"
+   ],
+   "limit5": {
+    "returned": [
+     "aiGateway_gateways_providers_create",
+     "tags_values_list",
+     "kv_keys_delete",
+     "kv_keys_get",
+     "secretsStore_stores_list"
+    ],
+    "matches": 855,
+    "hit": [],
+    "ofProduct": 2
+   },
+   "limit20": {
+    "returned": [
+     "aiGateway_gateways_providers_create",
+     "tags_values_list",
+     "kv_keys_delete",
+     "kv_keys_get",
+     "secretsStore_stores_list",
+     "kv_keys_put",
+     "tags_summary_get",
+     "secretsStore_secrets_list",
+     "secretsStore_secrets_duplicate",
+     "kv_bulk_get",
+     "kv_bulk_delete",
+     "kv_keys_list",
+     "kv_bulk_put",
+     "acm_customTrustStore_list",
+     "logs_received_fields_get",
+     "aiGateway_gateways_providers_delete",
+     "logpush_accountDatasets_fields_get",
+     "secretsStore_quota_get",
+     "images_keys_list",
+     "stream_keys_list"
+    ],
+    "matches": 855,
+    "hit": [],
+    "ofProduct": 7
+   }
+  },
+  {
+   "product": "kv",
+   "query": "read a config value",
+   "wants": [
+    "kv_keys_get",
+    "kv_bulk_get"
+   ],
+   "limit5": {
+    "returned": [
+     "zaraz_config_get",
+     "mcp_portals_read",
+     "cloudforceOne_threatSignals_articles_markRead",
+     "artifacts_namespaces_repos_files_get",
+     "precursor_update"
+    ],
+    "matches": 248,
+    "hit": [],
+    "ofProduct": 0
+   },
+   "limit20": {
+    "returned": [
+     "zaraz_config_get",
+     "mcp_portals_read",
+     "cloudforceOne_threatSignals_articles_markRead",
+     "artifacts_namespaces_repos_files_get",
+     "precursor_update",
+     "artifacts_namespaces_repos_trees_get",
+     "artifacts_namespaces_repos_blobs_get",
+     "artifacts_namespaces_repos_commits_get",
+     "mcp_servers_read",
+     "artifacts_namespaces_repos_raw_get",
+     "artifacts_namespaces_repos_logs_get",
+     "cloudforceOne_threatSignals_articles_bulkMarkRead",
+     "cloudforceOne_requests_messages_get",
+     "cloudforceOne_requests_getRequestRead",
+     "cloudforceOne_scans_config_delete",
+     "cloudforceOne_scans_config_create",
+     "payPerCrawl_config_create",
+     "payPerCrawl_config_edit",
+     "magicTransit_sites_appConfiguration_create",
+     "payPerCrawl_config_get"
+    ],
+    "matches": 248,
+    "hit": [],
+    "ofProduct": 0
+   }
+  },
+  {
+   "product": "queues",
+   "query": "message queues",
+   "wants": [
+    "queues_list"
+   ],
+   "limit5": {
+    "returned": [
+     "queues_messages_pull",
+     "queues_messages_ack",
+     "queues_messages_peek",
+     "queues_messages_purge",
+     "queues_messages_push"
+    ],
+    "matches": 68,
+    "hit": [],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "queues_messages_pull",
+     "queues_messages_ack",
+     "queues_messages_peek",
+     "queues_messages_purge",
+     "queues_messages_push",
+     "queues_messages_bulkPush",
+     "queues_messages_extendLeases",
+     "queues_purge_start",
+     "queues_delete",
+     "queues_get",
+     "queues_edit",
+     "queues_create",
+     "queues_list",
+     "queues_consumers_list",
+     "queues_consumers_delete",
+     "queues_consumers_get",
+     "queues_metrics_get",
+     "queues_consumers_update",
+     "queues_consumers_create",
+     "queues_purge_status"
+    ],
+    "matches": 68,
+    "hit": [
+     "queues_list"
+    ],
+    "ofProduct": 20
+   }
+  },
+  {
+   "product": "queues",
+   "query": "dead letter queue",
+   "wants": [
+    "queues_consumers_list",
+    "queues_consumers_get",
+    "queues_get"
+   ],
+   "limit5": {
+    "returned": [
+     "networkInterconnects_interconnects_loa",
+     "queues_delete",
+     "queues_get",
+     "queues_edit",
+     "queues_create"
+    ],
+    "matches": 34,
+    "hit": [
+     "queues_get"
+    ],
+    "ofProduct": 4
+   },
+   "limit20": {
+    "returned": [
+     "networkInterconnects_interconnects_loa",
+     "queues_delete",
+     "queues_get",
+     "queues_edit",
+     "queues_create",
+     "queues_list",
+     "queues_purge_start",
+     "queues_consumers_list",
+     "queues_consumers_delete",
+     "queues_consumers_get",
+     "queues_metrics_get",
+     "queues_consumers_update",
+     "queues_messages_pull",
+     "queues_consumers_create",
+     "queues_purge_status",
+     "queues_messages_ack",
+     "queues_messages_peek",
+     "queues_messages_purge",
+     "queues_messages_push",
+     "queues_messages_bulkPush"
+    ],
+    "matches": 34,
+    "hit": [
+     "queues_consumers_list",
+     "queues_consumers_get",
+     "queues_get"
+    ],
+    "ofProduct": 19
+   }
+  },
+  {
+   "product": "d1",
+   "query": "list databases",
+   "wants": [
+    "d1_list"
+   ],
+   "limit5": {
+    "returned": [
+     "d1_list",
+     "d1_update",
+     "d1_get",
+     "d1_edit",
+     "d1_delete"
+    ],
+    "matches": 694,
+    "hit": [
+     "d1_list"
+    ],
+    "ofProduct": 5
+   },
+   "limit20": {
+    "returned": [
+     "d1_list",
+     "d1_update",
+     "d1_get",
+     "d1_edit",
+     "d1_delete",
+     "d1_query",
+     "d1_create",
+     "d1_undelete",
+     "hyperdrive_integration_planetscale_signature",
+     "d1_raw",
+     "d1_timeTravel_getBookmark",
+     "d1_timeTravel_restore",
+     "cloudforceOne_binaryStorage_create",
+     "botnetFeed_asn_fullReport",
+     "botnetFeed_asn_dayReport",
+     "rules_lists_list",
+     "zeroTrust_gateway_lists_list",
+     "rules_lists_items_list",
+     "connectors_list",
+     "hyperdrive_list"
+    ],
+    "matches": 694,
+    "hit": [
+     "d1_list"
+    ],
+    "ofProduct": 11
+   }
+  },
+  {
+   "product": "d1",
+   "query": "sql tables",
+   "wants": [
+    "d1_query",
+    "d1_raw"
+   ],
+   "limit5": {
+    "returned": [
+     "basinCatalog_namespaces_tables_maintenanceRuns_list",
+     "basinCatalog_namespaces_tables_list",
+     "basinCatalog_namespaces_tables_get",
+     "basinCatalog_namespaces_tables_maintenanceConfigs_ge",
+     "pipelines_validateSql"
+    ],
+    "matches": 32,
+    "hit": [],
+    "ofProduct": 0
+   },
+   "limit20": {
+    "returned": [
+     "basinCatalog_namespaces_tables_maintenanceRuns_list",
+     "basinCatalog_namespaces_tables_list",
+     "basinCatalog_namespaces_tables_get",
+     "basinCatalog_namespaces_tables_maintenanceConfigs_ge",
+     "pipelines_validateSql",
+     "basinCatalog_namespaces_tables_maintenanceConfigs_qu",
+     "basinCatalog_namespaces_tables_maintenanceConfigs_up",
+     "analyticsEngine_sql_query",
+     "sql_query",
+     "radar_bgp_routes_stats",
+     "analytics_sql_get",
+     "analytics_sql_accounts_get",
+     "analytics_sql_accounts_post",
+     "radar_bgp_routes_ases",
+     "sql_datasets",
+     "analytics_sql_accounts_introspection_get",
+     "radar_bgp_routes_moas",
+     "radar_bgp_routes_pfx2as",
+     "durableObjects_namespaces_query",
+     "d1_query"
+    ],
+    "matches": 32,
+    "hit": [
+     "d1_query"
+    ],
+    "ofProduct": 1
+   }
+  }
+ ]
+}

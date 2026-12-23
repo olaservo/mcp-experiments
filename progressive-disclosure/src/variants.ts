@@ -164,8 +164,16 @@ function groupsFor(variant: Variant): ServedGroup[] | undefined {
 /** Sends a tool call. Without one, calls are dry runs. scripts/real-server.ts passes one that calls the Cloudflare API. */
 export type Execute = (tool: ForgeTool, args: Record<string, unknown>) => Promise<CallToolResult>
 
-export async function createServer(variant: Variant, execute?: Execute): Promise<McpServer> {
-  const mcp = new McpServer({ name: `cloudflare-groups-demo-${variant}`, version: '0.2.0' }, { instructions: `${VARIANTS[variant]} ${ABOUT}` })
+/** The line a groups client shows for a group: its title, when the description does not already hold it, then the description. */
+const groupLine = ({ name, title, description }: Group) => `- ${name}: ${title && !description.includes(title) ? `${title}. ${description}` : description}`
+
+/** A variant's top-level groups as groups/list serves them, one line each, in the form fast-agent's get_group description uses. */
+export const groupListing = (variant: Variant): string => (groupsFor(variant) ?? []).filter((served) => served.topLevel).map((served) => groupLine(served.group)).join('\n')
+
+/** `instructions` replaces the server's own instructions text. null sends none. */
+export async function createServer(variant: Variant, execute?: Execute, options: { instructions?: string | null } = {}): Promise<McpServer> {
+  const instructions = options.instructions === undefined ? `${VARIANTS[variant]} ${ABOUT}` : options.instructions ?? undefined
+  const mcp = new McpServer({ name: `cloudflare-groups-demo-${variant}`, version: '0.2.0' }, { instructions })
   const groups = groupsFor(variant)
   const naming = variant === 'opt3' ? OPT3_NAMING : GROUPS_NAMING
 
