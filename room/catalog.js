@@ -1587,9 +1587,9 @@ const roomCatalog = {
     },
     {
       "project": "progressive-disclosure",
-      "slug": "2026-12-21-open-requests-search-and-groups",
-      "path": "progressive-disclosure/docs/experiments/2026-12-21-open-requests-search-and-groups.md",
-      "status": "planned",
+      "slug": "2026-12-23-open-requests-search-and-groups",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-open-requests-search-and-groups.md",
+      "status": "running",
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -1598,7 +1598,7 @@ const roomCatalog = {
         "model/deepseek-v4-1-flash"
       ],
       "title": "Open requests with tool search and with groups",
-      "date": "2026-12-21",
+      "date": "2026-12-23",
       "threads": [
         "https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3575",
         "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
@@ -1642,7 +1642,7 @@ const roomCatalog = {
         "Raw data": "None yet"
       },
       "results": [
-        "Planned. No runs yet."
+        "The pilot is running. No results yet."
       ],
       "limits": [
         "One client and one search: fast-agent's `search_tools`, which runs only under programmatic tool calling. Claude Code's tool search, the Messages API's and OpenAI's are not in it.",

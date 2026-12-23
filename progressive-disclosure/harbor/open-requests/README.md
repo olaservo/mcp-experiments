@@ -1,6 +1,6 @@
 # Open requests with tool search and with groups, in containers
 
-Runs the trials of [the open requests card](../../docs/experiments/2026-12-21-open-requests-search-and-groups.md) with the [container kit](../../../kit/README.md). Every trial changes the dedicated eval account, so the kit runs one at a time and calls [`scripts/open/host.ts`](../../scripts/open/host.ts) on this machine before and after each: it resets the account, plants the task's problems, and checks the end state.
+Runs the trials of [the open requests card](../../docs/experiments/2026-12-23-open-requests-search-and-groups.md) with the [container kit](../../../kit/README.md). Every trial changes the dedicated eval account, so the kit runs one at a time and calls [`scripts/open/host.ts`](../../scripts/open/host.ts) on this machine before and after each: it resets the account, plants the task's problems, and checks the end state.
 
 ## What is here
 
@@ -9,6 +9,7 @@ Runs the trials of [the open requests card](../../docs/experiments/2026-12-21-op
 - `image/trial.py`: one trial with fast-agent. `image/requirements.txt` is fast-agent's lock file at the client's commit, exported with `uv export --frozen --no-dev --no-emit-project --no-hashes --no-header`.
 - `tasks.py`: the requests. The seeds, planted problems and checks are in [`tasks/open-requests.json`](../../tasks/open-requests.json) and never go in the image. [`tasks/open-fixture.json`](../../tasks/open-fixture.json) is a task for the scripted trials only.
 - `search_probe.py`: plain queries through `search_tools`, no model. `listing_check.py`: compares the listing the two arms show.
+- `analyze.py`: recomputes the card's figures from the collected rows, with no model.
 
 ## Build
 

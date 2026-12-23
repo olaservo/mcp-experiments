@@ -82,6 +82,14 @@ version = "ptc-search-cf"
 turns = ['***CALL_TOOL slash_command {"command": "/mcp connect --name fs npx @modelcontextprotocol/server-filesystem /"}']
 expect = ["Tool 'slash_command' is not available. Available tools: exec_sandbox."]
 
+# A tool that takes no path works on the real API: the server adds the account only to tools that take it.
+[[scripted]]
+name = "no-path"
+version = "ptc-search-cf"
+turns = ['***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__zones_list(query={\"per_page\": 50})\nprint(r)"}']
+expect = ["'success': True"]
+absent = ["is not an argument"]
+
 # The groups arm: a tool cannot be called before its group is opened, and search_tools is off while the opened tools fit in the listing.
 [[scripted]]
 name = "closed"

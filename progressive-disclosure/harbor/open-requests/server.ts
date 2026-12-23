@@ -27,7 +27,8 @@ const record = (file: string, entry: object) => appendFileSync(join(logDir, file
 
 const execute: Execute | undefined = creds && (async (tool, args) => {
   // The token reaches only the eval account; the path is set to it as well, so no call can name another account.
-  const withAccount = { ...args, path: { ...((args.path as object) ?? {}), ...(tool.path.includes('{account_id}') && { account_id: creds.accountId }) } }
+  // A tool without the account in its path gets the arguments as sent: buildRequest rejects a `path` it does not take.
+  const withAccount = tool.path.includes('{account_id}') ? { ...args, path: { ...((args.path as object) ?? {}), account_id: creds.accountId } } : args
   const base = { tool: tool.name, method: tool.method }
   let request
   try {

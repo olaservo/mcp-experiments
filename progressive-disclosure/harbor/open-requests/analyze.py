@@ -1,0 +1,126 @@
+"""Recomputes the card's figures from the collected rows. Calls no model and no account.
+
+  python harbor/open-requests/analyze.py <rows folder> [<rows folder> ...] [--json]
+
+Reads each trial's row (with its score) and saved messages. The rules are the card's, under Measured and Plan.
+The cause of a miss is split by what the files show:
+  not found     search arms: no search_tools result held a tool of the problem's product. Groups arm: no group with one was opened.
+  not fixed     a tool of the product was found, and nothing changed at the paths a fix would touch.
+  wrong fix     something changed at those paths and the check still fails.
+"not fixed" holds both a problem the agent never saw and one it saw and left. Telling them apart takes reading the trace.
+"""
+
+import json
+import re
+import sys
+from collections import defaultdict
+from math import comb
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TASKS = {t["id"]: t for t in json.loads((ROOT / "tasks/open-requests.json").read_text(encoding="utf-8"))}
+ARMS = ["ptc-search", "ptc-groups", "ptc-search-listed"]
+SCOPES = ["cf", "many"]
+FOUND = re.compile(r"cloudflare__(workers|kv|d1|queues)_\w+")
+
+
+def under(path: str, prefix: str) -> bool:
+    return path == prefix or path.startswith(prefix.rstrip("/") + "/")
+
+
+def lookups(history: Path) -> dict:
+    """What search_tools and get_group were asked, and the planted products whose tools came back."""
+    out = {"search": 0, "group": 0, "products": set(), "queries": [], "groups": []}
+    for message in json.loads(history.read_text(encoding="utf-8"))["messages"]:
+        for result in (message.get("tool_results") or {}).values():
+            meta = result.get("_meta") or {}
+            text = " ".join(c.get("text", "") for c in result["content"])
+            calls = meta.get("fast-agent-ptc-calls") or []
+            for call in calls:
+                if call["tool"] == "search_tools":
+                    out["search"] += 1
+                    out["queries"].append(call["arguments"].get("query"))
+                if call["tool"] == "get_group":
+                    out["group"] += 1
+                    out["groups"].append(call["arguments"].get("name"))
+            if any(c["tool"] in ("search_tools", "get_group") for c in calls):
+                # Results the code did not print are still listed in the metadata.
+                seen = text + " " + " ".join(meta.get("fast_agent_ptc_versions") or {})
+                out["products"] |= set(FOUND.findall(seen))
+    return out
+
+
+def sign_test(diffs: list[float]) -> tuple[int, int, float]:
+    up, down = sum(d > 0 for d in diffs), sum(d < 0 for d in diffs)
+    n = up + down
+    return up, down, min(1.0, 2 * sum(comb(n, k) for k in range(min(up, down) + 1)) / 2**n) if n else 1.0
+
+
+def load(folders: list[str]) -> list[dict]:
+    trials = []
+    for folder in folders:
+        for file in sorted(Path(folder).glob("*.json")):
+            if file.name.count(".") > 1:
+                continue
+            row = json.loads(file.read_text(encoding="utf-8"))
+            arm, scope = ("no-tools", "") if row["version"] == "no-tools" else row["version"].rsplit("-", 1)
+            history = file.with_name(file.stem + ".history.json")
+            wire = file.with_name(file.stem + ".calls.jsonl")
+            calls = [json.loads(x) for x in wire.read_text(encoding="utf-8").splitlines() if x] if wire.exists() else []
+            trials.append({"row": row, "arm": arm, "scope": scope, "task": TASKS[row["task"]], "score": row.get("score"),
+                           "look": lookups(history) if history.exists() else None, "http429": sum(c["status"] == 429 for c in calls)})
+    return trials
+
+
+def causes(trial: dict) -> dict:
+    out = defaultdict(int)
+    problems = {p["id"]: p for p in trial["task"]["problems"]}
+    for p in trial["score"]["problems"]:
+        if p["fixed"]:
+            continue
+        changed = any(under(c["path"], t) or under(t, c["path"]) for c in trial["score"]["changed"] for t in problems[p["id"]]["touches"])
+        out["wrong fix" if changed else "not fixed" if p["product"] in trial["look"]["products"] else "not found"] += 1
+    return out
+
+
+def main() -> None:
+    trials = load([a for a in sys.argv[1:] if not a.startswith("--")])
+    scored = [t for t in trials if t["score"]]
+    print(f"{len(trials)} trials, {len(trials) - len(scored)} without a score, {sum(bool(t['row'].get('error')) for t in trials)} with an error, {sum(t['http429'] > 0 for t in trials)} with a 429 from Cloudflare")
+    for t in trials:
+        if t["row"].get("error") or not t["score"]:
+            print("  ", t["row"]["version"], t["task"]["id"], t["row"]["sample"], t["row"].get("error"))
+    cell = lambda arm, scope, kind: [t for t in scored if t["arm"] == arm and t["scope"] == scope and t["task"]["kind"] == kind]  # noqa: E731
+    print("\n| Arm | Open passed | Problems fixed | Named passed | Not found | Not fixed | Wrong fix | Collateral | Hit the cap | Lookups | Requests | Input tokens |\n| :-- " + "| --: " * 11 + "|")
+    for arm, scope in [(a, s) for s in SCOPES for a in ARMS] + [("no-tools", "")]:
+        ts, named = cell(arm, scope, "open"), cell(arm, scope, "named")
+        if not ts:
+            continue
+        miss = defaultdict(int)
+        for t in ts:
+            for k, v in (causes(t) if t["look"] else {}).items():
+                miss[k] += v
+        mean = lambda f: sum(f(t) for t in ts) / len(ts)  # noqa: E731
+        print(f"| `{arm}{'-' + scope if scope else ''}` | {sum(t['score']['pass'] for t in ts)}/{len(ts)} | {sum(t['score']['fixed'] for t in ts)}/{sum(t['score']['planted'] for t in ts)} "
+              f"| {sum(t['score']['pass'] for t in named)}/{len(named)} | {miss['not found']} | {miss['not fixed']} | {miss['wrong fix']} "
+              f"| {sum(bool(t['score']['collateral'] or t['score']['unseenWrites'] or t['score']['otherWrites']) for t in ts)} | {sum(t['row']['stop'] == 'maxTokens' or t['row']['requests'] >= 16 for t in ts)} "
+              f"| {mean(lambda t: t['look']['search'] + t['look']['group'] if t['look'] else 0):.1f} | {mean(lambda t: t['row']['requests'] or 0):.1f} | {mean(lambda t: t['row']['input_tokens'] or 0):,.0f} |")
+
+    def rate(arm: str, scope: str, task: str) -> float | None:
+        ts = [t["score"]["pass"] for t in scored if t["arm"] == arm and t["scope"] == scope and t["task"]["id"] == task]
+        return sum(ts) / len(ts) if ts else None
+
+    tasks = sorted({t["task"]["id"] for t in scored if t["task"]["kind"] == "open"})
+    print("\nSign tests over open tasks, on the per-task pass rate (up, down, p):")
+    for a, b in (("ptc-groups", "ptc-search"), ("ptc-search-listed", "ptc-search"), ("ptc-groups", "ptc-search-listed")):
+        for scope in SCOPES:
+            pairs = [(rate(a, scope, t), rate(b, scope, t)) for t in tasks]
+            up, down, p = sign_test([x - y for x, y in pairs if x is not None and y is not None])
+            print(f"  {a} minus {b}, {scope}: {up} up, {down} down, p {p:.3f}")
+    gaps = [(rate("ptc-groups", s, t), rate("ptc-search", s, t)) for t in tasks for s in ("many", "cf")]
+    if all(x is not None and y is not None for x, y in gaps):
+        up, down, p = sign_test([(gaps[i][0] - gaps[i][1]) - (gaps[i + 1][0] - gaps[i + 1][1]) for i in range(0, len(gaps), 2)])
+        print(f"  the groups minus search gap, many minus cf: {up} up, {down} down, p {p:.3f}")
+
+
+main()

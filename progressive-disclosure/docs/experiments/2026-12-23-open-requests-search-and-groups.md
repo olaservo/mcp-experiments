@@ -7,12 +7,12 @@ tags:
   - harness/fast-agent
   - mode/ptc
   - model/deepseek-v4-1-flash
-date: 2026-12-21
-status: planned
+date: 2026-12-23
+status: running
 question: When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?
 ---
 
-# Open requests with tool search and with groups, 2026-12-21
+# Open requests with tool search and with groups, 2026-12-23
 
 [All experiments](../results.md) · [Terms](../terms.md) · Follows [Real Cloudflare API calls through a #19 client](2026-12-06-cloudflare-real-api.md)
 
@@ -47,7 +47,7 @@ flowchart TD
 
 Results:
 
-- Planned. No runs yet.
+- The pilot is running. No results yet.
 
 Main limits:
 
@@ -106,6 +106,8 @@ fast-agent's search, read at `d81c5b21`: BM25F over name, parameter and descript
 - Lookups (`search_tools` and `get_group` calls), calls to `workers_legacy_*` tools, reads and writes to other servers, requests, input tokens.
 
 ### Plan
+
+Written on 2026-12-21, before any run.
 
 Predictions, written before any run:
 
@@ -202,7 +204,8 @@ Each is weighed against the use case, an engineer asking for a check before a la
 ### Built and checked
 
 - The kit gained host commands around each trial, secrets and hosts for every trial, and more than one private file ([`kit/README.md`](../../../kit/README.md)). The earlier experiment's check still passes.
-- `uv run kit/run.py check` on this experiment passed on 2026-12-23: 13 isolation checks, among them that the container reaches `api.cloudflare.com` and the model's provider and nothing else tried, and that no answer key is on its disk; and 13 scripted trials on the real account with a fixture task ([`tasks/open-fixture.json`](../../tasks/open-fixture.json)).
+- `uv run kit/run.py check` on this experiment passed on 2026-12-23: 13 isolation checks, among them that the container reaches `api.cloudflare.com` and the model's provider and nothing else tried, and that no answer key is on its disk; and 14 scripted trials on the real account, most of them with a fixture task ([`tasks/open-fixture.json`](../../tasks/open-fixture.json)).
+- The pilot was first started on 2026-12-23 and stopped after two trials, which are not counted. The server added the account to the path of every live call, so the 122 tools that take no path failed, `zones_list` among them. Both trials tried `zones_list` first and spent several of their 16 calls on it. None of the 122 is in Workers, KV, D1 or Queues. The server now adds the account only to tools that take it, a scripted trial calls `zones_list`, and the check was run again before the restart. The fault was in every arm. The 12-06 run's server has the same line.
 - The scripted trials: a full fix passes in each of the six arm and scope pairs. In `ptc-search-cf`, half a fix, a fix plus a new queue, and a fix made in the staging namespace each fail, with the cause in the score. In `ptc-search-many` a read from another server is reported and the trial passes, and a write to one fails it. A tool of an unopened group cannot be called. The model has no tool that attaches a server. The no-tools trial fixes nothing.
 - After the check the account was empty and the token was in none of the saved files. The account ID is in the request logs, so traces need cleaning before they are shared.
 - The merged client's unit tests: 59 of 18,134 failed on the trial machine, and 112 of 18,123 on upstream v0.11.3 alone. The failures are in the config check, model catalog, model picker, sign-in and terminal tests on both. Two tests failed only on the merge in that run, and they failed the same way on upstream when run alone. The Groups, client connection and harness tool tests pass.
