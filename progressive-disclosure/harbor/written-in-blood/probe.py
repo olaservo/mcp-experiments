@@ -15,7 +15,7 @@ BOTH = ("no-manuals", "given")
 MODELS = {
     "deepseek": ("deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research", 0.05, 0.30, 0.7, "low", BOTH),
     "glm": ("zai-org/GLM-5.4:primeintellect", 1.2, 4.0, 5.0, "low", BOTH),
-    "glm-high": ("zai-org/GLM-5.4:primeintellect", 1.2, 4.0, 5.0, "high", ("given",)),
+    "glm-high": ("zai-org/GLM-5.4:primeintellect", 1.2, 4.0, 5.0, "high", BOTH),
     "qwen": ("Qwen/Qwen4-35B-A3B:primeintellect", 0.06, 0.36, 0.7, "low", BOTH),
 }
 here, src, out = Path(__file__).parent, Path(sys.argv[1]), Path(sys.argv[2])
@@ -75,14 +75,14 @@ def spent(model):
 
 def probe(model):
     path = out / f"{model}.json"
-    if path.exists(): rows[model] = json.loads(path.read_text(encoding="utf-8"))
-    else:
-        rows[model] = []
-        for t in sorted(t for t in (here / "tasks").iterdir() if not t.name.startswith("example")):
-            for arm in MODELS[model][5]:
-                request = (t / "request.md").read_text(encoding="utf-8")
-                user = request if arm == "no-manuals" else f"{pages(t)}\n\n{request}"
-                rows[model].append({"task": t.name, "arm": arm, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}], "rounds": []})
+    rows[model] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    have = {(r["task"], r["arm"]) for r in rows[model]}
+    for t in sorted(t for t in (here / "tasks").iterdir() if not t.name.startswith("example")):
+        for arm in MODELS[model][5]:
+            if (t.name, arm) in have: continue
+            request = (t / "request.md").read_text(encoding="utf-8")
+            user = request if arm == "no-manuals" else f"{pages(t)}\n\n{request}"
+            rows[model].append({"task": t.name, "arm": arm, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}], "rounds": []})
     for n in range(ROUNDS + 1):
         todo = [r for r in rows[model] if len(r["rounds"]) == n and not r.get("done")]
         with ThreadPoolExecutor(8) as pool: list(pool.map(lambda r: send(model, r), todo))
