@@ -4,7 +4,7 @@
 
 Each experiment opens with a setup diagram followed by `## Card`: a two-column table (Question, what was compared, on what, models, what was measured, versions, plan, check, raw data), then `Results:` and `Main limits:` bullets. The setup, tables, notes, full limits and the Check command follow under `## Details`. The Check commands recompute the figures from the committed results without calling a model.
 
-A survey asks one question of a sample of clients. It opens with `## Card` (Question, sample, method, the fixed set of answers), then `Findings:` and `Main limits:` bullets, then `## Clients`: one row per client with its answer and the source lines it rests on.
+A survey asks one question of a sample of clients or servers. It opens with `## Card` (Question, sample, method, the fixed set of answers), then `Findings:` and `Main limits:` bullets, then `## Clients` or `## Servers`: one row for each with its answer and the source lines it rests on.
 
 - [cards.json](https://raw.githubusercontent.com/olaservo/mcp-experiments/main/cards.json): every card's rows, results, limits, raw data paths and Check commands, as one JSON file
 - [README](https://raw.githubusercontent.com/olaservo/mcp-experiments/main/README.md): open the illustrated room locally, search by a decision or PR, or draft a hypothesis issue with the agent CLI
@@ -22,12 +22,25 @@ Measurements of agents reading files and other large content that a server expos
 - [README](https://raw.githubusercontent.com/olaservo/mcp-experiments/main/filesystems/README.md)
 - [Index of experiments](https://raw.githubusercontent.com/olaservo/mcp-experiments/main/filesystems/docs/results.md)
 
+## Interceptors experiments
+
+Measurements of clients that implement the draft Interceptors extension ([experimental-ext-interceptors](https://github.com/modelcontextprotocol/experimental-ext-interceptors)), where a separate server checks or changes a tool call or its result before the model sees it.
+
+- [README](https://raw.githubusercontent.com/olaservo/mcp-experiments/main/interceptors/README.md)
+- [Index of experiments](https://raw.githubusercontent.com/olaservo/mcp-experiments/main/interceptors/docs/results.md)
+
 ## MCP progressive disclosure evals
 
 Measurements of the MCP working group's draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) on a large real catalog: Cloudflare's API MCP server (3,036 tools) with five of Cloudflare's published skills. One Cloudflare Worker serves the catalog flat and under each option in the [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22) for combining Groups with Skills over MCP. The later runs put the same catalog behind a vendor's tool search and compare that with a group listing, on one server and with a second server attached.
 
 - [README](https://raw.githubusercontent.com/olaservo/mcp-experiments/main/progressive-disclosure/README.md)
 - [Index of experiments](https://raw.githubusercontent.com/olaservo/mcp-experiments/main/progressive-disclosure/docs/results.md)
+
+## Server survey
+
+What open source MCP servers put in `outputSchema`, `structuredContent` and `content`, read from their source code. Each survey is a dated snapshot and is not kept up to date.
+
+- [README](https://raw.githubusercontent.com/olaservo/mcp-experiments/main/server-survey/README.md)
 
 ## Tasks and Events experiments
 

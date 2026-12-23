@@ -34,8 +34,8 @@ Obsidian reads these as properties, and [`Experiments.base`](../Experiments.base
 Tags:
 
 - One `topic/` tag: `topic/tool-discovery`, `topic/client-behavior` or `topic/tasks-and-events`. It is the `Topic` row in lowercase with hyphens. The build fails when the two differ.
-- An `extension/` tag for each MCP extension or draft that the arms compare or the run measures: `extension/groups`, `extension/skills`, `extension/tasks`, `extension/events`. None if the run tests no extension.
-- A `harness/` tag for each thing that ran the model: `harness/claude-code`, `harness/fast-agent`, or `harness/script` for a script of ours that calls a model API. None if no model ran.
+- An `extension/` tag for each MCP extension or draft that the arms compare or the run measures: `extension/groups`, `extension/skills`, `extension/tasks`, `extension/events`, `extension/interceptors`. None if the run tests no extension.
+- A `harness/` tag for each thing that ran the model: `harness/claude-code`, `harness/fast-agent`, `harness/goose`, `harness/pi`, or `harness/script` for a script of ours that calls a model API. None if no model ran.
 - A `mode/ptc` tag when an arm ran with programmatic tool calling, where the model writes code that calls the tools. None otherwise.
 - A `model/` tag for each model that ran, without the provider or snapshot date. None if no model ran. Obsidian tags cannot hold dots or spaces, so Haiku 5.5 is `model/haiku-5-5`.
 

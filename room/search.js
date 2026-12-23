@@ -78,7 +78,7 @@ const experimentSearch = (() => {
       ['Title', card.title, 3], ['Question', card.question, 4],
       ['Sample', card.card.Sample, 1], ['Answers', card.card.Answers, 2],
       ...card.findings.map(text => ['Finding', text, 2]),
-      ...card.clients.map(row => ['Client', row.client + ': ' + row.answer + '. ' + row.does, 1.5]),
+      ...card.clients.map(row => [card.unit === 'server' ? 'Server' : 'Client', row.client + ': ' + row.answer + '. ' + row.does, 1.5]),
       ['Topic', card.card.Topic, 1], ['Context', card.card.Context, 1],
       ...card.limits.map(text => ['Limit', text, 0.75])
     ];

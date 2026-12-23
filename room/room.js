@@ -356,7 +356,7 @@ function showCard(card, project, query, back) {
 // Each answer with the clients that gave it, in the order of the survey's Answers row.
 function tally(survey) {
   const figure = el('figure', undefined, 'tally');
-  figure.append(el('figcaption', 'Answers across ' + survey.clients.length + ' clients'));
+  figure.append(el('figcaption', 'Answers across ' + survey.clients.length + ' ' + (survey.unit || 'client') + 's'));
   const list = el('ul');
   for (const answer of survey.answers) {
     const rows = survey.clients.filter(row => row.answer === answer.name);
@@ -373,7 +373,7 @@ function clientTable(survey) {
   const wrap = el('div', undefined, 'client-table');
   const table = el('table');
   const head = el('tr');
-  for (const label of ['Client', 'Answer', 'What it does', 'Evidence', 'Read at']) {
+  for (const label of [survey.unit === 'server' ? 'Server' : 'Client', 'Answer', 'What it does', 'Evidence', 'Read at']) {
     const th = el('th', label);
     th.scope = 'col';
     head.append(th);
@@ -417,7 +417,7 @@ function showSurvey(survey, project, back) {
     }
     record.append(el('h2', label), list);
   }
-  record.append(el('h2', 'Client by client'), clientTable(survey));
+  record.append(el('h2', survey.unit === 'server' ? 'Server by server' : 'Client by client'), clientTable(survey));
   const details = el('details');
   const rows = el('dl');
   for (const key of ['Sample', 'Method', 'Versions', 'Kept current', 'Check', 'Sources']) {

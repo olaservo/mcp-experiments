@@ -1,7 +1,7 @@
 {
   "repo": "olaservo/mcp-experiments",
   "ref": "main",
-  "about": "Every experiment card and client survey in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md and <project>/docs/surveys/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model. A survey has one entry per client under clients, each with one of the answers listed under answers.",
+  "about": "Every experiment card and client survey in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md and <project>/docs/surveys/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model. A survey has one entry per client or server under clients, with the kind in unit, each with one of the answers listed under answers.",
   "projects": [
     {
       "id": "client-surveys",
@@ -23,6 +23,15 @@
       "experiments": 1
     },
     {
+      "id": "interceptors",
+      "title": "Interceptors experiments",
+      "summary": "Measurements of clients that implement the draft Interceptors extension ([experimental-ext-interceptors](https://github.com/modelcontextprotocol/experimental-ext-interceptors)), where a separate server checks or changes a tool call or its result before the model sees it.",
+      "threads": [],
+      "readme": "interceptors/README.md",
+      "index": "interceptors/docs/results.md",
+      "experiments": 1
+    },
+    {
       "id": "progressive-disclosure",
       "title": "MCP progressive disclosure evals",
       "summary": "Measurements of the MCP working group's draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) on a large real catalog: Cloudflare's API MCP server (3,036 tools) with five of Cloudflare's published skills. One Cloudflare Worker serves the catalog flat and under each option in the [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22) for combining Groups with Skills over MCP. The later runs put the same catalog behind a vendor's tool search and compare that with a group listing, on one server and with a second server attached.",
@@ -33,6 +42,16 @@
       "readme": "progressive-disclosure/README.md",
       "index": "progressive-disclosure/docs/results.md",
       "experiments": 25
+    },
+    {
+      "id": "server-survey",
+      "title": "Server survey",
+      "summary": "What open source MCP servers put in `outputSchema`, `structuredContent` and `content`, read from their source code. Each survey is a dated snapshot and is not kept up to date.",
+      "threads": [],
+      "readme": "server-survey/README.md",
+      "index": "server-survey/README.md",
+      "experiments": 0,
+      "surveys": 1
     },
     {
       "id": "tasks-and-events",
@@ -118,6 +137,77 @@
           "node fixtures.mjs        # the answer key",
           "node summarize.mjs       # scores runs/*/summary.json into results.json",
           "node cells.mjs           # the per-cell table"
+        ]
+      }
+    },
+    {
+      "project": "interceptors",
+      "slug": "2026-12-22-block-message-names",
+      "path": "interceptors/docs/experiments/2026-12-22-block-message-names.md",
+      "card_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/client-behavior",
+        "extension/interceptors",
+        "harness/goose",
+        "model/kimi-k3-1-pro"
+      ],
+      "title": "Naming the citation in a block message",
+      "date": "2026-12-22",
+      "threads": [
+        "https://github.com/aaif-goose/goose/issues/14119"
+      ],
+      "question": "When a citation check blocks a tool result, does naming the failed citation in each message stop the model blaming a source that passed?",
+      "diagram": {
+        "setup": "A person asks goose for unemployment figures for two regions, with sources. A citation check blocks the portal's answer because three citations for one region failed.",
+        "paths": [
+          {
+            "id": "before",
+            "condition": "Each message gives the reason only",
+            "measure": "Whether the final answer blames the region whose citations passed",
+            "baseline": true
+          },
+          {
+            "id": "after",
+            "condition": "Each message starts with the citation's label and name",
+            "measure": "Whether the final answer blames the region whose citations passed"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Client behavior",
+        "Context": "The interceptors prototype for goose, [goose#14119](https://github.com/aaif-goose/goose/issues/14119).",
+        "Question": "When a citation check blocks a tool result, does naming the failed citation in each message stop the model blaming a source that passed?",
+        "Compared": "`before`: the Interceptor Server's messages give the reason and the failing URL or text. `after`: each message starts with the citation's label and name, such as `[c4] \"Northmark Regional Unemployment (staging)\"`. Only the Interceptor Server differs.",
+        "Server and client": "Two stdio servers from [citation-audit-demo](https://github.com/olaservo/citation-audit-demo): a sample open data portal that returns statistics with citations, and an Interceptor Server that checks them, in `block` mode. Client: the goose interceptors prototype. When a check fails, goose replaces the tool result with the first error from each validator.",
+        "Tasks and samples": "Use case: a person asks for figures with sources and needs to know what failed when the answer is blocked. One question, asking for every unemployment figure for Ireland and Northmark with links. All three failed citations are Northmark's, a fictional region. 16 runs per arm, interleaved. None failed or was rerun.",
+        "Models": "Kimi K3.1 Pro on Nebius through Hugging Face, with goose's default settings.",
+        "Harness": "goose 1.56.0, built from the `interceptors` branch of [jeongukjae/aaif-goose](https://github.com/jeongukjae/aaif-goose/tree/7ce5309de80c87d0e7caf398c2b9c481190be8a8), run with `--no-session --no-profile`.",
+        "Measured": "Blames Ireland: the final answer ties the http link, the quote mismatch or the missing license credit to Ireland, or says Ireland's sources failed a check. Saying that no Ireland figures were returned does not count. Answers were scored with the arm hidden.",
+        "Versions": "citation-audit-demo `85e4dac` (`before`) and `d1db306` (`after`). goose at `7ce5309` with rmcp 3.9.0.",
+        "Plan": "[`plan.md`](../../runs/2026-12-22-block-message-names/plan.md), written before the first run with the arms, sample size and scoring rule. It was not in git until it was added here on 2026-12-23, so there is no commit from before the runs.",
+        "Check": "`node score.mjs`, under [Check](#check), run 2026-12-23. It counts the saved scores and does not score the answers again.",
+        "Raw data": "[`runs/2026-12-22-block-message-names/`](../../runs/2026-12-22-block-message-names/): `results.json` has each run's final answer and score. The raw terminal output is not published."
+      },
+      "results": [
+        "Answers that blame Ireland: 7 of 16 `before`, 0 of 16 `after`.",
+        "Close calls, scored as not blaming Ireland: 1 of 16 in each arm. Both describe the whole result as blocked.",
+        "The new message text reached the model in 16 of 16 `after` runs."
+      ],
+      "limits": [
+        "One model, one question and one goose build.",
+        "The scorer was the agent that wrote the change. Hiding the arm was partial, because `after` answers name Northmark more often."
+      ],
+      "raw_data": [
+        "interceptors/runs/2026-12-22-block-message-names/"
+      ],
+      "check": {
+        "run_from": "interceptors",
+        "commands": [
+          "cd interceptors/runs/2026-12-22-block-message-names",
+          "node score.mjs"
         ]
       }
     },
@@ -2564,6 +2654,7 @@
   "surveys": [
     {
       "kind": "survey",
+      "unit": "client",
       "project": "client-surveys",
       "slug": "2026-12-13-skill-catalog-limits",
       "path": "client-surveys/docs/surveys/2026-12-13-skill-catalog-limits.md",
@@ -2672,6 +2763,7 @@
     },
     {
       "kind": "survey",
+      "unit": "client",
       "project": "client-surveys",
       "slug": "2026-12-22-resource-read-tools",
       "path": "client-surveys/docs/surveys/2026-12-22-resource-read-tools.md",
@@ -2827,6 +2919,209 @@
         "Read from source, not run. No row shows what a model was offered in a live session, except Claude Code's.",
         "The reading is from 2026-12-22 and these projects change weekly.",
         "The sample is the clients we keep clones of. It leaves out closed clients such as Cursor, ChatGPT and Claude.ai."
+      ]
+    },
+    {
+      "kind": "survey",
+      "unit": "server",
+      "project": "server-survey",
+      "slug": "2026-12-14-result-fields",
+      "path": "server-survey/docs/surveys/2026-12-14-result-fields.md",
+      "survey_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "method/source-read"
+      ],
+      "title": "What 20 MCP servers put in their output schemas and results",
+      "date": "2026-12-14",
+      "threads": [],
+      "question": "Which open source MCP servers list an output schema for their tools, and who writes it?",
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Question": "Which open source MCP servers list an output schema for their tools, and who writes it?",
+        "Sample": "Use case: someone building an MCP client needs to know how often a tool's result shape is declared before the call. 20 open source servers, picked from a popularity list plus some that are widely installed, and only where the code that builds results is public.",
+        "Method": "Read from source code. Nothing was run. A second pass tried to refute the eight rows read on 2026-12-14, and its findings were checked and applied.",
+        "Answers": "`Author-written`: the author wrote or typed at least one schema, and the server lists it. `SDK-derived`: the SDK makes schemas from return types, and the author wrote none. `Built, not listed`: the code holds schemas and the tool list leaves them out. `None`: no tool has one.",
+        "Versions": "Eight servers read on 2026-12-14 and twelve on 2026-08-01. The commit for each is in the table and in [`sources.tsv`](../../sources.tsv).",
+        "Kept current": "Snapshot",
+        "Check": "Open the server's code at the commit in its row and look at how it builds the `tools/list` reply.",
+        "Sources": "[`sources.tsv`](../../sources.tsv). How clients handle the same fields is on [canimcp.io](https://canimcp.io/tool-results/source-reads)."
+      },
+      "answers": [
+        {
+          "name": "Author-written",
+          "meaning": "the author wrote or typed at least one schema, and the server lists it."
+        },
+        {
+          "name": "SDK-derived",
+          "meaning": "the SDK makes schemas from return types, and the author wrote none."
+        },
+        {
+          "name": "Built, not listed",
+          "meaning": "the code holds schemas and the tool list leaves them out."
+        },
+        {
+          "name": "None",
+          "meaning": "no tool has one."
+        }
+      ],
+      "clients": [
+        {
+          "client": "github",
+          "answer": "Author-written",
+          "does": "On all 158 tools, sent only to clients on `2026-07-28` or newer. Inferred from Go output types, or set by hand.",
+          "evidence": "[Source reading](#read-on-2026-12-14)",
+          "read_at": "[`0395fa5c`](https://github.com/github/github-mcp-server/tree/0395fa5ce3c0bf2c2cfd7be17ce562f2ac2565f1), 2026-12-14"
+        },
+        {
+          "client": "sentry",
+          "answer": "Author-written",
+          "does": "Hand-written zod on 78 of 86 tools. 76 of the 83 listed tools have one.",
+          "evidence": "[Source reading](#read-on-2026-12-14)",
+          "read_at": "[`c8b36df5`](https://github.com/getsentry/sentry-mcp/tree/c8b36df51cf52bf0ad0250f03245e4029f117a01), 2026-12-14"
+        },
+        {
+          "client": "XcodeBuildMCP",
+          "answer": "Author-written",
+          "does": "Hand-written JSON Schema on all 82 tool manifests. The proxied `xcode_tools_*` tools get none.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`c79f4eb9`](https://github.com/getsentry/XcodeBuildMCP/tree/c79f4eb9), 2026-08-01"
+        },
+        {
+          "client": "actors-mcp-server",
+          "answer": "Author-written",
+          "does": "Hand-written JSON Schema on 22 of 22 tools.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`1e5fd7c8`](https://github.com/apify/actors-mcp-server/tree/1e5fd7c8), 2026-08-01"
+        },
+        {
+          "client": "cloudflare",
+          "answer": "Author-written",
+          "does": "Hand-written zod on 7 registrations: docs search, 4 blog tools and 2 stack tools. The other tools have none.",
+          "evidence": "[Source reading](#read-on-2026-12-14)",
+          "read_at": "[`a21972e2`](https://github.com/cloudflare/mcp-server-cloudflare/tree/a21972e219289337731a066befb5c66886b9ce7b), 2026-12-14"
+        },
+        {
+          "client": "exa",
+          "answer": "Author-written",
+          "does": "Hand-written zod on 1 of 12 tools, `agent_run`, which is registered only with the user's own API key or OAuth sign-in.",
+          "evidence": "[Source reading](#read-on-2026-12-14)",
+          "read_at": "[`bbe98d3b`](https://github.com/exa-labs/exa-mcp-server/tree/bbe98d3bafe9f6ed08e76d549e6947c34775296b), 2026-12-14"
+        },
+        {
+          "client": "serena",
+          "answer": "SDK-derived",
+          "does": "On all 54 tools, a `{result: string}` schema. The `claude-code` context turns it off.",
+          "evidence": "[Source reading](#read-on-2026-12-14)",
+          "read_at": "[`15c49a36`](https://github.com/oraios/serena/tree/15c49a362957deeb31adacabe482ec1e32b1667c), 2026-12-14"
+        },
+        {
+          "client": "unity",
+          "answer": "SDK-derived",
+          "does": "From each tool's return type. For 42 of 48 tools the schema accepts any object. `manage_camera` gets none.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`fc70dda7`](https://github.com/CoplayDev/unity-mcp/tree/fc70dda7), 2026-08-01"
+        },
+        {
+          "client": "blender",
+          "answer": "SDK-derived",
+          "does": "On the 9 of 18 tools that return a string. The rest get none.",
+          "evidence": "[Source reading](#read-on-2026-12-14)",
+          "read_at": "[`72ead2e4`](https://github.com/ahujasid/blender-mcp/tree/72ead2e4e61649ca4ce8ff6f7b43bc212f3bbee1), 2026-12-14"
+        },
+        {
+          "client": "notion",
+          "answer": "Built, not listed",
+          "does": "Derives a schema for all 24 operations. The `tools/list` reply leaves it out.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`1d384207`](https://github.com/makenotion/notion-mcp-server/tree/1d384207), 2026-08-01"
+        },
+        {
+          "client": "supabase",
+          "answer": "Built, not listed",
+          "does": "Hand-written zod on 34 tools. The `tools/list` handler leaves it out.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`5cda0672`](https://github.com/supabase-community/supabase-mcp/tree/5cda0672), 2026-08-01"
+        },
+        {
+          "client": "playwright",
+          "answer": "None",
+          "does": "0 of 83 tools.",
+          "evidence": "[Source reading](#read-on-2026-12-14)",
+          "read_at": "[`6d2551e5`](https://github.com/microsoft/playwright-mcp/tree/6d2551e5868811e31f022f841de0edd282483dd2), 2026-12-14"
+        },
+        {
+          "client": "firecrawl",
+          "answer": "None",
+          "does": "0 of 27 tools.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`41c25716`](https://github.com/firecrawl/firecrawl-mcp-server/tree/41c25716), 2026-08-01"
+        },
+        {
+          "client": "mcp-server-chart",
+          "answer": "None",
+          "does": "0 of 27 tools.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`33178096`](https://github.com/antvis/mcp-server-chart/tree/33178096), 2026-08-01"
+        },
+        {
+          "client": "DesktopCommander",
+          "answer": "None",
+          "does": "0 of 25 tools, or 28 when local command review is on.",
+          "evidence": "[Source reading](#read-on-2026-12-14)",
+          "read_at": "[`6c779d82`](https://github.com/wonderwhy-er/DesktopCommanderMCP/tree/6c779d821e9b1180c189f3a7f4c1d2a9ccef3f26), 2026-12-14"
+        },
+        {
+          "client": "tavily",
+          "answer": "None",
+          "does": "0 of 5 tools.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`259bfd20`](https://github.com/tavily-ai/tavily-mcp/tree/259bfd20), 2026-08-01"
+        },
+        {
+          "client": "spec-workflow",
+          "answer": "None",
+          "does": "0 of 5 tools.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`d38e82ea`](https://github.com/Pimzino/spec-workflow-mcp/tree/d38e82ea), 2026-08-01"
+        },
+        {
+          "client": "browser-use",
+          "answer": "None",
+          "does": "0 of 2 tools.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`a9864a40`](https://github.com/co-browser/browser-use-mcp-server/tree/a9864a40), 2026-08-01"
+        },
+        {
+          "client": "figma-context",
+          "answer": "None",
+          "does": "0 of 2 tools.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`c083d65c`](https://github.com/GLips/Figma-Context-MCP/tree/c083d65c), 2026-08-01"
+        },
+        {
+          "client": "context7",
+          "answer": "None",
+          "does": "0 of 2 tools.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`594a7313`](https://github.com/upstash/context7/tree/594a7313), 2026-08-01"
+        }
+      ],
+      "findings": [
+        "No output schema: 9 of 20. browser-use, firecrawl, figma-context, tavily, context7, mcp-server-chart, spec-workflow, playwright and DesktopCommander.",
+        "Author-written and listed: 6 of 20. github, cloudflare, sentry, actors-mcp-server, XcodeBuildMCP and exa, which has one on 1 of 12 tools.",
+        "Derived by the SDK, with none written by the author: 3 of 20. blender, serena and unity.",
+        "Built, then left out of the tool list: 2 of 20. notion and supabase.",
+        "github sends its schemas only to clients on protocol version `2026-07-28` or newer.",
+        "Nine servers never set `structuredContent`, and firecrawl sends it only on errors."
+      ],
+      "limits": [
+        "Nothing was run, so no result was seen on a live connection.",
+        "Twelve of the 20 rows were read on 2026-08-01 and may have changed since.",
+        "The servers were picked by popularity, and only where the code that builds results is public."
       ]
     }
   ]

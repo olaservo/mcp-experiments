@@ -1,8 +1,76 @@
-# What 20 MCP servers put in `outputSchema`, `structuredContent` and `content`, 2026-12-14
+---
+survey_format: 1
+tags:
+  - survey-card
+  - topic/tool-discovery
+  - method/source-read
+date: 2026-12-14
+status: not-reviewed
+published: false
+question: Which open source MCP servers list an output schema for their tools, and who writes it?
+---
 
-Read from source code. Nothing was run. Eight servers were read on 2026-12-14. The other twelve were last read on 2026-08-01 and may have changed since. The commit for each one is in its link and in [`sources.tsv`](sources.tsv).
+# What 20 MCP servers put in their output schemas and results, 2026-12-14
 
-## Output schemas
+[All server surveys](../../README.md)
+
+## Card
+
+| | |
+| :-- | :-- |
+| Topic | Tool discovery |
+| Question | Which open source MCP servers list an output schema for their tools, and who writes it? |
+| Sample | Use case: someone building an MCP client needs to know how often a tool's result shape is declared before the call. 20 open source servers, picked from a popularity list plus some that are widely installed, and only where the code that builds results is public. |
+| Method | Read from source code. Nothing was run. A second pass tried to refute the eight rows read on 2026-12-14, and its findings were checked and applied. |
+| Answers | `Author-written`: the author wrote or typed at least one schema, and the server lists it. `SDK-derived`: the SDK makes schemas from return types, and the author wrote none. `Built, not listed`: the code holds schemas and the tool list leaves them out. `None`: no tool has one. |
+| Versions | Eight servers read on 2026-12-14 and twelve on 2026-08-01. The commit for each is in the table and in [`sources.tsv`](../../sources.tsv). |
+| Kept current | Snapshot |
+| Check | Open the server's code at the commit in its row and look at how it builds the `tools/list` reply. |
+| Sources | [`sources.tsv`](../../sources.tsv). How clients handle the same fields is on [canimcp.io](https://canimcp.io/tool-results/source-reads). |
+
+Findings:
+
+- No output schema: 9 of 20. browser-use, firecrawl, figma-context, tavily, context7, mcp-server-chart, spec-workflow, playwright and DesktopCommander.
+- Author-written and listed: 6 of 20. github, cloudflare, sentry, actors-mcp-server, XcodeBuildMCP and exa, which has one on 1 of 12 tools.
+- Derived by the SDK, with none written by the author: 3 of 20. blender, serena and unity.
+- Built, then left out of the tool list: 2 of 20. notion and supabase.
+- github sends its schemas only to clients on protocol version `2026-07-28` or newer.
+- Nine servers never set `structuredContent`, and firecrawl sends it only on errors.
+
+Main limits:
+
+- Nothing was run, so no result was seen on a live connection.
+- Twelve of the 20 rows were read on 2026-08-01 and may have changed since.
+- The servers were picked by popularity, and only where the code that builds results is public.
+
+## Servers
+
+| Server | Answer | What it does | Evidence | Read at |
+| :-- | :-- | :-- | :-- | :-- |
+| github | Author-written | On all 158 tools, sent only to clients on `2026-07-28` or newer. Inferred from Go output types, or set by hand. | [Source reading](#read-on-2026-12-14) | [`0395fa5c`](https://github.com/github/github-mcp-server/tree/0395fa5ce3c0bf2c2cfd7be17ce562f2ac2565f1), 2026-12-14 |
+| sentry | Author-written | Hand-written zod on 78 of 86 tools. 76 of the 83 listed tools have one. | [Source reading](#read-on-2026-12-14) | [`c8b36df5`](https://github.com/getsentry/sentry-mcp/tree/c8b36df51cf52bf0ad0250f03245e4029f117a01), 2026-12-14 |
+| XcodeBuildMCP | Author-written | Hand-written JSON Schema on all 82 tool manifests. The proxied `xcode_tools_*` tools get none. | [Source reading](#read-on-2026-08-01) | [`c79f4eb9`](https://github.com/getsentry/XcodeBuildMCP/tree/c79f4eb9), 2026-08-01 |
+| actors-mcp-server | Author-written | Hand-written JSON Schema on 22 of 22 tools. | [Source reading](#read-on-2026-08-01) | [`1e5fd7c8`](https://github.com/apify/actors-mcp-server/tree/1e5fd7c8), 2026-08-01 |
+| cloudflare | Author-written | Hand-written zod on 7 registrations: docs search, 4 blog tools and 2 stack tools. The other tools have none. | [Source reading](#read-on-2026-12-14) | [`a21972e2`](https://github.com/cloudflare/mcp-server-cloudflare/tree/a21972e219289337731a066befb5c66886b9ce7b), 2026-12-14 |
+| exa | Author-written | Hand-written zod on 1 of 12 tools, `agent_run`, which is registered only with the user's own API key or OAuth sign-in. | [Source reading](#read-on-2026-12-14) | [`bbe98d3b`](https://github.com/exa-labs/exa-mcp-server/tree/bbe98d3bafe9f6ed08e76d549e6947c34775296b), 2026-12-14 |
+| serena | SDK-derived | On all 54 tools, a `{result: string}` schema. The `claude-code` context turns it off. | [Source reading](#read-on-2026-12-14) | [`15c49a36`](https://github.com/oraios/serena/tree/15c49a362957deeb31adacabe482ec1e32b1667c), 2026-12-14 |
+| unity | SDK-derived | From each tool's return type. For 42 of 48 tools the schema accepts any object. `manage_camera` gets none. | [Source reading](#read-on-2026-08-01) | [`fc70dda7`](https://github.com/CoplayDev/unity-mcp/tree/fc70dda7), 2026-08-01 |
+| blender | SDK-derived | On the 9 of 18 tools that return a string. The rest get none. | [Source reading](#read-on-2026-12-14) | [`72ead2e4`](https://github.com/ahujasid/blender-mcp/tree/72ead2e4e61649ca4ce8ff6f7b43bc212f3bbee1), 2026-12-14 |
+| notion | Built, not listed | Derives a schema for all 24 operations. The `tools/list` reply leaves it out. | [Source reading](#read-on-2026-08-01) | [`1d384207`](https://github.com/makenotion/notion-mcp-server/tree/1d384207), 2026-08-01 |
+| supabase | Built, not listed | Hand-written zod on 34 tools. The `tools/list` handler leaves it out. | [Source reading](#read-on-2026-08-01) | [`5cda0672`](https://github.com/supabase-community/supabase-mcp/tree/5cda0672), 2026-08-01 |
+| playwright | None | 0 of 83 tools. | [Source reading](#read-on-2026-12-14) | [`6d2551e5`](https://github.com/microsoft/playwright-mcp/tree/6d2551e5868811e31f022f841de0edd282483dd2), 2026-12-14 |
+| firecrawl | None | 0 of 27 tools. | [Source reading](#read-on-2026-08-01) | [`41c25716`](https://github.com/firecrawl/firecrawl-mcp-server/tree/41c25716), 2026-08-01 |
+| mcp-server-chart | None | 0 of 27 tools. | [Source reading](#read-on-2026-08-01) | [`33178096`](https://github.com/antvis/mcp-server-chart/tree/33178096), 2026-08-01 |
+| DesktopCommander | None | 0 of 25 tools, or 28 when local command review is on. | [Source reading](#read-on-2026-12-14) | [`6c779d82`](https://github.com/wonderwhy-er/DesktopCommanderMCP/tree/6c779d821e9b1180c189f3a7f4c1d2a9ccef3f26), 2026-12-14 |
+| tavily | None | 0 of 5 tools. | [Source reading](#read-on-2026-08-01) | [`259bfd20`](https://github.com/tavily-ai/tavily-mcp/tree/259bfd20), 2026-08-01 |
+| spec-workflow | None | 0 of 5 tools. | [Source reading](#read-on-2026-08-01) | [`d38e82ea`](https://github.com/Pimzino/spec-workflow-mcp/tree/d38e82ea), 2026-08-01 |
+| browser-use | None | 0 of 2 tools. | [Source reading](#read-on-2026-08-01) | [`a9864a40`](https://github.com/co-browser/browser-use-mcp-server/tree/a9864a40), 2026-08-01 |
+| figma-context | None | 0 of 2 tools. | [Source reading](#read-on-2026-08-01) | [`c083d65c`](https://github.com/GLips/Figma-Context-MCP/tree/c083d65c), 2026-08-01 |
+| context7 | None | 0 of 2 tools. | [Source reading](#read-on-2026-08-01) | [`594a7313`](https://github.com/upstash/context7/tree/594a7313), 2026-08-01 |
+
+## Details
+
+### Output schemas
 
 | `outputSchema` | Servers |
 |---|---|
@@ -15,7 +83,7 @@ github lists its schemas only for clients on protocol version `2026-07-28` or ne
 
 Nine servers never set `structuredContent`: notion, browser-use, figma-context, tavily, context7, mcp-server-chart, spec-workflow, playwright and supabase. firecrawl sends it only on errors.
 
-## Tools that can send `structuredContent`
+### Tools that can send `structuredContent`
 
 | Server | Tools | Who sets it | Read |
 |---|---|---|---|
@@ -30,7 +98,7 @@ Nine servers never set `structuredContent`: notion, browser-use, figma-context, 
 | DesktopCommander | 4 of 25, 3 of them only when the call has `origin: 'ui'` | author | 2026-12-14 |
 | exa | 1 of 12 | author | 2026-12-14 |
 
-## What changed in the eight servers since 2026-08-01
+### What changed in the eight servers since 2026-08-01
 
 | Server | 2026-08-01 | 2026-12-14 |
 |---|---|---|
@@ -43,7 +111,7 @@ Nine servers never set `structuredContent`: notion, browser-use, figma-context, 
 | playwright | None on 78 tools | None on 83 |
 | cloudflare | 7 registrations | The same 7 |
 
-## Read on 2026-12-14
+### Read on 2026-12-14
 
 | Server | `outputSchema` | `structuredContent` | `content` | End to end |
 |---|---|---|---|---|
@@ -56,7 +124,7 @@ Nine servers never set `structuredContent`: notion, browser-use, figma-context, 
 | [exa-mcp-server](https://github.com/exa-labs/exa-mcp-server/tree/bbe98d3bafe9f6ed08e76d549e6947c34775296b)<br>*TS-SDK 1.26.0 in the lockfile* | **Hand-written zod on 1 of 12:** `agent_run`. The other 11 have none. `agent_run` is now on by default, and is registered only with the user's own API key or OAuth sign-in. | **On `agent_run` only.** The result is checked against the schema before it is sent. Search tools have code to add result notices to this field, behind a constant set to `false`. | **Same JSON as `structuredContent`** on `agent_run`, compact. Failed runs add a second text block. The other tools return rendered records or JSON text. | `agent_run` parses the run with its own schema, then `structuredContent()` sends the object and its JSON text. Other tools format the API response into one text block. |
 | [serena](https://github.com/oraios/serena/tree/15c49a362957deeb31adacabe482ec1e32b1667c)<br>*python `mcp==2.2.0`* | **SDK-derived on all 54 tools.** Every `apply` returns `str`, so each gets a `{result: string}` schema. The `claude-code` context turns it off, and no other built-in context does. | **SDK copy of the text,** as `{"result": <text>}`. Not sent in the `claude-code` context. | **The same string as `result`.** | A tool returns a string, and the SDK's `convert_result` sends it as a text block and, unless the context turns it off, as `{"result": ...}`. |
 
-## Read on 2026-08-01
+### Read on 2026-08-01
 
 These rows are unchanged from the August survey, so counts corrected below can differ from a row's wording.
 
@@ -75,14 +143,14 @@ These rows are unchanged from the August survey, so counts corrected below can d
 | [unity-mcp](https://github.com/CoplayDev/unity-mcp/tree/fc70dda7)<br>*mcpforunityserver 10.1.0; `fastmcp>=3.0.2,<4` re-resolved by `uvx`* | **SDK-derived, mostly vacuous** — no `output_schema=` kwarg exists. 42 of 48 tools return `dict[str, Any]` → `{'type':'object','additionalProperties':true}`; 2 return `MCPResponse`; 3 unions get re-wrapped as `{result:…}`; `manage_camera`'s union raises during schema build, swallowed, leaving none. | **FastMCP default; one escape** — no handler sets it. `Tool.convert_result` attaches the value whenever a schema exists, and still attaches it for plain dicts, so all 42 dict tools emit it. Only `manage_camera` captures carrying inline base64 return a bare `ToolResult`, content-only. | **compact JSON dump** — fastmcp's `_convert_to_content` serializes the return value through `pydantic_core.to_json` into one `TextContent`. The screenshot path is hand-shaped: a base64-stripped JSON summary, then one `ImageContent` per shot with `[Angle: N]` labels. | A decorated tool returns a plain `dict` relayed from the Unity TCP bridge; FastMCP serializes it once into a JSON `TextContent` and again into `structuredContent`, advertising whatever the return annotation implies — for 42 of 48 tools, a schema that constrains nothing. |
 | [supabase-mcp](https://github.com/supabase-community/supabase-mcp/tree/5cda0672)<br>*TS-SDK 1.25.2 low-level `Server`; zod 4.2.1* | **declared, stripped from wire** — `outputSchema` is a *required* field on the wrapper's `Tool` type, so the compiler forces one: 32 Supabase plus 2 postgrest tools all declare hand-written zod objects. The `ListToolsRequest` handler destructures only `{description, annotations, parameters}`. The schemas ship over npm instead. | **never — zero occurrences** — the string appears zero times across packages, tests included. The single `CallToolRequest` handler returns `{content}`; nothing validates results against the declared schema. Running on the low-level `Server`, no layer could auto-populate it. The README states the omission as contract. | **single `JSON.stringify` block** — one line: `result != null ? [{type:'text', text: JSON.stringify(result)}] : []` — compact, unvalidated, no pretty-printing; a null result yields an empty array. `execute_sql` wraps row JSON in a UUID-fenced `<untrusted-data-…>` injection guard. | A tool's `execute` resolves a typed value its declared zod schema describes; the wrapper's handler discards that schema, `JSON.stringify`s the value into one text block, and `ListToolsRequest` publishes only `inputSchema` — so the schema never crosses the wire in either direction. |
 
-## Corrections to the August survey
+### Corrections to the August survey
 
 - It said eleven servers "author no output schema". Eleven had none at all. Fourteen had none written by the author, because the SDK derived them for blender, serena and unity.
 - It said unity sends `structuredContent` on 44 of 48 tools. All 48 can send it. Screenshot results from `manage_camera` with inline images don't. This was checked again at the August commit.
 - It counted 116 github tools. One was registered twice, so there were 115.
 - It said the three servers sending `structuredContent` on the most tools had no author code for the field. By its own rows XcodeBuildMCP was first with 82 tools, and it builds the field itself.
 
-## How it was read
+### How it was read
 
 Each of the eight servers was read at its default branch HEAD on 2026-12-14 and compared with the commit read in August. Tool counts come from generated tool definitions in the repo for github and sentry, and from registration code for the rest. playwright-mcp keeps its tools in the `playwright-core` package, so that was read at the version it pins. The Python SDK was read at 2.2.0 for serena. A second pass tried to refute the eight rows against the source, and its findings were checked and applied.
 
@@ -93,3 +161,7 @@ Each of the eight servers was read at its default branch HEAD on 2026-12-14 and 
 - The default branch can be ahead of the latest release.
 - Twelve rows are more than four months old.
 - The servers were picked from a popularity list, plus some that are widely installed, and only where the code that builds results is public.
+
+## Check
+
+Open a server's repository at the commit in its row and find where it answers `tools/list` and builds a tool result. This confirms what the code does at that commit. It does not show what a released version or a live server sends.

@@ -147,7 +147,7 @@ function parse(project, name) {
   }
 }
 
-// One row per client under ## Clients. Each answer is one of the names in the card's Answers row.
+// One row per client under ## Clients, or per server under ## Servers. Each answer is one of the names in the card's Answers row.
 function parseSurvey(project, name) {
   const path = `${project}/docs/surveys/${name}`
   const source = readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n')
@@ -177,17 +177,20 @@ function parseSurvey(project, name) {
   // Each answer is a name in backticks, then a colon and what it means.
   const answers = [...(rows.Answers || '').matchAll(/`([^`]+)`:\s*([^`]*)/g)].map((m) => ({ name: m[1], meaning: m[2].trim() }))
   if (!answers.length) fail('the Answers row names no answers.')
-  const table = section(lines, '## Clients').filter((l) => l.startsWith('|')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()))
-  if ((table[0] || []).join(' | ') !== 'Client | Answer | What it does | Evidence | Read at') fail('the Clients table does not have the five columns.')
+  const unit = lines.some((l) => l.trim() === '## Servers') ? 'server' : 'client'
+  const [column, heading2] = unit === 'server' ? ['Server', '## Servers'] : ['Client', '## Clients']
+  const table = section(lines, heading2).filter((l) => l.startsWith('|')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()))
+  if ((table[0] || []).join(' | ') !== `${column} | Answer | What it does | Evidence | Read at`) fail(`the ${column}s table does not have the five columns.`)
   const clients = table.slice(2).map((cells) => {
     if (cells.length !== 5) fail(`the row for ${cells[0]} does not have five cells.`)
     const [client, answer, does, evidence, read_at] = cells
     if (!answers.some((a) => a.name === answer)) fail(`${client} has the answer "${answer}", which the Answers row does not name.`)
     return { client, answer, does, evidence, read_at }
   })
-  if (!clients.length) fail('the Clients table has no rows.')
+  if (!clients.length) fail(`the ${column}s table has no rows.`)
   return {
     kind: 'survey',
+    unit,
     project,
     slug: name.replace(/\.md$/, ''),
     path,
@@ -228,7 +231,7 @@ for (const source of sources) source.threads = resolveThreads(source.threads)
 const index = {
   repo: REPO,
   ref: REF,
-  about: 'Every experiment card and client survey in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md and <project>/docs/surveys/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model. A survey has one entry per client under clients, each with one of the answers listed under answers.',
+  about: 'Every experiment card and client survey in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md and <project>/docs/surveys/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model. A survey has one entry per client or server under clients, with the kind in unit, each with one of the answers listed under answers.',
   projects: projectInfo,
   experiments,
   surveys,
@@ -242,7 +245,7 @@ const llms = [
   '',
   'Each experiment opens with a setup diagram followed by `## Card`: a two-column table (Question, what was compared, on what, models, what was measured, versions, plan, check, raw data), then `Results:` and `Main limits:` bullets. The setup, tables, notes, full limits and the Check command follow under `## Details`. The Check commands recompute the figures from the committed results without calling a model.',
   '',
-  'A survey asks one question of a sample of clients. It opens with `## Card` (Question, sample, method, the fixed set of answers), then `Findings:` and `Main limits:` bullets, then `## Clients`: one row per client with its answer and the source lines it rests on.',
+  'A survey asks one question of a sample of clients or servers. It opens with `## Card` (Question, sample, method, the fixed set of answers), then `Findings:` and `Main limits:` bullets, then `## Clients` or `## Servers`: one row for each with its answer and the source lines it rests on.',
   '',
   `- [cards.json](${raw('cards.json')}): every card's rows, results, limits, raw data paths and Check commands, as one JSON file`,
   `- [README](${raw('README.md')}): open the illustrated room locally, search by a decision or PR, or draft a hypothesis issue with the agent CLI`,

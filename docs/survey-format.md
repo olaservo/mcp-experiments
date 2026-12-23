@@ -8,6 +8,8 @@ A survey asks one question of a sample of clients and records what each one does
 
 canimcp owns the reading and probing of clients: the source notes, the probe records, the list of commits and their refresh. A survey is what we write from those. It states the question, the answers and the findings, and its Evidence cells link to the canimcp note for each client when there is one, or to the client's source when there is not.
 
+A survey can also ask its question of a sample of servers. It follows the same format, with `## Servers` in place of `## Clients` and `Server` as the first column. The build reads the kind from that heading.
+
 ## How a survey differs from an experiment
 
 | | Experiment | Survey |
