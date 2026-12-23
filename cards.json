@@ -13,7 +13,7 @@
       ],
       "readme": "progressive-disclosure/README.md",
       "index": "progressive-disclosure/docs/results.md",
-      "experiments": 25
+      "experiments": 26
     },
     {
       "id": "tasks-and-events",
@@ -1554,7 +1554,7 @@
       "slug": "2026-12-14-many-skills",
       "path": "progressive-disclosure/docs/experiments/2026-12-14-many-skills.md",
       "card_format": 1,
-      "status": "planned",
+      "status": "superseded",
       "published": false,
       "tags": [
         "topic/tool-discovery",
@@ -1934,6 +1934,77 @@
         "One client and one search: fast-agent's `search_tools`, which runs only under programmatic tool calling. Claude Code's tool search, the Messages API's and OpenAI's are not in it.",
         "One task class. A result says when groups or search do better on open requests, not across broad tasks.",
         "The `get_group` description lists every group, and the search arm sees a source name and a function count. Without `ptc-search-listed`, a gap may come from that listing and not from groups."
+      ],
+      "raw_data": [],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": []
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-23-written-in-blood",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-written-in-blood.md",
+      "card_format": 1,
+      "status": "planned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "Written in Blood: manuals for a language the model has not seen",
+      "date": "2026-12-23",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
+      ],
+      "question": "When an agent has to write a program in a language it has never seen, does it find the manual pages it needs as well through skills or a search tool as through groups?",
+      "diagram": {
+        "setup": "A developer asks an agent for a small program in Blood, a language released this month, and connects the documentation of twelve new products.",
+        "paths": [
+          {
+            "id": "skills",
+            "condition": "Each manual is a skill, listed as fast-agent ships it",
+            "measure": "Compile the program and run hidden tests. Record which pages were read, requests and input tokens.",
+            "baseline": true
+          },
+          {
+            "id": "groups",
+            "condition": "Manuals in groups by product and then by the vendor's own areas",
+            "measure": "Compile the program and run hidden tests. Record which pages were read, requests and input tokens."
+          },
+          {
+            "id": "search",
+            "condition": "A documentation server with a search tool and a page tool",
+            "measure": "Compile the program and run hidden tests. Record which pages were read, requests and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs how groups and Skills over MCP should relate, in the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)",
+        "Question": "When an agent has to write a program in a language it has never seen, does it find the manual pages it needs as well through skills or a search tool as through groups?",
+        "Compared": "`skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: a group for each product, and for Blood a group for each area its authors use, with the pages as resources. `search`: a server with a search tool and a tool that returns a page. The same pages and the same one-line descriptions in every arm. Also `no-manuals` and `given`, where the pages a task needs are in the prompt.",
+        "Catalog": "The user documentation of 12 products: Blood v0.0.20 with its guides, its skill, 88 packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit.",
+        "Tasks and samples": "The use case is a developer whose agent has to use something newer than the model, with the vendor's documentation connected over MCP. 16 requests for a small Blood program: 8 need one package, 4 need two, 3 have a trap that a manual page explains, 1 needs neither. The request never names a package. Samples not decided.",
+        "Models": "DeepSeek V4.1 Flash first. Provider, reasoning setting and other models not decided.",
+        "Harness": "fast-agent v0.11.3 with the draft Groups client from our fork, in the container kit",
+        "Measured": "Passed: the program compiles and every hidden test passes. Also whether it compiled, whether the needed pages were read, other pages read, requests and input tokens.",
+        "Versions": "Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`. The rest are fixed before the pilot.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "The agent cannot compile. A developer's agent usually can, and would fix errors and try again.",
+        "We write the tasks. The manuals, their descriptions and their areas are the vendors'.",
+        "One language. The other products' manuals are there to be told apart, and no task needs them."
       ],
       "raw_data": [],
       "check": {
