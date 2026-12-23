@@ -85,7 +85,7 @@ def attempt(job, used):
     elif code == 0: result = "count-mismatch"
     else: result = "refused"
     shutil.rmtree(root, ignore_errors=True)
-    return {"task": task.name, "program": program.stem, "result": result, "packages": used, **n, "output": out[-2500:]}
+    return {"task": task.name, "program": program.stem, "result": result, "packages": used, **n, "output": out if len(out) <= 8000 else out[:6000] + "\n[...]\n" + out[-2000:]}
 
 jobs = [(t, p) for t in sorted(work.iterdir()) for p in [t / "reference.blood", *sorted((t / "wrong").glob("*.blood"))] if p.exists()]
 with ThreadPoolExecutor(2) as pool:

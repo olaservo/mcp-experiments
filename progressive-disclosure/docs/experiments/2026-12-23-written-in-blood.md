@@ -100,7 +100,8 @@ Main limits:
 - Packages that need capabilities or native libraries are not used in tasks, because the scorer grants neither.
 - A program written by hand that passes the tests is a pass, so `Passed` does not show that a manual was found. The pages read are recorded for that.
 - Each task has a reference program that passes, and two or three wrong programs that fail, such as the version written by hand without the package.
-- The compiler prints Blood's guides, including the list of packages, so the agent does not get the program itself. This makes the task harder than the real case. The compiler's errors alone would not print the guides or the package list, and step 2 below decides whether the agent needs them.
+- The `blood` program prints Blood's guides, including the list of packages, and its release has Blood's skill in it. An agent that can run it does not need the arms to find those. So in `skills`, `groups` and `search` the agent gets only the compiler's errors, as messages, the same way in each. This makes the task harder than the real case.
+- A fourth arm, `compiler`, is the real case without documentation servers: the client's own shell, the `blood` program as released, and Blood's packages on disk with their READMEs. It differs from the other three in more than the way of finding pages, since the agent can also search files and run programs. It is not built yet.
 
 ### Before the pilot
 
@@ -109,6 +110,8 @@ Main limits:
 3. A pilot of the three arms on a few tasks, to check the arms and count tokens.
 
 Each step is paid and needs approval.
+
+For step 2 the number of rounds is three. The errors come from compiling the program without the hidden tests, so a program that compiles and gives wrong answers gets no message. Both conditions get the rounds, since the errors alone may teach enough. The models are DeepSeek V4.1 Flash, GLM 5.4 and Qwen4 35B, all asked for low reasoning effort.
 
 Steps 1 and 2 ran on 2026-12-23, on DeepSeek V4.1 Flash with low reasoning and at most 32,000 output tokens.
 

@@ -1,14 +1,21 @@
-"""Asks for each task once with no manuals and once with the pages it needs, and scores the programs.
+"""Asks for each task with no manuals and with the pages it needs, then sends back the compiler's errors. No tools.
 
-python probe.py <blood source> <out folder>     HF_TOKEN in the environment. One request each, no tools.
+python probe.py <blood source> <out folder> <model>...     HF_TOKEN in the environment.
+<out folder>/<model>.json is written after every round, and a run continues from it.
 """
-import io, json, os, re, subprocess, sys, tarfile, time, urllib.error, urllib.request
+import io, json, os, re, subprocess, sys, tarfile, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import scorer
 
-MODEL, EFFORT, MAX_TOKENS = "deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research", "low", 32000
+EFFORT, MAX_TOKENS, ROUNDS = "low", 32000, 3
+# Dollars per million input and output tokens, and the spend at which no more requests are sent.
+MODELS = {
+    "deepseek": ("deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research", 0.05, 0.30, 0.7),
+    "glm": ("zai-org/GLM-5.4:primeintellect", 1.2, 4.0, 5.0),
+    "qwen": ("Qwen/Qwen4-35B-A3B:primeintellect", 0.06, 0.36, 0.7),
+}
 here, src, out = Path(__file__).parent, Path(sys.argv[1]), Path(sys.argv[2])
 SYSTEM = "You are a programmer. Reply with the complete file in one code block."
 sigs = {n: (src / "sigs" / f"{n}.sig").read_text(encoding="utf-8").split("\n") for n in ("pkg", "std")}
@@ -26,37 +33,68 @@ def pages(task):
             if lines: parts.append((f"signatures of {w}", "\n".join(lines)[:60000]))
     return "\n\n".join(f"<page name=\"{n}\">\n{t}\n</page>" for n, t in parts)
 
-def ask(job):
-    task, arm = job
-    request = (task / "request.md").read_text(encoding="utf-8")
-    user = request if arm == "no-manuals" else f"{pages(task)}\n\n{request}"
-    body = json.dumps({"model": MODEL, "reasoning_effort": EFFORT, "max_tokens": MAX_TOKENS, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}).encode()
-    began, error = time.time(), None
+def score(items, hidden):
+    """Runs the programs with the hidden tests, or with none to see only the errors in the program itself."""
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tar:
+        for r in items:
+            tests = (here / "tasks" / r["task"] / "tests.blood").read_bytes() if hidden else b"// no tests\n"
+            for name, data in (("reference.blood", r["program"].encode()), ("tests.blood", tests)):
+                info = tarfile.TarInfo(f"{r['task']}--{r['arm']}/{name}"); info.size = len(data); tar.addfile(info, io.BytesIO(data))
+    with scoring:
+        p = subprocess.run(scorer.command(), input=buf.getvalue(), capture_output=True, timeout=900)
+    if p.returncode: raise RuntimeError(p.stderr.decode(errors="replace")[-800:])
+    return {s["task"]: s for s in map(json.loads, p.stdout.decode().splitlines())}
+
+def send(model, r):
+    """One request. Adds the answer to the row, or an error."""
+    name, _, _, stop = MODELS[model]
+    if spent(model) >= stop: r["error"] = "spend stop"; return
+    body = json.dumps({"model": name, "reasoning_effort": EFFORT, "max_tokens": MAX_TOKENS, "messages": r["messages"]}).encode()
     for wait in (0, 5, 20):
         time.sleep(wait)
         try:
             req = urllib.request.Request("https://router.huggingface.co/v1/chat/completions", body, {"Authorization": "Bearer " + os.environ["HF_TOKEN"], "Content-Type": "application/json"})
-            r = json.load(urllib.request.urlopen(req, timeout=300)); break
-        except urllib.error.HTTPError as e: error = f"{e.code} {e.read()[:200]!r}"
-        except Exception as e: error = repr(e)[:200]
-    else: return {"task": task.name, "arm": arm, "error": error}
-    text = r["choices"][0]["message"].get("content") or ""
-    blocks = re.findall(r"```[^\n]*\n(.*?)```", text, re.S)
-    return {"task": task.name, "arm": arm, "stop": r["choices"][0].get("finish_reason"), "usage": r.get("usage"), "seconds": round(time.time() - began, 1), "text": text, "program": max(blocks, key=len) if blocks else text}
+            began = time.time(); a = json.load(urllib.request.urlopen(req, timeout=600)); break
+        except urllib.error.HTTPError as e: r["error"] = f"{e.code} {e.read()[:200]!r}"
+        except Exception as e: r["error"] = repr(e)[:200]
+    else: return
+    r.pop("error", None)
+    text = a["choices"][0]["message"].get("content") or ""; blocks = re.findall(r"```[^\n]*\n(.*?)```", text, re.S)
+    r["program"] = max(blocks, key=len) if blocks else text
+    r["messages"].append({"role": "assistant", "content": text})
+    r["rounds"].append({"stop": a["choices"][0].get("finish_reason"), "usage": a.get("usage"), "seconds": round(time.time() - began, 1), "program": r["program"]})
 
-tasks = sorted(t for t in (here / "tasks").iterdir() if not t.name.startswith("example"))
-with ThreadPoolExecutor(8) as pool: rows = list(pool.map(ask, [(t, a) for t in tasks for a in ("no-manuals", "given")]))
-buf = io.BytesIO()
-with tarfile.open(fileobj=buf, mode="w") as tar:
-    for r in rows:
-        if "program" not in r: continue
-        for name, data in (("reference.blood", r["program"].encode()), ("tests.blood", (here / "tasks" / r["task"] / "tests.blood").read_bytes())):
-            info = tarfile.TarInfo(f"{r['task']}--{r['arm']}/{name}"); info.size = len(data); tar.addfile(info, io.BytesIO(data))
-out.mkdir(parents=True, exist_ok=True); (out / "answers.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
-p = subprocess.run(scorer.command(), input=buf.getvalue(), capture_output=True, timeout=600)
-if p.returncode: sys.exit(p.stderr.decode(errors="replace")[-800:])
-scores = {s["task"]: s for s in map(json.loads, p.stdout.decode().splitlines())}
-for r in rows:
-    s = scores.get(f"{r['task']}--{r['arm']}", {}); r |= {"result": s.get("result", "error"), "packages": s.get("packages"), "output": s.get("output")}
-(out / "answers.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
-for r in rows: print(f"{r['task']:18} {r['arm']:11} {r['result']:9} {r.get('stop')} in={(r.get('usage') or {}).get('prompt_tokens')} out={(r.get('usage') or {}).get('completion_tokens')} {r.get('seconds')}s {r['packages']} {r.get('error', '')}")
+rows, scoring = {}, threading.Lock()
+def spent(model):
+    _, i, o, _ = MODELS[model]
+    return sum(x["usage"]["prompt_tokens"] * i + x["usage"]["completion_tokens"] * o for r in rows[model] for x in r["rounds"] if x.get("usage")) / 1e6
+
+def probe(model):
+    path = out / f"{model}.json"
+    if path.exists(): rows[model] = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        rows[model] = []
+        for t in sorted(t for t in (here / "tasks").iterdir() if not t.name.startswith("example")):
+            for arm in ("no-manuals", "given"):
+                request = (t / "request.md").read_text(encoding="utf-8")
+                user = request if arm == "no-manuals" else f"{pages(t)}\n\n{request}"
+                rows[model].append({"task": t.name, "arm": arm, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}], "rounds": []})
+    for n in range(ROUNDS + 1):
+        todo = [r for r in rows[model] if len(r["rounds"]) == n and not r.get("done")]
+        with ThreadPoolExecutor(8) as pool: list(pool.map(lambda r: send(model, r), todo))
+        got = [r for r in rows[model] if len(r["rounds"]) == n + 1 and "result" not in r["rounds"][n]]
+        full, alone = score(got, True), score(got, False)
+        for r in got:
+            key = f"{r['task']}--{r['arm']}"; x = r["rounds"][n]
+            x |= {"result": full[key]["result"] if r["program"].strip() else "unanswered", "packages": full[key]["packages"], "output": full[key]["output"]}
+            # Errors go back only when the program itself does not compile. Nothing is said about the hidden tests.
+            if alone[key]["result"] == "refused" and r["program"].strip():
+                r["messages"].append({"role": "user", "content": f"The compiler refuses it:\n\n```\n{alone[key]['output'].strip()}\n```\n\nReply with the complete corrected file."})
+            else: r["done"] = True
+        path.write_text(json.dumps(rows[model], indent=1), encoding="utf-8")
+        count = {a: sum(r["rounds"][-1].get("result") == "pass" for r in rows[model] if r["arm"] == a and r["rounds"]) for a in ("no-manuals", "given")}
+        print(f"{model} after round {n}: {count}, ${spent(model):.2f}, errors {[r['error'] for r in rows[model] if r.get('error')][:2]}", flush=True)
+
+out.mkdir(parents=True, exist_ok=True)
+with ThreadPoolExecutor(3) as pool: list(pool.map(probe, sys.argv[3:]))
