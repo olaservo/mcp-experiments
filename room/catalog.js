@@ -1721,8 +1721,8 @@ const roomCatalog = {
         "Topic": "Tool discovery",
         "Context": "Informs how groups and Skills over MCP should relate, in the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)",
         "Question": "With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups?",
-        "Compared": "`skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: each vendor's manuals in groups, for Blood one group for each area its authors use, with the pages as resources. `search`: each vendor's server has a search tool and a tool that returns a page. The pages are the same in every arm. Each arm runs crowded, with every server, and `skills` and `groups` also run with Blood's server alone (`-alone`). Also `no-manuals` and `given`, where the pages a task needs are in the prompt.",
-        "Catalog": "Crowded: 12 documentation servers, one for each product, 20 published servers with 463 tools, and published skills on other subjects. The products are Blood v0.0.20 with its guides, its skill, its packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit. The 463 tools and their stub are those of the [open requests run](2026-12-21-open-requests-search-and-groups.md). The skills on other subjects are not chosen.",
+        "Compared": "`skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: each vendor's manuals in groups, for Blood one group for each area its authors use, with the pages as resources. `search`: each vendor's server has a search tool and a tool that returns a page. The pages are the same in every arm. Each arm runs crowded, with every server, and with Blood's server alone (`-alone`). Blood's own list of its packages is taken out of two pages, except in a small `-as-shipped` cell. Also `no-manuals` and `given`, where the pages a task needs are in the prompt.",
+        "Catalog": "Crowded: 12 documentation servers, one for each product, 20 published servers with 463 tools, and published skills on other subjects. The products are Blood v0.0.20 with its guides, its skill, its packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit. The 463 tools are those of the [open requests run](2026-12-21-open-requests-search-and-groups.md). The skills on other subjects are not chosen.",
         "Tasks and samples": "The use case is a developer whose agent has to use something newer than the model, with the vendor's documentation connected over MCP. 16 requests for a small Blood program: 8 need one package, 4 need two, 3 have a trap that a manual page explains, 1 needs neither. The request never names a package. Whether to add tasks that do not name the product is [not decided](#not-decided). Samples not decided.",
         "Models": "DeepSeek V4.1 Flash first. Provider, reasoning setting and other models not decided.",
         "Harness": "fast-agent v0.11.3 with the draft Groups client from our fork, in the container kit",
@@ -1736,7 +1736,7 @@ const roomCatalog = {
         "Planned. No runs yet."
       ],
       "limits": [
-        "The agent cannot compile. A developer's agent usually can, and would fix errors and try again.",
+        "The agent cannot compile, and Blood's own package list is taken out of the manuals. Both make the task harder than the real case.",
         "We write the tasks, and the descriptions of the groups. The manuals, the areas and the one-line package descriptions are the vendors'.",
         "Every request names Blood, so the other servers are clutter. No task tests choosing between products."
       ]
