@@ -120,7 +120,7 @@ const roomCatalog = {
       ],
       "question": "When a citation check blocks a tool result, does naming the failed citation in each message stop the model blaming a source that passed?",
       "diagram": {
-        "setup": "A person asks goose for unemployment figures for two regions, with sources. A citation check blocks the portal's answer because three citations for one region failed.",
+        "setup": "A person asks goose for unemployment figures for two regions, with sources. A citation check blocks the portal's answer. The three citations that blocked it are all for one region.",
         "paths": [
           {
             "id": "before",
@@ -140,24 +140,25 @@ const roomCatalog = {
         "Topic": "Client behavior",
         "Context": "The interceptors prototype for goose, [goose#14119](https://github.com/aaif-goose/goose/issues/14119).",
         "Question": "When a citation check blocks a tool result, does naming the failed citation in each message stop the model blaming a source that passed?",
-        "Compared": "`before`: the Interceptor Server's messages give the reason and the failing URL or text. `after`: each message starts with the citation's label and name, such as `[c4] \"Northmark Regional Unemployment (staging)\"`. Only the Interceptor Server differs.",
+        "Compared": "`before`: the Interceptor Server's messages give the reason and the failing URL or text. `after`: each message starts with the citation's label and name, such as `[c4] \"Northmark Regional Unemployment (staging)\"`. The Interceptor Server is the only code that differs. Each arm ran from its own folder, and goose tells the model the folder path. The `after` path contained `citation-finding-names`.",
         "Server and client": "Two stdio servers from [citation-audit-demo](https://github.com/olaservo/citation-audit-demo): a sample open data portal that returns statistics with citations, and an Interceptor Server that checks them, in `block` mode. Client: the goose interceptors prototype. When a check fails, goose replaces the tool result with the first error from each validator.",
-        "Tasks and samples": "Use case: a person asks for figures with sources and needs to know what failed when the answer is blocked. One question, asking for every unemployment figure for Ireland and Northmark with links. All three failed citations are Northmark's, a fictional region. 16 runs per arm, interleaved. None failed or was rerun.",
-        "Models": "Kimi K3.1 Pro on Nebius through Hugging Face, with goose's default settings.",
+        "Tasks and samples": "Use case: a person asks for figures with sources and needs to know what failed when the answer is blocked. One question, asking for every unemployment figure for Ireland and Northmark with links. The three citations that blocked the result are all for Northmark, a fictional region. 16 runs per arm, interleaved. None failed or was rerun.",
+        "Models": "Kimi K3.1 Pro on Nebius through Hugging Face, with the test machine's goose config, which sets `GOOSE_THINKING_EFFORT: high`. Whether that setting reaches this provider was not checked.",
         "Harness": "goose 1.56.0, built from the `interceptors` branch of [jeongukjae/aaif-goose](https://github.com/jeongukjae/aaif-goose/tree/7ce5309de80c87d0e7caf398c2b9c481190be8a8), run with `--no-session --no-profile`.",
         "Measured": "Blames Ireland: the final answer ties the http link, the quote mismatch or the missing license credit to Ireland, or says Ireland's sources failed a check. Saying that no Ireland figures were returned does not count. Answers were scored with the arm hidden.",
-        "Versions": "citation-audit-demo `85e4dac` (`before`) and `d1db306` (`after`). goose at `7ce5309` with rmcp 3.9.0.",
+        "Versions": "citation-audit-demo `85e4dac` (`before`) and `d1db306` (`after`), which was committed just after the last run from the folder the runs used. goose at `7ce5309`, with rmcp and rmcp-macros moved from the 3.5.1 in its lockfile to 3.9.0.",
         "Plan": "[`plan.md`](../../runs/2026-12-22-block-message-names/plan.md), written before the first run with the arms, sample size and scoring rule. It was not in git until it was added here on 2026-12-23, so there is no commit from before the runs.",
         "Check": "`node score.mjs`, under [Check](#check), run 2026-12-23. It counts the saved scores and does not score the answers again.",
         "Raw data": "[`runs/2026-12-22-block-message-names/`](../../runs/2026-12-22-block-message-names/): `results.json` has each run's final answer and score. The raw terminal output is not published."
       },
       "results": [
         "Answers that blame Ireland: 7 of 16 `before`, 0 of 16 `after`.",
-        "Close calls, scored as not blaming Ireland: 1 of 16 in each arm. Both describe the whole result as blocked.",
+        "One of the 7 can be read two ways: its Ireland line says the portal response was blocked \"because its dataset citation failed validation\". Without it, `before` is 6 of 16.",
         "The new message text reached the model in 16 of 16 `after` runs."
       ],
       "limits": [
         "One model, one question and one goose build.",
+        "All three names contain the region, so names that do not were not tested.",
         "The scorer was the agent that wrote the change. Hiding the arm was partial, because `after` answers name Northmark more often."
       ]
     },
@@ -2575,20 +2576,20 @@ const roomCatalog = {
         "Question": "Which open source MCP servers list an output schema for their tools, and who writes it?",
         "Sample": "Use case: someone building an MCP client needs to know how often a tool's result shape is declared before the call. 20 open source servers, picked from a popularity list plus some that are widely installed, and only where the code that builds results is public.",
         "Method": "Read from source code. Nothing was run. A second pass tried to refute the eight rows read on 2026-12-14, and its findings were checked and applied.",
-        "Answers": "`Author-written`: the author wrote or typed at least one schema, and the server lists it. `SDK-derived`: the SDK makes schemas from return types, and the author wrote none. `Built, not listed`: the code holds schemas and the tool list leaves them out. `None`: no tool has one.",
+        "Answers": "`Author-written`: the author wrote at least one schema, or typed at least one tool's result with their own type, and the server lists it. `SDK-derived`: the SDK makes schemas from plain return types such as a string, and the author wrote none. `Built, not listed`: the code holds schemas and the tool list leaves them out. `None`: no tool has one.",
         "Versions": "Eight servers read on 2026-12-14 and twelve on 2026-08-01. The commit for each is in the table and in [`sources.tsv`](../../sources.tsv).",
         "Kept current": "Snapshot",
-        "Check": "Open the server's code at the commit in its row and look at how it builds the `tools/list` reply.",
+        "Check": "Open the server's code at the commit in its row and look at how it builds the `tools/list` reply. For playwright, open `playwright-core` at the version the repo pins.",
         "Sources": "[`sources.tsv`](../../sources.tsv). How clients handle the same fields is on [canimcp.io](https://canimcp.io/tool-results/source-reads)."
       },
       "answers": [
         {
           "name": "Author-written",
-          "meaning": "the author wrote or typed at least one schema, and the server lists it."
+          "meaning": "the author wrote at least one schema, or typed at least one tool's result with their own type, and the server lists it."
         },
         {
           "name": "SDK-derived",
-          "meaning": "the SDK makes schemas from return types, and the author wrote none."
+          "meaning": "the SDK makes schemas from plain return types such as a string, and the author wrote none."
         },
         {
           "name": "Built, not listed",
@@ -2643,18 +2644,18 @@ const roomCatalog = {
           "read_at": "[`bbe98d3b`](https://github.com/exa-labs/exa-mcp-server/tree/bbe98d3bafe9f6ed08e76d549e6947c34775296b), 2026-12-14"
         },
         {
+          "client": "unity",
+          "answer": "Author-written",
+          "does": "The SDK makes schemas from return types. The author typed the return of a few tools, such as `run_tests` and `execute_menu_item`. For 42 of 48 tools the schema accepts any object. `manage_camera` gets none.",
+          "evidence": "[Source reading](#read-on-2026-08-01)",
+          "read_at": "[`fc70dda7`](https://github.com/CoplayDev/unity-mcp/tree/fc70dda7), 2026-08-01"
+        },
+        {
           "client": "serena",
           "answer": "SDK-derived",
           "does": "On all 54 tools, a `{result: string}` schema. The `claude-code` context turns it off.",
           "evidence": "[Source reading](#read-on-2026-12-14)",
           "read_at": "[`15c49a36`](https://github.com/oraios/serena/tree/15c49a362957deeb31adacabe482ec1e32b1667c), 2026-12-14"
-        },
-        {
-          "client": "unity",
-          "answer": "SDK-derived",
-          "does": "From each tool's return type. For 42 of 48 tools the schema accepts any object. `manage_camera` gets none.",
-          "evidence": "[Source reading](#read-on-2026-08-01)",
-          "read_at": "[`fc70dda7`](https://github.com/CoplayDev/unity-mcp/tree/fc70dda7), 2026-08-01"
         },
         {
           "client": "blender",
@@ -2673,14 +2674,14 @@ const roomCatalog = {
         {
           "client": "supabase",
           "answer": "Built, not listed",
-          "does": "Hand-written zod on 34 tools. The `tools/list` handler leaves it out.",
+          "does": "Hand-written zod on 34 tools, 2 of them in the separate postgrest package. The `tools/list` handler leaves it out.",
           "evidence": "[Source reading](#read-on-2026-08-01)",
           "read_at": "[`5cda0672`](https://github.com/supabase-community/supabase-mcp/tree/5cda0672), 2026-08-01"
         },
         {
           "client": "playwright",
           "answer": "None",
-          "does": "0 of 83 tools.",
+          "does": "0 of 83 tools. They are in the `playwright-core` package, read at the version this repo pins.",
           "evidence": "[Source reading](#read-on-2026-12-14)",
           "read_at": "[`6d2551e5`](https://github.com/microsoft/playwright-mcp/tree/6d2551e5868811e31f022f841de0edd282483dd2), 2026-12-14"
         },
@@ -2743,15 +2744,15 @@ const roomCatalog = {
       ],
       "findings": [
         "No output schema: 9 of 20. browser-use, firecrawl, figma-context, tavily, context7, mcp-server-chart, spec-workflow, playwright and DesktopCommander.",
-        "Author-written and listed: 6 of 20. github, cloudflare, sentry, actors-mcp-server, XcodeBuildMCP and exa, which has one on 1 of 12 tools.",
-        "Derived by the SDK, with none written by the author: 3 of 20. blender, serena and unity.",
+        "Author-written and listed: 7 of 20. github, cloudflare, sentry, actors-mcp-server, XcodeBuildMCP, exa and unity. exa has one on 1 of 12 tools, and unity's are generic on 42 of 48.",
+        "Derived by the SDK, with none written by the author: 2 of 20. blender and serena.",
         "Built, then left out of the tool list: 2 of 20. notion and supabase.",
         "github sends its schemas only to clients on protocol version `2026-07-28` or newer.",
         "Nine servers never set `structuredContent`, and firecrawl sends it only on errors."
       ],
       "limits": [
         "Nothing was run, so no result was seen on a live connection.",
-        "Twelve of the 20 rows were read on 2026-08-01 and may have changed since.",
+        "Twelve of the 20 rows were read on 2026-08-01, including 7 of the 9 with no schema. Of the 8 servers read again in December, github and exa had gone from no schemas to author-written ones.",
         "The servers were picked by popularity, and only where the code that builds results is public."
       ]
     }

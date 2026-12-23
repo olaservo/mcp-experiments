@@ -22,17 +22,17 @@ question: Which open source MCP servers list an output schema for their tools, a
 | Question | Which open source MCP servers list an output schema for their tools, and who writes it? |
 | Sample | Use case: someone building an MCP client needs to know how often a tool's result shape is declared before the call. 20 open source servers, picked from a popularity list plus some that are widely installed, and only where the code that builds results is public. |
 | Method | Read from source code. Nothing was run. A second pass tried to refute the eight rows read on 2026-12-14, and its findings were checked and applied. |
-| Answers | `Author-written`: the author wrote or typed at least one schema, and the server lists it. `SDK-derived`: the SDK makes schemas from return types, and the author wrote none. `Built, not listed`: the code holds schemas and the tool list leaves them out. `None`: no tool has one. |
+| Answers | `Author-written`: the author wrote at least one schema, or typed at least one tool's result with their own type, and the server lists it. `SDK-derived`: the SDK makes schemas from plain return types such as a string, and the author wrote none. `Built, not listed`: the code holds schemas and the tool list leaves them out. `None`: no tool has one. |
 | Versions | Eight servers read on 2026-12-14 and twelve on 2026-08-01. The commit for each is in the table and in [`sources.tsv`](../../sources.tsv). |
 | Kept current | Snapshot |
-| Check | Open the server's code at the commit in its row and look at how it builds the `tools/list` reply. |
+| Check | Open the server's code at the commit in its row and look at how it builds the `tools/list` reply. For playwright, open `playwright-core` at the version the repo pins. |
 | Sources | [`sources.tsv`](../../sources.tsv). How clients handle the same fields is on [canimcp.io](https://canimcp.io/tool-results/source-reads). |
 
 Findings:
 
 - No output schema: 9 of 20. browser-use, firecrawl, figma-context, tavily, context7, mcp-server-chart, spec-workflow, playwright and DesktopCommander.
-- Author-written and listed: 6 of 20. github, cloudflare, sentry, actors-mcp-server, XcodeBuildMCP and exa, which has one on 1 of 12 tools.
-- Derived by the SDK, with none written by the author: 3 of 20. blender, serena and unity.
+- Author-written and listed: 7 of 20. github, cloudflare, sentry, actors-mcp-server, XcodeBuildMCP, exa and unity. exa has one on 1 of 12 tools, and unity's are generic on 42 of 48.
+- Derived by the SDK, with none written by the author: 2 of 20. blender and serena.
 - Built, then left out of the tool list: 2 of 20. notion and supabase.
 - github sends its schemas only to clients on protocol version `2026-07-28` or newer.
 - Nine servers never set `structuredContent`, and firecrawl sends it only on errors.
@@ -40,7 +40,7 @@ Findings:
 Main limits:
 
 - Nothing was run, so no result was seen on a live connection.
-- Twelve of the 20 rows were read on 2026-08-01 and may have changed since.
+- Twelve of the 20 rows were read on 2026-08-01, including 7 of the 9 with no schema. Of the 8 servers read again in December, github and exa had gone from no schemas to author-written ones.
 - The servers were picked by popularity, and only where the code that builds results is public.
 
 ## Servers
@@ -53,12 +53,12 @@ Main limits:
 | actors-mcp-server | Author-written | Hand-written JSON Schema on 22 of 22 tools. | [Source reading](#read-on-2026-08-01) | [`1e5fd7c8`](https://github.com/apify/actors-mcp-server/tree/1e5fd7c8), 2026-08-01 |
 | cloudflare | Author-written | Hand-written zod on 7 registrations: docs search, 4 blog tools and 2 stack tools. The other tools have none. | [Source reading](#read-on-2026-12-14) | [`a21972e2`](https://github.com/cloudflare/mcp-server-cloudflare/tree/a21972e219289337731a066befb5c66886b9ce7b), 2026-12-14 |
 | exa | Author-written | Hand-written zod on 1 of 12 tools, `agent_run`, which is registered only with the user's own API key or OAuth sign-in. | [Source reading](#read-on-2026-12-14) | [`bbe98d3b`](https://github.com/exa-labs/exa-mcp-server/tree/bbe98d3bafe9f6ed08e76d549e6947c34775296b), 2026-12-14 |
+| unity | Author-written | The SDK makes schemas from return types. The author typed the return of a few tools, such as `run_tests` and `execute_menu_item`. For 42 of 48 tools the schema accepts any object. `manage_camera` gets none. | [Source reading](#read-on-2026-08-01) | [`fc70dda7`](https://github.com/CoplayDev/unity-mcp/tree/fc70dda7), 2026-08-01 |
 | serena | SDK-derived | On all 54 tools, a `{result: string}` schema. The `claude-code` context turns it off. | [Source reading](#read-on-2026-12-14) | [`15c49a36`](https://github.com/oraios/serena/tree/15c49a362957deeb31adacabe482ec1e32b1667c), 2026-12-14 |
-| unity | SDK-derived | From each tool's return type. For 42 of 48 tools the schema accepts any object. `manage_camera` gets none. | [Source reading](#read-on-2026-08-01) | [`fc70dda7`](https://github.com/CoplayDev/unity-mcp/tree/fc70dda7), 2026-08-01 |
 | blender | SDK-derived | On the 9 of 18 tools that return a string. The rest get none. | [Source reading](#read-on-2026-12-14) | [`72ead2e4`](https://github.com/ahujasid/blender-mcp/tree/72ead2e4e61649ca4ce8ff6f7b43bc212f3bbee1), 2026-12-14 |
 | notion | Built, not listed | Derives a schema for all 24 operations. The `tools/list` reply leaves it out. | [Source reading](#read-on-2026-08-01) | [`1d384207`](https://github.com/makenotion/notion-mcp-server/tree/1d384207), 2026-08-01 |
-| supabase | Built, not listed | Hand-written zod on 34 tools. The `tools/list` handler leaves it out. | [Source reading](#read-on-2026-08-01) | [`5cda0672`](https://github.com/supabase-community/supabase-mcp/tree/5cda0672), 2026-08-01 |
-| playwright | None | 0 of 83 tools. | [Source reading](#read-on-2026-12-14) | [`6d2551e5`](https://github.com/microsoft/playwright-mcp/tree/6d2551e5868811e31f022f841de0edd282483dd2), 2026-12-14 |
+| supabase | Built, not listed | Hand-written zod on 34 tools, 2 of them in the separate postgrest package. The `tools/list` handler leaves it out. | [Source reading](#read-on-2026-08-01) | [`5cda0672`](https://github.com/supabase-community/supabase-mcp/tree/5cda0672), 2026-08-01 |
+| playwright | None | 0 of 83 tools. They are in the `playwright-core` package, read at the version this repo pins. | [Source reading](#read-on-2026-12-14) | [`6d2551e5`](https://github.com/microsoft/playwright-mcp/tree/6d2551e5868811e31f022f841de0edd282483dd2), 2026-12-14 |
 | firecrawl | None | 0 of 27 tools. | [Source reading](#read-on-2026-08-01) | [`41c25716`](https://github.com/firecrawl/firecrawl-mcp-server/tree/41c25716), 2026-08-01 |
 | mcp-server-chart | None | 0 of 27 tools. | [Source reading](#read-on-2026-08-01) | [`33178096`](https://github.com/antvis/mcp-server-chart/tree/33178096), 2026-08-01 |
 | DesktopCommander | None | 0 of 25 tools, or 28 when local command review is on. | [Source reading](#read-on-2026-12-14) | [`6c779d82`](https://github.com/wonderwhy-er/DesktopCommanderMCP/tree/6c779d821e9b1180c189f3a7f4c1d2a9ccef3f26), 2026-12-14 |
@@ -75,9 +75,9 @@ Main limits:
 | `outputSchema` | Servers |
 |---|---|
 | None | browser-use, firecrawl, figma-context, tavily, context7, mcp-server-chart, spec-workflow, playwright, DesktopCommander |
-| Derived by the SDK, none written by the author | blender, serena, unity |
+| Derived by the SDK, none written by the author | blender, serena |
 | Built, then left out of `tools/list` | notion, supabase |
-| Written or typed by the author, and listed | github, cloudflare, sentry, actors-mcp-server, XcodeBuildMCP, exa (1 of 12 tools) |
+| Written or typed by the author, and listed | github, cloudflare, sentry, actors-mcp-server, XcodeBuildMCP, exa (1 of 12 tools), unity (a few tools, the rest generic) |
 
 github lists its schemas only for clients on protocol version `2026-07-28` or newer.
 
@@ -145,7 +145,7 @@ These rows are unchanged from the August survey, so counts corrected below can d
 
 ### Corrections to the August survey
 
-- It said eleven servers "author no output schema". Eleven had none at all. Fourteen had none written by the author, because the SDK derived them for blender, serena and unity.
+- It said eleven servers "author no output schema". Eleven had none at all. Thirteen had none written by the author, because the SDK derived them for blender and serena. unity's author typed the result of a few tools.
 - It said unity sends `structuredContent` on 44 of 48 tools. All 48 can send it. Screenshot results from `manage_camera` with inline images don't. This was checked again at the August commit.
 - It counted 116 github tools. One was registered twice, so there were 115.
 - It said the three servers sending `structuredContent` on the most tools had no author code for the field. By its own rows XcodeBuildMCP was first with 82 tools, and it builds the field itself.

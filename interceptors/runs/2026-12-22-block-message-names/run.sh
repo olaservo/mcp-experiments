@@ -1,4 +1,4 @@
-# 16 runs per arm, interleaved, 6 at a time. Needs HF_TOKEN, and goose built from the branch in the card on the PATH.
+# 16 runs per arm, interleaved, 6 at a time. Needs HF_TOKEN, and goose built from the commit in the card, with rmcp and rmcp-macros at 3.9.0, on the PATH.
 # BEFORE and AFTER are checkouts of olaservo/citation-audit-demo at 85e4dac and d1db306, each after npm install.
 : "${BEFORE:?}" "${AFTER:?}" "${HF_TOKEN:?}"
 export OUT="${OUT:-$PWD/runs}" BEFORE AFTER HF_TOKEN
