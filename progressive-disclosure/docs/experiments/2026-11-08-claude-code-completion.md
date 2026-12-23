@@ -10,6 +10,7 @@ tags:
   - model/haiku-5-5
 date: 2026-11-08
 status: not-reviewed
+published: false
 question: Does an agent finish the task, and how many input tokens does it use?
 ---
 

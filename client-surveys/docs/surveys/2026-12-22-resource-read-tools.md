@@ -7,6 +7,7 @@ tags:
   - method/observed
 date: 2026-12-22
 status: not-reviewed
+published: false
 question: Which clients give the model a tool for reading MCP resources, and is it one of the file tools or a separate one?
 ---
 

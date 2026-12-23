@@ -39,6 +39,7 @@ A survey file is named `YYYY-MM-DD-<slug>.md`, dated by the day the clients were
 | `tags` | `survey-card`, then the tags below |
 | `date` | The date in the file name |
 | `status` | `planned`, `running`, `not-reviewed`, `reviewed`, `abandoned` or `superseded`, with the meanings in the [card format](card-format.md#status). Only Ola sets `reviewed`. |
+| `published` | `true` shows the survey in the hosted room and lists it in `llms.txt`, as in the [card format](card-format.md#frontmatter). New surveys start at `false`, and only Ola sets `true`. |
 | `question` | The card's `Question` row on one line, without links or backticks. Put it in double quotes if it contains a colon followed by a space. The build fails when the two differ. |
 
 Tags:
@@ -121,6 +122,7 @@ tags:
   - extension/<name>, if the question is about one
 date: <YYYY-MM-DD>
 status: not-reviewed
+published: false
 question: <the Question row, without links or backticks>
 ---
 

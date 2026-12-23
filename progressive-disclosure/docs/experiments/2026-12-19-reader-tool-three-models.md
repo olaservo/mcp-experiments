@@ -9,6 +9,7 @@ tags:
   - model/haiku-5-5
 date: 2026-12-19
 status: not-reviewed
+published: false
 question: When a result is too long to show at once, do three models read on equally well with paging arguments, less, read_result and slice_file? Does a tool named after a file command make them act as if they had a file system?
 ---
 

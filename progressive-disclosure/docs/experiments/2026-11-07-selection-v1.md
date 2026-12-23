@@ -10,6 +10,7 @@ tags:
   - model/opus-5-5
 date: 2026-11-07
 status: not-reviewed
+published: false
 question: Shown a list of tool groups, does a model pick the right group at 13 and at 139 groups?
 ---
 

@@ -223,7 +223,7 @@ function showCollection(cards, queries, state, notice) {
     coverage.textContent = report?.coverage.message || '';
     const matches = q ? ranked.map(r => r.card) : selected;
     count.textContent = matches.length ? matches.length + (matches.length === 1 ? ' card' : ' cards') :
-      (q ? 'No matching evidence here. Try fewer filters or paste the words of the decision.' : 'No cards match these filters.');
+      (q ? 'No matching evidence here. Try fewer filters or paste the words of the decision.' : state.size ? 'No cards match these filters.' : 'No cards are published yet.');
     const visible = q && !expanded ? matches.slice(0, 5) : matches;
     if (visible.length < matches.length) count.textContent = 'Top ' + visible.length + ' of ' + matches.length + ' matches';
     more.hidden = visible.length === matches.length;
@@ -493,7 +493,9 @@ function start() {
   const resetMishaps = setupMishaps(home);
   document.querySelector('#total').textContent = catalog.experiments.length + ' experiments / ' + surveys.length + ' surveys / ' + projects.size + ' projects';
   // Recent experiments are ones that have run. Planned cards are in the index.
-  renderRows(document.querySelector('#recent'), cards.filter(card => card.status !== 'planned' && card.kind !== 'survey').slice(0, 3), '');
+  const recent = cards.filter(card => card.status !== 'planned' && card.kind !== 'survey').slice(0, 3);
+  renderRows(document.querySelector('#recent'), recent, '');
+  document.querySelector('.latest').hidden = !recent.length;
 
   function route(moveFocus) {
     const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
@@ -552,6 +554,8 @@ async function openRoom() {
     }
   }
   if (!catalog && typeof roomCatalog !== 'undefined') catalog = roomCatalog;
+  // The hosted room shows only the cards marked published. A checkout opened from disk shows all of them.
+  if (catalog && location.protocol !== 'file:') catalog = filters.published(catalog);
   if (catalog) start();
   else document.querySelector('#load-error').hidden = false;
 }

@@ -12,6 +12,7 @@ tags:
   - model/haiku-5-5
 date: 2026-11-19
 status: not-reviewed
+published: false
 question: Which endpoints can load a deferred tool, declared with its schema kept out of the prompt, mid-session and still read the earlier prompt from cache? How many input tokens not read from cache does a session take when opening a group loads its tools by reference?
 ---
 

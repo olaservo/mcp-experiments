@@ -7,6 +7,7 @@ tags:
   - method/run
 date: 2026-12-13
 status: not-reviewed
+published: false
 question: What does each client do to its skills catalog as the number of installed skills grows?
 ---
 

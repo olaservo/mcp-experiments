@@ -28,6 +28,7 @@ Obsidian reads these as properties, and [`Experiments.base`](../Experiments.base
 | `tags` | `experiment-card`, then the tags below |
 | `date` | The date in the file name |
 | `status` | See [Status](#status) |
+| `published` | `true` shows the card in the hosted room and lists it in `llms.txt`. `false`, empty or missing keeps it off both. Any other value fails the build. New cards start at `false`, and only Ola sets `true`. |
 | `question` | The card's `Question` row on one line, without links or backticks. Put it in double quotes if it contains a colon followed by a space. The build fails when the two differ. |
 
 Tags:
@@ -150,6 +151,7 @@ tags:
   - model/<name>
 date: <YYYY-MM-DD>
 status: not-reviewed
+published: false
 question: <the Question row, without links or backticks>
 ---
 

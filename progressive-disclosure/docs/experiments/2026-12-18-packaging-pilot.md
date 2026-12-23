@@ -9,6 +9,7 @@ tags:
   - model/glm-5-3-flash
 date: 2026-12-18
 status: not-reviewed
+published: false
 question: Does a database repair with a house rule pass only when the agent is given the rule's skill? Can Harbor run these trials in Hugging Face sandboxes from one published image?
 ---
 
