@@ -1953,6 +1953,7 @@
         "extension/groups",
         "extension/skills",
         "harness/fast-agent",
+        "mode/ptc",
         "model/deepseek-v4-1-flash"
       ],
       "title": "Written in Blood: manuals for a language the model has not seen",
@@ -1960,9 +1961,9 @@
       "threads": [
         "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
       ],
-      "question": "When an agent has to write a program in a language it has never seen, does it find the manual pages it needs as well through skills or a search tool as through groups?",
+      "question": "With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups?",
       "diagram": {
-        "setup": "A developer asks an agent for a small program in Blood, a language released this month, and connects the documentation of twelve new products.",
+        "setup": "A developer with more than 30 MCP servers connected asks an agent for a small program in Blood, a language released this month.",
         "paths": [
           {
             "id": "skills",
@@ -1972,12 +1973,12 @@
           },
           {
             "id": "groups",
-            "condition": "Manuals in groups by product and then by the vendor's own areas",
+            "condition": "Each vendor's manuals in groups, by the vendor's own areas",
             "measure": "Compile the program and run hidden tests. Record which pages were read, requests and input tokens."
           },
           {
             "id": "search",
-            "condition": "A documentation server with a search tool and a page tool",
+            "condition": "Each vendor's server has a search tool and a page tool",
             "measure": "Compile the program and run hidden tests. Record which pages were read, requests and input tokens."
           }
         ]
@@ -1986,10 +1987,10 @@
         " ": "",
         "Topic": "Tool discovery",
         "Context": "Informs how groups and Skills over MCP should relate, in the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)",
-        "Question": "When an agent has to write a program in a language it has never seen, does it find the manual pages it needs as well through skills or a search tool as through groups?",
-        "Compared": "`skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: a group for each product, and for Blood a group for each area its authors use, with the pages as resources. `search`: a server with a search tool and a tool that returns a page. The same pages and the same one-line descriptions in every arm. Also `no-manuals` and `given`, where the pages a task needs are in the prompt.",
-        "Catalog": "The user documentation of 12 products: Blood v0.0.20 with its guides, its skill, 88 packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit.",
-        "Tasks and samples": "The use case is a developer whose agent has to use something newer than the model, with the vendor's documentation connected over MCP. 16 requests for a small Blood program: 8 need one package, 4 need two, 3 have a trap that a manual page explains, 1 needs neither. The request never names a package. Samples not decided.",
+        "Question": "With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups?",
+        "Compared": "`skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: each vendor's manuals in groups, for Blood one group for each area its authors use, with the pages as resources. `search`: each vendor's server has a search tool and a tool that returns a page. The pages are the same in every arm. Each arm runs crowded, with every server, and `skills` and `groups` also run with Blood's server alone (`-alone`). Also `no-manuals` and `given`, where the pages a task needs are in the prompt.",
+        "Catalog": "Crowded: 12 documentation servers, one for each product, 20 published servers with 463 tools, and published skills on other subjects. The products are Blood v0.0.20 with its guides, its skill, its packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit. The 463 tools and their stub are those of the [open requests run](2026-12-21-open-requests-search-and-groups.md). The skills on other subjects are not chosen.",
+        "Tasks and samples": "The use case is a developer whose agent has to use something newer than the model, with the vendor's documentation connected over MCP. 16 requests for a small Blood program: 8 need one package, 4 need two, 3 have a trap that a manual page explains, 1 needs neither. The request never names a package. Whether to add tasks that do not name the product is [not decided](#not-decided). Samples not decided.",
         "Models": "DeepSeek V4.1 Flash first. Provider, reasoning setting and other models not decided.",
         "Harness": "fast-agent v0.11.3 with the draft Groups client from our fork, in the container kit",
         "Measured": "Passed: the program compiles and every hidden test passes. Also whether it compiled, whether the needed pages were read, other pages read, requests and input tokens.",
@@ -2003,8 +2004,8 @@
       ],
       "limits": [
         "The agent cannot compile. A developer's agent usually can, and would fix errors and try again.",
-        "We write the tasks. The manuals, their descriptions and their areas are the vendors'.",
-        "One language. The other products' manuals are there to be told apart, and no task needs them."
+        "We write the tasks, and the descriptions of the groups. The manuals, the areas and the one-line package descriptions are the vendors'.",
+        "Every request names Blood, so the other servers are clutter. No task tests choosing between products."
       ],
       "raw_data": [],
       "check": {

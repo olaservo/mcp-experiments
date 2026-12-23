@@ -6,10 +6,11 @@ tags:
   - extension/groups
   - extension/skills
   - harness/fast-agent
+  - mode/ptc
   - model/deepseek-v4-1-flash
 date: 2026-12-23
 status: planned
-question: When an agent has to write a program in a language it has never seen, does it find the manual pages it needs as well through skills or a search tool as through groups?
+question: With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups?
 ---
 
 # Written in Blood: manuals for a language the model has not seen, 2026-12-23
@@ -20,10 +21,10 @@ question: When an agent has to write a program in a language it has never seen, 
 
 ```mermaid
 flowchart TD
-    setup["A developer asks an agent for a small program in Blood, a language released this month, and connects the documentation of twelve new products."]
+    setup["A developer with more than 30 MCP servers connected asks an agent for a small program in Blood, a language released this month."]
     setup --> skills["Each manual is a skill, listed as fast-agent ships it"] --> measure["Compile the program and run hidden tests. Record which pages were read, requests and input tokens."]
-    setup --> groups["Manuals in groups by product and then by the vendor's own areas"] --> measure
-    setup --> search["A documentation server with a search tool and a page tool"] --> measure
+    setup --> groups["Each vendor's manuals in groups, by the vendor's own areas"] --> measure
+    setup --> search["Each vendor's server has a search tool and a page tool"] --> measure
     class skills baseline
 ```
 
@@ -33,10 +34,10 @@ flowchart TD
 | :-- | :-- |
 | Topic | Tool discovery |
 | Context | Informs how groups and Skills over MCP should relate, in the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22) |
-| Question | When an agent has to write a program in a language it has never seen, does it find the manual pages it needs as well through skills or a search tool as through groups? |
-| Compared | `skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: a group for each product, and for Blood a group for each area its authors use, with the pages as resources. `search`: a server with a search tool and a tool that returns a page. The same pages and the same one-line descriptions in every arm. Also `no-manuals` and `given`, where the pages a task needs are in the prompt. |
-| Catalog | The user documentation of 12 products: Blood v0.0.20 with its guides, its skill, 88 packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit. |
-| Tasks and samples | The use case is a developer whose agent has to use something newer than the model, with the vendor's documentation connected over MCP. 16 requests for a small Blood program: 8 need one package, 4 need two, 3 have a trap that a manual page explains, 1 needs neither. The request never names a package. Samples not decided. |
+| Question | With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups? |
+| Compared | `skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: each vendor's manuals in groups, for Blood one group for each area its authors use, with the pages as resources. `search`: each vendor's server has a search tool and a tool that returns a page. The pages are the same in every arm. Each arm runs crowded, with every server, and `skills` and `groups` also run with Blood's server alone (`-alone`). Also `no-manuals` and `given`, where the pages a task needs are in the prompt. |
+| Catalog | Crowded: 12 documentation servers, one for each product, 20 published servers with 463 tools, and published skills on other subjects. The products are Blood v0.0.20 with its guides, its skill, its packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit. The 463 tools and their stub are those of the [open requests run](2026-12-21-open-requests-search-and-groups.md). The skills on other subjects are not chosen. |
+| Tasks and samples | The use case is a developer whose agent has to use something newer than the model, with the vendor's documentation connected over MCP. 16 requests for a small Blood program: 8 need one package, 4 need two, 3 have a trap that a manual page explains, 1 needs neither. The request never names a package. Whether to add tasks that do not name the product is [not decided](#not-decided). Samples not decided. |
 | Models | DeepSeek V4.1 Flash first. Provider, reasoning setting and other models not decided. |
 | Harness | fast-agent v0.11.3 with the draft Groups client from our fork, in the container kit |
 | Measured | Passed: the program compiles and every hidden test passes. Also whether it compiled, whether the needed pages were read, other pages read, requests and input tokens. |
@@ -52,33 +53,50 @@ Results:
 Main limits:
 
 - The agent cannot compile. A developer's agent usually can, and would fix errors and try again.
-- We write the tasks. The manuals, their descriptions and their areas are the vendors'.
-- One language. The other products' manuals are there to be told apart, and no task needs them.
+- We write the tasks, and the descriptions of the groups. The manuals, the areas and the one-line package descriptions are the vendors'.
+- Every request names Blood, so the other servers are clutter. No task tests choosing between products.
 
 ## Details
 
 ### Manuals
 
-- Blood's repository was created on 2026-12-12. Its authors sort its packages into ten areas in [`pkg/README.md`](https://github.com/anomalyco/blood/blob/v0.0.20/pkg/README.md), with one line on each package. Those areas are the groups, and those lines are the descriptions in every arm.
-- A package has two pages: its README, and its public signatures from the file that Blood publishes with each release. Some READMEs do not show how to create the type they describe, so the README alone is not enough.
+- Blood's repository opened on 2026-12-12 as a placeholder. Its source and documentation arrived with v0.0.19 on 2026-12-22.
+- Its authors sort its packages into ten areas in [`pkg/README.md`](https://github.com/anomalyco/blood/blob/v0.0.20/pkg/README.md), with one line on each. Those areas are the groups, and those lines describe the packages in every arm. The areas are bare headings, and the Groups draft requires a description for a group, so we write those ten. Descriptions of the other products' groups are ours too where the vendor has none.
+- `pkg/` has 87 package folders. The list names 112 packages, because some hold others, such as `sql.sqlite`. A nested package is served with the folder it is in.
+- A package has its README and its public signatures, cut by package from the file that Blood publishes with each release. That file calls itself an index and not a reference. It is needed because some READMEs do not show how to create the type they describe. The standard library's signatures are cut by module.
+- Blood's skill still says that it matches v0.0.19.
+- Blood's own guide to packages and its skill both list the packages. The guide has the one-line descriptions too. They are served as they are, in every arm, so an agent that opens either one has the whole list without using groups, skills or search. Each trial records whether it did, and results are also given split by that.
 - From the other products only pages for users are served: READMEs, guides, tutorials and skills. Design notes, decisions, change logs and plans are left out.
-- Thorn has no licence, and Inkling and Elanor have none either, so they are not served.
+- Thorn, Inkling and Elanor have no licence that GitHub finds, so they are not served. The licence notices of the others are kept.
 - Several products do similar things. Pi Durable, Absurd, djs and dquickts all pause work and resume it.
-- The model may know the older products. Absurd is from October 2025 and Hex from July 2026.
+- The model may know some of the products. Absurd's repository is from October 2025 and Hex's from July 2026, and dquickts is a fork of the much older QuickJS.
 
 ### Arms
 
-- fast-agent [lists](https://github.com/evalstate/fast-agent/blob/v0.11.3/src/fast_agent/skills/mcp_prompt.py) at most 50 skills for each server, sorted by name, and cuts a description to 240 characters. There are about 100 manuals, so about half are not in the prompt, and the model has to ask for the rest. In `groups` the client shows every top-level group.
-- `search` stands for how vendors serve documentation over MCP today. It is an ordinary server tool and in neither extension. Whether to keep this arm, and which published server to copy its search from, is not decided.
-- Tools are called directly, which is fast-agent's default for this model.
-- fast-agent cuts a resource at 4,000 characters by default. The limit is turned off, because most package READMEs are longer and the skill reader has a higher limit of its own.
+- The arms differ in more than the way of finding pages:
+
+| | `skills` | `groups` | `search` |
+| :-- | :-- | :-- | :-- |
+| In the prompt from the start | Names and descriptions of up to 50 skills for each server | Names and descriptions of every server's top-level groups | Two tools for each server |
+| Steps to a listed package page | 1 | 2 | 2 |
+| Added by the client to a page | A notice of about 1 KB | Nothing | Nothing |
+
+- fast-agent [lists](https://github.com/evalstate/fast-agent/blob/v0.11.3/src/fast_agent/skills/mcp_prompt.py) at most 50 skills for each server, sorted by name, and tells the model how to ask for the rest. Blood has more than 50, so the first letter of a package's name decides whether it is listed. The tasks are split between listed and unlisted packages, and the split is a main result.
+- Skill names allow no underscore, so `tree_sitter` has to be renamed in `skills`.
+- Tools are called from code, which is fast-agent's default for this model since v0.11.0. Every arm sets it explicitly.
+- fast-agent cuts a resource at 4,000 characters and what the code prints at 16,000 bytes. The first limit is turned off, since most package READMEs are longer. The second is the same in every arm. A check before the pilot opens the longest pages in each arm and records what the model can see.
+- The tool that reads resources also adds a tool for slash commands, so both are on in every arm.
+- `search` stands for how vendors serve documentation over MCP today. It is an ordinary server tool and in neither extension. Which published server to copy its search from is not decided.
+- `-alone` shows what the crowding changes. Without it, a failure could come from Blood being hard.
 
 ### Tasks
 
 - A separate model writes the tasks from Blood's source and is not told what is compared. It starts from what Blood's authors test, and takes expected values from there or from a public standard.
-- The agent hands in one file. The scorer adds the packages it uses to the manifest, compiles it and runs the tests, in a container with no network.
+- The agent hands in one file. The scorer removes the program's own tests, adds the packages it uses to the manifest, compiles it and runs the hidden tests, in a container with no network. A pass means that exactly the hidden tests ran and passed. Refused by the compiler, failed and timed out are recorded apart.
+- Packages that need capabilities or native libraries are not used in tasks, because the scorer grants neither.
+- A program written by hand that passes the tests is a pass, so `Passed` does not show that a manual was found. The pages read are recorded for that.
 - Each task has a reference program that passes, and two or three wrong programs that fail, such as the version written by hand without the package.
-- The compiler prints Blood's guides, so an agent that could run it would not need the served ones. That is why the agent does not have it. This makes the task harder than the real case.
+- The compiler prints Blood's guides, including the list of packages, so the agent does not get the program itself. This makes the task harder than the real case. Giving the agent only the compiler's errors would leak nothing, and step 2 below decides whether that is needed.
 
 ### Before the pilot
 
@@ -90,24 +108,42 @@ Each step is paid and needs approval.
 
 ### Analysis
 
-The unit is the task. Differences are paired by task, with 95% intervals from resampling tasks. The main outcome is `Passed` on the 15 tasks that need a page beyond the language guide.
+The unit is the task. Differences are paired by task, with 95% intervals from resampling tasks. The main outcome is `Passed` on the 12 tasks that need a package, in the crowded setup. The 3 trap tasks are reported apart.
 
-1. `groups` against `skills`.
+1. `groups` against `skills`, for packages that `skills` lists and for packages it does not.
 2. `groups` against `search`.
+3. Crowded against `-alone`, for `skills` and `groups`.
 
-Reported as secondary: whether the needed pages were read, whether the needed skill was among the 50 listed, and input tokens.
+Reported as secondary: whether the needed pages were read, whether Blood's own package list was opened, calls to other servers, and input tokens.
 
-What would count against groups: `skills` or `search` passes as many tasks, or groups finds the pages more often and passes no more.
+What would count against groups: `skills` or `search` passes as many tasks, or groups finds the pages more often and passes no more. The Groups draft itself says that groups save context and do not beat a list the model can read, so no difference in `Passed` and a difference in tokens is a likely result.
+
+### Not decided
+
+- Tasks that do not name the product, such as work that has to survive a crash, where Pi Durable, Absurd, djs and dquickts all look possible. They would test choosing between servers. They need a scorer for each product.
+- Whether tasks should need a tool from one server and a manual from another.
+- The published skills on other subjects.
+
+### What the many-skills plan had that this one does not
+
+A sweep of 24, 48 and 200 skills, a `flat-groups` arm, near neighbours written for the run, six tasks that need no skill, and five more models. This plan asks a different question with real documentation, and does not measure the effect of the number of skills.
+
+### Related work
+
+- [AgentSkillOS](https://arxiv.org/abs/2603.02176) finds skills through a tree in libraries of 200 to 200,000.
+- [When Single-Agent with Skills Replace Multi-Agent Systems](https://arxiv.org/abs/2601.04748) reports that selection holds up to a library size and then drops.
+- [CangjieBench](https://arxiv.org/abs/2603.14501) tests models on a new programming language with and without its documentation.
+- None of them compares MCP Groups with Skills over MCP.
 
 ### Follow-up, not part of this run
 
-A decision model such as [Jev](https://docs.typesafe.ai/concepts/system-one) reads the request and picks the product and then the page. No client we know of ships that.
+A decision model such as [Jev](https://docs.typesafe.ai/concepts/system-one) reads the request and picks the product and then the page. Pi can call such models, and no client we know of uses one to pick pages.
 
 ## Limits
 
 - The limits above.
-- 16 tasks. A small difference between arms will not be shown.
-- At 100 manuals, a difference between `skills` and `groups` can come from the client's limit of 50 and not from the extension.
+- 12 tasks need a package. Only a large difference between arms will be shown.
+- For packages that `skills` does not list, a difference can come from the client's limit of 50 and not from the extension.
 - Blood is pre-alpha and changes daily. The run holds for v0.0.20.
 
 ## Check
