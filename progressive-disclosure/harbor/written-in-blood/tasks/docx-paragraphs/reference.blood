@@ -1,0 +1,50 @@
+namespace app
+
+struct NotFinished {}
+
+pub fn paragraphs(docx: Vec<u8>) -> Vec<str> {
+    try { read(docx)? } catch { _ => [] }
+}
+
+fn read(docx: Vec<u8>) -> Vec<str> fails { zip.Error, xml.Error, NotFinished } {
+    let opts = zip.Options.default()
+    let archive = zip.Archive.from_bytes_with(docx, opts)?
+    let part = archive.bytes("word/document.xml", opts)?
+    let s = xml.Scanner.new()
+    s.push(part)
+    s.finish()
+    let out: Vec<str> = []
+    let text = ""
+    let in_run = false
+    let in_text = false
+    loop {
+        match s.next()? {
+            .Token(t) => {
+                let buf = s.buffer()
+                match t.kind {
+                    .StartTag => {
+                        if t.named(buf, "p") { text = "" }
+                        if t.named(buf, "r") { in_run = true }
+                        if t.named(buf, "t") { in_text = true }
+                    },
+                    .EndTag => {
+                        if t.named(buf, "p") { out.push(text.clone()) }
+                        if t.named(buf, "r") { in_run = false }
+                        if t.named(buf, "t") { in_text = false }
+                    },
+                    .EmptyTag => {
+                        if t.named(buf, "p") { out.push("") }
+                        if in_run && t.named(buf, "tab") { text.push("\t") }
+                        if in_run && t.named(buf, "br") { text.push("\n") }
+                    },
+                    .Text => if in_text { text.push(xml.decode(t.content(buf))) },
+                    .Cdata => if in_text { text.push(std.text.from_utf8_lossy(t.content(buf))) },
+                    _ => {},
+                }
+            },
+            .NeedMore => fail NotFinished {},
+            .Eof => break,
+        }
+    }
+    out
+}

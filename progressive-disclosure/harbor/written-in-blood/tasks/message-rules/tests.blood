@@ -1,0 +1,43 @@
+namespace app
+
+fn tt_hits(file: str, message: str) -> str {
+    let .Some(names) = rules_hit(file, message) else { return "broken" }
+    std.text.join(names, ",")
+}
+
+const TT_FILE: str = "# moderation\nrules:\n  - name: phone\n    pattern: '\\b\\d{3}-\\d{4}\\b'\n  - name: \"prizes: big\"\n    pattern: \"(?i)win\\\\s+\\\\$\\\\d+\" # dollars\n  - {name: links, pattern: 'https?://[^ ]+', enabled: false}\n  - pattern: ^it''s\n    name: plain\n  - name: 'it''s'\n    pattern: '^it''s'\n"
+
+test "every way of quoting" {
+    assert tt_hits(TT_FILE, "call 555-1234 now") == "phone"
+    assert tt_hits(TT_FILE, "you WIN  $500") == "prizes: big"
+    assert tt_hits(TT_FILE, "it's 555-1234") == "phone,it's"
+    assert tt_hits(TT_FILE, "it''s") == "plain"
+    assert tt_hits(TT_FILE, "1555-12345") == ""
+}
+
+test "rules that are switched off" {
+    assert tt_hits(TT_FILE, "see https://example.com") == ""
+    assert tt_hits("rules:\n- name: a\n  pattern: x\n  enabled: true\n- name: b\n  pattern: x\n  enabled: false\n", "x") == "a"
+}
+
+test "shared patterns" {
+    let file = "money: &money '[$€] ?\\d+'\nrules:\n  - name: first\n    pattern: *money\n  - name: second\n    pattern: &w |-\n      free|gratis\n  - name: third\n    pattern: *w\n"
+    assert tt_hits(file, "only € 20") == "first"
+    assert tt_hits(file, "gratis!") == "second,third"
+}
+
+test "messages made to choke the filter" {
+    let file = "rules:\n  - name: evil\n    pattern: '^(a+)+$'\n  - name: end\n    pattern: '(x*)*b$'\n  - name: offer\n    pattern: '(a+)+c|buy now'\n"
+    let long = "a".repeat(50_000)
+    assert tt_hits(file, long) == "evil"
+    assert tt_hits(file, "$long!") == ""
+    assert tt_hits(file, "${long}b") == "end"
+    assert tt_hits(file, "$long buy now") == "offer"
+}
+
+test "broken files and patterns" {
+    assert rules_hit("rules:\n  - name: \"a\n", "x") is .None
+    assert rules_hit("rules: [{name: a, pattern: x}", "x") is .None
+    assert rules_hit("rules:\n  - name: a\n    pattern: '(x'\n", "x") is .None
+    assert rules_hit("rules:\n  - name: a\n    pattern: '[z-a]'\n", "x") is .None
+}

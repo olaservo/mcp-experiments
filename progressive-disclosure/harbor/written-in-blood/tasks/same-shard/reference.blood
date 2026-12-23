@@ -1,0 +1,18 @@
+namespace app
+
+pub fn shard_of(key: str, shards: i32) -> i32 {
+    let h: u32 = 0
+    for c in key.chars() {
+        if c < 0x10000 {
+            h = h.wrapping_mul(31).wrapping_add(c)
+        } else {
+            let rest = c - 0x10000
+            h = h.wrapping_mul(31).wrapping_add(0xd800 + (rest >> 10))
+            h = h.wrapping_mul(31).wrapping_add(0xdc00 + (rest & 0x3ff))
+        }
+    }
+    let signed = h.to_i64()
+    if signed >= 2147483648 { signed -= 4294967296 }
+    let n = shards.to_i64()
+    ((signed % n + n) % n).to_i32()
+}

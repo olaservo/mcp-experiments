@@ -1,0 +1,65 @@
+namespace app
+
+fn tt_place(groups: Vec<Vec<str>>, name: str) -> u64 {
+    let at: u64 = 999_999
+    for i in 0..groups.len() {
+        for m in groups[i] {
+            if m == name { at = i }
+        }
+    }
+    at
+}
+
+fn tt_joined(groups: Vec<Vec<str>>) -> str {
+    let out = ""
+    for g in groups {
+        out.push(std.text.join(g, "+"))
+        out.push(";")
+    }
+    out
+}
+
+test "circles go out together and after what they need" {
+    let modules: Vec<str> = ["m0", "m1", "m2", "m3", "m4", "m5", "m6", "m7"]
+    let needs: Vec<(str, str)> = [
+        ("m0", "m1"), ("m1", "m2"), ("m2", "m0"), ("m2", "m3"), ("m3", "m4"),
+        ("m4", "m5"), ("m5", "m3"), ("m4", "m6"), ("m5", "m7"),
+    ]
+    let got = release_groups(modules, needs)
+    assert got.len() == 4
+    assert tt_joined(got).ends_with("m3+m4+m5;m0+m1+m2;")
+    assert tt_place(got, "m6") < 2 && tt_place(got, "m7") < 2
+}
+
+test "a plain line of needs" {
+    let modules: Vec<str> = ["site", "ui", "core"]
+    assert tt_joined(release_groups(modules, [("site", "ui"), ("ui", "core")])) == "core;ui;site;"
+}
+
+test "order inside a group follows the module list" {
+    let modules: Vec<str> = ["d", "a", "c", "b"]
+    let got = release_groups(modules, [("a", "b"), ("b", "c"), ("c", "d"), ("d", "a")])
+    assert tt_joined(got) == "d+a+c+b;"
+}
+
+test "unknown names, self needs and repeats" {
+    let modules: Vec<str> = ["a", "b"]
+    let got = release_groups(modules, [("a", "a"), ("a", "zlib"), ("ghost", "b"), ("a", "b"), ("a", "b")])
+    assert tt_joined(got) == "b;a;"
+    let none: Vec<str> = []
+    assert release_groups(none, []).len() == 0
+}
+
+test "a chain of 25,000 modules" {
+    let modules: Vec<str> = []
+    let needs: Vec<(str, str)> = []
+    for i in 0..25_000u64 {
+        modules.push("m$i")
+        let next = i + 1
+        if next < 25_000 { needs.push(("m$i", "m$next")) }
+    }
+    let got = release_groups(modules, needs)
+    assert got.len() == 25_000
+    assert got[0][0] == "m24999"
+    assert got[24_999][0] == "m0"
+}

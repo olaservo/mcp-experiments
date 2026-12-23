@@ -1,0 +1,38 @@
+namespace app
+
+fn tt_show(raw: str, decimals: u64) -> str { display(raw, decimals) ?? "none" }
+
+test "ordinary balances" {
+    assert tt_show("0x14d1120d7b160000", 18) == "1.5"
+    assert tt_show("0xf4240", 6) == "1"
+    assert tt_show("0x2A", 0) == "42"
+    assert tt_show("0x3b9aca00", 6) == "1000"
+}
+
+test "nothing and next to nothing" {
+    assert tt_show("0x0", 18) == "0"
+    assert tt_show("0x1", 18) == "0.000000000000000001"
+    assert tt_show("0x64", 3) == "0.1"
+}
+
+test "numbers around 64 and 128 bits" {
+    assert tt_show("0xffffffffffffffff", 0) == "18446744073709551615"
+    assert tt_show("0x10000000000000000", 0) == "18446744073709551616"
+    assert tt_show("0xffffffffffffffffffffffffffffffff", 18) == "340282366920938463463.374607431768211455"
+}
+
+test "the largest 256-bit amount" {
+    let max = "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    assert tt_show(max, 0) == "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+    assert tt_show(max, 18) == "115792089237316195423570985008687907853269984665640564039457.584007913129639935"
+    assert tt_show(max, 77) == "1.15792089237316195423570985008687907853269984665640564039457584007913129639935"
+}
+
+test "zero padding to 32 bytes" {
+    assert tt_show("0x0000000000000000000000000000000000000000000000000de0b6b3a7640000", 18) == "1"
+}
+
+test "values that are not hex quantities" {
+    let bad: Vec<str> = ["", "0x", "12", "0b101", "0xzz", "ff", "0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"]
+    for b in bad { assert display(b, 18) is .None }
+}

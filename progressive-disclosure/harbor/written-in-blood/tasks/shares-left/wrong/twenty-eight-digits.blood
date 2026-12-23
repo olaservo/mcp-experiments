@@ -1,0 +1,35 @@
+namespace app
+
+fn number(s: str) -> decimal.Decimal fails { std.Malformed, std.Overflow, std.DivByZero } {
+    let parts = s.split("/")
+    if parts.len() == 2 {
+        decimal.Decimal.parse(parts[0])?.checked_div(decimal.Decimal.parse(parts[1])?)?
+    } else {
+        decimal.Decimal.parse(s)?
+    }
+}
+
+fn gcd(a: u64, b: u64) -> u64 { if b == 0 { a } else { gcd(b, a % b) } }
+
+// Adds in decimal, then looks for a small fraction that is close enough.
+pub fn unassigned(stakes: Vec<str>) -> Option<str> {
+    let left = decimal.Decimal.ONE
+    for s in stakes {
+        left = try { left.checked_sub(number(s)?)? } catch { _ => { return .None } }
+    }
+    let n = left.normalize().to_str()
+    if !n.contains(".") { return .Some(n) }
+    let x = left.to_f64()
+    let size = x.abs()
+    for den in 2..10_000u64 {
+        let num = size * den.to_f64()
+        let whole = (num + 0.5).to_u64()
+        if (num - whole.to_f64()).abs() < 0.000000001 {
+            let g = gcd(whole, den)
+            let a = whole / g
+            let b = den / g
+            return .Some(if x < 0.0 { "-$a/$b" } else { "$a/$b" })
+        }
+    }
+    .Some(n)
+}

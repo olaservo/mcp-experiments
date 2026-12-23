@@ -1,0 +1,71 @@
+namespace app
+
+const TT_ROOT7: str = "ddb89be403809e325750d3d263cd78929c2942b7942a34b77e122c9594a74c8c"
+const TT_ROOT8: str = "5dc9da79a70659a9ad559cb701ded9a2ab9d823aad2f4960cfe370eff4604328"
+const TT_LEFT4: str = "d37ee418976dd95753c1c73862b9398fa2a2cf9b4ff0fdfe8b30cd95209614b7"
+
+fn tt_path0() -> Vec<str> {
+    [
+        "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "5f083f0a1a33ca076a95279832580db3e0ef4584bdff1f54c8a360f50de3031e",
+        "837dbb152e9b079010717e84e865da4ebc0fa198a806d59d31bf15accef22d0e",
+    ]
+}
+
+fn tt_path6() -> Vec<str> {
+    ["0ebc5d3437fbe2db158b9f126a1d118e308181031d0a949f8dededebc558ef6a", TT_LEFT4.clone()]
+}
+
+fn tt_entry6() -> Vec<u8> { [0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57] }
+
+test "published paths in a tree of seven" {
+    assert is_logged([], 0, 7, tt_path0(), TT_ROOT7)
+    let path4: Vec<str> = [
+        "4271a26be0d8a84f0bd54c8c302e7cb3a3b5d1fa6780a40bcce2873477dab658",
+        "b08693ec2e721597130641e8211e7eedccb4c26413963eee6c1e2ed16ffb1a5f",
+        TT_LEFT4.clone(),
+    ]
+    assert is_logged([0x30, 0x31], 4, 7, path4, TT_ROOT7)
+}
+
+test "the last entry of an odd tree has a shorter path" {
+    assert is_logged(tt_entry6(), 6, 7, tt_path6(), TT_ROOT7)
+}
+
+test "published path in a tree of eight" {
+    let path5: Vec<str> = [
+        "bc1a0643b12e4d2d7c77918f44e0f4f79a838b6cf9ec5b5c283e1f4d88599e6b",
+        "ca854ea128ed050b41b35ffc1b87b8eb2bde461e9e3b5596ece6b9d5975a0ae0",
+        TT_LEFT4.clone(),
+    ]
+    assert is_logged([0x40, 0x41, 0x42, 0x43], 5, 8, path5, TT_ROOT8)
+}
+
+test "a tree with one entry has an empty path" {
+    let empty: Vec<str> = []
+    assert is_logged([], 0, 1, empty, "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d")
+}
+
+test "wrong entry, place, size or root" {
+    assert !is_logged([0x51], 6, 7, tt_path6(), TT_ROOT7)
+    assert !is_logged(tt_entry6(), 5, 7, tt_path6(), TT_ROOT7)
+    assert !is_logged(tt_entry6(), 6, 8, tt_path6(), TT_ROOT7)
+    assert !is_logged(tt_entry6(), 6, 7, tt_path6(), TT_ROOT8)
+    assert !is_logged([], 4, 7, tt_path0(), TT_ROOT7)
+    assert !is_logged([], 8, 7, tt_path0(), TT_ROOT7)
+}
+
+test "paths of the wrong length, broken hashes and an empty tree" {
+    let short = tt_path0()
+    let _ = short.pop() ?? ""
+    assert !is_logged([], 0, 7, short, TT_ROOT7)
+    let long = tt_path0()
+    long.push(TT_LEFT4.clone())
+    assert !is_logged([], 0, 7, long, TT_ROOT7)
+    let broken = tt_path0()
+    broken[1] = "not a hash"
+    assert !is_logged([], 0, 7, broken, TT_ROOT7)
+    assert !is_logged([], 0, 7, tt_path0(), "ddb89b")
+    let empty: Vec<str> = []
+    assert !is_logged([], 0, 0, empty, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+}

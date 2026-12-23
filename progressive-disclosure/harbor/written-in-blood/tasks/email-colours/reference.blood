@@ -1,0 +1,21 @@
+namespace app
+
+pub fn to_hex(css: str) -> Option<str> {
+    let s = css.trim()
+    let .Some(rgba) = packed(s) else { return .None }
+    let digits = "0123456789abcdef"
+    let out = "#"
+    let n: u32 = if rgba & 0xff == 0xff { 6 } else { 8 }
+    for i in 0..n {
+        let at = ((rgba >> (28 - 4 * i)) & 15).to_u64()
+        out.push(digits[at..at + 1])
+    }
+    .Some(out)
+}
+
+fn packed(s: str) -> Option<u32> {
+    if color.parse_hex(s) is .Some(c) { return .Some(c) }
+    if color.parse_rgb(s) is .Some(c) { return .Some(c) }
+    if color.parse_oklch(s) is .Some(c) { return .Some(c) }
+    color.lookup_named(s)
+}

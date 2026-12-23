@@ -1,0 +1,36 @@
+namespace app
+
+// Uses the backtracking engine, which gives up on hard messages and then reports no match.
+struct BadFile {}
+
+pub fn rules_hit(file: str, message: str) -> Option<Vec<str>> {
+    (try check(file, message)).ok()
+}
+
+fn check(file: str, message: str) -> Vec<str> fails { yaml.Error, regex.Refused, BadFile } {
+    let doc = yaml.parse(file)?
+    let .Some(top) = doc.root_id() else { fail BadFile {} }
+    let .Some(rules) = field(doc, top, "rules") else { fail BadFile {} }
+    let hits: Vec<str> = []
+    for i in 0..doc.child_count(rules) {
+        let .Some(item) = doc.at(rules, i) else { fail BadFile {} }
+        let .Some(rule) = doc.resolve(item) else { fail BadFile {} }
+        let .Some(name) = text(doc, rule, "name") else { fail BadFile {} }
+        let .Some(pattern) = text(doc, rule, "pattern") else { fail BadFile {} }
+        let m = regex.compile_pcre(pattern)?
+        let on = if field(doc, rule, "enabled") is .Some(e) { doc.as_bool(e) ?? true } else { true }
+        if on && m.is_match(message) { hits.push(name) }
+    }
+    hits
+}
+
+// The value of `key`, with an alias replaced by what it stands for.
+fn field(doc: yaml.Doc, map: yaml.NodeId, key: str) -> Option<yaml.NodeId> {
+    let .Some(id) = doc.get(map, key) else { return .None }
+    doc.resolve(id)
+}
+
+fn text(doc: yaml.Doc, map: yaml.NodeId, key: str) -> Option<str> {
+    let .Some(id) = field(doc, map, key) else { return .None }
+    doc.as_str(id)
+}

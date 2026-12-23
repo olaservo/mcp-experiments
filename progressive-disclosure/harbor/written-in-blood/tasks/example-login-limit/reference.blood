@@ -1,0 +1,15 @@
+namespace app
+
+pub fn decide(accounts: Vec<str>, times_ns: Vec<u64>) -> Vec<bool> {
+    try { decide_all(accounts, times_ns)? } catch { _ => [] }
+}
+
+fn decide_all(accounts: Vec<str>, times_ns: Vec<u64>) -> Vec<bool> fails { ratelimit.Error } {
+    let out: Vec<bool> = []
+    let config = ratelimit.KeyedConfig { rate: ratelimit.Rate.every(12_000_000_000)?, burst: 5, max_keys: 0 }
+    let lim = ratelimit.KeyedLimiter.new<str>(config)?
+    for i in 0..accounts.len() {
+        out.push(lim.allow(accounts[i], times_ns[i])?)
+    }
+    out
+}

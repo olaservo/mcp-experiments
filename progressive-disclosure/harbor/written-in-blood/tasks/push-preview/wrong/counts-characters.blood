@@ -1,0 +1,14 @@
+namespace app
+
+// Counts characters instead of bytes.
+pub fn preview(message: str, max_bytes: u64) -> str {
+    let out = ""
+    let n: u64 = 0
+    for c in message.chars() {
+        n += 1
+        if n < max_bytes { out.push_char(c) }
+    }
+    if n <= max_bytes { return message.clone() }
+    out.push("…")
+    out
+}

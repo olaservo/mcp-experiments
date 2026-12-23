@@ -1,0 +1,16 @@
+namespace app
+
+pub fn is_logged(entry: Vec<u8>, index: u64, tree_size: u64, path: Vec<str>, root: str) -> bool {
+    try {
+        check(entry, index, tree_size, path, root)?
+        true
+    } catch { _ => false }
+}
+
+fn check(entry: Vec<u8>, index: u64, tree_size: u64, path: Vec<str>, root: str) -> () fails { merkle.Error } {
+    let head = merkle.TreeHead { alg: .Sha256, tree_size, root: merkle.Digest.from_hex(root)? }
+    let siblings: Vec<merkle.Digest> = []
+    for h in path { siblings.push(merkle.Digest.from_hex(h)?) }
+    let proof = merkle.Proof.new(.Sha256, index, tree_size, siblings)
+    proof.verify_at(head, index, entry)?
+}

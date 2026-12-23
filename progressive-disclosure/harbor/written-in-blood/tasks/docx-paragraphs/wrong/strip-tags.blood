@@ -1,0 +1,21 @@
+namespace app
+
+// Removes every tag between paragraph ends, so settings, codes and white space leak into the text.
+pub fn paragraphs(docx: Vec<u8>) -> Vec<str> {
+    let opts = zip.Options.default()
+    let out: Vec<str> = []
+    let part = try { zip.Archive.from_bytes(docx)?.bytes("word/document.xml", opts)? } catch { _ => { return [] } }
+    let pieces = std.text.from_utf8_lossy(part).split("</w:p>")
+    for i in 0..pieces.len() {
+        if i + 1 == pieces.len() { break }
+        let text = ""
+        let first = true
+        for bit in pieces[i].split("<") {
+            if first { first = false; continue }
+            let after = bit.find(">") ?? 0
+            text.push(bit[after + 1..bit.len()])
+        }
+        out.push(text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"))
+    }
+    out
+}

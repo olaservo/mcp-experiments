@@ -1,0 +1,8 @@
+namespace app
+
+// Wraps correctly, but keeps the sign of the remainder and takes each character as one unit.
+pub fn shard_of(key: str, shards: i32) -> i32 {
+    let h: i32 = 0
+    for c in key.chars() { h = h.wrapping_mul(31).wrapping_add(c.to_i32()) }
+    h % shards
+}

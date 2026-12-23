@@ -1,0 +1,27 @@
+namespace app
+
+// Reads the packed colour as 0xAARRGGBB, and does not trim.
+pub fn to_hex(css: str) -> Option<str> {
+    let .Some(v) = packed(css) else { return .None }
+    let digits = "0123456789abcdef"
+    let out = "#"
+    let opaque = (v >> 24) == 255
+    for i in 0..6u32 {
+        let at = ((v >> (20 - 4 * i)) & 15).to_u64()
+        out.push(digits[at..at + 1])
+    }
+    if !opaque {
+        let hi = ((v >> 28) & 15).to_u64()
+        let lo = ((v >> 24) & 15).to_u64()
+        out.push(digits[hi..hi + 1])
+        out.push(digits[lo..lo + 1])
+    }
+    .Some(out)
+}
+
+fn packed(s: str) -> Option<u32> {
+    if color.parse_hex(s) is .Some(c) { return .Some(c) }
+    if color.parse_rgb(s) is .Some(c) { return .Some(c) }
+    if color.parse_oklch(s) is .Some(c) { return .Some(c) }
+    color.lookup_named(s)
+}

@@ -1,0 +1,22 @@
+namespace app
+
+// Keeps a compressed set of 32-bit hashes, which counts well but grows with the traffic.
+fn hash(s: str) -> u32 {
+    let h: u32 = 2166136261
+    for i in 0..s.len() { h = (h ^ s.byte(i).to_u32()).wrapping_mul(16777619) }
+    h
+}
+
+pub fn summarise(visitors: Vec<str>) -> Vec<u8> {
+    let set = bitmap.Roaring.new()
+    for v in visitors { let _ = set.insert(hash(v)) }
+    set.encode_portable()
+}
+
+pub fn visitors_in(summaries: Vec<Vec<u8>>) -> u64 {
+    let all = bitmap.Roaring.new()
+    for s in summaries {
+        all = bitmap.Roaring.union(all, bitmap.Roaring.decode_portable(s) ?? bitmap.Roaring.new())
+    }
+    all.len()
+}

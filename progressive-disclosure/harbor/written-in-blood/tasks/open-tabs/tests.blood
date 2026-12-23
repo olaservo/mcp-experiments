@@ -1,0 +1,35 @@
+namespace app
+
+fn tt_open(events: Vec<str>) -> str { std.text.join(still_open(events), "|") }
+
+test "the first tab is closed" {
+    assert tt_open(["open Ann", "open Table 12", "open Cy", "open Dee", "close Ann"]) == "Table 12|Cy|Dee"
+}
+
+test "tabs are closed in the middle" {
+    assert tt_open(["open a", "open b", "open c", "open d", "open e", "close b", "close d", "open f"]) == "a|c|e|f"
+}
+
+test "opened twice and opened again" {
+    assert tt_open(["open a", "open b", "open a"]) == "a|b"
+    assert tt_open(["open a", "open b", "close a", "open a"]) == "b|a"
+}
+
+test "nothing is open" {
+    assert still_open([]).len() == 0
+    assert still_open(["close a", "open a", "close a"]).len() == 0
+}
+
+test "a busy weekend" {
+    let events: Vec<str> = []
+    for i in 0..9_000u64 { events.push("open tab $i") }
+    for i in 0..9_000u64 {
+        if i % 3 != 0 { events.push("close tab $i") }
+    }
+    let got = still_open(events)
+    assert got.len() == 3_000
+    for i in 0..3_000u64 {
+        let n = i * 3
+        assert got[i] == "tab $n"
+    }
+}

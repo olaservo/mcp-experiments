@@ -1,0 +1,26 @@
+namespace app
+
+pub fn display(raw: str, decimals: u64) -> Option<str> {
+    if !raw.starts_with("0x") || raw.len() < 3 || raw.len() > 66 { return .None }
+    let digits = try { decimal_digits(raw)? } catch { _ => { return .None } }
+    let padded = ""
+    for _ in digits.len()..=decimals { padded.push("0") }
+    padded.push(digits)
+    let point = padded.len() - decimals
+    let end = padded.len()
+    while end > point && padded.byte(end - 1) == '0' { end -= 1 }
+    let out = ""
+    out.push(padded[0..point])
+    if end > point {
+        out.push(".")
+        out.push(padded[point..end])
+    }
+    .Some(out)
+}
+
+fn decimal_digits(raw: str) -> str fails { std.Malformed, std.Overflow } {
+    let n = uint.U256.parse_hex(raw)?
+    let buf: [u8; 78] = [0u8; 78]
+    let len = n.format_dec_into(mut buf)?
+    std.text.from_utf8_slice(buf[0..len])?
+}

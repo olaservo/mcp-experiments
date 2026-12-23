@@ -1,0 +1,19 @@
+namespace app
+
+struct Hit { bits: u8, team: str }
+
+pub fn owners(blocks: Vec<str>, teams: Vec<str>, address: str) -> Vec<str> {
+    let ip = try { std.sys.IpAddr.parse(address)? } catch { std.Malformed { .. } => { return [] } }
+    let hits: Vec<Hit> = []
+    for i in 0..blocks.len() {
+        if (try trie.IpNet.parse(blocks[i])).ok() is .Some(net) {
+            if net.contains(ip) {
+                hits.push(Hit { bits: net.prefix_len(), team: teams[i].clone() })
+            }
+        }
+    }
+    hits.sort_by { a, b => b.bits.cmp(a.bits) }
+    let out: Vec<str> = []
+    for h in hits { out.push(h.team.clone()) }
+    out
+}

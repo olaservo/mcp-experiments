@@ -1,0 +1,45 @@
+namespace app
+
+pub fn totals(export: str, vat_percent: str) -> Vec<str> {
+    try { add_up(export, vat_percent)? } catch { _ => [] }
+}
+
+// Rounds binary floating point half away from zero.
+fn cents(x: f64) -> i64 { if x < 0.0 { -((0.5 - x * 100.0).to_i64()) } else { (x * 100.0 + 0.5).to_i64() } }
+
+fn add_up(export: str, vat_percent: str) -> Vec<str> fails { csv.Error, std.Malformed, std.NotFound } {
+    let rate = std.num.parse_f64(vat_percent)? / 100.0
+    let cur = csv.Cursor.new(0, 1)
+    let rec = csv.OwnedRecord.new()
+    let c: u64 = 99
+    let n: u64 = 99
+    let sums: Map<str, i64> = Map.new()
+    let header = true
+    while cur.next_record(export, csv.Options.rfc4180(), mut rec)? is .Some(row) {
+        if row.fields == 0 { continue }
+        if header {
+            header = false
+            for i in 0..rec.len() {
+                let name = std.bytes.to_str(rec.field(i))?
+                if name == "category" { c = i }
+                if name == "net" { n = i }
+            }
+            if c == 99 || n == 99 { return [] }
+            continue
+        }
+        let net = std.num.parse_f64(std.bytes.to_str(rec.field(n))?)?
+        let key = std.bytes.to_str(rec.field(c))?
+        let so_far = sums.lookup(key) ?? 0
+        sums.insert(key, so_far + cents(net) + cents(net * rate))
+    }
+    let out: Vec<str> = []
+    for k in sums.keys() {
+        let total = sums.get(k)?
+        let sign = if total < 0 { "-" } else { "" }
+        let whole = total.abs() / 100
+        let rest = total.abs() % 100
+        let pad = if rest < 10 { "0" } else { "" }
+        out.push("$k: $sign$whole.$pad$rest")
+    }
+    out
+}

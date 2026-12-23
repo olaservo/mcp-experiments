@@ -1,0 +1,31 @@
+namespace app
+
+// Reads the file one line at a time and only takes off the outer quotes.
+fn value(line: str, key: str) -> Option<str> {
+    let t = line.trim()
+    if t.starts_with("- ") { t = t[2..t.len()].trim() }
+    if !t.starts_with("$key:") { return .None }
+    let v = t[key.len() + 1..t.len()].trim()
+    if v.len() >= 2 && (v.starts_with("'") || v.starts_with("\"")) { return .Some(v[1..v.len() - 1].clone()) }
+    .Some(v)
+}
+
+pub fn rules_hit(file: str, message: str) -> Option<Vec<str>> {
+    let names: Vec<str> = []
+    let patterns: Vec<str> = []
+    let on: Vec<bool> = []
+    for line in file.lines() {
+        if value(line, "name") is .Some(v) { names.push(v) }
+        if value(line, "pattern") is .Some(v) { patterns.push(v); on.push(true) }
+        if value(line, "enabled") is .Some(v) {
+            let last = on.len()
+            if last > 0 && v == "false" { on[last - 1] = false }
+        }
+    }
+    let hits: Vec<str> = []
+    for i in 0..patterns.len() {
+        let m = try { regex.Matcher.compile(patterns[i], regex.CompileOptions {})? } catch { _ => { return .None } }
+        if i < names.len() && on[i] && regex.is_match(m, message) { hits.push(names[i].clone()) }
+    }
+    .Some(hits)
+}

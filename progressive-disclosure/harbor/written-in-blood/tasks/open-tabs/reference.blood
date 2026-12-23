@@ -1,0 +1,14 @@
+namespace app
+
+pub fn still_open(events: Vec<str>) -> Vec<str> {
+    let tabs: std.OrderedMap<str, bool> = std.OrderedMap.new()
+    for e in events {
+        if e.starts_with("open ") {
+            let name = e[5..e.len()].clone()
+            if !tabs.contains(name) { tabs.insert(name, true) }
+        } else if e.starts_with("close ") {
+            let _ = tabs.remove(e[6..e.len()].clone())
+        }
+    }
+    tabs.keys()
+}

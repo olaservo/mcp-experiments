@@ -1,0 +1,31 @@
+namespace app
+
+struct Row { team: str, points: u64 }
+
+// Teams without a point are missing.
+pub fn league_table(results: Vec<(str, u64, str, u64)>) -> Vec<str> {
+    let points: Map<str, u64> = Map.new()
+    for r in results {
+        if r.1 >= r.3 {
+            let gained: u64 = if r.1 == r.3 { 1 } else { 3 }
+            points.insert(r.0.clone(), (points.lookup(r.0) ?? 0) + gained)
+        }
+        if r.3 >= r.1 {
+            let gained: u64 = if r.1 == r.3 { 1 } else { 3 }
+            points.insert(r.2.clone(), (points.lookup(r.2) ?? 0) + gained)
+        }
+    }
+    let rows: Vec<Row> = []
+    for team in points.keys() {
+        rows.push(Row { team: team.clone(), points: points.lookup(team) ?? 0 })
+    }
+    rows.sort_by { a, b =>
+        match b.points.cmp(a.points) {
+            .Equal => a.team.cmp(b.team),
+            o => o,
+        }
+    }
+    let out: Vec<str> = []
+    for r in rows { out.push("${r.team} ${r.points}") }
+    out
+}

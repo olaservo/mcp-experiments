@@ -1,0 +1,45 @@
+namespace app
+
+pub fn totals(export: str, vat_percent: str) -> Vec<str> {
+    try { add_up(export, vat_percent)? } catch { _ => [] }
+}
+
+struct Missing {}
+
+fn add_up(export: str, vat_percent: str) -> Vec<str>
+    fails { csv.Error, std.Malformed, std.Overflow, std.DivByZero, decimal.InvalidScale, Missing } {
+    let rate = decimal.Decimal.parse(vat_percent)?.checked_div(decimal.Decimal.ONE_HUNDRED)?
+    let data = std.bytes.of_str(export)
+    let opts = csv.Options.rfc4180()
+    let cur = csv.Cursor.new(csv.bom_len(data), 1)
+    let rec = csv.OwnedRecord.new()
+    let category: Option<u64> = .None
+    let net: Option<u64> = .None
+    let sums: Map<str, decimal.Decimal> = Map.new()
+    let header = true
+    while cur.next_record(data, opts, mut rec)? is .Some(row) {
+        if row.fields == 0 { continue }
+        if header {
+            header = false
+            for i in 0..rec.len() {
+                let name = std.bytes.to_str(rec.field(i))?
+                if name == "category" { category = .Some(i) }
+                if name == "net" { net = .Some(i) }
+            }
+            continue
+        }
+        let .Some(c) = category else { fail Missing {} }
+        let .Some(n) = net else { fail Missing {} }
+        let amount = decimal.Decimal.parse_bytes(rec.field(n))?
+        let vat = amount.mul_rounded(rate, 2, .HalfEven)?
+        let key = std.bytes.to_str(rec.field(c))?
+        let so_far = sums.lookup(key) ?? decimal.Decimal.ZERO
+        sums.insert(key, so_far.checked_add(amount)?.checked_add(vat)?)
+    }
+    let out: Vec<str> = []
+    for k in sums.keys() {
+        let total = (sums.lookup(k) ?? decimal.Decimal.ZERO).rescale(2, .HalfEven)?.to_str()
+        out.push("$k: $total")
+    }
+    out
+}

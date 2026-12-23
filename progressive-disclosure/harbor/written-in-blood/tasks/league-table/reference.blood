@@ -1,0 +1,26 @@
+namespace app
+
+struct Row { team: str, points: u64 }
+
+pub fn league_table(results: Vec<(str, u64, str, u64)>) -> Vec<str> {
+    let points: Map<str, u64> = Map.new()
+    for r in results {
+        let home: u64 = if r.1 > r.3 { 3 } else if r.1 == r.3 { 1 } else { 0 }
+        let away: u64 = if r.3 > r.1 { 3 } else if r.1 == r.3 { 1 } else { 0 }
+        points.insert(r.0.clone(), (points.lookup(r.0) ?? 0) + home)
+        points.insert(r.2.clone(), (points.lookup(r.2) ?? 0) + away)
+    }
+    let rows: Vec<Row> = []
+    for team in points.keys() {
+        rows.push(Row { team: team.clone(), points: points.lookup(team) ?? 0 })
+    }
+    rows.sort_by { a, b =>
+        match b.points.cmp(a.points) {
+            .Equal => a.team.cmp(b.team),
+            o => o,
+        }
+    }
+    let out: Vec<str> = []
+    for r in rows { out.push("${r.team} ${r.points}") }
+    out
+}

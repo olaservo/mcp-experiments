@@ -1,0 +1,39 @@
+namespace app
+
+fn tt_hex(css: str) -> str { to_hex(css) ?? "none" }
+
+test "hex in every length" {
+    assert tt_hex("#f0a") == "#ff00aa"
+    assert tt_hex("#0aB9") == "#00aabb99"
+    assert tt_hex("#FF6B4A") == "#ff6b4a"
+    assert tt_hex("#12345678") == "#12345678"
+    assert tt_hex("#336699ff") == "#336699"
+}
+
+test "rgb in old and new notation" {
+    assert tt_hex("rgb(10, 20, 30)") == "#0a141e"
+    assert tt_hex("RGB(100%, 50%, 0%)") == "#ff8000"
+    assert tt_hex("rgb(255 0 0 / 50%)") == "#ff000080"
+    assert tt_hex("rgba(-10, 300, 0, 1.5)") == "#00ff00"
+}
+
+test "oklch in several spellings" {
+    assert tt_hex("oklch(1 0 0)") == "#ffffff"
+    assert tt_hex("oklch(0% 0 0)") == "#000000"
+    assert tt_hex("oklch(0.628 0.2577 29.23deg / 50%)") == "#ff000080"
+    assert tt_hex("OKLCH(62.8% 0.2577 29.23)") == "#ff0000"
+}
+
+test "named colours in any case" {
+    assert tt_hex("aliceblue") == "#f0f8ff"
+    assert tt_hex("RebeccaPurple") == "#663399"
+    assert tt_hex("yellowgreen") == "#9acd32"
+    assert tt_hex("CornflowerBlue") == "#6495ed"
+}
+
+test "spaces around the value, and values that are not colours" {
+    assert tt_hex("  red ") == "#ff0000"
+    assert tt_hex(" #fff\n") == "#ffffff"
+    let bad: Vec<str> = ["", "#12345", "#gggggg", "fff", "blurple", "rgb(1, 2)", "oklch(0.5 0.1)"]
+    for b in bad { assert to_hex(b) is .None }
+}

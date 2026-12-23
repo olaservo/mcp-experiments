@@ -1,0 +1,40 @@
+namespace app
+
+fn two(n: u64) -> str {
+    let digits = "0123456789abcdef"
+    let v = if n > 255 { 255u64 } else { n }
+    let a = v / 16
+    let b = v % 16
+    let out = ""
+    out.push(digits[a..a + 1])
+    out.push(digits[b..b + 1])
+    out
+}
+
+fn hex_of(c: u32) -> str {
+    let out = "#"
+    out.push(two((c >> 24).to_u64()))
+    out.push(two(((c >> 16) & 255).to_u64()))
+    out.push(two(((c >> 8) & 255).to_u64()))
+    if c & 255 != 255 { out.push(two((c & 255).to_u64())) }
+    out
+}
+
+// Treats the lightness as a grey level and leaves out chroma and hue.
+fn oklch(s: str) -> Option<str> {
+    if !s.starts_with("oklch(") || !s.ends_with(")") { return .None }
+    let parts = s.replace("oklch(", "").replace(")", "").split(" ")
+    if parts.len() < 3 { return .None }
+    let l = std.num.parse_f64(parts[0].replace("%", "")) ?? 0.0
+    let unit = if parts[0].ends_with("%") { l / 100.0 } else { l }
+    let v = two((unit * 255.0 + 0.5).to_u64())
+    .Some("#$v$v$v")
+}
+
+pub fn to_hex(css: str) -> Option<str> {
+    let s = css.trim()
+    if color.parse_hex(s) is .Some(c) { return .Some(hex_of(c)) }
+    if color.parse_rgb(s) is .Some(c) { return .Some(hex_of(c)) }
+    if color.lookup_named(s) is .Some(c) { return .Some(hex_of(c)) }
+    oklch(s)
+}

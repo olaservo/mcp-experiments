@@ -1,0 +1,44 @@
+namespace app
+
+fn tt_ids(from: u64, to: u64) -> Vec<str> {
+    let out: Vec<str> = []
+    for i in from..to { out.push("visitor-$i") }
+    out
+}
+
+fn tt_near(got: u64, want: u64) -> bool {
+    got * 100 >= want * 95 && got * 100 <= want * 105
+}
+
+test "a handful is exact and repeats count once" {
+    let v: Vec<str> = ["ann", "bob", "ann", "cy", "bob", "ann"]
+    assert visitors_in([summarise(v)]) == 3
+    assert visitors_in([summarise(tt_ids(0, 10))]) == 10
+}
+
+test "nobody at all" {
+    let none: Vec<Vec<u8>> = []
+    let nobody: Vec<str> = []
+    assert visitors_in(none) == 0
+    assert visitors_in([summarise(nobody), summarise(nobody)]) == 0
+}
+
+test "somebody seen by two servers counts once" {
+    let a: Vec<str> = ["ann", "bob", "cy"]
+    let b: Vec<str> = ["bob", "cy", "dee"]
+    assert visitors_in([summarise(a), summarise(b)]) == 4
+    assert visitors_in([summarise(a), summarise(a), summarise(a)]) == 3
+}
+
+test "a busy day stays small and close" {
+    let s = summarise(tt_ids(0, 100_000))
+    assert s.len() < 10_000
+    assert tt_near(visitors_in([s]), 100_000)
+}
+
+test "overlapping days combine" {
+    let mon = summarise(tt_ids(0, 15_000))
+    let tue = summarise(tt_ids(5_000, 20_000))
+    let wed = summarise(tt_ids(0, 1_000))
+    assert tt_near(visitors_in([mon, tue, wed]), 20_000)
+}
