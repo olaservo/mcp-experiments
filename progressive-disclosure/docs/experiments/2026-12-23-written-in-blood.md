@@ -9,7 +9,7 @@ tags:
   - mode/ptc
   - model/deepseek-v4-1-flash
 date: 2026-12-23
-status: planned
+status: running
 question: With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups?
 ---
 
@@ -48,7 +48,7 @@ flowchart TD
 
 Results:
 
-- Planned. No runs yet.
+- The pilot has not run. Before it, each task ran once with one request and no tools: 0/16 passed with `no-manuals` and 8/16 with `given` ([rows](../../results/written-in-blood/before-pilot.json)).
 
 Main limits:
 
@@ -109,6 +109,13 @@ Main limits:
 3. A pilot of the three arms on a few tasks, to check the arms and count tokens.
 
 Each step is paid and needs approval.
+
+Steps 1 and 2 ran on 2026-12-23, on DeepSeek V4.1 Flash with low reasoning and at most 32,000 output tokens.
+
+- `no-manuals`: 0/16 passed and none compiled. Three reached the output limit without an answer. No task has to be replaced.
+- `given`: 8/16 passed and 9/16 compiled. The 8 are 4 of 8 tasks with one package, 2 of 4 with two, and 2 of 3 with a trap. The `plain` task compiled and failed its tests.
+- Of the 7 that did not compile, the first error in 4 was `let mut`, which Blood removed and its skill says not to write.
+- `given` had Blood's skill and language guide with every task, and the signatures of the packages and standard modules that the reference program uses.
 
 ### Analysis
 

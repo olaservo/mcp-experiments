@@ -1679,7 +1679,7 @@ const roomCatalog = {
       "project": "progressive-disclosure",
       "slug": "2026-12-23-written-in-blood",
       "path": "progressive-disclosure/docs/experiments/2026-12-23-written-in-blood.md",
-      "status": "planned",
+      "status": "running",
       "published": false,
       "tags": [
         "topic/tool-discovery",
@@ -1733,7 +1733,7 @@ const roomCatalog = {
         "Raw data": "None yet"
       },
       "results": [
-        "Planned. No runs yet."
+        "The pilot has not run. Before it, each task ran once with one request and no tools: 0/16 passed with `no-manuals` and 8/16 with `given` ([rows](../../results/written-in-blood/before-pilot.json))."
       ],
       "limits": [
         "The agent cannot compile, and Blood's own package list is taken out of the manuals. Both make the task harder than the real case.",
