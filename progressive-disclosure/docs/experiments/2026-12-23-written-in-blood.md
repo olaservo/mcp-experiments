@@ -48,7 +48,7 @@ flowchart TD
 
 Results:
 
-- The pilot has not run. Before it, each task ran once on three models with no tools and up to three rounds of compiler errors. On DeepSeek V4.1 Flash 1/16 passed with `no-manuals` and 14/16 with `given`. On GLM 5.4 and Qwen4 35B it was 0/16 and 8/16 ([rows](../../results/written-in-blood/before-pilot.json)).
+- The pilot has not run. Before it, each task ran once on three models with no tools and up to three rounds of compiler errors. On DeepSeek V4.1 Flash 1/16 passed with `no-manuals` and 14/16 with `given`. On GLM 5.4 and Qwen4 35B it was 0/16 and 8/16, all at low effort. GLM 5.4 at high effort passed 15/16 with `given` ([rows](../../results/written-in-blood/before-pilot.json)).
 
 Main limits:
 
@@ -120,13 +120,14 @@ Steps 1 and 2 ran on 2026-12-23, once for each task, with at most 32,000 output 
 | DeepSeek V4.1 Flash | 0/16 | 1/16 | 8/16 | 14/16 | 11/12 |
 | GLM 5.4 | 0/16 | 0/16 | 1/16 | 8/16 | 4/12 |
 | Qwen4 35B | 0/16 | 0/16 | 1/16 | 8/16 | 5/12 |
+| GLM 5.4, high effort | not run | not run | 7/16 | 15/16 | 11/12 |
 
 - With `no-manuals` no package task passed on any model. `same-shard`, a trap task, passed on DeepSeek after two rounds of errors, so it is replaced or left out.
-- Low effort is not the same amount of work on each model. The median first answer with `given` had 11,519 output tokens on DeepSeek, 6,683 on Qwen4 and 1,364 on GLM 5.4.
+- The first three rows are at low effort. Low effort is not the same amount of work on each model. The median first answer with `given` had 11,519 output tokens on DeepSeek, 6,683 on Qwen4 and 1,364 on GLM 5.4.
 - In the first answers a common reason for refusal was `let mut`, which Blood removed and its skill says not to write.
 - `given` had Blood's skill and language guide with every task, and the signatures of the packages and standard modules that the reference program uses.
-- With `given`, GLM 5.4 and Qwen4 pass 4 and 5 of the 12 package tasks. That leaves little room to see a difference between the arms on them.
-- GLM 5.4 runs once more with `given` at high effort, to see whether the effort setting is what holds it back.
+- With `given`, GLM 5.4 and Qwen4 at low effort pass 4 and 5 of the 12 package tasks. That leaves little room to see a difference between the arms on them.
+- GLM 5.4 ran again with `given` at high effort. Its median first answer had 4,732 output tokens. `no-manuals` has not run at high effort.
 
 ### Analysis
 
