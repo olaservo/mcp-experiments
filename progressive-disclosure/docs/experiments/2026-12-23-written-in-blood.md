@@ -48,7 +48,7 @@ flowchart TD
 
 Results:
 
-- The pilot has not run. Before it, each task ran once with one request and no tools: 0/16 passed with `no-manuals` and 8/16 with `given` ([rows](../../results/written-in-blood/before-pilot.json)).
+- The pilot has not run. Before it, each task ran once on three models with no tools and up to three rounds of compiler errors. On DeepSeek V4.1 Flash 1/16 passed with `no-manuals` and 14/16 with `given`. On GLM 5.4 and Qwen4 35B it was 0/16 and 8/16 ([rows](../../results/written-in-blood/before-pilot.json)).
 
 Main limits:
 
@@ -113,12 +113,19 @@ Each step is paid and needs approval.
 
 For step 2 the number of rounds is three. The errors come from compiling the program without the hidden tests, so a program that compiles and gives wrong answers gets no message. Both conditions get the rounds, since the errors alone may teach enough. The models are DeepSeek V4.1 Flash, GLM 5.4 and Qwen4 35B, all asked for low reasoning effort.
 
-Steps 1 and 2 ran on 2026-12-23, on DeepSeek V4.1 Flash with low reasoning and at most 32,000 output tokens.
+Steps 1 and 2 ran on 2026-12-23, once for each task, with at most 32,000 output tokens for an answer ([rows](../../results/written-in-blood/before-pilot.json)).
 
-- `no-manuals`: 0/16 passed and none compiled. Three reached the output limit without an answer. No task has to be replaced.
-- `given`: 8/16 passed and 9/16 compiled. The 8 are 4 of 8 tasks with one package, 2 of 4 with two, and 2 of 3 with a trap. The `plain` task compiled and failed its tests.
-- Of the 7 that did not compile, the first error in 4 was `let mut`, which Blood removed and its skill says not to write.
+| Model | `no-manuals`, first answer | After three rounds | `given`, first answer | After three rounds | Of those, package tasks |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| DeepSeek V4.1 Flash | 0/16 | 1/16 | 8/16 | 14/16 | 11/12 |
+| GLM 5.4 | 0/16 | 0/16 | 1/16 | 8/16 | 4/12 |
+| Qwen4 35B | 0/16 | 0/16 | 1/16 | 8/16 | 5/12 |
+
+- With `no-manuals` no package task passed on any model. `same-shard`, a trap task, passed on DeepSeek after two rounds of errors, so it is replaced or left out.
+- Low effort is not the same amount of work on each model. The median first answer with `given` had 11,519 output tokens on DeepSeek, 6,683 on Qwen4 and 1,364 on GLM 5.4.
+- In the first answers a common reason for refusal was `let mut`, which Blood removed and its skill says not to write.
 - `given` had Blood's skill and language guide with every task, and the signatures of the packages and standard modules that the reference program uses.
+- With `given`, GLM 5.4 and Qwen4 pass 4 and 5 of the 12 package tasks. That leaves little room to see a difference between the arms on them.
 
 ### Analysis
 
