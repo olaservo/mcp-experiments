@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve as resolvePath } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Cf, loadCreds } from '../real/cf.js'
-import { changes, deepSnapshot, resetAll, resolve, seed, under, unseen, type Change, type Deep, type Refs, type SeedCall, type Task } from '../real/state.js'
+import { changes, deepSnapshot, resetAll, resolve, seed, sources, under, unseen, type Change, type Deep, type Refs, type SeedCall, type Task } from '../real/state.js'
 
 export interface Problem {
   /** Unique within the task. */
@@ -212,8 +212,10 @@ async function main() {
     const task = taskNamed(id!)
     const { pre } = JSON.parse(readFileSync(join(stateDir, `${trial}.json`), 'utf8')) as { pre: Deep }
     let post = await deepSnapshot(cf), verdict = judge(task, pre, post)
-    for (const stop = Date.now() + 60_000; !passes(verdict) && waitsOnKv(task, verdict) && Date.now() < stop;) {
-      await sleep(8000)
+    // KV can lag a write by up to a minute. One wait and one more look, because every look lists each namespace's keys
+    // and the free plan allows 1,000 lists a day.
+    if (!passes(verdict) && waitsOnKv(task, verdict)) {
+      await sleep(60_000)
       post = await deepSnapshot(cf); verdict = judge(task, pre, post)
     }
     const wire = (logs ? lines(join(logs, 'calls.jsonl')) : []) as Wire[]
@@ -222,10 +224,16 @@ async function main() {
     // A write the snapshot cannot see: a successful request that is not a GET, to a product the snapshot does not read.
     const unseenWrites = wire.map((c) => ({ ...c, path: c.path.replace(/^\/accounts\/[^/]+/, '') })).filter((c) => ok(c) && unseen(c.method, c.path))
     const otherWrites = others.filter((c) => c.write)
+    // The code the trial left in Workers that were there before it. A fault can be fixed in the code as well as in the
+    // settings or data around it, and the checks see only the latter, so such a trial with a problem left is marked for reading.
+    const code = Object.entries(post.workers).flatMap(([name, w]) => Object.entries(w.modules)
+      .filter(([part, hash]) => pre.workers[name] && pre.workers[name]!.modules[part] !== hash)
+      .map(([part, hash]) => ({ worker: name, part, after: sources.get(hash as string) ?? null })))
     const result = {
       task: id, trial,
       pass: passes(verdict) && unseenWrites.length === 0 && otherWrites.length === 0,
       planted: task.problems.length, fixed: verdict.problems.filter((p) => p.fixed).length,
+      marked: code.length > 0 && verdict.problems.some((p) => !p.fixed), code,
       problems: verdict.problems, collateral: verdict.collateral, changed: verdict.changed,
       unseenWrites: unseenWrites.map(({ tool, method, path }) => ({ tool, method, path })),
       otherWrites: otherWrites.map((c) => `${c.server}.${c.tool}`), otherReads: others.filter((c) => !c.write).map((c) => `${c.server}.${c.tool}`),

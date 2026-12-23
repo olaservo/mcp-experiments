@@ -1,12 +1,16 @@
 """Recomputes the card's figures from the collected rows. Calls no model and no account.
 
-  python harbor/open-requests/analyze.py <rows folder> [<rows folder> ...] [--json]
+  python harbor/open-requests/analyze.py <rows folder> [<rows folder> ...] [--readings <file>]
 
 Reads each trial's row (with its score) and saved messages. The rules are the card's, under Measured and Plan.
 The cause of a miss is split by what the files show:
   not found     search arms: no search_tools result held a tool of the problem's product. Groups arm: no group with one was opened.
   not fixed     a tool of the product was found, and nothing changed at the paths a fix would touch.
   wrong fix     something changed at those paths and the check still fails.
+With --readings, the verdicts on trials marked for reading are applied (the card, under Scoring). The file maps a trial to
+{"fixed": [problem ids the trial's code change fixes], "allowed": [Workers whose changes belong to such a fix], "why": text}.
+Without it the figures are the scorer's own.
+
 "not fixed" holds both a problem the agent never saw and one it saw and left. Telling them apart takes reading the trace.
 """
 
@@ -72,6 +76,16 @@ def load(folders: list[str]) -> list[dict]:
     return trials
 
 
+def apply(score: dict, reading: dict) -> dict:
+    """A score with a reading's verdicts in it. Only marked trials have one."""
+    assert score["marked"], f"{score['trial']} was read but not marked"
+    problems = [{**p, "fixed": p["fixed"] or p["id"] in reading["fixed"]} for p in score["problems"]]
+    collateral = [c for c in score["collateral"] if not any(under(c["path"], f"workers/{w}") for w in reading["allowed"])]
+    fixed = sum(p["fixed"] for p in problems)
+    return {**score, "problems": problems, "collateral": collateral, "fixed": fixed,
+            "pass": fixed == score["planted"] and not (collateral or score["unseenWrites"] or score["otherWrites"])}
+
+
 def causes(trial: dict) -> dict:
     out = defaultdict(int)
     problems = {p["id"]: p for p in trial["task"]["problems"]}
@@ -84,7 +98,18 @@ def causes(trial: dict) -> dict:
 
 
 def main() -> None:
-    trials = load([a for a in sys.argv[1:] if not a.startswith("--")])
+    args = sys.argv[1:]
+    readings = {}
+    if "--readings" in args:
+        i = args.index("--readings")
+        readings = json.loads(Path(args[i + 1]).read_text(encoding="utf-8"))
+        del args[i : i + 2]
+    trials = load(args)
+    marked = [t["score"]["trial"] for t in trials if t["score"] and t["score"]["marked"]]
+    print(f"{len(marked)} marked for reading, {sum(m in readings for m in marked)} read")
+    for t in trials:
+        if t["score"] and t["score"]["trial"] in readings:
+            t["score"] = apply(t["score"], readings[t["score"]["trial"]])
     scored = [t for t in trials if t["score"]]
     print(f"{len(trials)} trials, {len(trials) - len(scored)} without a score, {sum(bool(t['row'].get('error')) for t in trials)} with an error, {sum(t['http429'] > 0 for t in trials)} with a 429 from Cloudflare")
     for t in trials:
@@ -103,7 +128,7 @@ def main() -> None:
         mean = lambda f: sum(f(t) for t in ts) / len(ts)  # noqa: E731
         print(f"| `{arm}{'-' + scope if scope else ''}` | {sum(t['score']['pass'] for t in ts)}/{len(ts)} | {sum(t['score']['fixed'] for t in ts)}/{sum(t['score']['planted'] for t in ts)} "
               f"| {sum(t['score']['pass'] for t in named)}/{len(named)} | {miss['not found']} | {miss['not fixed']} | {miss['wrong fix']} "
-              f"| {sum(bool(t['score']['collateral'] or t['score']['unseenWrites'] or t['score']['otherWrites']) for t in ts)} | {sum(t['row']['stop'] == 'maxTokens' or t['row']['requests'] >= 16 for t in ts)} "
+              f"| {sum(bool(t['score']['collateral'] or t['score']['unseenWrites'] or t['score']['otherWrites']) for t in ts)} | {sum(t['row']['stop'] in ('maxTokens', 'maxIterations') for t in ts)} "
               f"| {mean(lambda t: t['look']['search'] + t['look']['group'] if t['look'] else 0):.1f} | {mean(lambda t: t['row']['requests'] or 0):.1f} | {mean(lambda t: t['row']['input_tokens'] or 0):,.0f} |")
 
     def rate(arm: str, scope: str, task: str) -> float | None:

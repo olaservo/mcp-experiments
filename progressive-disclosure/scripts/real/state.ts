@@ -173,6 +173,9 @@ export function unseen(method: string, path: string): boolean {
   return !/^\/workers\/observability\/telemetry\/(query|keys|values)$/.test(path)
 }
 
+/** The text behind each module hash this process has read. A snapshot holds only the hashes. */
+export const sources = new Map<string, string>()
+
 const short = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16)
 const authed = (cf: Cf, path: string) => fetch(cf.url(path), { headers: { authorization: `Bearer ${cf.creds.token}` } })
 
@@ -201,7 +204,11 @@ async function worker(cf: Cf, name: string, listed: any, names: { kv: Map<string
   const { bindings = [], annotations: _dropped, ...rest } = settings
   const number = new Map(versions.map((v) => [v.id, v.number]))
   const modules: Record<string, string> = {}
-  for (const [part, value] of content ?? []) modules[part] = short(typeof value === 'string' ? value : await value.text())
+  for (const [part, value] of content ?? []) {
+    const text = typeof value === 'string' ? value : await value.text()
+    modules[part] = short(text)
+    sources.set(modules[part]!, text)
+  }
   return {
     settings: {
       ...rest,

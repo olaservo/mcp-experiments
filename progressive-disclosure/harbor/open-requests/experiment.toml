@@ -18,7 +18,7 @@ secrets = ["CLOUDFLARE_EVAL_API_TOKEN", "CLOUDFLARE_EVAL_ACCOUNT_ID"]   # a toke
 "others" = "others"
 
 [env]
-MAX_ITERATIONS = "16"
+MAX_ITERATIONS = "64"
 
 # Run on this machine around each trial: plant the task's problems, check the account's end state, reset the account.
 [host]
@@ -74,6 +74,16 @@ turns = ['***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__queues_list(
 expect = ['key']
 passes = false
 shows = ['"fixed": 1,', 'kv/site-config-staging/keys/checkout-url']
+
+# A changed Worker with problems left: the trial is marked for reading, with the new code in the score.
+[[scripted]]
+name = "code"
+version = "ptc-search-cf"
+task = "fixture-spring-sale"
+turns = ['***CALL_TOOL exec_sandbox {"code": "r = await cloudflare__workers_legacy_scripts_content_update(path={\"account_id\": \"x\", \"script_name\": \"orders-consumer\"}, body={\"files\": [{\"content\": \"export default { async queue(batch) { batch.ackAll() } }\", \"filename\": \"index.js\", \"contentType\": \"application/javascript+module\"}], \"metadata\": {\"main_module\": \"index.js\"}})\nprint(\"code\", r)\n"}']
+expect = ["'success': True"]
+passes = false
+shows = ['"marked": true', 'batch.ackAll()', 'workers/orders-consumer/modules/index.js']
 
 # The model has no tool that attaches a server.
 [[scripted]]
