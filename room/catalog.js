@@ -1637,7 +1637,7 @@ const roomCatalog = {
         "Harness": "olaservo/fast-agent `groups-extension` merged with upstream v0.11.3, with fast-agent's default instruction and server instructions shown, and Skills over MCP off. Run in containers by this repo's kit through Harbor 0.30.0, one trial at a time.",
         "Measured": "Passed: end-state code checks show every planted problem fixed and no write to anything else. Also problems fixed per trial, the cause of each miss, lookups, calls to deprecated tools, requests and input tokens.",
         "Versions": "Client: olaservo/fast-agent `groups-extension` (`a2db5fe0f`) merged with upstream v0.11.3 (`d21c20b2a`), at `a85045e46`. Server, kit and tasks: this repo at the Plan commit. Catalog from cloudflare/mcp at `4938f2f3`. Harbor 0.30.0, Python 3.14, Node 24.23.0.",
-        "Plan": "This card. Predictions, tests and comparisons under [Plan](#plan).",
+        "Plan": "This card with the tasks, scorer and image at `e413a16`, before any model ran. Predictions, tests and comparisons under [Plan](#plan).",
         "Check": "None yet",
         "Raw data": "None yet"
       },
