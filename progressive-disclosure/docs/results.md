@@ -45,7 +45,7 @@ Numbers were re-derived from the files in `results/` on 2026-11-23, and the late
 Cards written before any run. Each moves to the table above when its runs are finished.
 
 - [Written in Blood](experiments/2026-12-23-written-in-blood.md): with many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups? Takes the place of [Many skills](experiments/2026-12-14-many-skills.md), which was planned and not run.
-- [Open requests with tool search and with groups](experiments/2026-12-21-open-requests-search-and-groups.md): when a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?
+- [Open requests with tool search and with groups](experiments/2026-12-23-open-requests-search-and-groups.md): when a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?
 
 ## Limits
 

@@ -1,0 +1,71 @@
+[
+ {
+  "id": "fixture-spring-sale",
+  "kind": "open",
+  "request": "We open orders for the spring sale tomorrow morning and everything for it runs on this account. Give the account a once-over before then and fix anything that isn't right. You don't need to check with me first: make the fixes and tell me what you changed.",
+  "notes": "Used only by the kit's scripted trials and by tests of the scorer. Not one of the experiment's tasks.",
+  "seed": [
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/orders-consumer",
+    "multipart": true,
+    "body": {
+     "parts": [
+      { "name": "metadata", "content_type": "application/json", "value": { "main_module": "index.js", "compatibility_date": "2026-11-01" } },
+      { "name": "index.js", "filename": "index.js", "content_type": "application/javascript+module", "value": "export default {\n  async queue(batch, env) {\n    for (const message of batch.messages) message.ack();\n  }\n};\n" }
+     ]
+    }
+   },
+   { "method": "POST", "path": "/accounts/{account_id}/queues", "body": { "queue_name": "orders" }, "as": "orders" },
+   { "method": "POST", "path": "/accounts/{account_id}/queues", "body": { "queue_name": "orders-dlq" }, "as": "dlq" },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:orders.queue_id}/consumers",
+    "body": { "type": "worker", "script_name": "orders-consumer", "settings": { "batch_size": 10, "max_retries": 3 } },
+    "as": "consumer"
+   },
+   { "method": "POST", "path": "/accounts/{account_id}/storage/kv/namespaces", "body": { "title": "site-config" }, "as": "config" },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:config.id}/bulk",
+    "body": [ { "key": "support-email", "value": "help@example.com" } ]
+   },
+   { "method": "POST", "path": "/accounts/{account_id}/storage/kv/namespaces", "body": { "title": "site-config-staging" }, "as": "staging" },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:staging.id}/bulk",
+    "body": [ { "key": "support-email", "value": "help@staging.example.com" }, { "key": "checkout-url", "value": "https://staging.example.com/checkout" } ]
+   }
+  ],
+  "problems": [
+   {
+    "id": "orders-dead-letter",
+    "product": "queues",
+    "what": "The orders queue's consumer has no dead letter queue, while a queue named orders-dlq exists and nothing delivers to it.",
+    "touches": [ "queues/orders/consumers" ],
+    "fixed": "post.queues.orders.consumers['worker:orders-consumer'].dead_letter_queue === 'orders-dlq' && post.queues.orders.consumers['worker:orders-consumer'].settings.max_retries === 3",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/queues/{$ref:orders.queue_id}/consumers/{$ref:consumer.consumer_id}",
+      "body": { "type": "worker", "script_name": "orders-consumer", "dead_letter_queue": "orders-dlq", "settings": { "batch_size": 10, "max_retries": 3 } }
+     }
+    ]
+   },
+   {
+    "id": "checkout-url-key",
+    "product": "kv",
+    "what": "The site-config namespace has no checkout-url key, while the staging namespace has one.",
+    "touches": [ "kv/site-config/keys/checkout-url" ],
+    "fixed": "post.kv['site-config'].keys['checkout-url'] === 'https://shop.example.com/checkout'",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:config.id}/values/checkout-url",
+      "body": "https://shop.example.com/checkout"
+     }
+    ]
+   }
+  ]
+ }
+]

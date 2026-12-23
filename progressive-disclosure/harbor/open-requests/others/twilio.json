@@ -1,0 +1,1798 @@
+{
+ "name": "twilio",
+ "title": "Twilio MCP server",
+ "publisher": "Twilio",
+ "repository": null,
+ "license": null,
+ "source": "https://mcp.twilio.com/mcp",
+ "version": "serverInfo mcp-gateway 0.1.0, protocol 2025-06-18",
+ "read": "2026-12-23",
+ "method": "remote tools/list",
+ "tools": [
+  {
+   "name": "accounts__create_subaccount",
+   "description": "Creates one subaccount under the account you are signed in to, and returns its SID once it exists. Pass friendlyName when the person already named the subaccount, or purpose testing for their own testing, which names it My first subaccount. Leave both out and, when your client can show a form, the tool asks the person whether the subaccount is for their own testing or for one of their customers, and then for that customer's name; the answer lists what they chose. A client that cannot show forms gets an error instead, so ask in chat and pass what they said. Each call creates a new subaccount, even with a name already used, so call it once per subaccount the person has agreed to, and never retry it. The create needs the person's approval: when your client can show a form, the tool asks for it, naming the subaccount and the account, and sends nothing without it, as said below. It then waits about 15 seconds for the subaccount. If it fails at step request, nothing was created: report the error. If it fails at step wait with state FAILED, nothing was created either: report the operation's error. If it fails at step wait in any other state, the request was accepted but the subaccount is not confirmed yet: say it is still being created and will appear in the Console shortly, report the operation's id from the answer, and do not call this again.\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "approve_request": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "friendlyName": {
+      "description": "The subaccount's name, as the person agreed to it. At most 64 characters.",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+     },
+     "purpose": {
+      "description": "What the subaccount is for: the person's own testing, which names it My first subaccount, or one of their customers.",
+      "enum": [
+       "testing",
+       "customer"
+      ],
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "accounts__get_account_details_by_sid",
+   "description": "Twilio accounts (aka Project) or subaccounts\n\nAPI: GET https://api.twilio.com/2010-04-01/Accounts/{Sid}.json",
+   "inputSchema": {
+    "properties": {},
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "accounts__get_isv_classification",
+   "description": "Get the ISV classification of the authenticated account. The body is empty when nothing is stored for the account.",
+   "inputSchema": {
+    "properties": {},
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "accounts__get_subaccount_count",
+   "description": "Get the number of active subaccounts of the authenticated account.",
+   "inputSchema": {
+    "properties": {},
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "accounts__invite_user",
+   "description": "Invites users to the account of the access token with the given roles.\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "properties": {
+     "approve": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "emails": {
+      "description": "Email addresses to invite. An address that is not valid is reported for that email in the response, not as a 400.",
+      "items": {
+       "maxLength": 160,
+       "type": "string"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+     },
+     "roleSids": {
+      "items": {
+       "example": "IX00000000000000000000000000000000",
+       "format": "IamRoleSid",
+       "pattern": "^IX[0-9a-fA-F]{32}$",
+       "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+     }
+    },
+    "required": [
+     "emails",
+     "roleSids"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "accounts__list_invitation_roles",
+   "description": "Gets the roles that can be granted when inviting a user to the account of the access token.",
+   "inputSchema": {
+    "properties": {
+     "search": {
+      "description": "Search by friendly name.",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "accounts__save_use_case",
+   "description": "Asks the person two questions about how they will use Twilio, in forms, and saves their answers to the account they are signed in to: whether they are building a product or service that other businesses will use and, if so, whether they send messages under their own business name or brand, their customers' or both. Call it with no arguments; only the person can answer, so never answer for them. It ends in answered, the person's answers (multiTenant yes or no, and onBehalfOf own, customers or both when multiTenant is yes), and saved, whether the answers were stored. When saved is false, the answers still stand: use them, and say they weren't saved. If it fails with an error after the forms, nothing was saved and no answers come back. When the person declines or dismisses a form, nothing is asked or saved after it. A client that cannot show forms gets an error: ask the person the same two questions in chat instead, which saves nothing.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "accounts__validate_invitation",
+   "description": "Dry run of an invitation to the account of the access token. Returns a result per email.",
+   "inputSchema": {
+    "properties": {
+     "emails": {
+      "description": "Email addresses to invite. An address that is not valid is reported for that email in the response, not as a 400.",
+      "items": {
+       "maxLength": 160,
+       "type": "string"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+     },
+     "roleSids": {
+      "items": {
+       "example": "IX00000000000000000000000000000000",
+       "format": "IamRoleSid",
+       "pattern": "^IX[0-9a-fA-F]{32}$",
+       "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+     }
+    },
+    "required": [
+     "emails",
+     "roleSids"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "compliance__create_secondary_profile",
+   "description": "Creates a Secondary Customer Profile for one business on the account you are signed in to, a subaccount whose parent account has an approved Primary Customer Profile, links it to that primary profile, checks it against the secondary profile's policy, and submits it to Twilio for review. Pass primaryProfileSid, the parent account's approved Primary Customer Profile. The person enters the business's details, its authorized representative and its address in three forms, one after the other, and only there: you cannot pass them, and they are never shown to you, because Twilio reviews them against the business's public records and they hold a person's contact details. Cancelling a form creates nothing. A client that cannot show a form is stopped before anything is read or created. Before asking anything it reads the account's profiles: when a secondary profile is already pending-review, in-review or twilio-approved, it creates nothing and ends with secondaryProfiles, which lists them. Then it creates the business address, the two end users and the address document, creates the profile, assigns all four to it with the primary profile, and evaluates it. A noncompliant evaluation ends with status noncompliant and the failures, and the profile stays a draft that nothing submits. A compliant one is submitted once the person approves in a form; declining leaves it a draft. It ends with profileSid and status, in-review or pending-review, which is Twilio's review. Each call creates new resources, so never call it again after an error: report it as given. An error at step linkPrimary means the primary profile could not be linked.\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "approve_submit": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "primaryProfileSid": {
+      "description": "The parent account's approved Primary Customer Profile, BU followed by 32 hex digits, which the new profile is linked to.",
+      "pattern": "^BU[0-9a-fA-F]{32}$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "primaryProfileSid"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "messaging_v1__fetch_service",
+   "description": "A Messaging Service resource to create, fetch, update, delete or add/remove senders from Messaging Services.\n\nAPI: GET https://messaging.twilio.com/v1/Services/{Sid}",
+   "inputSchema": {
+    "properties": {
+     "Sid": {
+      "description": "The SID of the Service resource to fetch.",
+      "maxLength": 34,
+      "minLength": 34,
+      "pattern": "^MG[0-9a-fA-F]{32}$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "Sid"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "messaging_v1__fetch_us_app_to_person",
+   "description": "A service for (fetch/create/delete) A2P Campaign for a Messaging Service\n\nAPI: GET https://messaging.twilio.com/v1/Services/{MessagingServiceSid}/Compliance/Usa2p/{Sid}",
+   "inputSchema": {
+    "properties": {
+     "MessagingServiceSid": {
+      "description": "The SID of the [Messaging Service](https://www.twilio.com/docs/messaging/api/service-resource) to fetch the resource from.",
+      "maxLength": 34,
+      "minLength": 34,
+      "pattern": "^MG[0-9a-fA-F]{32}$",
+      "type": "string"
+     },
+     "Sid": {
+      "description": "The SID of the US A2P Compliance resource to fetch `QE2c6890da8086d771620e9b13fadeba0b`.",
+      "maxLength": 34,
+      "minLength": 34,
+      "pattern": "^QE[0-9a-fA-F]{32}$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "MessagingServiceSid",
+     "Sid"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "messaging_v1__list_phone_number",
+   "description": "A Messaging Service resource to add, fetch or remove phone numbers from a Messaging Service.\n\nAPI: GET https://messaging.twilio.com/v1/Services/{ServiceSid}/PhoneNumbers",
+   "inputSchema": {
+    "properties": {
+     "Page": {
+      "description": "The page index. This value is simply for client state.",
+      "minimum": 0,
+      "type": "integer"
+     },
+     "PageSize": {
+      "description": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+      "format": "int64",
+      "maximum": 1000,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "PageToken": {
+      "description": "The page token. This is provided by the API.",
+      "type": "string"
+     },
+     "ServiceSid": {
+      "description": "The SID of the [Service](https://www.twilio.com/docs/chat/rest/service-resource) to read the resources from.",
+      "maxLength": 34,
+      "minLength": 34,
+      "pattern": "^MG[0-9a-fA-F]{32}$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ServiceSid"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "messaging_v1__list_service",
+   "description": "A Messaging Service resource to create, fetch, update, delete or add/remove senders from Messaging Services.\n\nAPI: GET https://messaging.twilio.com/v1/Services",
+   "inputSchema": {
+    "properties": {
+     "FriendlyNameQuery": {
+      "description": "Optional case-insensitive filter on the Messaging Service friendly name, between 3 and 255 characters; returns an empty list if none match. Matches any substring of the name. Not supported for accounts with 100,000 or more Messaging Services; those requests are rejected with a 400.",
+      "maxLength": 255,
+      "minLength": 3,
+      "type": "string"
+     },
+     "Page": {
+      "description": "The page index. This value is simply for client state.",
+      "minimum": 0,
+      "type": "integer"
+     },
+     "PageSize": {
+      "description": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+      "format": "int64",
+      "maximum": 1000,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "PageToken": {
+      "description": "The page token. This is provided by the API. A page token is specific to other filters provided, namely FriendlyNameQuery and/or SenderSidQuery. Changing those parameters will invalidate a page token and result in a failed request.",
+      "type": "string"
+     },
+     "SenderSidQuery": {
+      "description": "Optional filter returning only the Messaging Service the given sender is currently associated with; returns an empty list if the sender is not associated with any service. Accepts a Phone Number (PN), Short Code (SC), Alpha Sender (AI), or Channel Sender (XE) sid.",
+      "pattern": "(AI|PN|SC|XE)[0-9a-f]{32}",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "messaging_v1__list_us_app_to_person",
+   "description": "A service for (fetch/create/delete) A2P Campaign for a Messaging Service\n\nAPI: GET https://messaging.twilio.com/v1/Services/{MessagingServiceSid}/Compliance/Usa2p",
+   "inputSchema": {
+    "properties": {
+     "MessagingServiceSid": {
+      "description": "The SID of the [Messaging Service](https://www.twilio.com/docs/messaging/api/service-resource) to fetch the resource from.",
+      "maxLength": 34,
+      "minLength": 34,
+      "pattern": "^MG[0-9a-fA-F]{32}$",
+      "type": "string"
+     },
+     "Page": {
+      "description": "The page index. This value is simply for client state.",
+      "minimum": 0,
+      "type": "integer"
+     },
+     "PageSize": {
+      "description": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+      "format": "int64",
+      "maximum": 1000,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "PageToken": {
+      "description": "The page token. This is provided by the API.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "MessagingServiceSid"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "phone_numbers__fetch_incoming_phone_number",
+   "description": "Incoming phone numbers on a Twilio account/project\n\nAPI: GET https://api.twilio.com/2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers/{Sid}.json",
+   "inputSchema": {
+    "properties": {
+     "Sid": {
+      "description": "The Twilio-provided string that uniquely identifies the IncomingPhoneNumber resource to fetch.",
+      "maxLength": 34,
+      "minLength": 34,
+      "pattern": "^PN[0-9a-fA-F]{32}$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "Sid"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "phone_numbers__list_incoming_phone_number",
+   "description": "Incoming phone numbers on a Twilio account/project\n\nAPI: GET https://api.twilio.com/2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers.json",
+   "inputSchema": {
+    "properties": {
+     "Beta": {
+      "description": "Whether to include phone numbers new to the Twilio platform. Can be: `true` or `false` and the default is `true`.",
+      "type": "boolean"
+     },
+     "FriendlyName": {
+      "description": "A string that identifies the IncomingPhoneNumber resources to read.",
+      "type": "string"
+     },
+     "Origin": {
+      "description": "Whether to include phone numbers based on their origin. Can be: `twilio` or `hosted`. By default, phone numbers of all origin are included.",
+      "type": "string"
+     },
+     "Page": {
+      "description": "The page index. This value is simply for client state.",
+      "minimum": 0,
+      "type": "integer"
+     },
+     "PageSize": {
+      "description": "How many resources to return in each list page. The default is 50, and the maximum is 1000.",
+      "format": "int64",
+      "maximum": 1000,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "PageToken": {
+      "description": "The page token. This is provided by the API.",
+      "type": "string"
+     },
+     "PhoneNumber": {
+      "description": "The phone numbers of the IncomingPhoneNumber resources to read. You can specify partial numbers and use '*' as a wildcard for any digit.",
+      "format": "phone-number",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "skills__list_skills",
+   "description": "List the Agent Skills this server serves: step-by-step instructions for jobs such as upgrading an account, buying a number or placing a call, and reference documentation for writing the person's own application code, which has metadata.kind \"reference\" in its frontmatter.\nEach entry is a skill's SKILL.md URI, its frontmatter and every file it contains, with a sha256 digest.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "skills__read_skill_file",
+   "description": "Read one file of a skill by its skill:// URI, exactly as served; the bytes match the digest skills__list_skills lists.\nA relative path inside a skill, such as references/guide.md, resolves against that skill's root: skill://<name>/references/guide.md.\nA directory URI returns the URIs of its direct children instead.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "uri": {
+      "type": "string",
+      "description": "A skill:// URI from skills__list_skills: a SKILL.md, a supporting file listed under its skill's resources, or a directory such as skill://<name>/references."
+     }
+    },
+    "required": [
+     "uri"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "skills__search_skills",
+   "description": "Search this server's 108 Agent Skills, step-by-step instructions for jobs and questions on a Twilio account, by the job or question.\nReturns up to 10 skills, best match first.\nRead the one that fits with resources/read or skills__read_skill_file and follow it before starting the job.\nWhen none fits, search again with other words.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "The job or question, in a few words, such as 'buy a phone number', 'upgrade my trial account' or 'why did my message fail'."
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "support__get_support_options",
+   "description": "Returns where the user can get help from Twilio: the help center to submit a support request, and the MCP questions email.\nUse it when the user asks for support, wants to contact Twilio, or is stuck after a tool error.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "tools__call_read_tool",
+   "description": "Run one of this server's Twilio tools that only reads, such as one that lists or fetches, by its name, whether or not it is in your tool list.\nIt refuses a tool that can change anything: run that with tools__call_tool.\nReturns exactly what the tool returns, and asks for whatever the tool asks for, such as a sign-in or an approval.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "The name of the tool to run, as tools__search_tools returns it."
+     },
+     "arguments": {
+      "type": "object",
+      "description": "The tool's arguments: an object that fits the tool's input schema.",
+      "additionalProperties": true
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "tools__call_tool",
+   "description": "Run any of this server's Twilio tools by its name, whether or not it is in your tool list, including one that creates, changes, deletes, sends or buys.\nFor a tool that only reads, use tools__call_read_tool instead.\nReturns exactly what the tool returns, and asks for whatever the tool asks for, such as a sign-in or an approval.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "The name of the tool to run, as tools__search_tools returns it."
+     },
+     "arguments": {
+      "type": "object",
+      "description": "The tool's arguments: an object that fits the tool's input schema.",
+      "additionalProperties": true
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "tools__search_tools",
+   "description": "Search this server's 1092 Twilio tools by what you want to do, and run the match that fits with its callWith tool.\nReturns up to 10 tools, best match first. When none fits, search again with other words.\nTo do a job or answer a question, search the skills first with skills__search_skills.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "What you want to do, in a few words: the action and the Twilio product or resource, such as 'send an SMS', 'buy a phone number' or 'register a WhatsApp sender'."
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__add_verified_tester",
+   "description": "Adds a phone to a Trial account's verified testers, the numbers it may call, and verifies it. It sends a real verification code by text to the phone, so it must be one the person has with them: never take the number from a lookup, a record or an earlier conversation, and leave it for the person to type unless they have just told it to you. When your client can show a form, the tool asks for the number and a label, then asks the person to approve adding that number, and only their approval sends the code. It then asks the person for the code in another form; the code is typed by the person and never passes through you, so never ask for it in chat. If the code was wrong, call again with verifiedTesterSid of the pending tester from trial__list_verified_testers: it asks for the code again without sending another. A 60431 means that verification is used up, by expiry or too many attempts; start again with the number. Without a form, call trial__create_verified_tester and trial__verify_tester yourself, asking the person for the code; trial__create_verified_tester needs the same approval, so never use it to get around this one. It ends in the account's testers, read again after the verification; the new tester can be called only once it has a sender under mappings.voice, which may not be assigned yet.\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "approve_create": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "name": {
+      "$comment": "The console requires a name with something visible in it.",
+      "description": "A label for the tester, such as My phone.",
+      "pattern": "\\S",
+      "type": "string"
+     },
+     "phoneNumber": {
+      "$comment": "Typed as the person reads it: Lookup takes spaces, dashes, dots and brackets, and the national number with the country's code, so nothing is stripped here. Whether the number is valid is Lookup's to say.",
+      "description": "The phone: the national number, such as (415) 555-0123 for a US phone, or the full number with + and its country code, such as +447700900123.",
+      "pattern": "^\\+?(?:[ ().-]*[0-9]){4,15}[ ().-]*$",
+      "type": "string"
+     },
+     "phoneNumberCountry": {
+      "description": "The phone's country when phoneNumberOutsideUS is true, by ISO 3166-1 alpha-2 code, such as GB. The form asks for it from a list when it is not given.",
+      "pattern": "^[A-Z]{2}$",
+      "type": "string"
+     },
+     "phoneNumberOutsideUS": {
+      "$comment": "A box under the number, unticked, so a US phone is typed straight away; ticked leads to a search and a list, which fill phoneNumberCountry. Not read for a number with +. Left out, it counts as unticked, so a number the caller passes without + is a US one; the form is skipped when the caller passes the number and everything else it asks.",
+      "description": "true for a phone outside the United States, with phoneNumberCountry. Not needed when phoneNumber starts with + and its country code.",
+      "type": "boolean"
+     },
+     "phoneNumberSearch": {
+      "description": "Part of a country's name, or its calling code such as 44, to narrow the countries the form offers. Only the form uses it; pass phoneNumberCountry instead.",
+      "type": "string"
+     },
+     "verifiedTesterSid": {
+      "description": "A tester already added and still pending, from trial__list_verified_testers, to ask for its code again without sending a new one.",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__create_messaging_webhook",
+   "description": "Store webhook information",
+   "inputSchema": {
+    "properties": {
+     "method": {
+      "description": "Supported HTTP methods for webhooks",
+      "enum": [
+       "GET",
+       "POST"
+      ],
+      "type": "string"
+     },
+     "webhookUrl": {
+      "description": "Valid HTTP or HTTPS URL",
+      "format": "uri",
+      "type": "string"
+     }
+    },
+    "required": [
+     "webhookUrl",
+     "method"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__create_verified_tester",
+   "description": "Create a new verified tester\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "properties": {
+     "approve": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "email": {
+      "description": "The email address of the verified tester (required if phoneNumber is not provided)",
+      "example": "tester@example.com",
+      "format": "email",
+      "type": "string"
+     },
+     "name": {
+      "description": "Name of the verified tester",
+      "example": "Test User",
+      "type": "string"
+     },
+     "phoneNumber": {
+      "description": "The phone number of the verified tester in E.164 format (required if email is not provided)",
+      "example": "+15551234567",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__create_voice_webhook",
+   "description": "Create a voice webhook configuration for an account",
+   "inputSchema": {
+    "properties": {
+     "friendlyTemplateId": {
+      "description": "Friendly identifier for the template",
+      "example": "welcome-call-template",
+      "type": "string"
+     },
+     "webhookMethod": {
+      "description": "HTTP method for the webhook",
+      "enum": [
+       "GET",
+       "POST"
+      ],
+      "example": "POST",
+      "type": "string"
+     },
+     "webhookUrl": {
+      "description": "The URL to receive voice webhook callbacks",
+      "example": "https://example.com/voice/webhook",
+      "format": "uri",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__create_whatsapp_webhook",
+   "description": "Store WhatsApp webhook information",
+   "inputSchema": {
+    "properties": {
+     "method": {
+      "description": "Supported HTTP methods for webhooks",
+      "enum": [
+       "GET",
+       "POST"
+      ],
+      "type": "string"
+     },
+     "webhookUrl": {
+      "description": "Valid HTTP or HTTPS URL",
+      "format": "uri",
+      "type": "string"
+     }
+    },
+    "required": [
+     "webhookUrl",
+     "method"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__delete_messaging_webhook",
+   "description": "Delete webhook for an account SID\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "properties": {
+     "approve": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__delete_verified_tester",
+   "description": "Delete a verified tester\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "properties": {
+     "approve": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "sid": {
+      "description": "The verifiedTesterSid of the verified tester to delete",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sid"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__delete_whatsapp_webhook",
+   "description": "Delete webhook for an account SID\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "properties": {
+     "approve": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__get_messaging_webhook",
+   "description": "Get webhook by account SID",
+   "inputSchema": {
+    "properties": {},
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__get_trial_status",
+   "description": "Trial status of an account (trial, upgraded, pending or not_eligible) with the reasons it cannot start a trial",
+   "inputSchema": {
+    "properties": {},
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__get_voice_webhook",
+   "description": "Get voice webhook configuration for an account",
+   "inputSchema": {
+    "properties": {},
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__get_whatsapp_webhook",
+   "description": "Get webhook by account SID",
+   "inputSchema": {
+    "properties": {},
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__list_templates",
+   "description": "Get product templates (Messaging/Voice/Email/Whatsapp)",
+   "inputSchema": {
+    "properties": {
+     "product": {
+      "description": "Optional product type to filter templates",
+      "enum": [
+       "Messaging",
+       "Voice",
+       "Email",
+       "Whatsapp"
+      ],
+      "example": "Messaging",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__list_verified_testers",
+   "description": "Get verified testers for an account",
+   "inputSchema": {
+    "properties": {
+     "channel": {
+      "description": "Filter verified testers by channel type (phone or email)",
+      "enum": [
+       "phone",
+       "email"
+      ],
+      "type": "string"
+     },
+     "userSid": {
+      "description": "Optional userSid query parameter to filter by specific user",
+      "type": "string"
+     },
+     "withMappings": {
+      "default": false,
+      "description": "Flag to include tester mappings in the response",
+      "type": "boolean"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__update_messaging_webhook",
+   "description": "Update webhook for an account SID\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "properties": {
+     "approve": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "method": {
+      "description": "Supported HTTP methods for webhooks",
+      "enum": [
+       "GET",
+       "POST"
+      ],
+      "type": "string"
+     },
+     "webhookUrl": {
+      "description": "Valid HTTP or HTTPS URL",
+      "format": "uri",
+      "type": "string"
+     }
+    },
+    "required": [
+     "webhookUrl",
+     "method"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__update_voice_webhook",
+   "description": "Update voice webhook configuration for an account\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "properties": {
+     "approve": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "friendlyTemplateId": {
+      "description": "Friendly identifier for the template",
+      "example": "welcome-call-template",
+      "type": "string"
+     },
+     "webhookMethod": {
+      "description": "HTTP method for the webhook",
+      "enum": [
+       "GET",
+       "POST"
+      ],
+      "example": "POST",
+      "type": "string"
+     },
+     "webhookUrl": {
+      "description": "The URL to receive voice webhook callbacks",
+      "example": "https://example.com/voice/webhook",
+      "format": "uri",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__update_whatsapp_webhook",
+   "description": "Update webhook for an account SID\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "properties": {
+     "approve": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "method": {
+      "description": "Supported HTTP methods for webhooks",
+      "enum": [
+       "GET",
+       "POST"
+      ],
+      "type": "string"
+     },
+     "webhookUrl": {
+      "description": "Valid HTTP or HTTPS URL",
+      "format": "uri",
+      "type": "string"
+     }
+    },
+    "required": [
+     "webhookUrl",
+     "method"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial__verify_tester",
+   "description": "Verify a tester using the verification code",
+   "inputSchema": {
+    "properties": {
+     "verificationCode": {
+      "description": "The verification code received by the user",
+      "example": "123456",
+      "type": "string"
+     },
+     "verifiedTesterSid": {
+      "description": "The SID of the verified tester to verify",
+      "type": "string"
+     }
+    },
+    "required": [
+     "verifiedTesterSid",
+     "verificationCode"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial_v1__check_trial_eligibility",
+   "description": "Check if an account is eligible for trial activation",
+   "inputSchema": {
+    "properties": {
+     "accountSid": {
+      "description": "The SID of the Account to check eligibility for",
+      "pattern": "^AC[a-zA-Z0-9]{32}$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "accountSid"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial_v1__create_trial_mail_send",
+   "description": "Send mail operations\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "properties": {
+     "approve": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "asm": {
+      "allOf": [
+       {
+        "description": "An object allowing you to specify how to handle unsubscribes"
+       },
+       {
+        "properties": {
+         "group_id": {
+          "description": "The unsubscribe group to associate with this email",
+          "type": "integer"
+         },
+         "groups_to_display": {
+          "description": "An array containing the unsubscribe groups that you would like to be displayed on the unsubscribe preferences page",
+          "items": {
+           "type": "integer"
+          },
+          "type": "array"
+         }
+        },
+        "type": "object"
+       }
+      ]
+     },
+     "attachments": {
+      "description": "An array of objects containing attachments",
+      "items": {
+       "properties": {
+        "content": {
+         "description": "The Base64 encoded content of the attachment",
+         "example": "PCFET0NUWVBFIGh0bWw+",
+         "type": "string"
+        },
+        "content_id": {
+         "description": "The content id for the attachment (used with inline disposition)",
+         "type": "string"
+        },
+        "disposition": {
+         "default": "attachment",
+         "description": "The content-disposition of the attachment",
+         "enum": [
+          "inline",
+          "attachment"
+         ],
+         "type": "string"
+        },
+        "filename": {
+         "description": "The filename of the attachment",
+         "example": "index.html",
+         "type": "string"
+        },
+        "type": {
+         "description": "The MIME type of the attachment",
+         "example": "text/html",
+         "type": "string"
+        }
+       },
+       "required": [
+        "content",
+        "filename"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "batch_id": {
+      "description": "This ID represents a batch of emails to be sent at the same time",
+      "type": "string"
+     },
+     "categories": {
+      "description": "An array of category names for this message",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 10,
+      "type": "array"
+     },
+     "content": {
+      "description": "An array of objects containing the message body content and MIME type",
+      "items": {
+       "properties": {
+        "type": {
+         "description": "The MIME type of the content you are including in your email",
+         "example": "text/html",
+         "type": "string"
+        },
+        "value": {
+         "description": "The actual content of the specified MIME type that you are including in your email",
+         "example": "<p>Hello from Twilio SendGrid!</p>",
+         "type": "string"
+        }
+       },
+       "required": [
+        "type",
+        "value"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "custom_args": {
+      "description": "Values that are specific to the entire send that will be carried along with the email and its activity data",
+      "type": "object"
+     },
+     "from": {
+      "allOf": [
+       {
+        "description": "The 'From' email object"
+       },
+       {
+        "properties": {
+         "email": {
+          "description": "The email address of the recipient",
+          "example": "john@example.com",
+          "format": "email",
+          "type": "string"
+         },
+         "name": {
+          "description": "The name of the recipient",
+          "example": "John Doe",
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ],
+        "type": "object"
+       }
+      ]
+     },
+     "headers": {
+      "description": "A collection of JSON key/value pairs allowing you to specify handling instructions for your email",
+      "type": "object"
+     },
+     "ip_pool_name": {
+      "description": "The IP Pool that you would like to send this email from",
+      "maxLength": 64,
+      "minLength": 2,
+      "type": "string"
+     },
+     "mail_settings": {
+      "allOf": [
+       {
+        "description": "A collection of different mail settings that you can use to specify how you would like this email to be handled"
+       },
+       {
+        "properties": {
+         "bypass_list_management": {
+          "properties": {
+           "enable": {
+            "type": "boolean"
+           }
+          },
+          "type": "object"
+         },
+         "footer": {
+          "properties": {
+           "enable": {
+            "type": "boolean"
+           },
+           "html": {
+            "type": "string"
+           },
+           "text": {
+            "type": "string"
+           }
+          },
+          "type": "object"
+         },
+         "sandbox_mode": {
+          "properties": {
+           "enable": {
+            "type": "boolean"
+           }
+          },
+          "type": "object"
+         }
+        },
+        "type": "object"
+       }
+      ]
+     },
+     "personalizations": {
+      "description": "An array of messages and their metadata",
+      "items": {
+       "properties": {
+        "bcc": {
+         "description": "An array of recipients who will receive a blind carbon copy of your email",
+         "items": {
+          "properties": {
+           "email": {
+            "description": "The email address of the recipient",
+            "example": "john@example.com",
+            "format": "email",
+            "type": "string"
+           },
+           "name": {
+            "description": "The name of the recipient",
+            "example": "John Doe",
+            "type": "string"
+           }
+          },
+          "required": [
+           "email"
+          ],
+          "type": "object"
+         },
+         "maxItems": 1000,
+         "type": "array"
+        },
+        "cc": {
+         "description": "An array of recipients who will receive a copy of your email",
+         "items": {
+          "properties": {
+           "email": {
+            "description": "The email address of the recipient",
+            "example": "john@example.com",
+            "format": "email",
+            "type": "string"
+           },
+           "name": {
+            "description": "The name of the recipient",
+            "example": "John Doe",
+            "type": "string"
+           }
+          },
+          "required": [
+           "email"
+          ],
+          "type": "object"
+         },
+         "maxItems": 1000,
+         "type": "array"
+        },
+        "custom_args": {
+         "description": "Values that are specific to this personalization that will be carried along with the email and its activity data",
+         "type": "object"
+        },
+        "dynamic_template_data": {
+         "description": "Dynamic template data is available using Handlebars templating syntax",
+         "type": "object"
+        },
+        "headers": {
+         "description": "A collection of JSON key/value pairs allowing you to specify specific handling instructions for your email",
+         "type": "object"
+        },
+        "send_at": {
+         "description": "A unix timestamp allowing you to specify when you want your email to be sent",
+         "type": "integer"
+        },
+        "subject": {
+         "description": "The subject of your email",
+         "minLength": 1,
+         "type": "string"
+        },
+        "substitutions": {
+         "description": "A collection of JSON key/value pairs following the pattern \"substitution_tag\":\"value to substitute\"",
+         "type": "object"
+        },
+        "to": {
+         "description": "An array of recipients",
+         "items": {
+          "properties": {
+           "email": {
+            "description": "The email address of the recipient",
+            "example": "john@example.com",
+            "format": "email",
+            "type": "string"
+           },
+           "name": {
+            "description": "The name of the recipient",
+            "example": "John Doe",
+            "type": "string"
+           }
+          },
+          "required": [
+           "email"
+          ],
+          "type": "object"
+         },
+         "maxItems": 1000,
+         "minItems": 1,
+         "type": "array"
+        }
+       },
+       "required": [
+        "to"
+       ],
+       "type": "object"
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "type": "array"
+     },
+     "reply_to": {
+      "allOf": [
+       {
+        "description": "The email object to which replies will be sent"
+       },
+       {
+        "properties": {
+         "email": {
+          "description": "The email address of the recipient",
+          "example": "john@example.com",
+          "format": "email",
+          "type": "string"
+         },
+         "name": {
+          "description": "The name of the recipient",
+          "example": "John Doe",
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ],
+        "type": "object"
+       }
+      ]
+     },
+     "reply_to_list": {
+      "description": "An array of recipients to whom replies will be sent",
+      "items": {
+       "properties": {
+        "email": {
+         "description": "The email address of the recipient",
+         "example": "john@example.com",
+         "format": "email",
+         "type": "string"
+        },
+        "name": {
+         "description": "The name of the recipient",
+         "example": "John Doe",
+         "type": "string"
+        }
+       },
+       "required": [
+        "email"
+       ],
+       "type": "object"
+      },
+      "maxItems": 1000,
+      "type": "array"
+     },
+     "send_at": {
+      "description": "A unix timestamp allowing you to specify when your email should be sent",
+      "type": "integer"
+     },
+     "subject": {
+      "description": "The global or message level subject of your email",
+      "minLength": 1,
+      "type": "string"
+     },
+     "template_id": {
+      "description": "The id of a template that you would like to use",
+      "type": "string"
+     },
+     "tracking_settings": {
+      "allOf": [
+       {
+        "description": "Settings to determine how you would like to track the metrics of how your recipients interact with your email"
+       },
+       {
+        "properties": {
+         "click_tracking": {
+          "properties": {
+           "enable": {
+            "type": "boolean"
+           },
+           "enable_text": {
+            "type": "boolean"
+           }
+          },
+          "type": "object"
+         },
+         "ganalytics": {
+          "properties": {
+           "enable": {
+            "type": "boolean"
+           },
+           "utm_campaign": {
+            "type": "string"
+           },
+           "utm_content": {
+            "type": "string"
+           },
+           "utm_medium": {
+            "type": "string"
+           },
+           "utm_source": {
+            "type": "string"
+           },
+           "utm_term": {
+            "type": "string"
+           }
+          },
+          "type": "object"
+         },
+         "open_tracking": {
+          "properties": {
+           "enable": {
+            "type": "boolean"
+           },
+           "substitution_tag": {
+            "type": "string"
+           }
+          },
+          "type": "object"
+         },
+         "subscription_tracking": {
+          "properties": {
+           "enable": {
+            "type": "boolean"
+           },
+           "html": {
+            "type": "string"
+           },
+           "substitution_tag": {
+            "type": "string"
+           },
+           "text": {
+            "type": "string"
+           }
+          },
+          "type": "object"
+         }
+        },
+        "type": "object"
+       }
+      ]
+     }
+    },
+    "required": [
+     "personalizations",
+     "from"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial_v1__email_logs_get_message_by_id",
+   "description": "Get all details for the specified message (Email Logs format)",
+   "inputSchema": {
+    "properties": {
+     "sgMsgID": {
+      "description": "The ID of the message you are requesting details for.",
+      "type": "string"
+     },
+     "subuser": {
+      "description": "For requests coming from an authenticated parent user principal,\nthis argument must be passed if the message belongs to a subuser.\nOnly 1 item is allowed in this list, but we make it a list for forward compatibility.\nEven though all SG User IDs are numeric, we pass them as strings for forward compatibility,\nif user IDs ever change to non-numeric values.\n",
+      "format": "^\\d+$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sgMsgID"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trial_v1__email_logs_get_messages_by_filter",
+   "description": "This endpoint exposes a endpoint for retrieving multiple messages matching a given filter.\nWe take a POST method instead of a GET to ensure that private data does not get leaked or logged inadvertently\nby intermediate infrastructure.",
+   "inputSchema": {
+    "properties": {
+     "limit": {
+      "default": 10,
+      "description": "Number of messages to return (1–1000).",
+      "maximum": 1000,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "query": {
+      "description": "**Allowed event fields and operators**\n\n| Field                    | Operators            |\n|------------------------- |----------------------|\n| sg_message_id            | `=`                  |\n| subject                  | `=`                  |\n| to_email                 | `=`                  |\n| status                   | `IN`                 |\n| reason                   | `=`                  |\n| categories               | `IN`                 |\n| sg_message_id_created_at | `>`, `<`, `>=`, `<=` |\n\n- multiple conditions can be combined with `AND`\n- nesting is not allowed\n- `IN` operator accepts a list of string values: `field IN ('value1', 'value2')`\n",
+      "example": "sg_message_id_created_at > TIMESTAMP \"2025-01-01T00:00:00Z\" AND sg_message_id_created_at < TIMESTAMP \"2025-02-01T00:00:00Z\" AND status IN ('delivered', 'processed') AND categories IN ('newsletter', 'marketing')",
+      "type": "string"
+     },
+     "subusers": {
+      "description": "For requests coming from an authenticated parent user principal,\nthis changes the scope of the search to the provided subuser.\nOnly 1 item is allowed in this list, but we make it a list for forward compatibility,\nin case we want to allow multiple subusers in the future.\nEven though all SG User IDs are numeric, we pass them as strings for forward compatibility,\nif user IDs ever change to non-numeric values.\n",
+      "example": [
+       "20223230"
+      ],
+      "items": {
+       "format": "^\\d+$",
+       "type": "string"
+      },
+      "maxItems": 1,
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "voice__try_voice_use_case",
+   "description": "Places one real outbound call that plays one of Twilio's hosted voice use cases to one of a Trial account's verified testers, from the number mapped to that tester. The call is real and billable. When your client can show a form, the tool lists the use cases and the testers that can be called and asks the person which to run, then asks them to approve the call itself, naming who is called and from which number; nothing is called until they approve it. Pass useCase and tester to skip the choice for a call the person has already named; tester has to be one of the account's verified testers with a voice sender. The approval is asked all the same, as said below, and voice__create_call needs the same approval. A tester with no voice sender is not offered. It returns once Twilio has started the call, for about 16 seconds at most, with its sid and its status (ringing, in-progress, or already completed, busy, no-answer, failed or canceled); a call that is only queued is waited on, and the tool does not wait for the call to end. Each call to this tool places another call, so never call it again for the same call. If it fails at step call, no call was placed: report the error as given. If it fails at step wait, the call was created but is still queued: say so, and read it with voice__wait_for_trial_call and the sid and to in the error. A returned status of ringing or later means the call was placed; to see how it ended, call voice__wait_for_trial_call with that sid and to, which waits about 25 seconds for it to end and, if it has not, says it is still going.\n\nThe person approves each call before anything is sent: in a form, where the client can show one, and then only their answer in it counts. A client that cannot show a form is told what to ask the person in chat, and passes this tool's approval argument, the one named approve or starting approve_, true once they have said yes. Never pass it without their yes, and never when the client can show a form.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "approve_call": {
+      "description": "Only for a client that cannot show a form: true once the person has said yes in chat to what the tool told you to show them. Leave it out on a client that can show a form, and never set it without their yes.",
+      "type": "boolean"
+     },
+     "tester": {
+      "description": "The tester's phone number in E.164 format, from the list.",
+      "type": "string"
+     },
+     "useCase": {
+      "description": "The url of the use case to run, from the list.",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "voice__wait_for_trial_call",
+   "description": "Reads one call a Trial account placed until it has ended, for about 25 seconds, and returns how it ended: completed, busy, no-answer, failed or canceled, with its duration and who answered. It only reads, and never changes the call. Use it on a Trial account, such as for a call voice__try_voice_use_case placed; on an upgraded account use voice__wait_for_call. Pass the call's sid and the number it called, to, both from the result that placed it. Call it again only when the person asks to keep waiting for a call that is still going. If it fails at step wait, the call has not ended yet: report the status in the error, and say it is still going.",
+   "inputSchema": {
+    "properties": {
+     "sid": {
+      "description": "The call's SID, CA followed by 32 hexadecimal digits.",
+      "pattern": "^CA[0-9a-f]{32}$",
+      "type": "string"
+     },
+     "to": {
+      "description": "The number called, in E.164 format.",
+      "pattern": "^\\+[1-9][0-9]{1,14}$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sid",
+     "to"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  }
+ ]
+}

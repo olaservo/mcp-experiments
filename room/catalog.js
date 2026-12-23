@@ -1611,9 +1611,9 @@ const roomCatalog = {
     },
     {
       "project": "progressive-disclosure",
-      "slug": "2026-12-21-open-requests-search-and-groups",
-      "path": "progressive-disclosure/docs/experiments/2026-12-21-open-requests-search-and-groups.md",
-      "status": "planned",
+      "slug": "2026-12-23-open-requests-search-and-groups",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-open-requests-search-and-groups.md",
+      "status": "running",
       "published": false,
       "tags": [
         "topic/tool-discovery",
@@ -1623,7 +1623,7 @@ const roomCatalog = {
         "model/deepseek-v4-1-flash"
       ],
       "title": "Open requests with tool search and with groups",
-      "date": "2026-12-21",
+      "date": "2026-12-23",
       "threads": [
         "https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3575",
         "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
@@ -1656,23 +1656,24 @@ const roomCatalog = {
         "Context": "Answers a request from the 18 November meeting, summarised in [discussion #3575](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3575): a core maintainer was not yet convinced MCP needs the [draft Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) without evals showing clear correctness gains over tool search across broad tasks. Hypotheses H1, H2 and H6 in the working group's findings doc.",
         "Question": "When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?",
         "Compared": "Two arms in a fork of fast-agent with the draft Groups extension, both with programmatic tool calling, as in the 12-06 run. `ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group`. `ptc-search-listed`: the flat server with `search_tools`, and the groups' names and descriptions in the server's `instructions`. Each arm runs with Cloudflare's server alone (`-cf`) and with 20 other servers attached (`-many`). See [Arms](#arms).",
-        "Catalog": "All 3,036 tools of Cloudflare's API MCP server, served by this repo's server, flat for `ptc-search` and as the rewritten groups build (`opt2-rec`, 271 groups) for `ptc-groups`. Calls go to the real Cloudflare API in the dedicated eval account. In `-many`, the tool lists of 20 published MCP servers, flat in every arm, with calls recorded by a stub.",
-        "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests, each with 2 to 4 problems planted in the account before the trial. 2 named tasks that every arm should pass. One run with no tools. 3 samples. Pilot: 180 trials on one model, plus the no-tools run. Full run: 24 open requests and 4 named tasks, 3 samples.",
-        "Models": "Pilot: DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `pearl-research` as in 12-06 if it still serves the model, reasoning `low`. Full run: the same and Haiku 5.5, reasoning `low`.",
-        "Harness": "olaservo/fast-agent `groups-extension` merged with a current upstream release, with fast-agent's default instruction and server instructions shown. Run in containers by this repo's kit through Harbor, one trial at a time.",
+        "Catalog": "All 3,036 tools of Cloudflare's API MCP server, served by this repo's server, flat for `ptc-search` and as the rewritten groups build (`opt2-rec`, 271 groups) for `ptc-groups`. fast-agent makes 2,960 functions of them ([What each arm shows the model](#what-each-arm-shows-the-model)). Calls go to the real Cloudflare API in the dedicated eval account. In `-many`, the tool lists of 20 published MCP servers, 463 tools, flat in every arm, with calls recorded by a stub ([The other servers](#the-other-servers)).",
+        "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests, each with 2 to 4 problems planted in the account's Workers, KV, D1 and Queues before the trial. 2 named tasks that every arm should pass. One run with no tools. 3 samples. Pilot: 180 trials on one model, plus the no-tools run. Full run: 24 open requests and 4 named tasks, 3 samples.",
+        "Models": "Pilot: DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `pearl-research` as in 12-06, which listed the model on 2026-12-23, reasoning `low`, set in the model name. fast-agent's default for this model is `max`. Full run: the same and Haiku 5.5, reasoning `low`.",
+        "Harness": "olaservo/fast-agent `groups-extension` merged with upstream v0.11.3, with fast-agent's default instruction and server instructions shown, and Skills over MCP off. Run in containers by this repo's kit through Harbor 0.30.0, one trial at a time.",
         "Measured": "Passed: end-state code checks show every planted problem fixed and no write to anything else. Also problems fixed per trial, the cause of each miss, lookups, calls to deprecated tools, requests and input tokens.",
-        "Versions": "Not decided. Client, server and kit are pinned before the pilot.",
-        "Plan": "This card. Predictions, tests and comparisons under [Plan](#plan).",
+        "Versions": "Client: olaservo/fast-agent `groups-extension` (`a2db5fe0f`) merged with upstream v0.11.3 (`d21c20b2a`), at `a85045e46`. Server, kit and tasks: this repo at the Plan commit. Catalog from cloudflare/mcp at `4938f2f3`. Harbor 0.30.0, Python 3.14, Node 24.23.0.",
+        "Plan": "This card with the tasks, scorer and image at `e413a16`, before any model ran. Predictions, tests and comparisons under [Plan](#plan).",
         "Check": "None yet",
         "Raw data": "None yet"
       },
       "results": [
-        "Planned. No runs yet."
+        "The pilot is running. No results yet."
       ],
       "limits": [
         "One client and one search: fast-agent's `search_tools`, which runs only under programmatic tool calling. Claude Code's tool search, the Messages API's and OpenAI's are not in it.",
         "One task class. A result says when groups or search do better on open requests, not across broad tasks.",
-        "The `get_group` description lists every group, and the search arm sees a source name and a function count. Without `ptc-search-listed`, a gap may come from that listing and not from groups."
+        "The `get_group` description lists every group, and the search arm sees a source name and a function count. Without `ptc-search-listed`, a gap may come from that listing and not from groups.",
+        "Problems are planted in four products, Workers, KV, D1 and Queues. Those are what the eval account's token can change and the end-state check can read."
       ]
     },
     {
@@ -1722,7 +1723,7 @@ const roomCatalog = {
         "Context": "Informs how groups and Skills over MCP should relate, in the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)",
         "Question": "With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups?",
         "Compared": "`skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: each vendor's manuals in groups, for Blood one group for each area its authors use, with the pages as resources. `search`: each vendor's server has a search tool and a tool that returns a page. The pages are the same in every arm. Each arm runs crowded, with every server, and with Blood's server alone (`-alone`). Blood's own list of its packages is taken out of two pages, except in a small `-as-shipped` cell. Also `no-manuals` and `given`, where the pages a task needs are in the prompt.",
-        "Catalog": "Crowded: 12 documentation servers, one for each product, 20 published servers with 463 tools, and published skills on other subjects. The products are Blood v0.0.20 with its guides, its skill, its packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit. The 463 tools are those of the [open requests run](2026-12-21-open-requests-search-and-groups.md). The skills on other subjects are not chosen.",
+        "Catalog": "Crowded: 12 documentation servers, one for each product, 20 published servers with 463 tools, and published skills on other subjects. The products are Blood v0.0.20 with its guides, its skill, its packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit. The 463 tools are those of the [open requests run](2026-12-23-open-requests-search-and-groups.md). The skills on other subjects are not chosen.",
         "Tasks and samples": "The use case is a developer whose agent has to use something newer than the model, with the vendor's documentation connected over MCP. 16 requests for a small Blood program: 8 need one package, 4 need two, 3 have a trap that a manual page explains, 1 needs neither. The request never names a package. Whether to add tasks that do not name the product is [not decided](#not-decided). Samples not decided.",
         "Models": "DeepSeek V4.1 Flash first. Provider, reasoning setting and other models not decided.",
         "Harness": "fast-agent v0.11.3 with the draft Groups client from our fork, in the container kit",
