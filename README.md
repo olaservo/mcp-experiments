@@ -30,6 +30,7 @@ To propose a follow-up, read the closest runs and their limits. Supply JSON on s
 
 - [progressive-disclosure](progressive-disclosure/): the working group's draft Groups extension against flat tool lists, host tool search and Skills over MCP, mostly on Cloudflare's API MCP server. Index: [`docs/results.md`](progressive-disclosure/docs/results.md).
 - [tasks-and-events](tasks-and-events/): the Tasks extension and the Events drafts on real Hugging Face Jobs, with fast-agent and a fork of the Hugging Face MCP server: what code written by the model does with a call that returns a task. Index: [`docs/results.md`](tasks-and-events/docs/results.md).
+- [filesystems](filesystems/): agents reading files and large content that a server exposes as MCP Resources. The first run compares code mode with direct tool calls in pi. Index: [`docs/results.md`](filesystems/docs/results.md).
 - [client-surveys](client-surveys/): what clients do where the specification leaves the choice to them, such as which tools they give the model for reading resources and how they limit a skills catalog. Each survey is a card and one row per client, in the [survey format](docs/survey-format.md).
 - [server-survey](server-survey/): what 20 open source MCP servers put in `outputSchema`, `structuredContent` and `content`, read from their source code.
 

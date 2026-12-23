@@ -9,6 +9,11 @@ const roomCatalog = {
       "threads": []
     },
     {
+      "id": "filesystems",
+      "title": "Filesystems experiments",
+      "threads": []
+    },
+    {
       "id": "progressive-disclosure",
       "title": "MCP progressive disclosure evals",
       "threads": [
@@ -23,6 +28,69 @@ const roomCatalog = {
     }
   ],
   "experiments": [
+    {
+      "project": "filesystems",
+      "slug": "2026-12-19-code-mode-over-resources",
+      "path": "filesystems/docs/experiments/2026-12-19-code-mode-over-resources.md",
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/client-behavior",
+        "harness/pi",
+        "mode/ptc",
+        "model/haiku-5-5",
+        "model/sonnet-5-5"
+      ],
+      "title": "Code mode over MCP Resources",
+      "date": "2026-12-19",
+      "threads": [],
+      "question": "When an agent works through code mode and not direct tool calls, does a task that needs a small part of a large resource still read all of it over MCP, and how much of it reaches the model?",
+      "diagram": {
+        "setup": "A support lead asks an agent why customers could not log in this week. The agent counts login errors in a large log and finds the login tickets, both served as MCP resources.",
+        "paths": [
+          {
+            "id": "direct",
+            "condition": "pi with the server exposed as direct tools",
+            "measure": "Correct answer, input and output tokens, resources/read calls and bytes on the wire",
+            "baseline": true
+          },
+          {
+            "id": "codemode",
+            "condition": "pi with the server exposed through codemode, its default",
+            "measure": "Correct answer, input and output tokens, resources/read calls and bytes on the wire"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Client behavior",
+        "Context": "Branch `docs/code-mode` (`79d60ed`) of [experimental-ext-filesystems](https://github.com/modelcontextprotocol/experimental-ext-filesystems/tree/docs/code-mode), which names code mode in problem statements 2 and 3.",
+        "Question": "When an agent works through code mode and not direct tool calls, does a task that needs a small part of a large resource still read all of it over MCP, and how much of it reaches the model?",
+        "Compared": "`direct`: the server's `exposure` set to `direct`, so the model calls `list_mcp_resources` and `read_mcp_resource` itself. `codemode`: pi's default exposure, so the model writes scripts that call the same tools, and only what a script returns reaches the model. pi's built-in `read`, `bash`, `edit` and `write` tools are on in both arms.",
+        "Server and client": "A plain MCP server of ours with core `resources/list` and `resources/read` only, no search, range or extension methods. It serves 150 tickets at `file:///tickets/<id>.md` and a 9.3 MB, 125,278-line `file:///logs/app.log`, generated in memory from a seed, and logs every message's size. Client: pi as released, no changes.",
+        "Tasks and samples": "Use case: a support lead asks an agent why customers could not log in this week, working from a ticket system and an application log the agent reaches only over MCP. Two tasks: count the `ERROR` lines that mention login between 14:00 and 15:00 UTC (key 13), and list the tickets created since Monday that are about customers who cannot log in or sign in (key 4 ids). 5 samples per task, arm and model, 40 trials. None crashed, timed out or were left out. 4 pilot trials on Haiku 5.5 are not counted.",
+        "Models": "Claude Haiku 5.5 and Claude Sonnet 5.5 through OpenRouter, pi's default thinking level `medium`.",
+        "Harness": "pi, `@earendil-works/pi-coding-agent` 1.10.0, `-p --mode json`, with `--no-skills` and `--no-context-files`, a fresh agent dir per trial and an empty working directory.",
+        "Measured": "Correct: the `ANSWER:` line equals the key (the count, or the set of ids). Input tokens (uncached, cache read and cache write summed) and output tokens per trial, from pi's session. Turns per trial. `resources/read` calls and result bytes per trial, from the server's wire log.",
+        "Versions": "pi 1.10.0 (pi-mcp direct output limit 20 KB, codemode output limit 10,000 tokens), `@modelcontextprotocol/sdk` 1.32.3, Node 24.19.0, experiment code in [`runs/2026-12-19-code-mode-over-resources/`](../../runs/2026-12-19-code-mode-over-resources/).",
+        "Plan": "This card, written 2026-12-16 before the runs with the use case, arms, tasks and scoring. It was kept in private notes without version control until it was added here on 2026-12-23, so there is no commit from before the runs. It predicted about the same bytes over MCP in both arms.",
+        "Check": "`node summarize.mjs && node cells.mjs`, under [Check](#check), rerun 2026-12-23, figures reproduced.",
+        "Raw data": "[`runs/2026-12-19-code-mode-over-resources/`](../../runs/2026-12-19-code-mode-over-resources/): `results.json`, and `summary.json` and `wire.jsonl` for each trial. The pi sessions are not cleaned or published."
+      },
+      "results": [
+        "Correct: 40 of 40. 5 of 5 in every task, arm and model.",
+        "Log, MCP reads: `direct` read the log once in 10 of 10 trials (9.5 MB). `codemode` read it 2 to 4 times in 10 of 10 (19 to 38 MB), once per script that used it.",
+        "Log, input tokens: median 84,725 `codemode` and 91,726 `direct` on Haiku 5.5, 70,420 and 90,262 on Sonnet 5.5.",
+        "Tickets, MCP reads: `codemode` read all 150 tickets in one script in 10 of 10. `direct` read all 150 in 5 of 5 on Haiku 5.5. On Sonnet 5.5 it read 58 to 150 (median 59), chosen by subject.",
+        "Tickets, input tokens: median 68,678 `codemode` and 140,454 `direct` on Haiku 5.5, 56,359 and 113,251 on Sonnet 5.5. Output tokens: 1,689 and 15,427 on Haiku 5.5, 1,098 and 6,822 on Sonnet 5.5.",
+        "`codemode`: 20 of 20 trials opened with `api(\"mcp__support_data\")`, a namespace that does not exist, before finding `tools.list_mcp_resources`."
+      ],
+      "limits": [
+        "The log is 9.3 MB, where the use case's log is several GB. Both tasks were easy enough that every trial was correct.",
+        "In pi, `direct` cuts a large result to 20 KB for the model and saves the whole text to a temp file. The model then searched that file with `bash`, so in `direct` the model does not see only tool results.",
+        "One harness and one server, with core Resources only."
+      ]
+    },
     {
       "project": "progressive-disclosure",
       "slug": "2026-11-07-selection-v1",
