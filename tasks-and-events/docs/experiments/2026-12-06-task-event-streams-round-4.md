@@ -11,6 +11,7 @@ tags:
   - model/qwen4-35b-a3b
 date: 2026-12-06
 status: not-reviewed
+published: false
 question: In code mode, does a call that detaches as soon as the task exists keep on-time cancels as high as a 30-second detach? Does hf_jobs text that is true about tasks change what the model writes, without losing on-time cancels, in code and in direct calls?
 ---
 

@@ -15,6 +15,7 @@ tags:
   - model/haiku-5-5
 date: 2026-12-14
 status: planned
+published: false
 question: As the number of available skills grows from 24 to 200, does an agent still load the right one and follow it? Does organising the skills into groups, or calling tools from code, change that?
 ---
 

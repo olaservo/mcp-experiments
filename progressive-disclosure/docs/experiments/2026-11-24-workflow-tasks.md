@@ -9,6 +9,7 @@ tags:
   - model/opus-5-5
 date: 2026-11-24
 status: not-reviewed
+published: false
 question: On a job of three or four calls, does tool search or a group listing get more of the steps done? Why did searches for a list or lookup tool come back without one?
 ---
 

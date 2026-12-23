@@ -16,6 +16,20 @@ test('every card has one topic tag and its status in the index', () => {
   }
 })
 
+test('the hosted room shows only published cards and the projects that have one', () => {
+  for (const card of cards) assert.equal(typeof card.published, 'boolean', card.slug)
+  const card = (slug, project, published) => ({ slug, project, published })
+  const sample = {
+    ref: 'main', projects: [{ id: 'kitchen' }, { id: 'garden' }],
+    experiments: [card('kettle', 'kitchen', true), card('spade', 'garden', false), card('unflagged', 'garden')]
+  }
+  const shown = filters.published(sample)
+  assert.deepEqual(slugs(shown.experiments), ['kettle'])
+  assert.deepEqual(shown.projects, [{ id: 'kitchen' }])
+  assert.equal(shown.ref, 'main')
+  assert.deepEqual(filters.published({ ...sample, experiments: [] }).projects, [])
+})
+
 test('values within a facet widen and facets narrow', () => {
   const either = filters.parse('extension=skills,tasks')
   assert.deepEqual(slugs(filters.apply(cards, either)), [...new Set([...tagged('extension/skills'), ...tagged('extension/tasks')])].sort())

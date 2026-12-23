@@ -23,6 +23,7 @@ const roomCatalog = {
       "slug": "2026-11-07-selection-v1",
       "path": "progressive-disclosure/docs/experiments/2026-11-07-selection-v1.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -82,6 +83,7 @@ const roomCatalog = {
       "slug": "2026-11-07-selection-v2",
       "path": "progressive-disclosure/docs/experiments/2026-11-07-selection-v2.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -165,6 +167,7 @@ const roomCatalog = {
       "slug": "2026-11-07-tokens",
       "path": "progressive-disclosure/docs/experiments/2026-11-07-tokens.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "extension/groups",
@@ -230,6 +233,7 @@ const roomCatalog = {
       "slug": "2026-11-08-claude-code-completion",
       "path": "progressive-disclosure/docs/experiments/2026-11-08-claude-code-completion.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "extension/groups",
@@ -293,6 +297,7 @@ const roomCatalog = {
       "slug": "2026-11-09-second-round",
       "path": "progressive-disclosure/docs/experiments/2026-11-09-second-round.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -370,6 +375,7 @@ const roomCatalog = {
       "slug": "2026-11-10-held-out-tasks",
       "path": "progressive-disclosure/docs/experiments/2026-11-10-held-out-tasks.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -448,6 +454,7 @@ const roomCatalog = {
       "slug": "2026-11-12-open-model-agent-run",
       "path": "progressive-disclosure/docs/experiments/2026-11-12-open-model-agent-run.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "extension/groups",
@@ -519,6 +526,7 @@ const roomCatalog = {
       "slug": "2026-11-13-follow-up-runs",
       "path": "progressive-disclosure/docs/experiments/2026-11-13-follow-up-runs.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "extension/groups",
@@ -583,6 +591,7 @@ const roomCatalog = {
       "slug": "2026-11-14-thirty-turn-deepseek",
       "path": "progressive-disclosure/docs/experiments/2026-11-14-thirty-turn-deepseek.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "extension/groups",
@@ -654,6 +663,7 @@ const roomCatalog = {
       "slug": "2026-11-19-deferred-loading",
       "path": "progressive-disclosure/docs/experiments/2026-11-19-deferred-loading.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "extension/groups",
@@ -715,6 +725,7 @@ const roomCatalog = {
       "slug": "2026-11-23-listing-each-workflow-once",
       "path": "progressive-disclosure/docs/experiments/2026-11-23-listing-each-workflow-once.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -784,6 +795,7 @@ const roomCatalog = {
       "slug": "2026-11-23-tool-search-held-out",
       "path": "progressive-disclosure/docs/experiments/2026-11-23-tool-search-held-out.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "harness/script",
@@ -839,6 +851,7 @@ const roomCatalog = {
       "slug": "2026-11-24-workflow-tasks",
       "path": "progressive-disclosure/docs/experiments/2026-11-24-workflow-tasks.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -895,6 +908,7 @@ const roomCatalog = {
       "slug": "2026-11-25-second-server",
       "path": "progressive-disclosure/docs/experiments/2026-11-25-second-server.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "extension/groups",
@@ -950,6 +964,7 @@ const roomCatalog = {
       "slug": "2026-11-26-descriptions-with-tool-name",
       "path": "progressive-disclosure/docs/experiments/2026-11-26-descriptions-with-tool-name.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "harness/script",
@@ -1011,6 +1026,7 @@ const roomCatalog = {
       "slug": "2026-11-26-search-limit",
       "path": "progressive-disclosure/docs/experiments/2026-11-26-search-limit.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "harness/script",
@@ -1074,6 +1090,7 @@ const roomCatalog = {
       "slug": "2026-11-26-search-splits-and-ranks",
       "path": "progressive-disclosure/docs/experiments/2026-11-26-search-splits-and-ranks.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "harness/script",
@@ -1129,6 +1146,7 @@ const roomCatalog = {
       "slug": "2026-11-26-three-servers",
       "path": "progressive-disclosure/docs/experiments/2026-11-26-three-servers.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -1184,6 +1202,7 @@ const roomCatalog = {
       "slug": "2026-12-02-bookshelf-resources",
       "path": "progressive-disclosure/docs/experiments/2026-12-02-bookshelf-resources.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -1244,6 +1263,7 @@ const roomCatalog = {
       "slug": "2026-12-06-cloudflare-real-api",
       "path": "progressive-disclosure/docs/experiments/2026-12-06-cloudflare-real-api.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "extension/groups",
@@ -1310,6 +1330,7 @@ const roomCatalog = {
       "slug": "2026-12-14-many-skills",
       "path": "progressive-disclosure/docs/experiments/2026-12-14-many-skills.md",
       "status": "planned",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -1385,6 +1406,7 @@ const roomCatalog = {
       "slug": "2026-12-18-packaging-pilot",
       "path": "progressive-disclosure/docs/experiments/2026-12-18-packaging-pilot.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/skills",
@@ -1448,6 +1470,7 @@ const roomCatalog = {
       "slug": "2026-12-19-reader-tool-for-long-results",
       "path": "progressive-disclosure/docs/experiments/2026-12-19-reader-tool-for-long-results.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "harness/fast-agent",
@@ -1515,6 +1538,7 @@ const roomCatalog = {
       "slug": "2026-12-19-reader-tool-three-models",
       "path": "progressive-disclosure/docs/experiments/2026-12-19-reader-tool-three-models.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "harness/fast-agent",
@@ -1590,6 +1614,7 @@ const roomCatalog = {
       "slug": "2026-12-21-open-requests-search-and-groups",
       "path": "progressive-disclosure/docs/experiments/2026-12-21-open-requests-search-and-groups.md",
       "status": "planned",
+      "published": false,
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -1655,6 +1680,7 @@ const roomCatalog = {
       "slug": "2026-12-06-task-event-streams-round-4",
       "path": "tasks-and-events/docs/experiments/2026-12-06-task-event-streams-round-4.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tasks-and-events",
         "extension/tasks",
@@ -1731,6 +1757,7 @@ const roomCatalog = {
       "slug": "2026-12-07-task-event-streams-round-5",
       "path": "tasks-and-events/docs/experiments/2026-12-07-task-event-streams-round-5.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tasks-and-events",
         "extension/tasks",
@@ -1791,6 +1818,7 @@ const roomCatalog = {
       "slug": "2026-12-14-coroutines-with-guidance",
       "path": "tasks-and-events/docs/experiments/2026-12-14-coroutines-with-guidance.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tasks-and-events",
         "extension/tasks",
@@ -1881,6 +1909,7 @@ const roomCatalog = {
       "slug": "2026-12-14-long-call-signals",
       "path": "tasks-and-events/docs/experiments/2026-12-14-long-call-signals.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tasks-and-events",
         "extension/tasks",
@@ -1962,6 +1991,7 @@ const roomCatalog = {
       "slug": "2026-12-14-result-types-in-code",
       "path": "tasks-and-events/docs/experiments/2026-12-14-result-types-in-code.md",
       "status": "planned",
+      "published": false,
       "tags": [
         "topic/client-behavior",
         "harness/fast-agent",
@@ -2039,6 +2069,7 @@ const roomCatalog = {
       "slug": "2026-12-14-task-handles-in-code",
       "path": "tasks-and-events/docs/experiments/2026-12-14-task-handles-in-code.md",
       "status": "not-reviewed",
+      "published": false,
       "tags": [
         "topic/tasks-and-events",
         "extension/tasks",

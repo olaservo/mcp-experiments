@@ -15,6 +15,7 @@ tags:
   - model/qwen3-5-9b
 date: 2026-11-23
 status: not-reviewed
+published: false
 question: "The server lists three Cloudflare skills twice: as a workflow group of the skill's tools and as a skill of the same name. What changes when a host shows each once, as the group?"
 ---
 

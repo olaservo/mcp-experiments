@@ -9,6 +9,7 @@ tags:
   - model/deepseek-v4-1-flash
 date: 2026-12-21
 status: planned
+published: false
 question: When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?
 ---
 

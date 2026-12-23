@@ -10,6 +10,7 @@ tags:
   - model/glm-5-3-flash
 date: 2026-12-14
 status: planned
+published: false
 question: "When a model writes code that reads a tool result, what makes it read the right fields: the tool description, an output schema shown as text, or a checked return type? Does a plain value do better than a wrapped one?"
 ---
 

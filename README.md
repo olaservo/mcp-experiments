@@ -4,13 +4,15 @@ Measurements of Model Context Protocol extensions and drafts, and of the clients
 
 ## Browse the lab
 
-Browse [the experiment room](https://www.olahungerford.com/experiments/) or open [the offline room](room/index.html) from this checkout. Click the bookshelf for tool discovery, the workbench for client behavior, or the signal console for tasks and events. The card index includes every experiment. Filter it by topic, extension, harness, programmatic tool calling, model or review status, then search within what is left. The address keeps the filters, so a filtered list can be shared as a link. Results, limits and method rows work offline, with links back to the source files.
+Browse [the experiment room](https://www.olahungerford.com/experiments/) or open [the offline room](room/index.html) from this checkout. Click the bookshelf for tool discovery, the workbench for client behavior, or the signal console for tasks and events. The card index includes every published experiment. Filter it by topic, extension, harness, programmatic tool calling, model or review status, then search within what is left. The address keeps the filters, so a filtered list can be shared as a link. Results, limits and method rows work offline, with links back to the source files.
 
 ### Open it in Obsidian
 
 Clone the repo, then choose "Open folder as vault" in [Obsidian](https://obsidian.md) and pick the repo folder. Each card's frontmatter shows up as properties and tags, so you can browse by topic, MCP extension or model in the tag pane. Search `tag:#model/haiku-5-5` for the cards that ran a model, or `["status":"not-reviewed"]` for the cards Ola has not read yet.
 
 Open `Experiments.base` for a table of every card with its question, date and review status. Its views list the cards still to review, the cards by topic, and all cards with their extensions and models.
+
+The `On the site` checkbox is each card's `published` property. It decides whether the card shows in the hosted room and in `llms.txt`. After changing it, run `node scripts/build-index.mjs`, commit, and push to `main`. The offline room and `cards.json` keep every card.
 
 The repo includes `.obsidian/app.json`, which makes new links relative Markdown links so they also work on GitHub. Your other Obsidian settings for the vault stay out of git.
 
@@ -32,7 +34,7 @@ To propose a follow-up, read the closest runs and their limits. Supply JSON on s
 
 Run commands from inside a project folder. Each project keeps its own toolchain and its own `AGENTS.md`.
 
-[`cards.json`](cards.json) lists every card in the repo with its rows, results, limits, raw data paths and Check commands, and [`llms.txt`](llms.txt) links every experiment file. Both are built from the card files by `node scripts/build-index.mjs`. CI fails when they are out of date.
+[`cards.json`](cards.json) lists every card in the repo with its rows, results, limits, raw data paths and Check commands, and [`llms.txt`](llms.txt) links the published ones. Both are built from the card files by `node scripts/build-index.mjs`. CI fails when they are out of date.
 
 ## History
 

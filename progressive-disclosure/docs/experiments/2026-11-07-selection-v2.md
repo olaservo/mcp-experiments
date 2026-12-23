@@ -25,6 +25,7 @@ tags:
   - model/jev
 date: 2026-11-07
 status: not-reviewed
+published: false
 question: Does a model still pick the right group when the task does not name the product?
 ---
 

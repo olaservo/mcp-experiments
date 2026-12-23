@@ -14,6 +14,8 @@ properties:
     displayName: Question
   note.status:
     displayName: Status
+  note.published:
+    displayName: On the site
   note.date:
     displayName: Date
   note.card_format:
@@ -36,6 +38,7 @@ views:
         - 'status == "not-reviewed"'
     order:
       - file.name
+      - published
       - question
       - status
       - date
@@ -50,6 +53,7 @@ views:
       direction: ASC
     order:
       - file.name
+      - published
       - question
       - date
       - status
@@ -61,6 +65,7 @@ views:
     name: "All cards"
     order:
       - file.name
+      - published
       - question
       - date
       - status
@@ -70,6 +75,21 @@ views:
       - formula.mode
       - formula.models
       - card_format
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: "On the site"
+    filters:
+      and:
+        - 'published == true'
+    order:
+      - file.name
+      - published
+      - question
+      - date
+      - status
+      - formula.topic
     sort:
       - property: date
         direction: DESC

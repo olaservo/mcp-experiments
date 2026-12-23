@@ -7,6 +7,7 @@ tags:
   - model/deepseek-v4-1-flash
 date: 2026-12-19
 status: not-reviewed
+published: false
 question: When a result is too long to show at once, do models read on better with paging arguments on the tool that fetched it, or with one separate reader tool? Does naming the reader less make them act as if they had a Unix shell?
 ---
 

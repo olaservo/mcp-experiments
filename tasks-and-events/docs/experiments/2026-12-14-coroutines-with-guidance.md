@@ -14,6 +14,7 @@ tags:
   - model/sonnet-5-5
 date: 2026-12-14
 status: not-reviewed
+published: false
 question: "If code gets only a plain coroutine for a long call, is it enough to explain the task in the tool description, or does the host also have to explain how to work beside a pending call?"
 ---
 

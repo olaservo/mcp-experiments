@@ -11,6 +11,7 @@ tags:
   - model/glm-5-3-flash
 date: 2026-12-14
 status: not-reviewed
+published: false
 question: "When a model writes code that calls MCP tools, what makes it handle a long call well: saying so in the tool description, or making the return type say it?"
 ---
 

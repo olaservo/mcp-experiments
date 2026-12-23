@@ -24,6 +24,7 @@ tags:
   - model/jev
 date: 2026-11-10
 status: not-reviewed
+published: false
 question: Does the rewritten groups build still lead on tasks written by models that never saw the groups or tools?
 ---
 

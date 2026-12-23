@@ -13,6 +13,7 @@ tags:
   - model/gpt-6-luna
 date: 2026-12-14
 status: not-reviewed
+published: false
 question: "With no instructions about task handles, does declaring the handle in the function's return type prevent the errors an undeclared one causes, and does code then cancel through the handle?"
 ---
 
