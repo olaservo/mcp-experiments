@@ -5,6 +5,7 @@ python analyze.py <out folder> [--rows rows.jsonl]     the folder pilot.py wrote
 
 import argparse
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from statistics import median
@@ -18,6 +19,13 @@ parser.add_argument("out", type=Path)
 parser.add_argument("--rows", type=Path)
 args = parser.parse_args()
 
+
+def used(program: str, packages: list[str]) -> list[str]:
+    """The packages a program names, leaving out comments, strings and local variables of the same name."""
+    code = re.sub(r'"(?:\\.|[^"\\\n])*"|//[^\n]*', "", program)
+    return [p for p in packages if re.search(rf"(?<![\w.]){p}\.\w", code) and not re.search(rf"\blet (?:mut )?{p}\b|[(,]\s*{p}\s*:", code)]
+
+
 rows = []
 for file in sorted(args.out.glob("*/rows/*.json")):
     if file.name.count(".") > 1 and file.name.endswith((".history.json", ".surface.json")):
@@ -25,6 +33,8 @@ for file in sorted(args.out.glob("*/rows/*.json")):
     row, facts = json.loads(file.read_text(encoding="utf-8")), []
     meta = json.loads((here / "tasks" / row["task"] / "meta.json").read_text(encoding="utf-8"))
     kept = {k: row.get(k) for k in ("version", "task", "sample", "correct", "stop", "error", "seconds")}
+    if program := row.get("answer"):
+        kept |= {"packages": len(meta["packages"]), "packages_used": used(program, meta["packages"]), "lines": sum(bool(x.strip()) for x in program.splitlines())}
     if (history := file.with_name(file.stem + ".history.json")).exists():
         surface = file.with_name(file.stem + ".surface.json")
         kept |= reading.read(json.loads(history.read_text(encoding="utf-8")), json.loads(surface.read_text(encoding="utf-8")), meta["facts"])
@@ -55,6 +65,9 @@ for v in VERSIONS:
     print(f"{v}: {len(found)} facts,", dict(Counter(f"{f['where']} {f['kind']}".strip() for f in found).most_common()))
     if had := [f for f in found if f.get("call")]:
         print(f"    medians before a fact was seen: {median(f['call'] for f in had):.0f} calls, {median(f['tokens'] for f in had):,.0f} tokens, {median(f['seconds'] for f in had):.0f} s")
+print("\npackages the task was written for that the program uses, and lines of the program")
+for t in sorted({r["task"] for r in rows}):
+    print(f"{t}: " + ", ".join(f"{r['version']} {len(r['packages_used'])}/{r['packages']} {r['lines']}" for v in VERSIONS for r in rows if r["task"] == t and r["version"] == v and "lines" in r))
 print("\ntask by version")
 for t in sorted({r["task"] for r in rows}):
     print(f"{t}: " + ", ".join(f"{v} {''.join('P' if r['correct'] else 'E' if r['error'] or r['stop'] == 'error' else 'C' if r['stop'] == 'maxIterations' else 'f' for r in rows if r['task'] == t and r['version'] == v)}" for v in VERSIONS))
