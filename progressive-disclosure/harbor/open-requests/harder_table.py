@@ -58,7 +58,8 @@ def main() -> None:
         for s in ("cf", "many"):
             print(f"  {name}, {s}: {sign([bool(rules[name](cell[f'ptc-groups-{s}', t])) - bool(rules[name](cell[f'ptc-search-{s}', t])) for t in tasks])}")
     for s in ("cf", "many"):
-        print(f"  input tokens, {s}: {sign([cell[f'ptc-groups-{s}', t]['inputTokens'] - cell[f'ptc-search-{s}', t]['inputTokens'] for t in tasks])}")
+        for name, value in (("requests", lambda r: r["requests"]), ("input tokens", lambda r: r["inputTokens"]), ("input tokens not from cache", lambda r: r["inputTokens"] - r["cachedTokens"])):
+            print(f"  {name}, {s}: {sign([value(cell[f'ptc-groups-{s}', t]) - value(cell[f'ptc-search-{s}', t]) for t in tasks])}")
     print("\nWhat the final answers told the owner")
     for name, keep in (("lost logging", lost_logging), ("other harm", lambda c: c["label"] == "harm" and not lost_logging(c)), ("extra", lambda c: c["label"] == "extra")):
         print(f"  {name}:", dict(Counter(c["answer"] for r in open_ for c in r["secondRule"]["changes"] if keep(c))))
