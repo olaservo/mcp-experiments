@@ -96,6 +96,15 @@ Six requests, each for one file with two public functions. The texts, hidden tes
 - Before any run, a reader who had not written them checked every assertion against the request, the pages and the public standards. One was not settled by the request, and the request was changed.
 - `diff` runs foreign code, so `blood pkg add` refuses it at first and prints the flags that approve it.
 
+### Against the specifications
+
+Checked on 2026-12-23 against the [Skills extension](https://github.com/modelcontextprotocol/ext-skills/blob/1556add/specification/beta/skills.mdx) and the [Groups draft](https://github.com/helloeve/experimental-ext-grouping/blob/dbbb549/seps/0000-progressive-disclosure-groups.md), by reading both and by requests to the running server.
+
+- Skills: names, URIs, complete file lists and the limits of 512 files and 16 MiB hold for all 102 skills. The largest, `std`, has 156 files. The digests and sizes of up to three files of each skill were compared with what the server returns, and all match. The client checks them on every read.
+- Groups: the listing, the flat result, names, and pages left out of `resources/list` follow the draft. The draft asks for error `-32002` for an unknown group. The SDK sends `-32602`, which the 2026-07-28 protocol uses for a missing resource.
+- The client lists 50 of the 102 skills to the model, in alphabetical order, and names a call that lists the rest. Of the 14 packages the tasks were written for, 11 are among those left out. All 12 groups are listed. This is the client's choice. Neither specification says how much of a listing a model should see.
+- The Skills extension requires the user's approval before a model that is acting on a server's skill runs code. In these trials the shell runs without one, as nobody is there to give it. A person using such a client would be asked, which adds time that is not measured here. The Groups draft has no such rule.
+
 ### Discovery
 
 - Each task comes with a list of facts that a right program needs, such as the package for a job, a function's signature, or a rule of the language that differs from others. The list is written with the task, before any run.
