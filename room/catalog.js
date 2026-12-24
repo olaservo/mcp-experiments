@@ -1734,7 +1734,7 @@ const roomCatalog = {
         "Raw data": "None yet"
       },
       "results": [
-        "The pilot has not run. Before it, each task ran once on three models with no tools and up to three rounds of compiler errors. On DeepSeek V4.1 Flash 1/16 passed with `no-manuals` and 14/16 with `given`. On GLM 5.4 and Qwen4 35B it was 0/16 and 8/16, all at low effort. GLM 5.4 at high effort passed 15/16 with `given` ([rows](../../results/written-in-blood/before-pilot.json))."
+        "The pilot has not run. Before it, each task ran once on three models with no tools and up to three rounds of compiler errors. On DeepSeek V4.1 Flash 1/16 passed with `no-manuals` and 14/16 with `given`. On GLM 5.4 and Qwen4 35B it was 0/16 and 8/16, all at low effort. GLM 5.4 at high effort passed 1/16 with `no-manuals` and 15/16 with `given` ([rows](../../results/written-in-blood/before-pilot.json))."
       ],
       "limits": [
         "The agent cannot compile, and Blood's own package list is taken out of the manuals. Both make the task harder than the real case.",
