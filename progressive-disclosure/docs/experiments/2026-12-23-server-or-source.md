@@ -133,6 +133,7 @@ If every version with documentation passes nearly everything, the comparison is 
 
 - The first trials ran on the provider `pearl-research`, which refused many requests for its rate limit. The other five tasks run on `deepinfra`, and so does another run of the first task, `crate-intake`. Its earlier trials, on `pearl-research` and `cohere`, are kept apart and not counted.
 - Two measures were added after the six trials of `docs-links` had been read: which of the task's packages the program uses, and its length in lines. All six programs passed, and three of them used neither package and had their own Markdown and XML parsers.
+- Another experiment's checks ran on the same machine during part of `logo-check`, from 05:14 UTC on 2026-12-24. Times for compiling and running programs in those trials may be longer for it.
 
 ### Not decided
 
