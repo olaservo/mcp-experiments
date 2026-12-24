@@ -13,7 +13,7 @@ from pathlib import Path
 from tasks import TASKS
 
 here = Path(__file__).resolve().parent
-NEW, CACHED, OUT = 0.045, 0.0025, 0.27  # the provider's prices, dollars per million tokens
+NEW, CACHED, OUT = 0.098, 0.0029, 0.294  # the provider's prices, dollars per million tokens
 parser = argparse.ArgumentParser()
 parser.add_argument("out", type=Path)
 parser.add_argument("--stop", type=float, required=True)
