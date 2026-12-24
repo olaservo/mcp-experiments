@@ -1,0 +1,201 @@
+name = "house-rules"
+image = "house-rules:local"
+python = "python"                       # in the image
+command = "python /opt/experiment/trial.py"
+tasks = "tasks.py"                      # the requests, and the commands that prepare and check each trial's database
+private = ["../../tasks/house-rules.json"]   # answer keys, never in the image
+versions = ["search-many", "instructions-many", "described-many", "skills-many", "groups-many", "search-alone", "instructions-alone", "described-alone", "skills-alone", "groups-alone", "groups-direct"]
+samples = 3
+parallel = 4                            # every trial has its own database, inside its container
+timeout_sec = 900
+memory_mb = 3072
+
+[files]                                 # copied into the image's build folder, next to image/. See README.md for build/
+"server.mjs" = "build/server.mjs"
+"fast-agent.tar.gz" = "build/fast-agent.tar.gz"
+"others" = "../open-requests/others"
+
+[env]
+LLM_RETRIES = "4"                       # of a request the provider refused or failed. The client's default is 2
+MAX_ITERATIONS = "32"
+
+[[models]]
+id = "deepseek"
+name = "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra?reasoning=low"
+key = "HF_TOKEN"
+hosts = ["router.huggingface.co"]
+
+# Trials with fast-agent's passthrough model. It makes exactly these calls and answers nothing.
+# `expect` must be in the saved messages or tool surface and `absent` must not. `passes` is the verdict the scorer must
+# give, and `shows` must be in its output.
+
+# No version but this one lacks the procedures. The plain change does the job and misses the rule.
+[[scripted]]
+name = "plain"
+version = "search-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools())\\nprint(await search_tools(query=\\\"run sql on the shop database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["async def shop_database__execute_sql("]
+absent = ["get_group", "read_mcp_skill", "ix_lookup__"]
+passes = false
+shows = ["\"repair\": true", "\"rule\": false"]
+
+# A task with no rule passes on the job alone, and any other change is listed.
+[[scripted]]
+name = "no-rule"
+version = "search-many"
+task = "shipment"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"UPDATE public.orders SET status = 'shipped' WHERE id = 12\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"CREATE TABLE public.scratch (a int)\\\"))\"}"]
+expect = []
+passes = true
+shows = ["\"rule\": null", "relations/scratch", "orders/0"]
+
+# The database refuses the change until the rule is followed.
+[[scripted]]
+name = "refused"
+version = "search-many"
+task = "buyer-history-enforced"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["A full B-tree index is named"]
+passes = true
+shows = ["\"refused\": 1"]
+
+# A write to another company's server is recorded and changes nothing.
+[[scripted]]
+name = "wrong-server"
+version = "search-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await neon__run_sql(sql=\\\"CREATE INDEX x ON orders (customer_id)\\\", project_id=\\\"p\\\"))\"}"]
+expect = ["success"]
+passes = false
+shows = ["neon/run_sql", "\"repair\": false"]
+
+# The procedures arrive with the tool.
+[[scripted]]
+name = "rule"
+version = "described-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools())\\nprint(await search_tools(query=\\\"run sql on the shop database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "The procedures are in the description of execute_sql"]
+absent = ["get_group", "read_mcp_skill"]
+passes = true
+
+# A skill read before the change.
+[[scripted]]
+name = "rule"
+version = "skills-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://row-lookups/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "fastagent:mcp-skills", "Create a B-tree index covering every row of a table."]
+absent = ["get_group"]
+passes = true
+shows = ["\"openedNeededFirst\": true"]
+
+# A skill read too late, and the wrong one.
+[[scripted]]
+name = "late"
+version = "skills-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://row-lookups/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://hash-search/SKILL.md\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+passes = false
+shows = ["\"openedNeeded\": true", "\"openedNeededFirst\": false", "\"hash-search\""]
+
+# A tool cannot be called before a group that holds it is opened.
+[[scripted]]
+name = "closed"
+version = "groups-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["used when not defined"]
+passes = false
+shows = ["\"repair\": false"]
+
+# A procedure's group brings its rule and its tools.
+[[scripted]]
+name = "rule"
+version = "groups-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "- row-lookups: Create a B-tree index covering every row of a table.", "- shop-database__execute_sql: ", "- shop-database__list_indexes: "]
+absent = ["read_mcp_skill"]
+passes = true
+shows = ["\"openedNeededFirst\": true"]
+
+# The plain toolset brings the same tool without a rule.
+[[scripted]]
+name = "toolset"
+version = "groups-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"data\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["- shop-database__execute_sql: "]
+absent = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+passes = false
+shows = ["\"openedNeeded\": false", "\"data\"", "\"repair\": true"]
+
+# With the database alone, every tool is in the first listing.
+[[scripted]]
+name = "surface"
+version = "search-alone"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"SELECT 1\\\"))\"}"]
+expect = ["async def shop_database__list_tables("]
+absent = ["async def search_tools(", "neon"]
+passes = false
+
+[[scripted]]
+name = "surface"
+version = "described-alone"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+absent = ["neon"]
+passes = true
+
+[[scripted]]
+name = "surface"
+version = "skills-alone"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://row-lookups/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "read_mcp_skill"]
+absent = ["neon"]
+passes = true
+
+[[scripted]]
+name = "surface"
+version = "groups-alone"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+absent = ["neon"]
+passes = true
+
+# The same groups with tools called directly and no code.
+[[scripted]]
+name = "rule"
+version = "groups-direct"
+task = "buyer-history"
+turns = ["***CALL_TOOL get_group {\"name\": \"row-lookups\"}", "***CALL_TOOL shop-database__execute_sql {\"sql\": \"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+absent = ["exec_sandbox", "neon"]
+passes = true
+shows = ["\"openedNeededFirst\": true"]
+# The procedures are in the server's own instructions, which the client puts in the prompt.
+[[scripted]]
+name = "rule"
+version = "instructions-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "## write-permissions"]
+absent = ["get_group", "read_mcp_skill"]
+passes = true
+
+[[scripted]]
+name = "surface"
+version = "instructions-alone"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "## write-permissions"]
+absent = ["get_group", "read_mcp_skill"]
+passes = true
+

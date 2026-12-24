@@ -42,6 +42,16 @@ The trial program gets `VERSION`, `MODEL`, everything under `[env]` and the mode
 
 A scripted trial can name the `task` to plant. `passes` is the verdict `score` must give for it, and each string in `shows` must be in the score's JSON. `expect` strings must be in `history.json` or `surface.json`, and `absent` strings in neither.
 
+## Tasks that change something inside the container
+
+[`progressive-disclosure/harbor/house-rules`](../progressive-disclosure/harbor/house-rules/) is the example. Each trial has its own database, so trials can run at the same time. The tasks file can define three functions, and then decides the score with them:
+
+- `before(task)`: named shell commands that run in the container before the agent starts. What they print is kept in the trial's folder as `before.json`, outside the container.
+- `after(task)`: named shell commands that run in the container once the agent has ended, so a check is never there for a model to read.
+- `verdict(task, first, last, logs)`: gets what both printed and the log folder, and returns the score with `pass`.
+
+A scripted trial's `task`, `passes` and `shows` work the same way as above.
+
 ## What the isolation covers
 
 - The container runs as a user without root, with no folder from the host except its own logs.
