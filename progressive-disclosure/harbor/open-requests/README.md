@@ -10,6 +10,8 @@ Runs the trials of [the open requests card](../../docs/experiments/2026-12-23-op
 - `tasks.py`: the requests. The seeds, planted problems and checks are in [`tasks/open-requests.json`](../../tasks/open-requests.json) and never go in the image. [`tasks/open-fixture.json`](../../tasks/open-fixture.json) is a task for the scripted trials only.
 - `search_probe.py`: plain queries through `search_tools`, no model. `listing_check.py`: compares the listing the two arms show.
 - `analyze.py`: recomputes the card's figures from the collected rows, with no model.
+- `harder_table.py`: recomputes the harder round's figures from the rows in [`results/open`](../../results/open/harder-one-sample.jsonl), with no model.
+- `account_checks.py`: three facts about Cloudflare that verdicts rest on, tried on the eval account, with no model.
 
 ## Build
 
