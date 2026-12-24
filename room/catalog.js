@@ -1747,21 +1747,21 @@ const roomCatalog = {
         "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
         "Check": "Every mark of where a fact was seen, against the transcripts, by three models that had not seen the experiment. See [Check](#check)",
         "Raw data": "[One row per trial](../../results/server-or-source/pilot.jsonl). The traces are kept and not published.",
-        "Version": "Passed | Calls | Time | Output tokens | New input tokens | Program lines | Facts seen | Packages used",
-        "`compiler-only`": "3 of 6 | 101 | 372 s | 67,070 | 90,377 | 319 | 11 | 8",
-        "`files`": "6 of 6 | 74 | 318 s | 56,044 | 103,652 | 193 | 48 | 14",
-        "`repo`": "6 of 6 | 68 | 362 s | 68,436 | 101,312 | 377 | 48 | 12",
-        "`skills`": "6 of 6 | 49 | 288 s | 51,106 | 96,046 | 181 | 51 | 14",
-        "`groups`": "5 of 6 | 55 | 423 s | 75,991 | 105,139 | 672 | 32 | 8",
-        "`both`": "6 of 6 | 57 | 242 s | 43,610 | 90,523 | 211 | 50 | 13"
+        "Version": "Passed | At the cap | Calls | Time | Output tokens | New input tokens | Program lines | Facts seen | Packages used",
+        "`compiler-only`": "3 of 6 | 4 | 101 | 372 s | 67,070 | 90,377 | 319 | 11 | 8",
+        "`files`": "6 of 6 | 0 | 74 | 318 s | 56,044 | 103,652 | 193 | 48 | 14",
+        "`repo`": "6 of 6 | 1 | 68 | 362 s | 68,436 | 101,312 | 377 | 48 | 12",
+        "`skills`": "6 of 6 | 0 | 49 | 288 s | 51,106 | 96,046 | 181 | 51 | 14",
+        "`groups`": "5 of 6 | 1 | 55 | 423 s | 75,991 | 105,139 | 672 | 32 | 8",
+        "`both`": "6 of 6 | 0 | 57 | 242 s | 43,610 | 90,523 | 211 | 50 | 14"
       },
       "results": [
-        "Pilot, one sample, six tasks. Medians per trial. Time is the model's. Facts are the 55 the tasks need, and packages are the 15 uses of a package the tasks were written for."
+        "Pilot, one sample, six tasks. Medians per trial. Time is the model's. The medians are over all six trials, whether they passed or not. Facts are the 55 the tasks need, and seen means that a page or a message that states the fact was printed. Packages are the 15 uses of a package the tasks were written for. At the cap counts trials that used all 100 calls and did not hand in. The program they left is scored."
       ],
       "limits": [
         "One sample per task and version, so a difference between two versions can be chance.",
-        "One language, one model and one client. What the client shows of a listing decides part of the result. See [What the client shows](#what-the-client-shows).",
-        "The repository holds more than the pages: source, tests and design notes. `files` against `repo` shows what that adds, and `files` against `skills` compares the same content.",
+        "One language, one model and one client. The client shows skills, groups and files in different ways, and the versions differ in that too. See [What the client shows](#what-the-client-shows).",
+        "The repository holds more than the pages: source, tests and design notes. `files` against `repo` shows what that adds, and `files` and `skills` have the same pages.",
         "Time depends on the model's provider and on the machine."
       ]
     },

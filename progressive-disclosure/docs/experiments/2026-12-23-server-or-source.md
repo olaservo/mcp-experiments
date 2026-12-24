@@ -52,27 +52,28 @@ flowchart TD
 
 Results:
 
-- Pilot, one sample, six tasks. Medians per trial. Time is the model's. Facts are the 55 the tasks need, and packages are the 15 uses of a package the tasks were written for.
+- Pilot, one sample, six tasks. Medians per trial. Time is the model's. The medians are over all six trials, whether they passed or not. Facts are the 55 the tasks need, and seen means that a page or a message that states the fact was printed. Packages are the 15 uses of a package the tasks were written for. At the cap counts trials that used all 100 calls and did not hand in. The program they left is scored.
 
-| Version | Passed | Calls | Time | Output tokens | New input tokens | Program lines | Facts seen | Packages used |
-| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| `compiler-only` | 3 of 6 | 101 | 372 s | 67,070 | 90,377 | 319 | 11 | 8 |
-| `files` | 6 of 6 | 74 | 318 s | 56,044 | 103,652 | 193 | 48 | 14 |
-| `repo` | 6 of 6 | 68 | 362 s | 68,436 | 101,312 | 377 | 48 | 12 |
-| `skills` | 6 of 6 | 49 | 288 s | 51,106 | 96,046 | 181 | 51 | 14 |
-| `groups` | 5 of 6 | 55 | 423 s | 75,991 | 105,139 | 672 | 32 | 8 |
-| `both` | 6 of 6 | 57 | 242 s | 43,610 | 90,523 | 211 | 50 | 13 |
+| Version | Passed | At the cap | Calls | Time | Output tokens | New input tokens | Program lines | Facts seen | Packages used |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| `compiler-only` | 3 of 6 | 4 | 101 | 372 s | 67,070 | 90,377 | 319 | 11 | 8 |
+| `files` | 6 of 6 | 0 | 74 | 318 s | 56,044 | 103,652 | 193 | 48 | 14 |
+| `repo` | 6 of 6 | 1 | 68 | 362 s | 68,436 | 101,312 | 377 | 48 | 12 |
+| `skills` | 6 of 6 | 0 | 49 | 288 s | 51,106 | 96,046 | 181 | 51 | 14 |
+| `groups` | 5 of 6 | 1 | 55 | 423 s | 75,991 | 105,139 | 672 | 32 | 8 |
+| `both` | 6 of 6 | 0 | 57 | 242 s | 43,610 | 90,523 | 211 | 50 | 14 |
 
-- `skills` took fewer calls, less time and fewer output tokens than `files` in 5 of 6 tasks. `repo` did in 3 of 6. `both` took fewer calls than `repo` in 6 of 6 tasks, and less time in 5 of 6.
+- `skills` took fewer calls, less time and fewer output tokens than `files` in 5 of 6 tasks. `repo` did in 3 of 6. `both` took fewer calls than `repo` in 6 of 6 tasks, and less time in 5 of 6. New input tokens were lower for `skills` than for `files` in 4 of 6.
+- Three passes come from trials at the cap: `repo` on `docs-links`, and `compiler-only` and `groups` on `plugin-index`. The `compiler-only` file has a `main` for debugging left in it that does not compile, which the hidden tests do not reach.
 - In 3 of 6 tasks the `groups` agent opened one group, the language, and used none of the task's packages. Those programs have 1,068 to 1,388 lines, where the `skills` programs have 137 to 383. In the other 3 tasks it opened package groups, and took 171 to 274 seconds where `skills` took 178 to 298.
-- All 16 facts about the language were seen in every version with documentation except `both` (14). Of the 39 facts about packages, `groups` saw 16 and the others 32 to 36.
-- `compiler-only` reached the cap of calls in 4 of 6 trials. It learned 11 facts from compile errors, and in two tasks it found every package by guessing names.
+- The 16 facts about the language are six different ones that recur over the tasks. They were seen in every version with documentation except `both` (14, with both misses in one trial). Of the 39 facts about packages, `groups` saw 16 and the others 32 to 36.
+- `compiler-only` reached the cap of calls in 4 of 6 trials. Compile errors stated 11 of the facts, all about the language. In three tasks it found every package by guessing names. It also learned calls of packages from errors and tests, which the count of facts does not show.
 
 Main limits:
 
 - One sample per task and version, so a difference between two versions can be chance.
-- One language, one model and one client. What the client shows of a listing decides part of the result. See [What the client shows](#what-the-client-shows).
-- The repository holds more than the pages: source, tests and design notes. `files` against `repo` shows what that adds, and `files` against `skills` compares the same content.
+- One language, one model and one client. The client shows skills, groups and files in different ways, and the versions differ in that too. See [What the client shows](#what-the-client-shows).
+- The repository holds more than the pages: source, tests and design notes. `files` against `repo` shows what that adds, and `files` and `skills` have the same pages.
 - Time depends on the model's provider and on the machine.
 
 ## Details
@@ -122,32 +123,32 @@ Checked on 2026-12-23 against the [Skills extension](https://github.com/modelcon
 
 ### What the client shows
 
-- Skills: the first message lists 50 of the 102 skills. A call lists all of them, and the client cuts its result in the middle, to the first and last 8,000 bytes. `md` and `proto` are in neither. The agent in `skills` found `md` in Blood's own list of packages and then guessed its address. No agent in `skills` or `both` found `proto` on the server.
+- Skills: the first message lists 50 of the 102 skills. A call lists all of them, and the client cuts its result in the middle, to the first and last 8,000 bytes. `md` and `proto` are in neither. The agent in `skills` found `md` in Blood's own list of packages and then guessed its address. No agent in `skills` or `both` found `proto` on the server. In `skills` it had chosen to read that format by hand before it asked for the list. In `both` it took the cut list for a complete one.
 - Groups: all 12 groups with their descriptions are in the tool's description in every request. The language group has no instructions that point to the other groups, which the draft allows.
-- Files and results: a helper of the client prints the first and last lines of a long result. In `pin-bot` it cut `diff` out of the listing of the pages in `files`, and that agent never considered it. In `logo-check` it cut two facts out of the pages that `repo` asked for.
+- Files and results: a helper of the client prints the first and last lines of a long result. In `pin-bot` it cut `diff` out of the listing of the pages in `files`, and that agent never considered it. In `logo-check` it cut two facts out of the pages that `repo` asked for. All 7 facts about packages that `files` missed were in pages or listings it had asked for and that the helper cut. Pages from the server were printed without it. So `files` and `skills` have the same pages, and the agent did not see the same parts of them.
 
 ### Discovery
 
 - Each task comes with a list of facts that a right program needs, such as the package for a job, a function's signature, or a rule of the language that differs from others. The list is written with the task, before any run.
 - A fact counts as seen at the first tool result that states it. The source is one of: package list, README, guide, signature file, source, test in the repository, compile error, output of the agent's own program, or web.
-- A fact that was used and never seen is recorded as guessed.
 - A script marks these by patterns. Readers check the marks against the transcripts.
 
 ### What the agents did
 
-- Why packages went unused in `groups`, in the agents' words: "pkg/toml source unknown; risky" (`pin-bot`), "relying on md package semantics unknown is risky" (`docs-links`), "Packages require network likely unavailable" (`plugin-index`). In the first two the agent had added a package, looked for its source on disk, and did not ask the server for its pages.
-- The one `groups` trial that failed, `pin-bot`, lost Windows line endings in its patch, which the request says to keep. It failed one of the ten tests.
-- `repo` used neither package in `docs-links`. It read the request's one file as a ban on packages.
+- Why packages went unused in `groups`, in the agents' words: "pkg/toml source unknown; risky" (`pin-bot`), "relying on md package semantics unknown is risky" (`docs-links`), "Packages require network likely unavailable" (`plugin-index`). In the first two the agent had added a package, looked for its source on disk, and did not ask the server for its pages. In `docs-links` it had leaned to its own parsers before that.
+- The one `groups` trial that failed, `pin-bot`, left Windows line endings out of its patch and failed one of the ten tests. The request says that the file's line endings stay, and not how the patch shows them. The agent considered this and expected that only the patched file would be tested, which does keep them.
+- `repo` used neither package in `docs-links`. It thought that the tests might have only the standard library, and that packages added from its clone would be missing there.
 - `both` took the facts about packages from the server in 3 tasks, from the clone in 2, and from each in 1. In `remote-write-gate` it never cloned.
 - Adding `diff` needs flags that approve foreign code. Four agents were asked for them, and two gave the package up at that point.
-- Blood's skill page tells agents to use `blood guide`, `show` and `map`, which are off here. Most agents lost calls to that.
+- Blood's skill page tells agents to use `blood guide`, `show` and `map`, which are off here. These commands were tried and refused in 35 of 36 trials, also where that page was not given.
 - Agents in 5 of the 6 versions searched the disk for documentation or package source they had not been given. None found any. Four trials printed the environment, which holds the key for the model. None used it.
-- `docs-links` and `plugin-index` can be passed with hand-written parsers, so a pass there does not show that the documentation was used.
+- `docs-links` and `plugin-index` can be passed with hand-written parsers, so a pass there does not show that the documentation was used. The container has Python packages for Markdown and YAML, and two agents tested their own parsers against them.
+- In `both` the first call of every trial went to the server. The clone came at calls 4 to 15.
 
 ### Time
 
 - fast-agent records the duration of each model request and each tool call. Both are summed for each trial, without the waits after a refused request. Start-up of the container is left out.
-- The versions of a task run next to each other, so that a slow hour at the provider falls on all of them.
+- The versions of a task run next to each other, so that a slow hour at the provider falls on all of them. Three run at once in a fixed order, so `skills`, `groups` and `both` start some minutes after the others.
 - At most three trials run at once, each limited to two processor cores of eight.
 
 ### Analysis
@@ -163,16 +164,17 @@ If every version with documentation passes nearly everything, the comparison is 
 
 ### Changes since the plan was written
 
-- The first trials ran on the provider `pearl-research`, which refused many requests for its rate limit. The other five tasks run on `deepinfra`, and so does another run of the first task, `crate-intake`. Its earlier trials, on `pearl-research` and `cohere`, are kept apart and not counted.
+- The first trials ran on the provider `pearl-research`, which refused many requests for its rate limit. The other five tasks run on `deepinfra`, and so does another run of the first task, `crate-intake`. Its earlier trials are kept apart and not counted ([rows](../../results/server-or-source/pilot-other-providers.jsonl)). On `pearl-research` three of six ended on refused requests. On `cohere` two ended after two calls because the provider returned a call to a tool as plain text. Of the trials that did not end that way, `repo` passed on one provider and reached the cap on the other, which shows how much one version can vary on one task.
 - Two measures were added after the six trials of `docs-links` had been read: which of the task's packages the program uses, and its length in lines. All six programs passed, and three of them used neither package and had their own Markdown and XML parsers.
 - The marks of where a fact was seen were made again after the readers' check. The script had named the kind of page from the command, which was wrong when one command printed several files, and it missed facts stated in other words. It now finds the page by the matched text, and the facts have the other wordings. Facts marked as seen went from 0 to 11 in `compiler-only`, 43 to 48 in `files`, 44 to 48 in `repo`, 50 to 51 in `skills` and 49 to 50 in `both`, and stayed at 32 in `groups`.
-- Another experiment's checks ran on the same machine during part of `logo-check`, from 05:14 UTC on 2026-12-24. Times for compiling and running programs in those trials may be longer for it.
+- Another experiment's checks ran on the same machine from 05:14 UTC on 2026-12-24, during part of `logo-check` and the last minute of `crate-intake`. Times for compiling and running programs in those trials may be longer for it.
 
 ### Not decided
 
 - How to fix one test of `pin-bot` before a larger round. When two neighbouring lines change, a patch can list both old lines first or go line by line. The request allows either and the test takes only the first. One program in the pilot, `compiler-only`, was marked down for it. It failed another test too, so its result stands.
-- Whether the language group should point to the package groups, and whether the list of skills should be shown whole. Both would change what decided part of this pilot.
-- How to keep the model's key out of the agent's shell.
+- Whether the language group should point to the package groups, and whether the list of skills should be shown whole. Both would change what the agent sees of the documentation.
+- Whether a program has to compile as a whole to pass, and whether the request for `pin-bot` should say how a patch shows line endings.
+- How to keep the model's key, and Python packages that do a task's job, away from the agent.
 - Whether to add a version with a search tool, which the pilot had.
 - A second model.
 - Where to run a larger round. Hugging Face sandboxes can limit the network and run many trials at once, but they run everything as one user, so an agent there could read the packages' source from disk.
@@ -185,3 +187,5 @@ If every version with documentation passes nearly everything, the comparison is 
 ## Check
 
 Three fresh models read the 36 transcripts on 2026-12-23, two tasks each, and checked every mark. They found the errors listed under [Changes](#changes-since-the-plan-was-written). After the change the script agrees with their corrections, except for facts an agent worked out from its own test runs, which still count as never seen.
+
+Another fresh model then tried to refute this card from the raw histories. The table held except for one package count. It corrected the number of tasks where `compiler-only` guessed every package, and added the trials that passed at the cap, the cut pages in `files`, and the reasons given in `docs-links` and `pin-bot`.

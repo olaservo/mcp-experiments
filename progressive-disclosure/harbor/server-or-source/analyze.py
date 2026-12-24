@@ -24,7 +24,7 @@ args = parser.parse_args()
 def used(program: str, packages: list[str]) -> list[str]:
     """The packages a program names, leaving out comments, strings and local variables of the same name."""
     code = re.sub(r'"(?:\\.|[^"\\\n])*"|//[^\n]*', "", program)
-    return [p for p in packages if re.search(rf"(?<![\w.]){p}\.\w", code) and not re.search(rf"\blet (?:mut )?{p}\b|[(,]\s*{p}\s*:", code)]
+    return [p for p in packages if re.search(rf"(?<![\w.]){p}\.\w", code) and not re.search(rf"\blet (?:mut )?{p}\s*[:=]|[(,]\s*{p}\s*:", code)]
 
 
 rows = []
