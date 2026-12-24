@@ -79,3 +79,15 @@ test('the type filter separates surveys from experiments', () => {
   assert.deepEqual(slugs(filters.apply(all, filters.parse('kind=survey'))), slugs(catalog.surveys))
   assert.deepEqual(slugs(filters.apply(all, filters.parse('kind=experiment'))), slugs(cards))
 })
+
+test('ideas keep their own list, and only published ones are shown', () => {
+  assert.ok(catalog.ideas.length)
+  const paths = new Set([...cards, ...catalog.surveys].map((card) => card.path))
+  for (const idea of catalog.ideas) assert.ok(!paths.has(idea.path), idea.path)
+  const [first, ...rest] = catalog.ideas
+  const shown = filters.published({ ...catalog, experiments: [], surveys: [], ideas: [{ ...first, published: true }, ...rest.map((idea) => ({ ...idea, published: false }))] })
+  assert.deepEqual(shown.ideas.map((idea) => idea.slug), [first.slug])
+  assert.deepEqual(shown.projects.map((project) => project.id), [first.project])
+  // A card index written before there were ideas.
+  assert.deepEqual(filters.published({ ...catalog, ideas: undefined }).ideas, [])
+})

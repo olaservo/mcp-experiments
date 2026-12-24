@@ -1,7 +1,7 @@
 {
   "repo": "olaservo/mcp-experiments",
   "ref": "main",
-  "about": "Every experiment card and client survey in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md and <project>/docs/surveys/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model. A survey has one entry per client or server under clients, with the kind in unit, each with one of the answers listed under answers.",
+  "about": "Every experiment card and client survey in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md and <project>/docs/surveys/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model. A survey has one entry per client or server under clients, with the kind in unit, each with one of the answers listed under answers. The entries under ideas are questions nobody here has tested, most of them not reviewed. They are not evidence.",
   "projects": [
     {
       "id": "client-surveys",
@@ -11,7 +11,8 @@
       "readme": "client-surveys/README.md",
       "index": "client-surveys/README.md",
       "experiments": 0,
-      "surveys": 2
+      "surveys": 2,
+      "ideas": 1
     },
     {
       "id": "filesystems",
@@ -20,7 +21,8 @@
       "threads": [],
       "readme": "filesystems/README.md",
       "index": "filesystems/docs/results.md",
-      "experiments": 1
+      "experiments": 1,
+      "ideas": 1
     },
     {
       "id": "interceptors",
@@ -29,7 +31,8 @@
       "threads": [],
       "readme": "interceptors/README.md",
       "index": "interceptors/docs/results.md",
-      "experiments": 1
+      "experiments": 1,
+      "ideas": 1
     },
     {
       "id": "progressive-disclosure",
@@ -41,7 +44,8 @@
       ],
       "readme": "progressive-disclosure/README.md",
       "index": "progressive-disclosure/docs/results.md",
-      "experiments": 25
+      "experiments": 25,
+      "ideas": 1
     },
     {
       "id": "server-survey",
@@ -60,7 +64,8 @@
       "threads": [],
       "readme": "tasks-and-events/README.md",
       "index": "tasks-and-events/docs/results.md",
-      "experiments": 6
+      "experiments": 6,
+      "ideas": 1
     }
   ],
   "experiments": [
@@ -3124,6 +3129,137 @@
         "Twelve of the 20 rows were read on 2026-08-01, including 7 of the 9 with no schema. Of the 8 servers read again in December, github and exa had gone from no schemas to author-written ones.",
         "The servers were picked by popularity, and only where the code that builds results is public."
       ]
+    }
+  ],
+  "ideas": [
+    {
+      "project": "client-surveys",
+      "slug": "skills-listed-with-less-text",
+      "path": "client-surveys/docs/ideas/skills-listed-with-less-text.md",
+      "idea_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/client-behavior",
+        "extension/skills"
+      ],
+      "title": "Skills listed with less text",
+      "date": "2026-12-23",
+      "note": "Not reviewed yet. This is an untested idea, and nobody has checked it closely.",
+      "closest": "[How clients limit their skills catalog](../surveys/2026-12-13-skill-catalog-limits.md)",
+      "question": "When a client shortens skill descriptions or lists names only, does the model still load the right skill?",
+      "card": {
+        "Question": "When a client shortens skill descriptions or lists names only, does the model still load the right skill?",
+        "Why it matters": "People who write skills could learn how much of a description to count on, and client authors could choose what to cut first when the list gets long.",
+        "What we know": "[How clients limit their skills catalog](../surveys/2026-12-13-skill-catalog-limits.md) found that Codex lists names with no descriptions, Hermes Agent cuts each description at 60 characters, and OpenClaw shortens and then drops them when space runs out. It did not measure what that does to the model. [Many skills](../../../progressive-disclosure/docs/experiments/2026-12-14-many-skills.md), which is planned, changes how many skills there are and how they are grouped. The skills its tasks need always show their full description.",
+        "Expected answer": "Names alone are enough when skills are on different subjects, and fail when two skills are close to each other. If names alone do as well among close neighbours, clients can cut descriptions freely.",
+        "Rough setup": "One set of skills that includes close neighbours, listed four ways: full text, the first 60 characters, a shorter description written for the purpose, and names only. Count how often the right skill is loaded, and how often a wrong one is.",
+        "Not known yet": "Whether to use the real clients, which differ in much more than the list, or one client with four lists. The skill names matter a lot here and need a fair rule.",
+        "Where it came from": "The limits of [How clients limit their skills catalog](../surveys/2026-12-13-skill-catalog-limits.md)"
+      }
+    },
+    {
+      "project": "filesystems",
+      "slug": "reading-part-of-a-resource",
+      "path": "filesystems/docs/ideas/reading-part-of-a-resource.md",
+      "idea_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/client-behavior"
+      ],
+      "title": "Reading part of a large resource",
+      "date": "2026-12-23",
+      "note": "Not reviewed yet. This is an untested idea, and nobody has checked it closely.",
+      "closest": "[Code mode over MCP Resources](../experiments/2026-12-19-code-mode-over-resources.md)",
+      "question": "When a server lets an agent read a range of lines from a resource, does the agent ask for the part it needs, or does it still read the whole file?",
+      "card": {
+        "Question": "When a server lets an agent read a range of lines from a resource, does the agent ask for the part it needs, or does it still read the whole file?",
+        "Why it matters": "People who write servers and clients for large files, such as logs, need to know whether adding range reads is enough, or whether the model also has to be told to use them.",
+        "What we know": "Core MCP reads a resource whole. In [Code mode over MCP Resources](../experiments/2026-12-19-code-mode-over-resources.md), every trial fetched the whole 9.5 MB log at least once. In our [deepagents prototype](https://github.com/olaservo/deepagents-mcp-resources), a scripted range read of five lines moved about 500 bytes against about 3,500 for the file. In its few live runs the model never asked for a range, but those files were small.",
+        "Expected answer": "Agents ask for a range once the file is too long to show at once, and not before. If they read whole files even then, range reads need guidance or a client that asks for ranges by itself.",
+        "Rough setup": "One task on a log, at three file sizes. Compare whole reads only, range reads offered, and range reads offered with a line of guidance. Count the bytes sent by the server and whether the answer is right.",
+        "Not known yet": "What shape a range read should take in the protocol, and which client to use. Many clients cut long results already, which may hide the difference.",
+        "Where it came from": "The limits of [Code mode over MCP Resources](../experiments/2026-12-19-code-mode-over-resources.md)"
+      }
+    },
+    {
+      "project": "interceptors",
+      "slug": "block-messages-without-a-helpful-name",
+      "path": "interceptors/docs/ideas/block-messages-without-a-helpful-name.md",
+      "idea_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/client-behavior",
+        "extension/interceptors"
+      ],
+      "title": "Block messages when the name does not help",
+      "date": "2026-12-23",
+      "note": "Not reviewed yet. This is an untested idea, and nobody has checked it closely.",
+      "closest": "[Naming the citation in a block message](../experiments/2026-12-22-block-message-names.md)",
+      "question": "When a check blocks a tool result, does naming the failed item still stop the model blaming the wrong one if the name says nothing about what it covers?",
+      "card": {
+        "Question": "When a check blocks a tool result, does naming the failed item still stop the model blaming the wrong one if the name says nothing about what it covers?",
+        "Why it matters": "Someone who writes a checking server has to decide what to put in a message. If a plain ID is enough, the server can stay simple. If not, the message has to say what the item is about.",
+        "What we know": "In [Naming the citation in a block message](../experiments/2026-12-22-block-message-names.md), answers that blamed the wrong region went from 7 of 16 to 0 of 16 once each message began with the source's label and name. All three names contained the region, so the name may have given the answer away.",
+        "Expected answer": "A bare ID helps less than a name with the region in it, because the model has to match the ID to the blocked result, which it cannot see. If a bare ID does as well, saying that a specific item failed is what matters.",
+        "Rough setup": "The same question and servers as the closest run, with three kinds of message: no name, an ID only, and a name that leaves out the region. Count the answers that blame a source that passed. Use at least two models.",
+        "Not known yet": "Whether other clients pass the message to the model the way goose does. The closest run had one scorer, so this needs a second one.",
+        "Where it came from": "The limits of [Naming the citation in a block message](../experiments/2026-12-22-block-message-names.md)"
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "more-copies-than-a-search-returns",
+      "path": "progressive-disclosure/docs/ideas/more-copies-than-a-search-returns.md",
+      "idea_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups"
+      ],
+      "title": "More copies of a tool than a search returns",
+      "date": "2026-12-23",
+      "note": "Not reviewed yet. This is an untested idea, and nobody has checked it closely.",
+      "closest": "[Three servers with the same tools](../experiments/2026-11-26-three-servers.md)",
+      "question": "When more servers offer the same tool than a tool search returns, does the agent still find the copy on the right server?",
+      "card": {
+        "Question": "When more servers offer the same tool than a tool search returns, does the agent still find the copy on the right server?",
+        "Why it matters": "Someone who connects one server for each customer, region or database needs to know whether tool search holds up, or whether they need groups or fewer connections.",
+        "What we know": "In [Three servers with the same tools](../experiments/2026-11-26-three-servers.md), both arms always called the named server. There were three copies of each tool, and the search returns five tools by default, so all three fitted. The search ignores server names, so the copies tied, and ties came back in the order the tools were listed. In three trials the right copy was not returned. The model worked out its name from the others and called it anyway.",
+        "Expected answer": "Search returns the right copy less often once there are more than five. Groups are not affected, because the agent opens the server it wants. If the agent still calls the right copy with twelve servers, by guessing its name, then the missing result does not matter in practice.",
+        "Rough setup": "The same lookups as the closest run, with 3, 6 and 12 copies of the database server. Compare tool search and one group per server. Count calls to the wrong server, searches per task and right answers.",
+        "Not known yet": "How many servers with the same tools people really connect. How ties are broken differs between search tools, so one result may not carry over.",
+        "Where it came from": "The limits of [Three servers with the same tools](../experiments/2026-11-26-three-servers.md)"
+      }
+    },
+    {
+      "project": "tasks-and-events",
+      "slug": "stopping-a-job-on-unclear-signs",
+      "path": "tasks-and-events/docs/ideas/stopping-a-job-on-unclear-signs.md",
+      "idea_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/tasks-and-events",
+        "extension/tasks"
+      ],
+      "title": "Stopping a job when the signs are unclear",
+      "date": "2026-12-23",
+      "note": "Not reviewed yet. This is an untested idea, and nobody has checked it closely.",
+      "closest": "[Plain coroutines with guidance](../experiments/2026-12-14-coroutines-with-guidance.md)",
+      "question": "When a long job shows mixed signs of trouble, does an agent that can watch it stop the bad runs without also stopping the good ones?",
+      "card": {
+        "Question": "When a long job shows mixed signs of trouble, does an agent that can watch it stop the bad runs without also stopping the good ones?",
+        "Why it matters": "Anyone who lets an agent look after training runs or other long jobs needs to know both how often it catches a bad run and how often it kills a good one.",
+        "What we know": "In [Plain coroutines with guidance](../experiments/2026-12-14-coroutines-with-guidance.md), the request gave a fixed rule: cancel when the loss rises in two epochs in a row. With a handle to the job, 44 of 60 runs were stopped on time, and very few steady runs were cancelled. Its limits say that real runs are longer and their signs less clear.",
+        "Expected answer": "With no fixed rule, agents stop more good runs, mostly early ones with a noisy loss. If they catch bad runs and rarely stop good ones, people can describe the goal and leave out the rule.",
+        "Rough setup": "Replay recorded loss curves, some that recover and some that do not, so each agent sees the same run. Compare a fixed rule in the request with a plain request to stop the job if it is going wrong. Count bad runs stopped, good runs stopped and how long each took.",
+        "Not known yet": "What counts as a bad run when the signs are mixed. That needs a rule set before any run, or people who judge the curves. Whether a replayed job is a fair stand-in for a live one.",
+        "Where it came from": "The limits of [Plain coroutines with guidance](../experiments/2026-12-14-coroutines-with-guidance.md)"
+      }
     }
   ]
 }

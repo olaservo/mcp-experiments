@@ -439,6 +439,51 @@ function showSurvey(survey, project, back) {
   return view;
 }
 
+// The inbox on the wall: questions nobody has tested. They stay out of the card index and its search.
+const IDEA_STATUS = { 'not-reviewed': 'Not reviewed yet', reviewed: 'Reviewed', planned: 'Planned', 'set-aside': 'Set aside' };
+
+function showIdeas(ideas, notice) {
+  const view = document.querySelector('#collection');
+  const title = el('div', undefined, 'collection-title');
+  title.append(el('p', 'Inbox', 'eyebrow'), heading('Untested ideas'));
+  const list = el('ul', undefined, 'ideas');
+  for (const idea of ideas) {
+    const a = link('', '#/' + ['ideas', idea.project, idea.slug].map(encodeURIComponent).join('/'));
+    a.append(el('span', IDEA_STATUS[idea.status] || idea.status, 'row-status idea-' + idea.status), el('strong', idea.title), el('span', idea.question));
+    const li = el('li');
+    li.append(a);
+    list.append(li);
+  }
+  view.replaceChildren(breadcrumb([['Untested ideas']]), title);
+  if (notice) view.append(el('p', notice));
+  view.append(el('p', 'Questions nobody here has tested yet. Most have not been reviewed either. Pick one up, or tell us what is wrong with it.', 'lede'),
+    ideas.length ? list : el('p', 'The inbox is empty.', 'result-count'),
+    link('Suggest an idea ↗', proposalUrl(), 'proposal'));
+  return view;
+}
+
+function showIdea(idea, project) {
+  const view = document.querySelector('#reader');
+  const record = el('div', undefined, 'record');
+  record.append(el('p', 'Untested idea · ' + project.title + ' · ' + idea.date, 'meta'), heading(idea.title));
+  if (idea.note) {
+    const note = el('p', undefined, 'idea-note');
+    note.append(inline(idea.note, idea));
+    record.append(note);
+  }
+  const question = el('p', undefined, 'question');
+  question.append(inline(idea.question, idea));
+  const rows = el('dl', undefined, 'idea-rows');
+  for (const [key, value] of [...Object.entries(idea.card).filter(([key]) => key !== 'Question'), ['Closest run', idea.closest]]) {
+    const dd = el('dd');
+    dd.append(inline(value, idea));
+    rows.append(el('dt', key), dd);
+  }
+  record.append(question, rows, link('Comment on this idea ↗', proposalUrl(idea), 'source'), link('Open the file ↗', sourceUrl(idea).href, 'proposal'));
+  view.replaceChildren(breadcrumb([['Untested ideas', '#/ideas'], ['Idea']]), record);
+  return view;
+}
+
 // Run occasional mishaps while the room illustration is in view.
 function setupMishaps(home) {
   const scene = home.querySelector('.room-art');
@@ -482,6 +527,9 @@ function start() {
   const surveys = catalog.surveys || [];
   const cards = [...catalog.experiments, ...surveys].sort((a, b) =>
     b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  // Newest first, with the ones set aside at the end.
+  const ideas = [...(catalog.ideas || [])].sort((a, b) =>
+    (a.status === 'set-aside') - (b.status === 'set-aside') || b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
   const projects = new Map(catalog.projects.map(project => [project.id, project]));
   const queries = new Map();
   document.querySelector('#context-entry').addEventListener('submit', event => {
@@ -491,7 +539,7 @@ function start() {
   });
   const home = document.querySelector('#home');
   const resetMishaps = setupMishaps(home);
-  document.querySelector('#total').textContent = catalog.experiments.length + ' experiments / ' + surveys.length + ' surveys / ' + projects.size + ' projects';
+  document.querySelector('#total').textContent = catalog.experiments.length + ' experiments / ' + surveys.length + ' surveys / ' + ideas.length + ' untested ideas / ' + projects.size + ' projects';
   // Recent experiments are ones that have run. Planned cards are in the index.
   const recent = cards.filter(card => card.status !== 'planned' && card.kind !== 'survey').slice(0, 3);
   renderRows(document.querySelector('#recent'), recent, '');
@@ -507,7 +555,10 @@ function start() {
       return;
     }
     let view = home;
-    if (id) {
+    if (id === 'ideas') {
+      const idea = parts.length === 3 && ideas.find(e => e.project === project && e.slug === slug);
+      view = idea ? showIdea(idea, projects.get(idea.project)) : showIdeas(ideas, parts.length > 1 ? 'This idea could not be found. Browse the others below.' : '');
+    } else if (id) {
       const card = parts.length === 3 && (id === 'index' || room) && cards.find(e => e.project === project && e.slug === slug);
       // A card opened from the room keeps a link back to the filters it was found under.
       const back = room ? 'topic=' + room.topic : filters.serialize(filters.parse(query));
@@ -520,7 +571,7 @@ function start() {
       section.hidden = section !== view;
     }
     resetMishaps();
-    for (const [selector, active] of [['#room-nav', view === home], ['#index-nav', view !== home]]) {
+    for (const [selector, active] of [['#room-nav', view === home], ['#index-nav', view !== home && id !== 'ideas']]) {
       const nav = document.querySelector(selector);
       if (active) nav.setAttribute('aria-current', 'page');
       else nav.removeAttribute('aria-current');

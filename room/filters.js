@@ -95,8 +95,9 @@ const experimentFilters = (() => {
     const only = (cards) => (cards || []).filter(card => card.published === true);
     const experiments = only(catalog.experiments);
     const surveys = only(catalog.surveys);
-    const projects = new Set([...experiments, ...surveys].map(card => card.project));
-    return { ...catalog, experiments, surveys, projects: catalog.projects.filter(project => projects.has(project.id)) };
+    const ideas = only(catalog.ideas);
+    const projects = new Set([...experiments, ...surveys, ...ideas].map(card => card.project));
+    return { ...catalog, experiments, surveys, ideas, projects: catalog.projects.filter(project => projects.has(project.id)) };
   }
 
   return { published, facets, values, parse, serialize, toggle, apply, options, label };

@@ -39,7 +39,7 @@ At most 20 ideas in the repo are `not-reviewed` at a time. After that, review on
 | `planned` | Planned | It has become a planned experiment. Link to that card under the title. |
 | `set-aside` | Set aside | Not worth running, or already answered. Say why under the title, and keep the file so the idea is not proposed again. |
 
-An idea is not evidence. It never counts as a test or a result in the evidence search.
+An idea is not evidence. The room keeps ideas in the inbox, apart from the card index and its search. `node scripts/build-index.mjs` checks each file and lists the ideas in `cards.json`.
 
 ## The card
 

@@ -11,12 +11,17 @@ const REF = 'main'
 const CARD_FORMATS = [1]
 // Versions of docs/survey-format.md this script can read.
 const SURVEY_FORMATS = [1]
+// Versions of docs/idea-format.md this script can read.
+const IDEA_FORMATS = [1]
+const IDEA_STATUSES = ['not-reviewed', 'reviewed', 'planned', 'set-aside']
+const IDEA_ROWS = ['Question', 'Why it matters', 'What we know', 'Expected answer', 'Rough setup', 'Not known yet', 'Where it came from']
+const MAX_UNREVIEWED_IDEAS = 20
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const raw = (p) => `https://raw.githubusercontent.com/${REPO}/${REF}/${p}`
 const posix = (p) => p.split('\\').join('/')
 
 const projects = readdirSync(root)
-  .filter((d) => !d.startsWith('.') && statSync(join(root, d)).isDirectory() && ['experiments', 'surveys'].some((kind) => existsSync(join(root, d, 'docs', kind))))
+  .filter((d) => !d.startsWith('.') && statSync(join(root, d)).isDirectory() && ['experiments', 'surveys', 'ideas'].some((kind) => existsSync(join(root, d, 'docs', kind))))
   .sort()
 
 // Lines of one section: from its heading to the next heading of the same or a higher level.
@@ -210,9 +215,61 @@ function parseSurvey(project, name) {
   }
 }
 
+// An idea nobody has tested. It is kept apart from the experiments and surveys, so no search counts it as evidence.
+function parseIdea(project, name) {
+  const path = `${project}/docs/ideas/${name}`
+  const source = readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n')
+  const frontmatter = (source.match(/^---\n[\s\S]*?\n---\n+/) || [''])[0]
+  const lines = source.slice(frontmatter.length).split('\n')
+  const fail = (message) => { throw Error(`${path}: ${message} See docs/idea-format.md.`) }
+  const format = Number((frontmatter.match(/^idea_format: *(\d+) *$/m) || [])[1])
+  if (!IDEA_FORMATS.includes(format)) fail(`idea_format is missing or not one of ${IDEA_FORMATS.join(', ')}.`)
+  const status = (frontmatter.match(/^status: *([\w-]+) *$/m) || [, ''])[1]
+  if (!IDEA_STATUSES.includes(status)) fail(`status is not one of ${IDEA_STATUSES.join(', ')}.`)
+  const date = (frontmatter.match(/^date: *(\d{4}-\d{2}-\d{2}) *$/m) || [])[1]
+  if (!date) fail('date is missing.')
+  const tagBlock = (frontmatter.match(/^tags:\n((?: +- .*\n)+)/m) || [, ''])[1]
+  const tags = [...tagBlock.matchAll(/^ +- *(\S+)/gm)].map((m) => m[1]).filter((t) => t !== 'idea-card')
+  if (tags.filter((t) => t.startsWith('topic/')).length !== 1) fail('it needs one topic/ tag.')
+  const rows = {}
+  for (const l of lines) {
+    const r = l.match(/^\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*$/)
+    if (r && r[1] && !/^:?-+:?$/.test(r[1])) rows[r[1]] = r[2]
+  }
+  for (const row of IDEA_ROWS) if (!rows[row]) fail(`the ${row} row is missing or empty.`)
+  const property = (frontmatter.match(/^question: *(.*)$/m) || [, ''])[1].trim()
+  const question = property.startsWith('"') ? JSON.parse(property) : property.startsWith("'") ? property.slice(1, -1).replace(/''/g, "'") : property
+  if (question !== rows.Question.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/`/g, '')) fail('the question property does not match the Question row.')
+  const closestAt = lines.findIndex((l) => l.startsWith('Closest run: '))
+  if (closestAt < 0) fail('the "Closest run:" line is missing.')
+  // The line under the title: not reviewed yet, the planned card it became, or why it was set aside.
+  const note = lines.slice(1, closestAt).join(' ').replace(/\s+/g, ' ').trim()
+  if (status === 'not-reviewed' && !note.startsWith('Not reviewed yet.')) fail('the line under the title does not say "Not reviewed yet."')
+  if (status === 'reviewed' && note.startsWith('Not reviewed yet.')) fail('it is reviewed, and the line under the title still says "Not reviewed yet."')
+  if ((status === 'planned' || status === 'set-aside') && !note) fail('the line under the title is missing.')
+  return {
+    project,
+    slug: name.replace(/\.md$/, ''),
+    path,
+    idea_format: format,
+    status,
+    published: readPublished(frontmatter, path),
+    tags,
+    title: (lines[0] || '').replace(/^#\s+/, '').trim(),
+    date,
+    note,
+    closest: lines[closestAt].slice('Closest run: '.length).trim(),
+    question: rows.Question,
+    card: Object.fromEntries(IDEA_ROWS.map((row) => [row, rows[row]])),
+  }
+}
+
 const files = (p, kind) => existsSync(join(root, p, 'docs', kind)) ? readdirSync(join(root, p, 'docs', kind)).filter((f) => f.endsWith('.md')).sort() : []
 const experiments = projects.flatMap((p) => files(p, 'experiments').map((f) => parse(p, f)))
 const surveys = projects.flatMap((p) => files(p, 'surveys').map((f) => parseSurvey(p, f)))
+const ideas = projects.flatMap((p) => files(p, 'ideas').map((f) => parseIdea(p, f)))
+const unreviewed = ideas.filter((idea) => idea.status === 'not-reviewed').length
+if (unreviewed > MAX_UNREVIEWED_IDEAS) throw Error(`${unreviewed} ideas are not reviewed, and the limit is ${MAX_UNREVIEWED_IDEAS}. Review one or set one aside. See docs/idea-format.md.`)
 
 const projectInfo = projects.map((p) => {
   const readme = readFileSync(join(root, p, 'README.md'), 'utf8').replace(/\r\n/g, '\n')
@@ -220,7 +277,8 @@ const projectInfo = projects.map((p) => {
   const summary = (readme.split('\n').find((l) => l.trim() && !l.startsWith('#')) || '').trim()
   const index = existsSync(join(root, p, 'docs', 'results.md')) ? `${p}/docs/results.md` : `${p}/README.md`
   const count = surveys.filter((e) => e.project === p).length
-  return { id: p, title, summary, threads: search.threadReferences(readme), readme: `${p}/README.md`, index, experiments: experiments.filter((e) => e.project === p).length, ...(count ? { surveys: count } : {}) }
+  const ideaCount = ideas.filter((e) => e.project === p).length
+  return { id: p, title, summary, threads: search.threadReferences(readme), readme: `${p}/README.md`, index, experiments: experiments.filter((e) => e.project === p).length, ...(count ? { surveys: count } : {}), ...(ideaCount ? { ideas: ideaCount } : {}) }
 })
 
 // Collect fully qualified references before resolving repo#N in any source.
@@ -231,10 +289,11 @@ for (const source of sources) source.threads = resolveThreads(source.threads)
 const index = {
   repo: REPO,
   ref: REF,
-  about: 'Every experiment card and client survey in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md and <project>/docs/surveys/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model. A survey has one entry per client or server under clients, with the kind in unit, each with one of the answers listed under answers.',
+  about: 'Every experiment card and client survey in this repo. Built by scripts/build-index.mjs from <project>/docs/experiments/*.md and <project>/docs/surveys/*.md. Paths are relative to the repo root. Check commands run from the folder in check.run_from and call no model. A survey has one entry per client or server under clients, with the kind in unit, each with one of the answers listed under answers. The entries under ideas are questions nobody here has tested, most of them not reviewed. They are not evidence.',
   projects: projectInfo,
   experiments,
   surveys,
+  ideas,
 }
 const json = JSON.stringify(index, null, 2) + '\n'
 
@@ -261,6 +320,8 @@ const llms = [
       .map((e) => `- [Survey: ${e.title}, ${e.date}](${raw(e.path)}): ${e.question.replace(/\s+/g, ' ')}`),
     ...experiments.filter((e) => e.project === p.id && e.published).slice().reverse()
       .map((e) => `- [${e.title}, ${e.date}](${raw(e.path)})${e.status === 'planned' ? ' (planned, not run)' : ''}${e.question ? ': ' + e.question.replace(/\s+/g, ' ') : ''}`),
+    ...ideas.filter((e) => e.project === p.id && e.published && e.status !== 'set-aside')
+      .map((e) => `- [Untested idea${e.status === 'not-reviewed' ? ', not reviewed' : ''}: ${e.title}](${raw(e.path)}): ${e.question.replace(/\s+/g, ' ')}`),
     '',
   ]),
 ].join('\n')
@@ -273,6 +334,7 @@ const roomCatalog = {
   experiments: experiments.map(({ project, slug, path, status, published, tags, title, date, date_end, threads, question, diagram, card, results, limits }) =>
     ({ project, slug, path, status, published, tags, title, date, date_end, threads, question, diagram, card, results, limits })),
   surveys,
+  ideas,
 }
 const roomScript = '// Generated by scripts/build-index.mjs from the experiment cards.\n' +
   'const roomCatalog = ' + JSON.stringify(roomCatalog, null, 2) + ';\n'
@@ -283,8 +345,8 @@ if (process.argv.includes('--check')) {
     console.error(`Out of date: ${stale.map(([f]) => f).join(', ')}. Run node scripts/build-index.mjs and commit.`)
     process.exit(1)
   }
-  console.log(`Experiment indexes are current: ${experiments.length} experiments and ${surveys.length} surveys in ${projects.length} projects.`)
+  console.log(`Experiment indexes are current: ${experiments.length} experiments, ${surveys.length} surveys and ${ideas.length} ideas in ${projects.length} projects.`)
 } else {
   for (const [f, body] of Object.entries(outputs)) writeFileSync(join(root, f), body)
-  console.log(`Wrote experiment indexes: ${experiments.length} experiments and ${surveys.length} surveys in ${projects.length} projects.`)
+  console.log(`Wrote experiment indexes: ${experiments.length} experiments, ${surveys.length} surveys and ${ideas.length} ideas in ${projects.length} projects.`)
 }

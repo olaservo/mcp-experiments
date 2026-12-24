@@ -97,6 +97,7 @@ code { font: .94em var(--mono); }
   .mobile-topics a:nth-child(1) { background: #f7e7a1; }
   .mobile-topics a:nth-child(2) { background: #f6c9cf; }
   .mobile-topics a:nth-child(3) { background: #bfe8d4; }
+  .mobile-topics a:nth-child(4) { background: #cdd5fb; }
   .entries li > a { grid-template-columns: 1fr auto; gap: .3rem; }
   .facet-name { flex-basis: 100%; }
   .row-date { grid-column: 1 / -1; }
@@ -150,6 +151,19 @@ code { font: .94em var(--mono); }
 .test-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .55rem; list-style: none; margin: 0; padding: 0; }
 .record .test-paths li { display: flex; flex-direction: column; min-width: 0; margin: 0; }
 .test-paths .test-condition { flex: 1; }
+
+/* The inbox: one note per idea. */
+.lede { max-width: 46rem; font-size: 1.12rem; margin: 0 0 1.4rem; }
+.ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .9rem; list-style: none; margin: 0 0 1.4rem; padding: 0; }
+.ideas a { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; height: 100%; padding: 1rem 1.1rem 1.2rem; border: var(--line); border-radius: 4px; background: #fffdf4; text-decoration: none; line-height: 1.45; }
+.ideas a:hover { background: #f7e7a1; color: inherit; }
+.ideas a:is(:hover, :focus-visible) strong { text-decoration: underline; }
+.ideas strong { font-size: 1.13rem; line-height: 1.3; }
+.ideas .row-status { margin: 0; }
+.idea-reviewed, .idea-planned { border-style: solid; background: #ddefe2; }
+.idea-set-aside { background: transparent; }
+.record .idea-note { max-width: 49rem; margin: 1.2rem 0; padding: .7rem .95rem; border: 2px dashed var(--ink); border-radius: 4px; background: #fff6dd; font-weight: bold; }
+.idea-rows { max-width: 49rem; margin: 0 0 1.6rem; }
 
 /* One short bit of slapstick at a time. The drawing owns the props and hit areas. */
 .calendar-mark, .receipt-bird, .pencil-dust { opacity: 0; }
