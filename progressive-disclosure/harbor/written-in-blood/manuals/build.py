@@ -72,7 +72,8 @@ def blood_manuals():
     modules = {}
     for l in sigs["std"]:
         parts = owner(l).split("."); key = parts[1] if len(parts) > 1 and parts[0] == "std" else parts[0]
-        modules.setdefault(key or "other", []).append(l)
+        modules.setdefault((key or "other").lower(), []).append(l)
+    # In lower case: fast-agent refuses a skill with two files whose names differ only by case, such as `json` and `Json`.
     index = "# The Blood standard library\n\nPublic signatures, one page for each module or type.\n\n" + "".join(f"- `std/{m}.sig`: `{m}`, {len(modules[m])} definitions\n" for m in sorted(modules))
     add("standard-library", "std", "Standard library", "Public signatures of the standard library, by module and type", [("std/README.md", index)] + [(f"std/{m}.sig", "\n".join(modules[m]) + "\n") for m in sorted(modules)])
     # The packages, in the areas and with the lines of pkg/README.md.
@@ -112,8 +113,24 @@ for p in result:
     sizes = [len(x["text"]) for m in p["manuals"] for x in m["pages"]]
     print(f"{p['name']:11} {len(p['groups']):2} groups {len(p['manuals']):4} manuals {len(sizes):4} pages {sum(sizes)//1000:5} KB, longest {max(sizes)//1000} KB, no description: {[m['name'] for m in p['manuals'] if not m['description']]}")
 
+# What `given` puts in front of each request: the skill, the language guide, the pages in meta.json, and the signatures of the
+# packages and standard modules that the reference program uses. Keyed by the request's hash, so the trial needs no task name.
+blood = result[0]; paths = {x["path"]: x["text"] for m in blood["manuals"] for x in m["pages"]}; given = {}
+sig = {k: [l for l in read(src / f"blood/sigs/{k}.sig").splitlines() if l and l[0] != "#"] for k in ("std", "pkg")}
+for task in sorted((here.parent / "tasks").glob("*/meta.json")):
+    task = task.parent; meta = json.loads(read(task / "meta.json")); code = read(task / "reference.blood")
+    names = [p for p in dict.fromkeys(["skills/blood/SKILL.md", "docs/guide/language.md", *meta["pages"]]) if not p.endswith(".sig")]
+    parts = [(p, paths[p]) for p in names if p in paths]
+    for kind, wanted in (("pkg", meta["packages"]), ("std", sorted(set(re.findall(r"\bstd\.([a-z]\w*)", code)) | {"Vec", "Map", "Option", "str"}))):
+        for w in wanted:
+            prefix = w if kind == "pkg" else rf"(?:std\.)?{w}"
+            lines = [l for l in sig[kind] if re.match(rf"[\w ]+ {prefix}\b", l)]
+            if lines: parts.append((f"signatures of {w}", "\n".join(lines)[:60000]))
+    given[hashlib.sha256(read(task / "request.md").encode()).hexdigest()] = "\n\n".join(f'<page name="{n}">\n{t}\n</page>' for n, t in parts)
+(here.parent / "build/given.json").write_text(json.dumps(given), encoding="utf-8", newline="\n")
+
 # Every page a task needs has to be there, and no page may hold Blood's list of its packages.
-blood = result[0]; paths = {x["path"]: x["text"] for m in blood["manuals"] for x in m["pages"]}; packages = [m["name"] for m in blood["manuals"] if m["group"] not in ("language", "standard-library")]
+packages = [m["name"] for m in blood["manuals"] if m["group"] not in ("language", "standard-library")]
 for meta in sorted((here.parent / "tasks").glob("*/meta.json")):
     m = json.loads(read(meta)); need = [p for p in m["pages"] if not p.endswith(".sig")] + [f"pkg/{n.split('.')[0]}/signatures.sig" for n in m["packages"]]
     for p in need:

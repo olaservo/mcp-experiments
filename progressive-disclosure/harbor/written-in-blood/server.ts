@@ -6,12 +6,13 @@
 // Every page comes from manuals.json, which manuals/build.py writes. Each read is a line in pages.jsonl in LOG_DIR.
 import http from 'node:http'
 import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { posix, join } from 'node:path'
 import * as z from 'zod/v4'
 import { createMcpHandler, McpServer, ProtocolError, type McpHttpHandler, type Tool } from '@modelcontextprotocol/server'
 import { memorySkillFiles, SkillsExtension, type SkillCatalog } from '@modelcontextprotocol/server/ext/skills'
 import { attachGroups, type ServedGroup } from '../../src/groups.js'
 
+const { dirname } = posix
 interface Page { path: string; text: string }
 interface Manual { group: string; name: string; title: string; description: string; pages: Page[] }
 interface Product { name: string; title: string; groups: { name: string; title: string }[]; manuals: Manual[] }
@@ -19,8 +20,10 @@ interface Product { name: string; title: string; groups: { name: string; title: 
 const port = Number(process.env.PORT ?? 3020)
 const logDir = process.env.LOG_DIR ?? '/logs/agent'
 const dataDir = process.env.DATA_DIR ?? '/opt/experiment'
-const products = new Map((JSON.parse(readFileSync(join(dataDir, 'manuals.json'), 'utf8')) as Product[]).map((p) => [p.name, p]))
-const groupText = JSON.parse(readFileSync(join(dataDir, 'groups.json'), 'utf8')) as Record<string, Record<string, string>>
+// DOCS set to nothing leaves the documentation servers out, for the arm that has none.
+const docs = process.env.DOCS !== ''
+const products = new Map((docs ? (JSON.parse(readFileSync(join(dataDir, 'manuals.json'), 'utf8')) as Product[]) : []).map((p) => [p.name, p]))
+const groupText = (docs ? JSON.parse(readFileSync(join(dataDir, 'groups.json'), 'utf8')) : {}) as Record<string, Record<string, string>>
 const record = (file: string, entry: object) => appendFileSync(join(logDir, file), JSON.stringify({ at: new Date().toISOString(), ...entry }) + '\n')
 const CACHE = { ttlMs: 60 * 60 * 1000, cacheScope: 'public' } as const
 const mime = (path: string) => (path.endsWith('.md') ? 'text/markdown' : 'text/plain')
@@ -33,8 +36,10 @@ const catalogs = new Map<string, Promise<{ catalog: SkillCatalog; files: Record<
 async function loadSkills(product: Product) {
   const files: Record<string, string> = {}, pathOf = new Map<string, string>()
   for (const manual of product.manuals) {
+    const folder = dirname(manual.pages[0]!.path) + '/'
     manual.pages.forEach((page, i) => {
-      const file = `${manual.name}/${i === 0 ? 'SKILL.md' : page.path.split('/').slice(-2).join('/')}`
+      if (!page.path.startsWith(folder) && i > 0) throw new Error(`${page.path} is not under ${folder}`)
+      const file = `${manual.name}/${i === 0 ? 'SKILL.md' : page.path.slice(folder.length)}`
       if (files[file] !== undefined) throw new Error(`two pages for ${file}`)
       const body = page.text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
       files[file] = i === 0 ? `---\nname: ${manual.name}\ndescription: ${JSON.stringify(manual.description)}\n---\n${body}` : page.text

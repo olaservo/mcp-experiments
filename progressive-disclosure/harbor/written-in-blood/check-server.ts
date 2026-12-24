@@ -54,6 +54,9 @@ try {
       listed.skills += Buffer.byteLength(`${m.name}: ${String(entry.frontmatter.description)}\n`)
       check(entry.frontmatter.description === m.description, `${p.name}/${m.name}: the skill's description differs`)
       const files = entry.resources === 'dynamic' ? [] : entry.resources
+      // The client's own rules for a skill. It leaves out a skill that breaks one and says nothing to the model.
+      check(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(m.name) && m.name.length <= 64, `${p.name}/${m.name}: not a valid skill name`)
+      check(new Set(files.map((f) => f.uri.toLowerCase())).size === files.length, `${p.name}/${m.name}: files that differ only by case`)
       check(files.length === m.pages.length, `${p.name}/${m.name}: ${files.length} files for ${m.pages.length} pages`)
       const wanted = m.pages.map((x, i) => sha(i === 0 ? body(x.text) : x.text))
       for (const f of files) {
