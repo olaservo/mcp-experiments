@@ -2764,7 +2764,7 @@ const roomCatalog = {
       "path": "client-surveys/docs/ideas/skills-listed-with-less-text.md",
       "idea_format": 1,
       "status": "not-reviewed",
-      "published": false,
+      "published": true,
       "tags": [
         "topic/client-behavior",
         "extension/skills"
@@ -2790,7 +2790,7 @@ const roomCatalog = {
       "path": "filesystems/docs/ideas/reading-part-of-a-resource.md",
       "idea_format": 1,
       "status": "not-reviewed",
-      "published": false,
+      "published": true,
       "tags": [
         "topic/client-behavior"
       ],
@@ -2815,7 +2815,7 @@ const roomCatalog = {
       "path": "interceptors/docs/ideas/block-messages-without-a-helpful-name.md",
       "idea_format": 1,
       "status": "not-reviewed",
-      "published": false,
+      "published": true,
       "tags": [
         "topic/client-behavior",
         "extension/interceptors"
@@ -2841,7 +2841,7 @@ const roomCatalog = {
       "path": "progressive-disclosure/docs/ideas/more-copies-than-a-search-returns.md",
       "idea_format": 1,
       "status": "not-reviewed",
-      "published": false,
+      "published": true,
       "tags": [
         "topic/tool-discovery",
         "extension/groups"
@@ -2867,7 +2867,7 @@ const roomCatalog = {
       "path": "tasks-and-events/docs/ideas/stopping-a-job-on-unclear-signs.md",
       "idea_format": 1,
       "status": "not-reviewed",
-      "published": false,
+      "published": true,
       "tags": [
         "topic/tasks-and-events",
         "extension/tasks"
