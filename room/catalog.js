@@ -1611,6 +1611,139 @@ const roomCatalog = {
     },
     {
       "project": "progressive-disclosure",
+      "slug": "2026-12-23-catalog-in-another-language",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-catalog-in-another-language.md",
+      "status": "planned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "harness/fast-agent",
+        "mode/ptc"
+      ],
+      "title": "A tool catalog in another language",
+      "date": "2026-12-23",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
+      "question": "When a request is in English and a server's tool names and descriptions are in another language, does a client's tool search still find the tools needed, and does an agent that opens groups?",
+      "diagram": {
+        "setup": "Someone asks in English for a change in a service whose vendor writes its tool names and descriptions in another language.",
+        "paths": [
+          {
+            "id": "search",
+            "condition": "The client's tool search, which matches words",
+            "measure": "Is the needed tool in the results or the opened group? Is the change made on the account? Requests and input tokens.",
+            "baseline": true
+          },
+          {
+            "id": "groups",
+            "condition": "The server's tools in groups, with names and descriptions in the same language as the tools",
+            "measure": "Is the needed tool in the results or the opened group? Is the change made on the account? Requests and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) offers a client that already has tool search.",
+        "Question": "When a request is in English and a server's tool names and descriptions are in another language, does a client's tool search still find the tools needed, and does an agent that opens groups?",
+        "Compared": "`search`: fast-agent's own tool search. `groups`: the draft Groups extension. Each with three catalogs that differ only in the language of names and descriptions: `english`, one widely used language, and one rare language.",
+        "Catalog": "The Cloudflare server of the open requests run, with the same tools and the same real calls. How much of the catalog is translated is not decided.",
+        "Tasks and samples": "The use case is a person who asks in their own language for something in a product documented in another. Part 1 sends fixed queries to the tool search with no model. Part 2 gives an agent tasks from the open requests run. Number of tasks and samples not decided.",
+        "Models": "None in part 1. Part 2 not decided.",
+        "Harness": "fast-agent with the draft Groups client from our fork. Part 2 in the container kit.",
+        "Measured": "Part 1: whether a tool that lists or reads the thing asked for is in the first five results. Part 2: the account's end state, as in the open requests run, tools found, requests and input tokens.",
+        "Versions": "fast-agent `a85045e46`. The rest are fixed before the first run.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "The translations are ours. No vendor publishes this server in another language, and a speaker has to check the rare one.",
+        "The model may know the product, so it can guess at a tool from what it knows. Part 1 has no model and is not affected.",
+        "fast-agent's search matches words. A client whose search compares meaning may do better."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-23-memory-groups",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-memory-groups.md",
+      "status": "planned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "harness/fast-agent"
+      ],
+      "title": "Groups for a memory server",
+      "date": "2026-12-23",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19",
+        "https://github.com/the-ai-disclosures-project/open-memory-protocol/discussions/21"
+      ],
+      "question": "Does an agent find the right memory more often when memories are in groups by type and topic than with a search over all of them? When a memory is too short or out of date, does the agent follow its link to the original conversation?",
+      "diagram": {
+        "setup": "Someone who has used an assistant for months asks something that depends on an earlier conversation, and wants to be able to check the answer.",
+        "paths": [
+          {
+            "id": "recall",
+            "condition": "A search tool over all memories",
+            "measure": "Is the answer right? Which memory and which turn of the conversation did the agent open? Requests and input tokens.",
+            "baseline": true
+          },
+          {
+            "id": "by_type",
+            "condition": "Memories in groups by type",
+            "measure": "Is the answer right? Which memory and which turn of the conversation did the agent open? Requests and input tokens."
+          },
+          {
+            "id": "by_topic",
+            "condition": "Memories in groups by topic",
+            "measure": "Is the answer right? Which memory and which turn of the conversation did the agent open? Requests and input tokens."
+          },
+          {
+            "id": "by_both",
+            "condition": "Groups by type and by topic, sharing memories",
+            "measure": "Is the answer right? Which memory and which turn of the conversation did the agent open? Requests and input tokens."
+          },
+          {
+            "id": "by_both_no_links",
+            "condition": "As the last, with no links to the conversations",
+            "measure": "Is the answer right? Which memory and which turn of the conversation did the agent open? Requests and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs shared membership and resources in the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19), and how the [Open Memory Protocol](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol) links a memory to a message, which is an [open discussion](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/discussions/21) there.",
+        "Question": "Does an agent find the right memory more often when memories are in groups by type and topic than with a search over all of them? When a memory is too short or out of date, does the agent follow its link to the original conversation?",
+        "Compared": "`recall`: the search tool that the protocol's runtime draft suggests. `by-type`, `by-topic` and `by-both`: memories as resources in groups. In `by-both` a memory is in a group of each kind. `by-both-no-links`: the same with no link from a memory to its conversation. Also `no-memory`, with no server, and `given`, with the turns that hold the answer in the prompt.",
+        "Catalog": "One memory server for each question, with the memories of its chat history as resources, and the conversations as resources that memories link to. Reads are real. The number of memories is not decided.",
+        "Tasks and samples": "The use case is a person who asks their assistant about something from an earlier conversation. Questions from LongMemEval, which marks the turns that hold each answer: preferences, facts that changed later, questions over several sessions, and questions with no answer in the history. How many, and samples of each, not decided.",
+        "Models": "Not decided",
+        "Harness": "fast-agent with the draft Groups client from our fork, in the container kit",
+        "Measured": "The answer is right, by the data set's own scoring. By code: whether the agent opened the memory and the turn that are marked, used the current fact where it changed, and said so where there is no answer. Requests and input tokens.",
+        "Versions": "Groups draft `dbbb549c`. Open Memory Protocol `4b6701b`, draft v0.6.1. fast-agent `a85045e46`. The rest are fixed before the pilot.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "A model of ours writes the memories, their types and their topics. A wrong type or topic hides a memory from groups and not from search.",
+        "LongMemEval's conversations are made for the test and are from 2024, so a model may know them. `no-memory` checks for that.",
+        "Both drafts can change. The protocol does not settle how to address a turn."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
       "slug": "2026-12-23-open-requests-search-and-groups",
       "path": "progressive-disclosure/docs/experiments/2026-12-23-open-requests-search-and-groups.md",
       "status": "running",
