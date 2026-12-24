@@ -137,6 +137,7 @@ If every version with documentation passes nearly everything, the comparison is 
 
 ### Not decided
 
+- How to fix one test of `pin-bot` before a larger round. When two neighbouring lines change, a patch can list both old lines first or go line by line. The request allows either and the test takes only the first. One program in the pilot, `compiler-only`, was marked down for it. It failed another test too, so its result stands.
 - Whether to add a version with a search tool, which the pilot had.
 - A second model.
 - Where to run a larger round. Hugging Face sandboxes can limit the network and run many trials at once, but they run everything as one user, so an agent there could read the packages' source from disk.
