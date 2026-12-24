@@ -67,7 +67,7 @@ def read(history: dict, surface: dict, facts: list[dict]) -> dict:
     start = plain(json.dumps(surface))
     seen = {f["id"]: {"where": "start", "kind": "listing", "call": 0, "tokens": 0, "seconds": 0.0} for f in facts if re.search(f["pattern"], start)}
     new = cached = out = reasoning = calls = tools = 0
-    model_ms = tool_ms = run_ms = 0.0
+    model_ms = tool_ms = run_ms = wait_ms = 0.0
     cost, cloned, written = 0.0, False, ""
     for message in history["messages"]:
         if message["role"] == "assistant":
@@ -76,7 +76,10 @@ def read(history: dict, surface: dict, facts: list[dict]) -> dict:
                 hit = p.get("cache_read") or 0
                 new, cached, out, reasoning = new + (p["total"] or 0) - hit, cached + hit, out + (c["total"] or 0), reasoning + (c.get("reasoning") or 0)
                 cost += a.get("cost_usd") or 0
-            model_ms += channel(message, "fast-agent-timing").get("duration_ms", 0)
+            # Waiting to ask again after the provider refused is not the model's time.
+            wait = 1000 * sum(r.get("wait_seconds") or 0 for r in channel(message, "fast-agent-retry").get("retries", []))
+            model_ms += channel(message, "fast-agent-timing").get("duration_ms", 0) - wait
+            wait_ms += wait
             calls += 1
             for call in (message.get("tool_calls") or {}).values():
                 written += plain(json.dumps((call.get("params") or call).get("arguments")))
@@ -100,6 +103,6 @@ def read(history: dict, surface: dict, facts: list[dict]) -> dict:
                     break
     return {
         "new": new, "cached": cached, "output": out, "reasoning": reasoning, "cost": round(cost, 6), "calls": calls, "tools": tools,
-        "model_seconds": round(model_ms / 1000, 1), "tool_seconds": round(tool_ms / 1000, 1), "blood_seconds": round(run_ms / 1000, 1),
+        "model_seconds": round(model_ms / 1000, 1), "tool_seconds": round(tool_ms / 1000, 1), "blood_seconds": round(run_ms / 1000, 1), "wait_seconds": round(wait_ms / 1000, 1),
         "facts": {f["id"]: seen.get(f["id"], {"where": "never", "kind": ""}) for f in facts},
     }
