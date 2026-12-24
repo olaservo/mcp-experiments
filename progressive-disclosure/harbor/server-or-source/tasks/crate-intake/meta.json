@@ -38,7 +38,8 @@
       "elsewhere": [
         "pkg/tar/reader.blood"
       ],
-      "pattern": "enum (tar\\.)?Step \\{\\s+(///[^\\n]*\\s+)*Entry"
+      "pattern": "enum (tar\\.)?Step \\{\\s+(///[^\\n]*\\s+)*Entry",
+      "also": "\\.Data \\{ at, len \\} => consume"
     },
     {
       "id": "tar-expect-end",
@@ -94,7 +95,8 @@
       "elsewhere": [
         "skills/blood/SKILL.md"
       ],
-      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`"
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
     },
     {
       "id": "name-the-failures",
@@ -105,7 +107,8 @@
       "elsewhere": [
         "skills/blood/SKILL.md"
       ],
-      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`"
+      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`",
+      "also": "adding `fails \\{[^`]*\\}` to the signature|to this function's `fails \\{"
     }
   ]
 }

@@ -1947,7 +1947,7 @@
       "slug": "2026-12-23-server-or-source",
       "path": "progressive-disclosure/docs/experiments/2026-12-23-server-or-source.md",
       "card_format": 1,
-      "status": "planned",
+      "status": "not-reviewed",
       "published": false,
       "tags": [
         "topic/tool-discovery",
@@ -2006,24 +2006,34 @@
         "Question": "When an agent has to use something it has never seen, what does it cost to learn it from a documentation server, from the same pages as files, or from a clone of the source, and where does it find each fact it needs?",
         "Compared": "`compiler-only`: no documentation. `files`: the manual pages in a folder. `repo`: the language's repository at its release tag, which the agent clones. `skills` and `groups`: the pages of `files`, from a server. `both`: `repo` and `skills` together. Every version has the same request, shell, compiler, number of messages and cap on calls.",
         "Catalog": "One documentation server, with the pages used in [Written in Blood](2026-12-23-written-in-blood.md). No other servers.",
-        "Tasks and samples": "The use case is a developer whose agent has to use a library or language newer than the model. 6 requests, each for a program that needs at least two packages and facts from several places. One sample of each first, then two more.",
-        "Models": "DeepSeek V4.1 Flash at low effort",
+        "Tasks and samples": "The use case is a developer whose agent has to use a library or language newer than the model. 6 requests, each for a program that needs at least two packages and facts from several places. The pilot is one sample of each task and version, 36 trials.",
+        "Models": "DeepSeek-V4.1-Flash-1017 at low effort, through the Hugging Face router, provider `deepinfra`",
         "Harness": "fast-agent with the draft Groups client from our fork, in the container kit",
         "Measured": "Passed: the hidden tests. Tokens: new input, cached input and output. Time: the model's and the tools', apart. Discovery: for each fact a task needs, the source where it was first seen, and the calls, tokens and seconds before it.",
         "Versions": "Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`",
         "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
-        "Check": "None yet",
-        "Raw data": "None yet"
+        "Check": "Every mark of where a fact was seen, against the transcripts, by three models that had not seen the experiment. See [Check](#check)",
+        "Raw data": "[One row per trial](../../results/server-or-source/pilot.jsonl). The traces are kept and not published.",
+        "Version": "Passed | Calls | Time | Output tokens | New input tokens | Program lines | Facts seen | Packages used",
+        "`compiler-only`": "3 of 6 | 101 | 372 s | 67,070 | 90,377 | 319 | 11 | 8",
+        "`files`": "6 of 6 | 74 | 318 s | 56,044 | 103,652 | 193 | 48 | 14",
+        "`repo`": "6 of 6 | 68 | 362 s | 68,436 | 101,312 | 377 | 48 | 12",
+        "`skills`": "6 of 6 | 49 | 288 s | 51,106 | 96,046 | 181 | 51 | 14",
+        "`groups`": "5 of 6 | 55 | 423 s | 75,991 | 105,139 | 672 | 32 | 8",
+        "`both`": "6 of 6 | 57 | 242 s | 43,610 | 90,523 | 211 | 50 | 13"
       },
       "results": [
-        "Planned. No runs yet."
+        "Pilot, one sample, six tasks. Medians per trial. Time is the model's. Facts are the 55 the tasks need, and packages are the 15 uses of a package the tasks were written for."
       ],
       "limits": [
-        "One language, one model and one client.",
+        "One sample per task and version, so a difference between two versions can be chance.",
+        "One language, one model and one client. What the client shows of a listing decides part of the result. See [What the client shows](#what-the-client-shows).",
         "The repository holds more than the pages: source, tests and design notes. `files` against `repo` shows what that adds, and `files` against `skills` compares the same content.",
         "Time depends on the model's provider and on the machine."
       ],
-      "raw_data": [],
+      "raw_data": [
+        "progressive-disclosure/results/server-or-source/pilot.jsonl"
+      ],
       "check": {
         "run_from": "progressive-disclosure",
         "commands": []

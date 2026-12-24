@@ -1,13 +1,15 @@
 """What one trial cost and where it first saw each fact, from its history.json.
 
-A fact is a pattern from the task's meta.json. It is seen at the first tool result that matches it, and the source is read from
-the calls of that script. A match in the output of the agent's own program, or in a file it wrote, does not count as a source.
+A fact has a pattern in the task's meta.json, and `also` for the same fact in other words. It is seen at the first tool result that
+matches either. The page is the file of Blood's repository that holds the matched text, and a match that no file holds is a compiler's
+message. A match in a file the agent wrote does not count.
 """
 
 import json
 import re
+from functools import cache
+from pathlib import Path
 
-PAGE = re.compile(r"(?:blood-docs/|docs://blood/|skill://)([\w./-]+)|((?:pkg|docs|std|skills|compiler|examples|apps|tools|bench)/[\w./-]+)")
 RUNS = re.compile(r"\bblood\s+(?:check|test|run|build|lint)\b")
 
 
@@ -25,7 +27,7 @@ def kind_of(path: str) -> str:
     name = path.rsplit("/", 1)[-1]
     if path.endswith(".sig"):
         return "signatures"
-    if path.startswith("docs/guide") or path.startswith("skills/") or "/references/" in path or path.startswith(("blood/", "guide-")):
+    if path.startswith("docs/guide") or path.startswith("skills/") or "/references/" in path :
         return "guide"
     if name in ("README.md", "SKILL.md"):
         return "package list" if path in ("pkg/README.md", "README.md") else "readme"
@@ -34,36 +36,44 @@ def kind_of(path: str) -> str:
     return "other"
 
 
-def source_of(calls: list[dict], cloned: bool, text: str, at: int) -> tuple[str, str]:
-    """(where, kind) of a result: server, files, repo, compiler or own, and which sort of page."""
-    paths, where = [], None
-    for call in calls:
-        said = json.dumps(call.get("arguments") or {})
-        if call["tool"] in ("read_mcp_skill", "get_resource"):
-            where = "server"
-            args = call["arguments"]
-            paths.append(PAGE.sub(lambda m: m[1] or m[2], str(args.get("uri", ""))) if not args.get("path") else str(args["path"]))
-        elif call["tool"] in ("get_group", "list_resources", "search_tools"):
-            where = where or "server"
-            paths.append("listing")
-        elif call["tool"] == "shell":
-            found = [m[1] or m[2] for m in PAGE.finditer(said)]
-            if "blood-docs" in said:
-                where = where or "files"
-            elif cloned and (found or re.search(r"\b(cat|sed|grep|rg|head|ls|find)\b", said)) and not (RUNS.search(said) and not found):
-                where = where or "repo"
-            elif RUNS.search(said):
-                where = where or "compiler"
-            paths += found
-    if where in (None, "compiler"):
-        return where or "own", "error" if where else "output"
-    # With several pages in one script, the last path printed before the match, as grep and headings print it, or the first page.
-    before = [m[1] or m[2] for m in PAGE.finditer(text[:at])]
-    path = before[-1] if before else paths[0] if paths else ""
-    return where, "listing" if path == "listing" else kind_of(path)
+@cache
+def pages(source: Path, pattern: str) -> dict[str, str]:
+    """The files of the repository that state a fact, with their text on one line."""
+    return {p: flat(t) for p, t in everything(source).items() if re.search(pattern, t)}
 
 
-def read(history: dict, surface: dict, facts: list[dict]) -> dict:
+@cache
+def everything(source: Path) -> dict[str, str]:
+    files = (p for p in source.rglob("*") if p.suffix in (".md", ".sig", ".blood") and p.is_file())
+    return {p.relative_to(source).as_posix(): p.read_text(encoding="utf-8", errors="replace") for p in files}
+
+
+def flat(text: str) -> str:
+    return re.sub(r"\s+", " ", text)
+
+
+def page_of(source: Path, pattern: str, text: str, m: re.Match, said: str) -> str | None:
+    """The page a match was printed from: the one that shares the most text around it, then one the calls name."""
+    held = {p: t for p, t in pages(source, pattern).items() if flat(m[0]).strip() in t}
+    for around in (200, 100, 50, 25, 10):
+        near = flat(text[max(0, m.start() - around) : m.end() + around]).strip()
+        if hits := {p: t for p, t in held.items() if near in t}:
+            held = hits
+            break
+    named = [p for p in held if p in said or p.split("/")[-2:][0] in said]
+    return next(iter(named or held), None)
+
+
+def place_of(calls: list[dict], version: str, cloned: bool, page: str) -> str:
+    """Where a page was read. Only `both` has two places: the server, if a call to it is in the script, or else the clone."""
+    if version == "both":
+        asked = any(c["tool"] in ("read_mcp_skill", "get_resource", "get_group") for c in calls)
+        return "server" if asked or not cloned else "repo"
+    return {"files": "files", "repo": "repo", "skills": "server", "groups": "server"}.get(version, "own")
+
+
+def read(history: dict, surface: dict, facts: list[dict], version: str, source: Path) -> dict:
+    facts = [f | {"pattern": f["pattern"] + ("|" + f["also"] if f.get("also") else "")} for f in facts]
     start = plain(json.dumps(surface))
     seen = {f["id"]: {"where": "start", "kind": "listing", "call": 0, "tokens": 0, "seconds": 0.0} for f in facts if re.search(f["pattern"], start)}
     new = cached = out = reasoning = calls = tools = 0
@@ -98,7 +108,8 @@ def read(history: dict, surface: dict, facts: list[dict]) -> dict:
                     line = text[text.rfind("\n", 0, m.start()) + 1 : (text.find("\n", m.end()) + 1 or len(text) + 1) - 1].strip()
                     if len(line) > 8 and line in written:
                         continue
-                    where, kind = source_of(inner, cloned, text, m.start())
+                    page = page_of(source, f["pattern"], text, m, json.dumps([c.get("arguments") for c in inner]))
+                    where, kind = (place_of(inner, version, cloned, page), kind_of(page)) if page else ("compiler", "error")
                     seen[f["id"]] = {"where": where, "kind": kind, "call": calls, "tokens": new + cached + out, "seconds": round((model_ms + tool_ms) / 1000, 1)}
                     break
     return {

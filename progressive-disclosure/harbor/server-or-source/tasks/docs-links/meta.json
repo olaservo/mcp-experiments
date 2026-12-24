@@ -87,7 +87,8 @@
       "elsewhere": [
         "skills/blood/SKILL.md"
       ],
-      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`"
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
     },
     {
       "id": "dotted-variants",
@@ -98,7 +99,8 @@
       "elsewhere": [
         "docs/guide/traps.md"
       ],
-      "pattern": "No bare `Some\\(x\\)`|bare `Some\\(x\\)` fails as a value"
+      "pattern": "No bare `Some\\(x\\)`|bare `Some\\(x\\)` fails as a value",
+      "also": "bare `Some\\(x\\)`/`None`\\s+refused"
     },
     {
       "id": "catch-all",
@@ -107,7 +109,8 @@
       "page": "docs/guide/effects.md",
       "line": 42,
       "elsewhere": [],
-      "pattern": "cover every failure or end `_ => \\?` / `_ => v`"
+      "pattern": "cover every failure or end `_ => \\?` / `_ => v`",
+      "also": "pass\\s+other\\s+errors\\s+on\\s+with\\s+`_ => \\?`|cover\\s+every\\s+failure\\s+the\\s+body\\s+can\\s+raise,\\s+or\\s+end\\s+with|bind it directly, or match with `_`"
     }
   ]
 }

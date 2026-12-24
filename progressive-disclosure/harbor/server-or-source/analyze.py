@@ -1,6 +1,6 @@
 """Tables from collected trials: passes, tokens, time, and where each fact was first seen.
 
-python analyze.py <out folder> [--rows rows.jsonl]     the folder pilot.py wrote. --rows also writes one line per trial.
+python analyze.py <out folder> <Blood source> [--rows rows.jsonl]     the folder pilot.py wrote. --rows also writes one line per trial.
 """
 
 import argparse
@@ -16,6 +16,7 @@ here = Path(__file__).resolve().parent
 VERSIONS = ["compiler-only", "files", "repo", "skills", "groups", "both"]
 parser = argparse.ArgumentParser()
 parser.add_argument("out", type=Path)
+parser.add_argument("source", type=Path)
 parser.add_argument("--rows", type=Path)
 args = parser.parse_args()
 
@@ -37,7 +38,7 @@ for file in sorted(args.out.glob("*/rows/*.json")):
         kept |= {"packages": len(meta["packages"]), "packages_used": used(program, meta["packages"]), "lines": sum(bool(x.strip()) for x in program.splitlines())}
     if (history := file.with_name(file.stem + ".history.json")).exists():
         surface = file.with_name(file.stem + ".surface.json")
-        kept |= reading.read(json.loads(history.read_text(encoding="utf-8")), json.loads(surface.read_text(encoding="utf-8")), meta["facts"])
+        kept |= reading.read(json.loads(history.read_text(encoding="utf-8")), json.loads(surface.read_text(encoding="utf-8")), meta["facts"], row["version"], args.source)
     if row.get("error") or row.get("stop") == "error":
         print("cut off, to be run again:", file.stem)
     rows.append(kept)

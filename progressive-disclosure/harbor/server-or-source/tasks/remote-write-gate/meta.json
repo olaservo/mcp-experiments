@@ -26,7 +26,8 @@
       "elsewhere": [
         "pkg/snappy/raw.blood"
       ],
-      "pattern": "\\*\\*Raw blocks:\\*\\* `compress_bound`|raw Snappy block compressor and decompressor"
+      "pattern": "\\*\\*Raw blocks:\\*\\* `compress_bound`|raw Snappy block compressor and decompressor",
+      "also": "Snappy\\s+raw\\s+block\\s+and\\s+Snappy\\s+framing|raw\\s+Snappy\\s+block\\s+`src`"
     },
     {
       "id": "proto-same-data",
@@ -49,7 +50,8 @@
       "elsewhere": [
         "pkg/proto/reader.blood"
       ],
-      "pattern": "fn (proto\\.)?Reader\\.next\\(mut r: Reader, data: \\[u8\\]\\) -> Option<Field>"
+      "pattern": "fn (proto\\.)?Reader\\.next\\(mut r: Reader, data: \\[u8\\]\\) -> Option<Field>",
+      "also": "`next\\(data\\)\\?`\\s+returns\\s+`Option<Field>`"
     },
     {
       "id": "proto-fixed64",
@@ -104,7 +106,8 @@
       "elsewhere": [
         "skills/blood/SKILL.md"
       ],
-      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`"
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
     },
     {
       "id": "mut-at-the-call",
@@ -126,7 +129,8 @@
       "elsewhere": [
         "skills/blood/SKILL.md"
       ],
-      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`"
+      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`",
+      "also": "adding `fails \\{[^`]*\\}` to the signature|to this function's `fails \\{"
     }
   ]
 }

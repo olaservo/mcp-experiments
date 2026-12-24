@@ -25,7 +25,8 @@
       "elsewhere": [
         "pkg/toml/edit.blood"
       ],
-      "pattern": "fn (toml\\.)?set_string_with\\(\\s*text: str"
+      "pattern": "fn (toml\\.)?set_string_with\\(\\s*text: str",
+      "also": "encodes\\s+`text_val`\\s+as\\s+a\\s+TOML\\s+basic\\s+string"
     },
     {
       "id": "toml-keeps-text",
@@ -100,7 +101,8 @@
       "elsewhere": [
         "pkg/diff/patch.blood"
       ],
-      "pattern": "fn (diff\\.)?format_unified\\(a: \\[u8\\], b: \\[u8\\], label_a: str"
+      "pattern": "fn (diff\\.)?format_unified\\(a: \\[u8\\], b: \\[u8\\], label_a: str",
+      "also": "format_unified\\(old, new, \\\"before\\\", \\\"after\\\", 3\\)"
     },
     {
       "id": "let-is-mutable",
@@ -111,7 +113,8 @@
       "elsewhere": [
         "skills/blood/SKILL.md"
       ],
-      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`"
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
     },
     {
       "id": "name-the-failures",
@@ -122,7 +125,8 @@
       "elsewhere": [
         "skills/blood/SKILL.md"
       ],
-      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`"
+      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`",
+      "also": "adding `fails \\{[^`]*\\}` to the signature|to this function's `fails \\{"
     }
   ]
 }

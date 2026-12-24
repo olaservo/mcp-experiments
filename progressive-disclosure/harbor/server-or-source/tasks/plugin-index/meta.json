@@ -82,7 +82,8 @@
       "elsewhere": [
         "pkg/semver/version.blood"
       ],
-      "pattern": "fn (semver\\.)?Version\\.cmp_precedence\\(a: Version, b: Version\\)"
+      "pattern": "fn (semver\\.)?Version\\.cmp_precedence\\(a: Version, b: Version\\)",
+      "also": "use\\s+SemVer\\s+2\\.0\\.0\\s+§11\\s+precedence"
     },
     {
       "id": "let-is-mutable",
@@ -93,7 +94,8 @@
       "elsewhere": [
         "skills/blood/SKILL.md"
       ],
-      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`"
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
     },
     {
       "id": "dotted-variants",
@@ -104,7 +106,8 @@
       "elsewhere": [
         "docs/guide/traps.md"
       ],
-      "pattern": "No bare `Some\\(x\\)`|bare `Some\\(x\\)` fails as a value"
+      "pattern": "No bare `Some\\(x\\)`|bare `Some\\(x\\)` fails as a value",
+      "also": "bare `Some\\(x\\)`/`None`\\s+refused"
     },
     {
       "id": "name-the-failures",
@@ -115,7 +118,8 @@
       "elsewhere": [
         "skills/blood/SKILL.md"
       ],
-      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`"
+      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`",
+      "also": "adding `fails \\{[^`]*\\}` to the signature|to this function's `fails \\{"
     }
   ]
 }

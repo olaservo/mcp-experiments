@@ -25,7 +25,7 @@ The base image has to keep the `setuid` bit, so the containers cannot run with `
 ```bash
 export BLOOD_DIR=<release and repository>
 python pilot.py <out folder> --stop <dollars>
-python analyze.py <out folder> --rows <file>
+python analyze.py <out folder> <Blood source> --rows <file>
 ```
 
 The trials need `HF_TOKEN`, a key limited to inference. The model has a shell in every version and could read it.

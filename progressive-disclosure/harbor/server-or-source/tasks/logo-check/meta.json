@@ -90,7 +90,8 @@
       "elsewhere": [
         "skills/blood/SKILL.md"
       ],
-      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`"
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
     },
     {
       "id": "no-as",
@@ -101,7 +102,8 @@
       "elsewhere": [
         "docs/guide/traps.md"
       ],
-      "pattern": "No `as`: write `x\\.to_u64\\(\\)`|No arithmetic operator overloading or `as` casts"
+      "pattern": "No `as`: write `x\\.to_u64\\(\\)`|No arithmetic operator overloading or `as` casts",
+      "also": "no `as` cast operator|\\| `as`, `\\+` on `str`"
     },
     {
       "id": "catch-all",
@@ -110,7 +112,8 @@
       "page": "docs/guide/effects.md",
       "line": 42,
       "elsewhere": [],
-      "pattern": "cover every failure or end `_ => \\?` / `_ => v`"
+      "pattern": "cover every failure or end `_ => \\?` / `_ => v`",
+      "also": "pass\\s+other\\s+errors\\s+on\\s+with\\s+`_ => \\?`|cover\\s+every\\s+failure\\s+the\\s+body\\s+can\\s+raise,\\s+or\\s+end\\s+with|bind it directly, or match with `_`"
     }
   ]
 }
