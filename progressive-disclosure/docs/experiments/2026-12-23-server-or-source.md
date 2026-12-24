@@ -107,7 +107,7 @@ Six requests, each for one file with two public functions. The texts, hidden tes
 
 - fast-agent records the duration of each model request and each tool call. Both are summed for each trial, without the waits after a refused request. Start-up of the container is left out.
 - The versions of a task run next to each other, so that a slow hour at the provider falls on all of them.
-- At most three trials run at once, each limited to two processor cores of eight.
+- One trial runs at a time in the first sample, limited to two processor cores of eight. The provider was refusing some requests that evening.
 
 ### Analysis
 

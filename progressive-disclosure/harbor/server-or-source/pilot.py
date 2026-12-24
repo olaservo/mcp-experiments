@@ -1,4 +1,4 @@
-"""Runs every version of one task at a time, three trials at once, and starts no task once the spend passes the stop.
+"""Runs every version of one task, then of the next, and starts no task once the spend passes the stop.
 
 python pilot.py <out folder> --stop <dollars> [--tasks a,b] [--samples 1]
 HF_TOKEN and BLOOD_DIR in the environment. A task whose folder exists is skipped. A task in progress is not stopped.
