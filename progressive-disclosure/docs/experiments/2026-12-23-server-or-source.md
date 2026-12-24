@@ -71,13 +71,30 @@ In the [Written in Blood pilot](2026-12-23-written-in-blood.md) agents with the 
 - The request, with one added paragraph: the compiler is installed, `app/` is a new package, and Blood's own packages can be added with `blood pkg add NAME`. One sentence then says where the documentation is, or nothing in `compiler-only`.
 - A shell, and a `blood` command with `check`, `test`, `run`, `build`, `lint` and `pkg`. The commands that print documentation or source (`guide`, `show`, `map`) are off, since they are a source of their own.
 - The compiler and the source of the packages belong to another user, so an agent cannot read them from disk where it is not given them. The `blood` command sends the package to a process of that user and writes back the files that changed. A compile error can still quote a line of a package.
-- One message, and a cap of 100 model calls and 40 minutes. The trial ends when the agent hands in its program. The program it leaves is scored also when it reaches the cap, and both are reported.
+- One message, and a cap of 100 model calls and 40 minutes. A request that the provider refuses is sent again up to four times. A trial that still ends on a provider error is run again, and both are kept. The trial ends when the agent hands in its program. The program it leaves is scored also when it reaches the cap, and both are reported.
 
 ### Where the documentation is
 
 - `files`: the pages of the server, with their paths, in one folder.
 - `repo`: `git clone` of the public address works, and reaches a copy of the release tag in the container. Cloning is part of the measured time, and its network time is not real.
 - `skills`, `groups`: as in the pilot, with Blood's own list of its packages left in, as Blood ships it. It is left in for `files` and `repo` too.
+
+### Tasks
+
+Six requests, each for one file with two public functions. The texts, hidden tests, reference programs and wrong programs are in [tasks](../../harbor/server-or-source/tasks/).
+
+| Task | The job | Blood's packages for it |
+| :-- | :-- | :-- |
+| `crate-intake` | Check a crate tarball uploaded to a registry, list its files and dependencies | `xz`, `tar`, `toml` |
+| `remote-write-gate` | Read a Prometheus remote-write body, drop series by name, find the ended ones | `snappy`, `proto`, `regex` |
+| `logo-check` | Compare the logo a CDN serves with the approved PNG | `brotli`, `svg`, `image` |
+| `pin-bot` | Raise version pins in a Pipfile as a patch, and apply an approved patch | `toml`, `diff` |
+| `plugin-index` | Choose a plugin release from a YAML index by Cargo's version rules | `yaml`, `semver` |
+| `docs-links` | Find links on a Markdown page that lead to no page of the sitemap | `md`, `xml` |
+
+- A request never names a package. Each task has three wrong programs that make a mistake its pages warn about, and the hidden tests fail all of them.
+- Before any run, a reader who had not written them checked every assertion against the request, the pages and the public standards. One was not settled by the request, and the request was changed.
+- `diff` runs foreign code, so `blood pkg add` refuses it at first and prints the flags that approve it.
 
 ### Discovery
 
@@ -88,7 +105,7 @@ In the [Written in Blood pilot](2026-12-23-written-in-blood.md) agents with the 
 
 ### Time
 
-- fast-agent records the duration of each model request and each tool call. Both are summed for each trial. Start-up of the container is left out.
+- fast-agent records the duration of each model request and each tool call. Both are summed for each trial, without the waits after a refused request. Start-up of the container is left out.
 - The versions of a task run next to each other, so that a slow hour at the provider falls on all of them.
 - At most three trials run at once, each limited to two processor cores of eight.
 

@@ -1,0 +1,132 @@
+{
+  "kind": "larger",
+  "packages": [
+    "snappy",
+    "proto",
+    "regex"
+  ],
+  "pages": [
+    "pkg/snappy/README.md",
+    "pkg/proto/README.md",
+    "pkg/regex/README.md",
+    "sigs/pkg.sig",
+    "sigs/std.sig",
+    "docs/guide/language.md",
+    "skills/blood/SKILL.md"
+  ],
+  "based_on": "The Prometheus remote-write 1.0 specification and its relabelling rules, the protobuf wire format and the Snappy block format. The bodies were built in Python from those. pkg/proto/wire_tests.blood and pkg/snappy/snappy_tests.blood cover the same formats.",
+  "why": "Snappy has two formats and only one fits. Nested messages are read from the whole buffer. A pattern with hundreds of names is refused unless another limit is chosen.",
+  "facts": [
+    {
+      "id": "snappy-raw",
+      "what": "`snappy.decompress` reads a raw block, and the framed format has functions of its own.",
+      "kind": "package",
+      "page": "pkg/snappy/README.md",
+      "line": 25,
+      "elsewhere": [
+        "pkg/snappy/raw.blood"
+      ],
+      "pattern": "\\*\\*Raw blocks:\\*\\* `compress_bound`|raw Snappy block compressor and decompressor"
+    },
+    {
+      "id": "proto-same-data",
+      "what": "A reader for a nested message keeps positions in the whole buffer, so it gets the same `data`.",
+      "kind": "behaviour",
+      "page": "pkg/proto/README.md",
+      "line": 58,
+      "elsewhere": [
+        "pkg/proto/codec_tests.blood",
+        "pkg/proto/limits_tests.blood"
+      ],
+      "pattern": "child readers keep absolute offsets, so pass the\\s+same slice|decode field 5's submessage with `sub` and the same `data`|let sub = r\\.child\\(data, f\\)\\?;"
+    },
+    {
+      "id": "proto-next",
+      "what": "`next` returns one field at a time as an option, and it can fail.",
+      "kind": "signature",
+      "page": "sigs/pkg.sig",
+      "line": 9781,
+      "elsewhere": [
+        "pkg/proto/reader.blood"
+      ],
+      "pattern": "fn (proto\\.)?Reader\\.next\\(mut r: Reader, data: \\[u8\\]\\) -> Option<Field>"
+    },
+    {
+      "id": "proto-fixed64",
+      "what": "`fixed64` gives the eight bytes of a field as they are, which keeps the bits of a NaN.",
+      "kind": "signature",
+      "page": "sigs/pkg.sig",
+      "line": 9795,
+      "elsewhere": [
+        "pkg/proto/reader.blood"
+      ],
+      "pattern": "fn (proto\\.)?Reader\\.fixed64\\(r: Reader, data: \\[u8\\]"
+    },
+    {
+      "id": "regex-whole",
+      "what": "`matches` asks whether the whole input fits, and `is_match` whether the pattern occurs in it.",
+      "kind": "behaviour",
+      "page": "pkg/regex/README.md",
+      "line": 23,
+      "elsewhere": [
+        "pkg/regex/match.blood"
+      ],
+      "pattern": "\\*\\*whole-input\\*\\* `matches`|it matches the whole input:"
+    },
+    {
+      "id": "regex-4096",
+      "what": "The default limits refuse a pattern of more than 4,096 bytes.",
+      "kind": "behaviour",
+      "page": "pkg/regex/README.md",
+      "line": 100,
+      "elsewhere": [
+        "pkg/regex/parse.blood"
+      ],
+      "pattern": "Const-bounded parsing allows 4,096 pattern bytes|patterns over 4096 bytes, over 64 captures"
+    },
+    {
+      "id": "regex-runtime",
+      "what": "`budget: .Runtime` raises the limits of a compiled pattern.",
+      "kind": "behaviour",
+      "page": "pkg/regex/README.md",
+      "line": 101,
+      "elsewhere": [
+        "pkg/regex/parse.blood"
+      ],
+      "pattern": "Runtime parsing allows 1,048,576 bytes|with runtime search budgets \\(no 4096-byte"
+    },
+    {
+      "id": "let-is-mutable",
+      "what": "`let` makes a variable that can change, and `let mut` is refused.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 20,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`"
+    },
+    {
+      "id": "mut-at-the-call",
+      "what": "An argument for a `mut` or `move` parameter is marked at the call too, except before a dot.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 20,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "repeat at call sites \\(dot receiver `mut` automatic\\)|\\(dot `mut` is automatic\\)"
+    },
+    {
+      "id": "name-the-failures",
+      "what": "A function lists the errors it can fail with after its return type, and `?` passes on only those.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 42,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`"
+    }
+  ]
+}

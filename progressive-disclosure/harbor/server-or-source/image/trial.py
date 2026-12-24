@@ -19,7 +19,8 @@ from pathlib import Path
 
 HERE, WORK = Path(__file__).parent, Path("/work")
 GIVEN, APP = HERE / "given", WORK / "app"
-VERSION = os.environ["VERSION"]
+# Out of the environment, so the agent's shell does not name the version.
+VERSION, MODEL, CAP = os.environ.pop("VERSION"), os.environ.pop("MODEL"), int(os.environ.pop("MAX_ITERATIONS", "100"))
 SERVED = {"skills": "skills", "groups": "groups", "both": "skills"}.get(VERSION)
 PORT = int(os.environ.get("PORT", "3020"))
 REPO = "https://github.com/anomalyco/blood"
@@ -92,8 +93,8 @@ fast = FastAgent("server-or-source", parse_cli_args=False, quiet=True, config_pa
     servers=list(servers),
     shell=True,
     harness_tools=True,
-    model=os.environ["MODEL"],
-    request_params=RequestParams(max_iterations=int(os.environ.get("MAX_ITERATIONS", "100"))),
+    model=MODEL,
+    request_params=RequestParams(max_iterations=CAP),
 )
 async def programmer() -> None:
     return None

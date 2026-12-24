@@ -1,0 +1,77 @@
+namespace app
+
+// Parses the index with the defaults, which let a key appear twice.
+
+struct Broken {}
+
+/// The newest release of `plugin` that fits, or an empty text when none does.
+pub fn pick_version(index: str, plugin: str, wanted: str, editor: str) -> Option<str> {
+    (try pick(index, plugin, wanted, editor)).ok()
+}
+
+/// `name old -> new` for every installed plugin that has a compatible newer release.
+pub fn updates(index: str, installed: Vec<(str, str)>, editor: str) -> Option<Vec<str>> {
+    (try find_updates(index, installed, editor)).ok()
+}
+
+fn pick(index: str, plugin: str, wanted: str, editor: str) -> str fails { yaml.Error, semver.Error, Broken } {
+    let doc = read_index(index)?
+    let req = semver.VersionReq.parse(wanted)?
+    let running = semver.Version.parse(editor)?
+    let .Some(found) = newest(doc, plugin, req, running)? else { return "" }
+    found.to_str()
+}
+
+fn find_updates(index: str, installed: Vec<(str, str)>, editor: str) -> Vec<str> fails { yaml.Error, semver.Error, Broken } {
+    let doc = read_index(index)?
+    let running = semver.Version.parse(editor)?
+    let rows: Vec<str> = []
+    for have in installed {
+        let old = semver.Version.parse(have.1)?
+        let req = semver.VersionReq.parse("^${have.1}")?
+        let .Some(found) = newest(doc, have.0, req, running)? else { continue }
+        if found.cmp_precedence(old) is .Greater { rows.push("${have.0} ${have.1} -> ${found.to_str()}") }
+    }
+    rows
+}
+
+fn read_index(index: str) -> yaml.Doc fails { yaml.Error } {
+    yaml.parse(index)?
+}
+
+fn newest(doc: yaml.Doc, plugin: str, req: semver.VersionReq, running: semver.Version) -> Option<semver.Version> fails { semver.Error, Broken } {
+    let .Some(top) = doc.root_id() else { fail Broken {} }
+    let .Some(plugins) = field(doc, top, "plugins") else { fail Broken {} }
+    let .Some(releases) = field(doc, plugins, plugin) else { return .None }
+    let best: Option<semver.Version> = .None
+    for i in 0..doc.child_count(releases) {
+        let .Some(item) = doc.at(releases, i) else { fail Broken {} }
+        let .Some(release) = doc.resolve(item) else { fail Broken {} }
+        let .Some(text) = field_text(doc, release, "version") else { fail Broken {} }
+        let version = semver.Version.parse(text)?
+        let runs = if field(doc, release, "editor") is .Some(id) {
+            let .Some(range) = doc.as_str(id) else { fail Broken {} }
+            semver.VersionReq.parse(range)?.matches(running)
+        } else { true }
+        if !runs || is_yanked(doc, release) || !req.matches(version) { continue }
+        if best is .Some(b) && !(version.cmp_precedence(b) is .Greater) { continue }
+        best = .Some(version)
+    }
+    best
+}
+
+fn is_yanked(doc: yaml.Doc, release: yaml.NodeId) -> bool {
+    let .Some(id) = field(doc, release, "yanked") else { return false }
+    doc.as_bool(id) ?? false
+}
+
+// The value of `key`, with an alias replaced by what it stands for.
+fn field(doc: yaml.Doc, map: yaml.NodeId, key: str) -> Option<yaml.NodeId> {
+    let .Some(id) = doc.get(map, key) else { return .None }
+    doc.resolve(id)
+}
+
+fn field_text(doc: yaml.Doc, map: yaml.NodeId, key: str) -> Option<str> {
+    let .Some(id) = field(doc, map, key) else { return .None }
+    doc.as_str(id)
+}

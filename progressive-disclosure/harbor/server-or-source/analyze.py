@@ -28,6 +28,8 @@ for file in sorted(args.out.glob("*/rows/*.json")):
     if (history := file.with_name(file.stem + ".history.json")).exists():
         surface = file.with_name(file.stem + ".surface.json")
         kept |= reading.read(json.loads(history.read_text(encoding="utf-8")), json.loads(surface.read_text(encoding="utf-8")), meta["facts"])
+    if row.get("error") or row.get("stop") == "error":
+        print("cut off, to be run again:", file.stem)
     rows.append(kept)
 if args.rows:
     args.rows.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
@@ -55,4 +57,4 @@ for v in VERSIONS:
         print(f"    medians before a fact was seen: {median(f['call'] for f in had):.0f} calls, {median(f['tokens'] for f in had):,.0f} tokens, {median(f['seconds'] for f in had):.0f} s")
 print("\ntask by version")
 for t in sorted({r["task"] for r in rows}):
-    print(f"{t}: " + ", ".join(f"{v} {''.join('P' if r['correct'] else 'E' if r['error'] else 'C' if r['stop'] == 'maxIterations' else 'f' for r in rows if r['task'] == t and r['version'] == v)}" for v in VERSIONS))
+    print(f"{t}: " + ", ".join(f"{v} {''.join('P' if r['correct'] else 'E' if r['error'] or r['stop'] == 'error' else 'C' if r['stop'] == 'maxIterations' else 'f' for r in rows if r['task'] == t and r['version'] == v)}" for v in VERSIONS))

@@ -1,0 +1,78 @@
+namespace app
+
+// Counts on the scanner to notice a file that was cut off.
+
+struct Broken {}
+
+/// The address of every page in the sitemap, in file order.
+pub fn sitemap_urls(sitemap: str) -> Option<Vec<str>> {
+    (try read_sitemap(sitemap)).ok()
+}
+
+/// The links of a page that lead to its own site but to no page in the sitemap.
+pub fn dead_links(page: str, page_url: str, sitemap: str) -> Option<Vec<str>> {
+    (try find_dead(page, page_url, sitemap)).ok()
+}
+
+fn find_dead(page: str, page_url: str, sitemap: str) -> Vec<str> fails { xml.Error, std.Malformed, Broken } {
+    let known: Set<str> = Set.new()
+    for u in read_sitemap(sitemap)? { let _ = known.insert(u.clone()) }
+    let site = std.url.parse(page_url)?.origin()
+    let dead: Vec<str> = []
+    for target in link_targets(page)? {
+        // An address that cannot be read, or one for mail, leads to no page of ours.
+        let .Ok(url) = try std.url.resolve(page_url, target) else { continue }
+        if url.origin() != site { continue }
+        let full = url.href().split("#")[0].clone()
+        if known.contains(full) { continue }
+        let _ = known.insert(full.clone())
+        dead.push(full)
+    }
+    dead
+}
+
+/// Where the links of a page lead. Rendering it first settles references, code and bare addresses.
+fn link_targets(page: str) -> Vec<str> fails { xml.Error } {
+    let s = xml.Scanner.new()
+    s.push(md.to_html_with(page, md.Options.gfm()))
+    s.finish()
+    let found: Vec<str> = []
+    while s.next()? is .Token { token } {
+        if !(token.kind is .StartTag) || !token.named(s.buffer(), "a") { continue }
+        if token.attr(s.buffer(), "href") is .Some(href) { found.push(href.value(s.buffer())) }
+    }
+    found
+}
+
+// The scanner does not check that tags match or that the file is whole, so `open` keeps track.
+fn read_sitemap(sitemap: str) -> Vec<str> fails { xml.Error, std.Malformed, Broken } {
+    let s = xml.Scanner.new()
+    s.push(sitemap)
+    s.finish()
+    let open: Vec<str> = []
+    let urls: Vec<str> = []
+    let text = ""
+    let seen_root = false
+    while s.next()? is .Token { token } {
+        match token.kind {
+            .StartTag => {
+                if open.is_empty() && seen_root { fail Broken {} }
+                seen_root = true
+                open.push(std.text.from_utf8_slice(token.qualified(s.buffer()))?)
+                text = ""
+            },
+            .EndTag => {
+                let name = std.text.from_utf8_slice(token.qualified(s.buffer()))?
+                // The full name keeps `image:loc` apart from `loc`.
+                if std.text.join(open, "/") == "urlset/url/loc" { urls.push(text.trim()) }
+                let .Ok(last) = try open.pop() else { fail Broken {} }
+                let _ = (last, name)
+            },
+            .Text => text.push(xml.decode(token.content(s.buffer()))),
+            .Cdata => text.push(std.text.from_utf8_slice(token.content(s.buffer()))?),
+            _ => {},
+        }
+    }
+    if !seen_root { fail Broken {} }
+    urls
+}

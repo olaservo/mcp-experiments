@@ -1,0 +1,78 @@
+namespace app
+
+// The logo is made of rectangles on whole pixels, so its colours are known without drawing it.
+// The bodies were compressed with Node's zlib and the PNGs were written by hand from the PNG layout.
+
+fn tt_bytes(text: str) -> Vec<u8> {
+    std.enc.base64_decode_vec(text, .Standard) ?? []
+}
+
+fn tt_drift(served: str, approved: str) -> str {
+    let .Some(n) = logo_drift(tt_bytes(served), tt_bytes(approved)) else { return "none" }
+    "$n"
+}
+
+fn tt_size(served: str) -> str {
+    let .Some((w, h)) = logo_size(tt_bytes(served)) else { return "none" }
+    "${w}x$h"
+}
+
+// A 24 by 16 logo with clear edges. The size comes from the viewBox.
+const TT_LOGO: str = "G/gAoBwHbizNdkt8TmfbUr0d668GpIZHk1JAChF1G/3hqT+EOP6DgggXiy0ZbfHVFIxdd+LT87FY8tPi/JpJ0aY/flHFy0sWz2e5I3+m3Q2pxisEgAcLCQgEvpd2/RIFClwC05gBEKa7o18PE33FYxou+JJE+BMfkr3RxTh+f/FeMcmt6pCkkmV9WHQJMVNLOa2x0MgA"
+
+const TT_SIZED: str = "Gw8BoJwHdixtiJ0R83YqEJ7VOWWbPX7IV+4sCUoBKUQsb/W3D5/6pyTmG4zNbEwRkyjFr0qS6MmK0rBz16nnN4gUZcbHL3ry7Jw8n+WO/Bl3N6gaLycAGszYIfX4FGZGFkMA46ddv0iAABNAFUrAYe6Ofj209XxMwwVfFAj+yNI6VBHFUxjvDRXMyA7hUDaiNmNNmJqJIYyU+HsC"
+
+const TT_WIDTH_ONLY: str = "GwMBoJwHdixtiJ0R83YqEJ6zbanejvVXA1LDo0kpIIWI5W7+8OQPgLf/Wm2trZaEEYUZvkYQenqy8tIY3HXK+TWRoszw+EUlzy/Z81nuyB9pd4Oq/goCoMFEDGKPl+EIoV/a9UsUKHAJTGNGbHd39Ouhp6/HNFzwJYnwJz4ve82TcXwE471iklvVIXEly/qwqBJippZymufcMg=="
+
+// The same logo on a white ground.
+const TT_WHITE_GROUND: str = "GygBoBynxxrJmSRWIDz2/TXSNwvyKy/JrrGiFJDUbfSHpy62YMvHXxSOMDEFk6G+RVvS5kaFjRL4z7OYxJ9fJam0aYtfrOC9q9LzWf6Rvwvc3QLVehUAwsHODADK992uXwFOnKQmYVHiMQ3Xk1fUM4PFZheVUAAz1wKv3dGvx6AszPkV0KBfHSFLCMsyE1p60zVX8myDl6klmbnnko+NoQQ="
+
+const TT_PNG: str = "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mNgGHZARCPqPyV41ALqW/ChQQEvHrWA9haMJlP6WzDkAADQuk8Q6FT4WwAAAABJRU5ErkJggg=="
+
+const TT_PNG_DOUBLE: str = "iVBORw0KGgoAAAANSUhEUgAAADAAAAAgCAYAAABU1PscAAAARklEQVR42u3VsREAEBREQUUoQKgm1ShZB3QgEeDPvpkrYKNLSdK2XNu8OQAAAACAtwGjl6MBAAAAAPwN8MQAAAAAsQFS8BboLTxMBsLn/AAAAABJRU5ErkJggg=="
+
+const TT_HTML: str = "G2sAUCyPtyng9WadUjs8WsMIHaGpGp4CkekwH5CyRUbXYWR3eSqmzDFuAVlw8Rt0G5CGDTgMdH7eRjwJo5h/kCyfX4F3KMtjzQE="
+
+test "a logo that matches" {
+    assert tt_drift(TT_LOGO, TT_PNG) == "0"
+    assert tt_drift(TT_WHITE_GROUND, "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAIAAACDRijCAAAAJ0lEQVR42mP4TyXAQBODRDSiSEIj3aAPDQpY0ahBo+mIkEGDIvcDAB67zZ+iAf/qAAAAAElFTkSuQmCC") == "0"
+}
+
+test "drawn at the size of the export" {
+    assert tt_drift(TT_LOGO, TT_PNG_DOUBLE) == "0"
+    assert tt_drift(TT_SIZED, TT_PNG) == "0"
+}
+
+test "clear pixels are the same whatever they hide" {
+    assert tt_drift(TT_LOGO, "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAMElEQVR42mP4//8/Ay0xA90tENGI+k8JHrWA+hZ8aFDAi0ctoL0Fo8mU/hYMudIUAIOdjO7AnY2RAAAAAElFTkSuQmCC") == "0"
+}
+
+test "small differences are let through" {
+    assert tt_drift(TT_LOGO, "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mNgGHZATC3mPyV41ALqW/ChQQEvHrWA9haMJlP6WzDkAACbllBQpI6QkwAAAABJRU5ErkJggg==") == "0"
+    assert tt_drift(TT_LOGO, "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mNgGHZAXCPqPyV41ALqW/ChQQEvHrWA9haMJlP6WzDkAACC5FDwNwxSRQAAAABJRU5ErkJggg==") == "160"
+}
+
+test "logos that have changed" {
+    assert tt_drift(TT_LOGO, "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mNgGHZARCPqPyV41ALaWfChQQEvHrWA9haMJlP6WTDkAADWq08Qzy/j+wAAAABJRU5ErkJggg==") == "16"
+    assert tt_drift(TT_LOGO, "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKklEQVR42mMQ0Yj6zzCsAMhHlOBRC6hvwYcGBbx41ALaWzCaTOlvwZADAGMyUKV/FLR2AAAAAElFTkSuQmCC") == "1"
+    assert tt_drift(TT_LOGO, "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKUlEQVR42mNgGHZARCPqPyV41ALqW/ChQaEBHx61gPYWjCZT+lsw5AAAxro/MPaAOzwAAAAASUVORK5CYII=") == "32"
+}
+
+test "the size it has by itself" {
+    assert tt_size(TT_LOGO) == "24x16"
+    assert tt_size(TT_SIZED) == "48x32"
+    assert tt_size(TT_WIDTH_ONLY) == "72x48"
+}
+
+test "bodies that are not a logo" {
+    assert tt_drift(TT_HTML, TT_PNG) == "none"
+    assert tt_size(TT_HTML) == "none"
+    assert tt_size("Ow==") == "none"
+}
+
+test "damaged files" {
+    assert tt_drift("G/gAoBwHbizNdkt8TmfbUr0d668GpIZHk1JAChF1G/3hqT+EOP6DgggXiy0ZbfHVFIxdd+LT87FY8tPi/JpJ0aY/flHFy0sWz2e5I3+m3Q2pxisEgAcLCQgEvpd2/RIFClwC05gBEKa7o18PE33FYxou+JJE+BMfkr3RxTh+f/FeMQ==", TT_PNG) == "none"
+    assert tt_size("PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAxNiI+CiAgPHRpdGxlPkhhcmJvcjwvdGl0bGU+CiAgPHJlY3QgeD0iNCIgeT0iMiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjEyIiBmaWxsPSIjMTQyODVhIi8+CiAgPHJlY3QgeD0iOCIgeT0iNiIgd2lkdGg9IjgiIGhlaWdodD0iNCIgZmlsbD0iI2YwODAyMCIvPgo8L3N2Zz4K") == "none"
+    assert tt_drift(TT_LOGO, "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mNgGHZARCPqPyV41ALqW/ChFAEvHrWA9haMJlP6WzDkAADQuk8Q6FT4WwAAAABJRU5ErkJggg==") == "none"
+    assert tt_drift(TT_LOGO, "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAKElEQVR42mNgGHZARCPqPyV41ALqW/ChQQEvHrWA9g==") == "none"
+}
