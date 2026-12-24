@@ -13,7 +13,7 @@ from pathlib import Path
 from tasks import TASKS
 
 here = Path(__file__).resolve().parent
-IN, OUT = 0.05, 0.30  # list price, dollars per million tokens
+NEW, CACHED, OUT = 0.05, 0.003, 0.30  # the provider's prices, dollars per million tokens
 parser = argparse.ArgumentParser()
 parser.add_argument("out", type=Path)
 parser.add_argument("--stop", type=float, required=True)
@@ -28,7 +28,8 @@ def spent() -> float:
     for folder in args.out.glob("*/job/*/agent"):
         if (row := folder / "row.json").exists():
             r = json.loads(row.read_text(encoding="utf-8"))
-            costs.append(((r.get("input_tokens") or 0) * IN + (r.get("output_tokens") or 0) * OUT) / 1e6)
+            cached = ((r.get("usage") or {}).get("prompt") or {}).get("cache_read") or 0
+            costs.append((((r.get("input_tokens") or 0) - cached) * NEW + cached * CACHED + (r.get("output_tokens") or 0) * OUT) / 1e6)
         else:
             cut += 1
     return sum(costs) + cut * max(costs, default=0)
