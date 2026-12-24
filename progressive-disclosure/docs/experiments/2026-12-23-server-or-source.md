@@ -42,7 +42,7 @@ flowchart TD
 | Compared | `compiler-only`: no documentation. `files`: the manual pages in a folder. `repo`: the language's repository at its release tag, which the agent clones. `skills` and `groups`: the pages of `files`, from a server. `both`: `repo` and `skills` together. Every version has the same request, shell, compiler, number of messages and cap on calls. |
 | Catalog | One documentation server, with the pages used in [Written in Blood](2026-12-23-written-in-blood.md). No other servers. |
 | Tasks and samples | The use case is a developer whose agent has to use a library or language newer than the model. 6 requests, each for a program that needs at least two packages and facts from several places. One sample of each first, then two more. |
-| Models | DeepSeek V4.1 Flash at low effort |
+| Models | DeepSeek-V4.1-Flash-1017 at low effort, through the Hugging Face router, provider `cohere` |
 | Harness | fast-agent with the draft Groups client from our fork, in the container kit |
 | Measured | Passed: the hidden tests. Tokens: new input, cached input and output. Time: the model's and the tools', apart. Discovery: for each fact a task needs, the source where it was first seen, and the calls, tokens and seconds before it. |
 | Versions | Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46` |
@@ -107,7 +107,7 @@ Six requests, each for one file with two public functions. The texts, hidden tes
 
 - fast-agent records the duration of each model request and each tool call. Both are summed for each trial, without the waits after a refused request. Start-up of the container is left out.
 - The versions of a task run next to each other, so that a slow hour at the provider falls on all of them.
-- One trial runs at a time in the first sample, limited to two processor cores of eight. The provider was refusing some requests that evening.
+- At most three trials run at once, each limited to two processor cores of eight.
 
 ### Analysis
 
@@ -119,6 +119,10 @@ The unit is the task. Differences are paired by task, on passing first and then 
 4. In `both`: which source the agent opens first, and which it takes each fact from.
 
 If every version with documentation passes nearly everything, the comparison is on cost only.
+
+### Changes since the plan was written
+
+- The first trials ran on the provider `pearl-research`, which refused many requests for its rate limit. The other five tasks run on `cohere`, and so does a second run of the first task, `crate-intake`. Its first trials are kept apart and not counted.
 
 ### Not decided
 
