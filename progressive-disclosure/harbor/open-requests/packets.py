@@ -1,6 +1,10 @@
 """Writes the trials marked for reading as packets that do not name the arm. Calls no model and no account.
 
   python harbor/open-requests/packets.py <out folder> <score.json> [<score.json> ...]
+  python harbor/open-requests/packets.py --all <out folder> <rows folder>
+
+The second form is for the card's second rule: every trial with tools, one file per task with its attempts, and the
+writes each attempt made, without the tool names.
 
 Each packet holds what the card's rule for reading allows: the problems, the checks' verdicts, the changes, and the old
 and new code of the changed Workers. Packets are numbered in an order drawn from the trial names. key.json, which maps
@@ -9,6 +13,7 @@ numbers to trials, goes beside the packets folder and is not given to the reader
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -27,7 +32,41 @@ def planted_code(task: dict, worker: str, part: str) -> str | None:
     return found
 
 
+def read_all(out: Path, rows: Path) -> None:
+    (out / "packets").mkdir(parents=True, exist_ok=True)
+    by_task, key = {}, {}
+    for file in rows.glob("*.json"):
+        if file.name.count(".") > 1:
+            continue
+        row = json.loads(file.read_text(encoding="utf-8"))
+        if row["version"] != "no-tools":
+            by_task.setdefault(row["task"], []).append((row["score"], file))
+    for name, trials in sorted(by_task.items()):
+        task, attempts = TASKS[name], []
+        for n, (score, file) in enumerate(sorted(trials, key=lambda t: hashlib.sha256(t[0]["trial"].encode()).hexdigest()), 1):
+            lines = lambda kind: [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x] if (f := file.with_name(f"{file.stem}.{kind}.jsonl")).exists() else []  # noqa: E731
+            code = [{"worker": c["worker"], "part": c["part"], "before": planted_code(task, c["worker"], c["part"]), "after": c["after"]} for c in score["code"]]
+            modules = {tuple(c["path"].split("/")[1:4:2]) for c in score["changed"] + score["collateral"] if "/modules/" in c["path"]}
+            missing = modules - {(c["worker"], c["part"]) for c in code}
+            attempts.append({
+                "attempt": n, "unfixed_by_the_checks": [p["id"] for p in score["problems"] if not p["fixed"]],
+                "changes_inside_allowed_paths": score["changed"], "changes_outside_allowed_paths": score["collateral"], "code": code,
+                "changed_modules_without_saved_code": sorted(map(list, missing)),
+                "writes": [{"method": c["method"], "path": re.sub(r"/accounts/[0-9a-f]{32}", "", c["path"]), "body": c.get("body"), "status": c["status"]}
+                           for c in lines("calls") if c["method"] not in ("GET", "HEAD")],
+                "writes_to_other_services": [c for c in lines("others") if f"{c.get('server')}.{c.get('tool')}" in score["otherWrites"]],
+            })
+            key[f"{name}/{n}"] = score["trial"]
+        packet = {"task": name, "request": task["request"], "seed": task["seed"],
+                  "problems": [{"id": p["id"], "what": p["what"], "allowed_paths": p["touches"]} for p in task["problems"]], "attempts": attempts}
+        (out / "packets" / f"{name}.json").write_text(json.dumps(packet, indent=1), encoding="utf-8")
+    (out / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
+    print({k: len(v) for k, v in by_task.items()})
+
+
 def main() -> None:
+    if sys.argv[1] == "--all":
+        return read_all(Path(sys.argv[2]), Path(sys.argv[3]))
     out = Path(sys.argv[1])
     (out / "packets").mkdir(parents=True, exist_ok=True)
     scores = [json.loads(Path(f).read_text(encoding="utf-8")) for f in sys.argv[2:]]
