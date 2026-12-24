@@ -10,7 +10,7 @@ Browse [the experiment room](https://www.olahungerford.com/experiments/) or open
 
 Clone the repo, then choose "Open folder as vault" in [Obsidian](https://obsidian.md) and pick the repo folder. Each card's frontmatter shows up as properties and tags, so you can browse by topic, MCP extension or model in the tag pane. Search `tag:#model/haiku-5-5` for the cards that ran a model, or `["status":"not-reviewed"]` for the cards Ola has not read yet.
 
-Open `Experiments.base` for a table of every card with its question, date and review status. Its views list the cards still to review, the cards by topic, and all cards with their extensions and models.
+Open `Experiments.base` for a table of every card with its question, date and review status. Its views list the cards still to review, the cards by topic, and all cards with their extensions and models. The `Ideas` view lists questions nobody here has tested yet, in the [idea format](docs/idea-format.md).
 
 The `On the site` checkbox is each card's `published` property. It decides whether the card shows in the hosted room and in `llms.txt`. After changing it, run `node scripts/build-index.mjs`, commit, and push to `main`. The offline room and `cards.json` keep every card.
 

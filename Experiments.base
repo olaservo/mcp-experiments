@@ -2,6 +2,7 @@ filters:
   or:
     - file.hasTag("experiment-card")
     - file.hasTag("survey-card")
+    - file.hasTag("idea-card")
 formulas:
   topic: 'note.tags.filter(value.startsWith("topic/")).map(value.replace("topic/", "")).join(", ")'
   extensions: 'note.tags.filter(value.startsWith("extension/")).map(value.replace("extension/", "")).join(", ")'
@@ -49,6 +50,9 @@ views:
         direction: DESC
   - type: table
     name: "By topic"
+    filters:
+      and:
+        - '!file.hasTag("idea-card")'
     groupBy:
       property: formula.topic
       direction: ASC
@@ -64,6 +68,9 @@ views:
         direction: DESC
   - type: table
     name: "All cards"
+    filters:
+      and:
+        - '!file.hasTag("idea-card")'
     order:
       - file.name
       - published
@@ -91,6 +98,22 @@ views:
       - date
       - status
       - formula.topic
+    sort:
+      - property: date
+        direction: DESC
+  - type: table
+    name: "Ideas"
+    filters:
+      and:
+        - file.hasTag("idea-card")
+    order:
+      - file.name
+      - question
+      - status
+      - published
+      - formula.topic
+      - formula.extensions
+      - date
     sort:
       - property: date
         direction: DESC
