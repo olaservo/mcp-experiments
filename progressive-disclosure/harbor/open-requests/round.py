@@ -15,7 +15,7 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
 from tasks import TASKS, _pilot  # noqa: E402
 
-PRICE = (0.05, 0.30)  # dollars per million input and output tokens of the model in experiment.toml
+PRICE = (0.098, 0.294)  # dollars per million input and output tokens of the model in experiment.toml
 ARMS = "ptc-search-cf,ptc-groups-cf,ptc-search-listed-cf,ptc-search-many,ptc-groups-many,ptc-search-listed-many"
 parser = argparse.ArgumentParser()
 parser.add_argument("out", type=Path)
