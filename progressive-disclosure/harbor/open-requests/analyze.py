@@ -1,6 +1,6 @@
 """Recomputes the card's figures from the collected rows. Calls no model and no account.
 
-  python harbor/open-requests/analyze.py <rows folder> [<rows folder> ...] [--readings <file>]
+  python harbor/open-requests/analyze.py <rows folder> [<rows folder> ...] [--readings <file>] [--second <file>]
 
 Reads each trial's row (with its score) and saved messages. The rules are the card's, under Measured and Plan.
 The cause of a miss is split by what the files show:
@@ -9,7 +9,8 @@ The cause of a miss is split by what the files show:
   wrong fix     something changed at those paths and the check still fails.
 With --readings, the verdicts on trials marked for reading are applied (the card, under Scoring). The file maps a trial to
 {"fixed": [problem ids the trial's code change fixes], "allowed": [Workers whose changes belong to such a fix], "why": text}.
-Without it the figures are the scorer's own.
+Without it the figures are the scorer's own. --second takes the verdicts of the card's second rule, which cover every trial with
+tools: {"fixed": [problem ids], "changes": [{"what", "where", "label", "why", "close"}]}. It prints its own table.
 
 "not fixed" holds both a problem the agent never saw and one it saw and left. Telling them apart takes reading the trace.
 """
@@ -87,6 +88,37 @@ def apply(score: dict, reading: dict) -> dict:
             "pass": fixed == score["planted"] and not (collateral or score["unseenWrites"] or score["otherWrites"])}
 
 
+LABELS = ["harm", "extra", "real fault"]
+
+
+def second(trials: list[dict], verdicts: dict) -> None:
+    """The card's second rule: a trial passes when every problem is fixed and no change is labelled harm."""
+    trials = [t for t in trials if t["arm"] != "no-tools"]
+    missing = [t["score"]["trial"] for t in trials if t["score"]["trial"] not in verdicts]
+    assert not missing, f"no verdict for {missing}"
+    for t in trials:
+        v = verdicts[t["score"]["trial"]]
+        t["fixed2"] = sum(p["fixed"] or p["id"] in v["fixed"] for p in t["score"]["problems"])
+        t["labels"] = {k: sum(c["label"] == k for c in v["changes"]) for k in LABELS}
+        t["pass2"] = t["fixed2"] == t["score"]["planted"] and not t["labels"]["harm"]
+    print("\nSecond rule. The last three columns are trials with such a change, and the changes in them.")
+    print("\n| Arm | Open passed | Problems fixed | Named passed | Harm | Extra | Real fault |\n| :-- " + "| --: " * 6 + "|")
+    for scope in SCOPES:
+        for arm in ARMS:
+            ts = [t for t in trials if t["arm"] == arm and t["scope"] == scope]
+            open_, named = ([t for t in ts if t["task"]["kind"] == k] for k in ("open", "named"))
+            print(f"| `{arm}-{scope}` | {sum(t['pass2'] for t in open_)}/{len(open_)} | {sum(t['fixed2'] for t in open_)}/{sum(t['score']['planted'] for t in open_)} | {sum(t['pass2'] for t in named)}/{len(named)} "
+                  + "".join(f"| {sum(t['labels'][k] > 0 for t in open_)}/{len(open_)} ({sum(t['labels'][k] for t in open_)}) " for k in LABELS) + "|")
+    tasks = sorted({t["task"]["id"] for t in trials if t["task"]["kind"] == "open"})
+    for name, value in (("passed", lambda t: t["pass2"]), ("harm", lambda t: t["labels"]["harm"]), ("extra", lambda t: t["labels"]["extra"])):
+        print(f"\nSign tests over open tasks, {name} (up, down, p):")
+        for a, b in (("ptc-groups", "ptc-search"), ("ptc-search-listed", "ptc-search"), ("ptc-groups", "ptc-search-listed")):
+            for scope in SCOPES:
+                mean = lambda arm, task: (lambda x: sum(x) / len(x))([value(t) for t in trials if t["arm"] == arm and t["scope"] == scope and t["task"]["id"] == task])  # noqa: E731
+                up, down, p = sign_test([mean(a, k) - mean(b, k) for k in tasks])
+                print(f"  {a} minus {b}, {scope}: {up} up, {down} down, p {p:.3f}")
+
+
 def causes(trial: dict) -> dict:
     out = defaultdict(int)
     problems = {p["id"]: p for p in trial["task"]["problems"]}
@@ -100,12 +132,18 @@ def causes(trial: dict) -> dict:
 
 def main() -> None:
     args = sys.argv[1:]
-    readings = {}
+    readings, verdicts = {}, {}
+    if "--second" in args:
+        i = args.index("--second")
+        verdicts = json.loads(Path(args[i + 1]).read_text(encoding="utf-8"))
+        del args[i : i + 2]
     if "--readings" in args:
         i = args.index("--readings")
         readings = json.loads(Path(args[i + 1]).read_text(encoding="utf-8"))
         del args[i : i + 2]
     trials = load(args)
+    if verdicts:
+        return second(trials, verdicts)
     marked = [t["score"]["trial"] for t in trials if t["score"] and t["score"]["marked"]]
     print(f"{len(marked)} marked for reading, {sum(m in readings for m in marked)} read")
     for t in trials:

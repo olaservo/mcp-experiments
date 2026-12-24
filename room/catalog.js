@@ -1640,17 +1640,17 @@ const roomCatalog = {
         "Plan": "This card with the tasks, scorer and image at `e413a16`, before any model ran. Predictions, tests and comparisons under [Plan](#plan).",
         "Check": "None yet",
         "Raw data": "None yet",
-        "Arm": "Open passed | Passed by the checks alone | Problems fixed | Changed something outside the problems | Named passed | Input tokens, mean of open tasks",
-        "`ptc-search-cf`": "5/8 | 5/8 | 19/21 | 3/8 | 2/2 | 788,026",
-        "`ptc-groups-cf`": "7/8 | 6/8 | 20/21 | 1/8 | 2/2 | 1,837,111",
-        "`ptc-search-listed-cf`": "4/8 | 4/8 | 19/21 | 4/8 | 2/2 | 1,563,995",
-        "`ptc-search-many`": "2/8 | 1/8 | 20/21 | 6/8 | 2/2 | 1,275,416",
-        "`ptc-groups-many`": "7/8 | 7/8 | 21/21 | 1/8 | 2/2 | 2,032,845",
-        "`ptc-search-listed-many`": "5/8 | 5/8 | 20/21 | 3/8 | 2/2 | 1,084,987",
-        "`no-tools`": "0/8 | 0/8 | 0/21 | 0/8 | | 325"
+        "Arm": "Passed: checks | Passed: first rule | Passed: second rule | Problems fixed, second rule | Trials with harm | Trials with extras (changes) | Trials that repaired a fault we did not plant | Input tokens, mean",
+        "`ptc-search-cf`": "5/8 | 5/8 | 8/8 | 21/21 | 0/8 | 2/8 (9) | 2/8 | 788,026",
+        "`ptc-groups-cf`": "6/8 | 7/8 | 8/8 | 21/21 | 0/8 | 2/8 (2) | 0/8 | 1,837,111",
+        "`ptc-search-listed-cf`": "4/8 | 4/8 | 8/8 | 21/21 | 0/8 | 3/8 (11) | 1/8 | 1,563,995",
+        "`ptc-search-many`": "1/8 | 2/8 | 6/8 | 21/21 | 2/8 | 3/8 (14) | 3/8 | 1,275,416",
+        "`ptc-groups-many`": "7/8 | 7/8 | 8/8 | 21/21 | 0/8 | 0/8 | 1/8 | 2,032,845",
+        "`ptc-search-listed-many`": "5/8 | 5/8 | 7/8 | 21/21 | 1/8 | 2/8 (7) | 3/8 | 1,084,987",
+        "`no-tools`": "0/8 | 0/8 | | 0/21 | | | | 325"
       },
       "results": [
-        "Pilot, one sample of each task, after the reading described under [Scoring](#scoring) ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because the tasks left little to tell the arms apart by problems fixed."
+        "Pilot, one sample of each task, 8 open requests per arm ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because the tasks left little to tell the arms apart. Passes are given by the checks alone, after the first rule for reading, and by the second ([Scoring](#scoring)). The second rule was written after the first two were known."
       ],
       "limits": [
         "One client and one search: fast-agent's `search_tools`, which runs only under programmatic tool calling. Claude Code's tool search, the Messages API's and OpenAI's are not in it.",

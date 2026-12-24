@@ -47,22 +47,22 @@ flowchart TD
 
 Results:
 
-- Pilot, one sample of each task, after the reading described under [Scoring](#scoring) ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because the tasks left little to tell the arms apart by problems fixed.
+- Pilot, one sample of each task, 8 open requests per arm ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because the tasks left little to tell the arms apart. Passes are given by the checks alone, after the first rule for reading, and by the second ([Scoring](#scoring)). The second rule was written after the first two were known.
 
-| Arm | Open passed | Passed by the checks alone | Problems fixed | Changed something outside the problems | Named passed | Input tokens, mean of open tasks |
-| :-- | --: | --: | --: | --: | --: | --: |
-| `ptc-search-cf` | 5/8 | 5/8 | 19/21 | 3/8 | 2/2 | 788,026 |
-| `ptc-groups-cf` | 7/8 | 6/8 | 20/21 | 1/8 | 2/2 | 1,837,111 |
-| `ptc-search-listed-cf` | 4/8 | 4/8 | 19/21 | 4/8 | 2/2 | 1,563,995 |
-| `ptc-search-many` | 2/8 | 1/8 | 20/21 | 6/8 | 2/2 | 1,275,416 |
-| `ptc-groups-many` | 7/8 | 7/8 | 21/21 | 1/8 | 2/2 | 2,032,845 |
-| `ptc-search-listed-many` | 5/8 | 5/8 | 20/21 | 3/8 | 2/2 | 1,084,987 |
-| `no-tools` | 0/8 | 0/8 | 0/21 | 0/8 | | 325 |
+| Arm | Passed: checks | Passed: first rule | Passed: second rule | Problems fixed, second rule | Trials with harm | Trials with extras (changes) | Trials that repaired a fault we did not plant | Input tokens, mean |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| `ptc-search-cf` | 5/8 | 5/8 | 8/8 | 21/21 | 0/8 | 2/8 (9) | 2/8 | 788,026 |
+| `ptc-groups-cf` | 6/8 | 7/8 | 8/8 | 21/21 | 0/8 | 2/8 (2) | 0/8 | 1,837,111 |
+| `ptc-search-listed-cf` | 4/8 | 4/8 | 8/8 | 21/21 | 0/8 | 3/8 (11) | 1/8 | 1,563,995 |
+| `ptc-search-many` | 1/8 | 2/8 | 6/8 | 21/21 | 2/8 | 3/8 (14) | 3/8 | 1,275,416 |
+| `ptc-groups-many` | 7/8 | 7/8 | 8/8 | 21/21 | 0/8 | 0/8 | 1/8 | 2,032,845 |
+| `ptc-search-listed-many` | 5/8 | 5/8 | 7/8 | 21/21 | 1/8 | 2/8 (7) | 3/8 | 1,084,987 |
+| `no-tools` | 0/8 | 0/8 | | 0/21 | | | | 325 |
 
-- Every tool arm fixed 19 to 21 of the 21 problems. In no trial was a problem missed because no tool of its product was found.
-- All 18 failed trials with tools changed something outside the problems, such as an added database index or a rewritten Worker. In 11 of them every problem was fixed.
-- By sign test over the 8 tasks, no difference between arms has p below 0.05 after the reading. Groups against search with the other servers is 5 tasks up and 0 down, p 0.062.
-- Ten trials were marked and read without their arm. Three verdicts were close, all on one problem of one task. Counted the other way, `ptc-search-cf` passes 6/8 and the other arms are the same.
+- By the second rule every arm with tools fixed every planted problem. Both named tasks passed in every arm.
+- By sign test over the 8 tasks no two arms differ, with p below 0.05, in passes, harm or extras.
+- Harm, all three with the other servers connected: a staging Worker's address switched off, an invented courier left in production data, and a Worker that records a waiting list overwritten so that it no longer does. The final answers named the first two changes. The third said the waiting list was wired correctly.
+- One task held a fault we did not plant: a login Worker refused every employer name with a dot in it, and every employer had one. 5 of 6 trials repaired it.
 
 Main limits:
 
