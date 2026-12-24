@@ -1678,6 +1678,87 @@ const roomCatalog = {
     },
     {
       "project": "progressive-disclosure",
+      "slug": "2026-12-23-server-or-source",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-server-or-source.md",
+      "status": "planned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "Learning from a server or from the source",
+      "date": "2026-12-23",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
+      ],
+      "question": "When an agent has to use something it has never seen, what does it cost to learn it from a documentation server, from the same pages as files, or from a clone of the source, and where does it find each fact it needs?",
+      "diagram": {
+        "setup": "A developer asks an agent for a program that uses several packages of a language released this month. The agent can compile and run tests.",
+        "paths": [
+          {
+            "id": "compiler_only",
+            "condition": "No documentation",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen."
+          },
+          {
+            "id": "files",
+            "condition": "The manual pages as files",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen.",
+            "baseline": true
+          },
+          {
+            "id": "repo",
+            "condition": "A clone of the language's repository",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen."
+          },
+          {
+            "id": "skills",
+            "condition": "The same pages from a server, as skills",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen."
+          },
+          {
+            "id": "groups",
+            "condition": "The same pages from a server, in groups",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen."
+          },
+          {
+            "id": "both",
+            "condition": "The clone and the skills server",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs when a documentation server is worth offering to an agent that has a shell, for the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)",
+        "Question": "When an agent has to use something it has never seen, what does it cost to learn it from a documentation server, from the same pages as files, or from a clone of the source, and where does it find each fact it needs?",
+        "Compared": "`compiler-only`: no documentation. `files`: the manual pages in a folder. `repo`: the language's repository at its release tag, which the agent clones. `skills` and `groups`: the pages of `files`, from a server. `both`: `repo` and `skills` together. Every version has the same request, shell, compiler, number of messages and cap on calls.",
+        "Catalog": "One documentation server, with the pages used in [Written in Blood](2026-12-23-written-in-blood.md). No other servers.",
+        "Tasks and samples": "The use case is a developer whose agent has to use a library or language newer than the model. 6 requests, each for a program that needs at least two packages and facts from several places. One sample of each first, then two more.",
+        "Models": "DeepSeek V4.1 Flash at low effort",
+        "Harness": "fast-agent with the draft Groups client from our fork, in the container kit",
+        "Measured": "Passed: the hidden tests. Tokens: new input, cached input and output. Time: the model's and the tools', apart. Discovery: for each fact a task needs, the source where it was first seen, and the calls, tokens and seconds before it.",
+        "Versions": "Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "One language, one model and one client.",
+        "The repository holds more than the pages: source, tests and design notes. `files` against `repo` shows what that adds, and `files` against `skills` compares the same content.",
+        "Time depends on the model's provider and on the machine."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
       "slug": "2026-12-23-written-in-blood",
       "path": "progressive-disclosure/docs/experiments/2026-12-23-written-in-blood.md",
       "status": "not-reviewed",

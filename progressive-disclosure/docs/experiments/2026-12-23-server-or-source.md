@@ -1,0 +1,119 @@
+---
+card_format: 1
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - extension/groups
+  - extension/skills
+  - harness/fast-agent
+  - mode/ptc
+  - model/deepseek-v4-1-flash
+date: 2026-12-23
+status: planned
+published: false
+question: When an agent has to use something it has never seen, what does it cost to learn it from a documentation server, from the same pages as files, or from a clone of the source, and where does it find each fact it needs?
+---
+
+# Learning from a server or from the source, 2026-12-23
+
+[All experiments](../results.md) · [Terms](../terms.md) · follows [Written in Blood](2026-12-23-written-in-blood.md)
+
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["A developer asks an agent for a program that uses several packages of a language released this month. The agent can compile and run tests."]
+    setup --> compiler_only["No documentation"] --> measure["Run hidden tests. Record tokens, time, and where each needed fact was first seen."]
+    setup --> files["The manual pages as files"] --> measure
+    setup --> repo["A clone of the language's repository"] --> measure
+    setup --> skills["The same pages from a server, as skills"] --> measure
+    setup --> groups["The same pages from a server, in groups"] --> measure
+    setup --> both["The clone and the skills server"] --> measure
+    class files baseline
+```
+
+## Card
+
+| | |
+| :-- | :-- |
+| Topic | Tool discovery |
+| Context | Informs when a documentation server is worth offering to an agent that has a shell, for the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22) |
+| Question | When an agent has to use something it has never seen, what does it cost to learn it from a documentation server, from the same pages as files, or from a clone of the source, and where does it find each fact it needs? |
+| Compared | `compiler-only`: no documentation. `files`: the manual pages in a folder. `repo`: the language's repository at its release tag, which the agent clones. `skills` and `groups`: the pages of `files`, from a server. `both`: `repo` and `skills` together. Every version has the same request, shell, compiler, number of messages and cap on calls. |
+| Catalog | One documentation server, with the pages used in [Written in Blood](2026-12-23-written-in-blood.md). No other servers. |
+| Tasks and samples | The use case is a developer whose agent has to use a library or language newer than the model. 6 requests, each for a program that needs at least two packages and facts from several places. One sample of each first, then two more. |
+| Models | DeepSeek V4.1 Flash at low effort |
+| Harness | fast-agent with the draft Groups client from our fork, in the container kit |
+| Measured | Passed: the hidden tests. Tokens: new input, cached input and output. Time: the model's and the tools', apart. Discovery: for each fact a task needs, the source where it was first seen, and the calls, tokens and seconds before it. |
+| Versions | Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46` |
+| Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
+| Check | None yet |
+| Raw data | None yet |
+
+Results:
+
+- Planned. No runs yet.
+
+Main limits:
+
+- One language, one model and one client.
+- The repository holds more than the pages: source, tests and design notes. `files` against `repo` shows what that adds, and `files` against `skills` compares the same content.
+- Time depends on the model's provider and on the machine.
+
+## Details
+
+### Why
+
+In the [Written in Blood pilot](2026-12-23-written-in-blood.md) agents with the compiler and Blood's packages on disk did about as well as agents with a documentation server. The two could not be compared on cost. Only the first could compile while they worked, only they were told that packages were available, and they got one message where the others got up to four. Blood is the subject here because it is newer than the model and large enough for programs that need several of its parts.
+
+### The same in every version
+
+- The request, with one added paragraph: the compiler is installed, `app/` is a new package, and Blood's own packages can be added with `blood pkg add NAME`. One sentence then says where the documentation is, or nothing in `compiler-only`.
+- A shell, and a `blood` command with `check`, `test`, `run`, `build` and `pkg add`. The commands that print documentation or source (`guide`, `show`, `map`) are off, since they are a source of their own.
+- The compiler and the source of the packages belong to another user, so an agent cannot read them from disk where it is not given them. A compile error can still quote a line of a package.
+- One message, and the same cap on model calls. The trial ends when the agent hands in its program. The program it leaves is scored also when it reaches the cap, and both are reported.
+
+### Where the documentation is
+
+- `files`: the pages of the server, with their paths, in one folder.
+- `repo`: `git clone` of the public address works, and reaches a copy of the release tag in the container. Cloning is part of the measured time, and its network time is not real.
+- `skills`, `groups`: as in the pilot, with Blood's own list of its packages left in, as Blood ships it. It is left in for `files` and `repo` too.
+
+### Discovery
+
+- Each task comes with a list of facts that a right program needs, such as the package for a job, a function's signature, or a rule of the language that differs from others. The list is written with the task, before any run.
+- A fact counts as seen at the first tool result that states it. The source is one of: package list, README, guide, signature file, source, test in the repository, compile error, output of the agent's own program, or web.
+- A fact that was used and never seen is recorded as guessed.
+- A script marks these by patterns. A reader checks one trial of each task and version against the script.
+
+### Time
+
+- fast-agent records the duration of each model request and each tool call. Both are summed for each trial. Start-up of the container is left out.
+- The versions of a task run next to each other, so that a slow hour at the provider falls on all of them.
+- At most three trials run at once, each limited to two processor cores of eight.
+
+### Analysis
+
+The unit is the task. Differences are paired by task, on passing first and then on tokens and time over tasks that both versions passed.
+
+1. `files` against `skills` and `groups`: the same pages, from disk or from a server.
+2. `files` against `repo`: what the rest of the repository adds or costs.
+3. `compiler-only` against the rest. If it passes, the tasks do not need documentation.
+4. In `both`: which source the agent opens first, and which it takes each fact from.
+
+If every version with documentation passes nearly everything, the comparison is on cost only.
+
+### Not decided
+
+- Whether to add a version with a search tool, which the pilot had.
+- A second model.
+- Where to run a larger round. Hugging Face sandboxes can limit the network and run many trials at once, but they run everything as one user, so an agent there could read the packages' source from disk.
+
+## Limits
+
+- The main limits above.
+- The documentation server runs in the same container, so its answers take no network time.
+
+## Check
+
+None yet.
