@@ -9,7 +9,7 @@ tags:
   - mode/ptc
   - model/deepseek-v4-1-flash
 date: 2026-12-23
-status: running
+status: not-reviewed
 question: With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups?
 ---
 
@@ -43,8 +43,8 @@ flowchart TD
 | Measured | Passed: the program compiles and every hidden test passes. Also whether it compiled, whether the needed pages were read, other pages read, requests and input tokens. |
 | Versions | Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`. The rest are fixed before the pilot. |
 | Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
-| Check | None yet |
-| Raw data | None yet |
+| Check | The pilot's results, by a model that had not seen the experiment. See [Check](#check) |
+| Raw data | One row per trial, linked under Results. The traces are kept and not published. |
 
 Results:
 
@@ -64,9 +64,10 @@ Results:
 | `no-manuals` | 0/4 | | 11,040 | | |
 
 - With `no-manuals` no program compiled. In every other arm 3 or 4 of 4 DeepSeek trials passed, so the pilot does not separate the arms that have them.
-- On `address-owners` and `category-totals`, 11 of 12 programs from the skills, groups and search arms use none of Blood's packages, also where the agent had read the package's page. All 4 `compiler` programs and both `given` programs use them. Only the `compiler` request says that Blood's packages are there. In one trial the agent's reasoning gives this as its reason to avoid the package. The request has to say it in every arm before a larger run.
-- No trial opened a page of another product or called another server. Every request names Blood.
+- On `address-owners` and `category-totals`, 11 of 12 programs from the skills, groups and search arms use none of Blood's packages, also where the agent had read the package's page. All 4 `compiler` programs and both `given` programs use them. Only the `compiler` request says that Blood's packages are there. In at least 6 of the 11 the agent's reasoning says that a package may not be available or that one file cannot declare it. In others the agent never found the package. On `message-rules`, which is hard to do by hand, all of them used the packages. The request has to say in every arm that they are available before a larger run.
+- No counted trial opened a page of another product or called another server. Every request names Blood.
 - Both `compiler-many` failures are on `message-rules`, one on each model. The agent was still testing its program when it reached 64 calls and gave no answer. On DeepSeek the program it left passes the hidden tests. It is counted as failed.
+- The run stops here, as a pilot. A larger run needs requests that say the packages are available, tasks that cannot be done without one, and tasks that do not name Blood.
 - Two of the four failures in `skills`, `search` and `given` are the trap in `name-votes`, a program that is right and too slow on names made to collide.
 - Before the pilot, each task ran once on three models with no tools and up to three rounds of compiler errors. On DeepSeek V4.1 Flash 1/16 passed with `no-manuals` and 14/16 with `given`. On GLM 5.4 and Qwen4 35B it was 0/16 and 8/16, all at low effort. GLM 5.4 at high effort passed 1/16 with `no-manuals` and 15/16 with `given` ([rows](../../results/written-in-blood/before-pilot.json)).
 
@@ -146,12 +147,14 @@ Steps 1 and 2 ran on 2026-12-23, once for each task, with at most 32,000 output 
 
 - With `no-manuals` no package task passed on any model. `same-shard`, a trap task, passed after rounds of errors on DeepSeek and on GLM 5.4 at high effort, so it is replaced by `name-votes`.
 - `message-rules` was reworded during the pilot. Its request named a `file: str` without saying that it is the file's text, and 5 of the first 6 answers from arms with tools took it for a path. The trials with the old wording are not counted, and the task is run again.
-- The cap on model calls was raised from 32 to 64 during the pilot. Four `compiler` trials stopped at 32 while still working, and no other arm's trial did. Those four are run again and not counted.
-- The first three rows are at low effort. Low effort is not the same amount of work on each model. The median first answer with `given` had 11,519 output tokens on DeepSeek, 6,683 on Qwen4 and 1,364 on GLM 5.4.
+- The cap on model calls was raised from 32 to 64 during the pilot. Four `compiler` trials stopped at 32 while still working. They are run again and not counted. One `search-many` trial on `address-owners` also stopped at 32, got a new 32 calls with the message that its answer did not compile, and passed. It is counted.
+- The cap is for each message. The skills, groups and search arms can get three more messages with compiler errors, each with a new cap, and `compiler` gets one message. Both `compiler-many` failures stopped at the cap, so this difference may be part of them.
+- The counted DeepSeek trials on `address-owners`, `category-totals` and `name-votes` ran with the cap at 32, except two `compiler-many` reruns. All others ran at 64.
+- The first three rows are at low effort. Low effort is not the same amount of work on each model. The median first answer with `given` had 11,130 output tokens on DeepSeek, 6,549 on Qwen4 and 1,324 on GLM 5.4.
 - In the first answers a common reason for refusal was `let mut`, which Blood removed and its skill says not to write.
 - `given` had Blood's skill and language guide with every task, and the signatures of the packages and standard modules that the reference program uses.
 - With `given`, GLM 5.4 and Qwen4 at low effort pass 4 and 5 of the 12 package tasks. That leaves little room to see a difference between the arms on them.
-- GLM 5.4 ran again at high effort. Its median first answer with `given` had 4,732 output tokens.
+- GLM 5.4 ran again at high effort. Its median first answer with `given` had 4,718 output tokens.
 - fast-agent does not know GLM 5.4 at the pinned commit and leaves its reasoning setting out of the request. The trials use a model overlay that sends it.
 
 ### Analysis
@@ -196,4 +199,4 @@ A decision model such as [Jev](https://docs.typesafe.ai/concepts/system-one) rea
 
 ## Check
 
-None yet.
+A fresh model tried to refute the results against the raw rows and histories on 2026-12-23. The table held. It corrected the medians, the account of the call cap, and how many agents avoided the packages because they thought them unavailable.
