@@ -124,7 +124,8 @@ Steps 1 and 2 ran on 2026-12-23, once for each task, with at most 32,000 output 
 | Qwen4 35B | 0/16 | 0/16 | 1/16 | 8/16 | 5/12 |
 | GLM 5.4, high effort | 0/16 | 1/16 | 7/16 | 15/16 | 11/12 |
 
-- With `no-manuals` no package task passed on any model. `same-shard`, a trap task, passed after rounds of errors on DeepSeek and on GLM 5.4 at high effort, so it is replaced by `name-votes`, which has not been tried on a model.
+- With `no-manuals` no package task passed on any model. `same-shard`, a trap task, passed after rounds of errors on DeepSeek and on GLM 5.4 at high effort, so it is replaced by `name-votes`.
+- `message-rules` was reworded during the pilot. Its request named a `file: str` without saying that it is the file's text, and 5 of the first 6 answers from arms with tools took it for a path. The trials with the old wording are not counted, and the task is run again.
 - The first three rows are at low effort. Low effort is not the same amount of work on each model. The median first answer with `given` had 11,519 output tokens on DeepSeek, 6,683 on Qwen4 and 1,364 on GLM 5.4.
 - In the first answers a common reason for refusal was `let mut`, which Blood removed and its skill says not to write.
 - `given` had Blood's skill and language guide with every task, and the signatures of the packages and standard modules that the reference program uses.
