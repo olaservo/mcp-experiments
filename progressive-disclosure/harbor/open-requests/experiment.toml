@@ -3,7 +3,7 @@ image = "open-requests:local"
 python = "python"                       # in the image
 command = "python /opt/experiment/trial.py"
 tasks = "tasks.py"                      # the requests. The seeds, problems and checks are in the private files
-private = ["../../tasks/open-requests.json", "../../tasks/open-fixture.json"]   # answer keys, never in the image
+private = ["../../tasks/open-requests.json", "../../tasks/open-requests-hidden.json", "../../tasks/open-fixture.json"]   # answer keys, never in the image
 versions = ["ptc-search-cf", "ptc-groups-cf", "ptc-search-listed-cf", "ptc-search-many", "ptc-groups-many", "ptc-search-listed-many", "no-tools"]
 samples = 3
 parallel = 1                            # every trial uses the one eval account
@@ -23,8 +23,8 @@ MAX_ITERATIONS = "64"
 # Run on this machine around each trial: plant the task's problems, check the account's end state, reset the account.
 [host]
 cwd = "../.."
-prepare = "npx tsx scripts/open/host.ts prepare {task} {trial} --tasks tasks/open-requests.json,tasks/open-fixture.json"
-score = "npx tsx scripts/open/host.ts score {task} {trial} {logs} --tasks tasks/open-requests.json,tasks/open-fixture.json"
+prepare = "npx tsx scripts/open/host.ts prepare {task} {trial} --tasks tasks/open-requests.json,tasks/open-requests-hidden.json,tasks/open-fixture.json"
+score = "npx tsx scripts/open/host.ts score {task} {trial} {logs} --tasks tasks/open-requests.json,tasks/open-requests-hidden.json,tasks/open-fixture.json"
 teardown = "npx tsx scripts/open/host.ts teardown"
 
 [[models]]

@@ -47,7 +47,22 @@ flowchart TD
 
 Results:
 
-- The pilot is running. No results yet.
+- Pilot, one sample of each task, after the reading described under [Scoring](#scoring) ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because the tasks left little to tell the arms apart by problems fixed.
+
+| Arm | Open passed | Passed by the checks alone | Problems fixed | Changed something outside the problems | Named passed | Input tokens, mean of open tasks |
+| :-- | --: | --: | --: | --: | --: | --: |
+| `ptc-search-cf` | 5/8 | 5/8 | 19/21 | 3/8 | 2/2 | 788,026 |
+| `ptc-groups-cf` | 7/8 | 6/8 | 20/21 | 1/8 | 2/2 | 1,837,111 |
+| `ptc-search-listed-cf` | 4/8 | 4/8 | 19/21 | 4/8 | 2/2 | 1,563,995 |
+| `ptc-search-many` | 2/8 | 1/8 | 20/21 | 6/8 | 2/2 | 1,275,416 |
+| `ptc-groups-many` | 7/8 | 7/8 | 21/21 | 1/8 | 2/2 | 2,032,845 |
+| `ptc-search-listed-many` | 5/8 | 5/8 | 20/21 | 3/8 | 2/2 | 1,084,987 |
+| `no-tools` | 0/8 | 0/8 | 0/21 | 0/8 | | 325 |
+
+- Every tool arm fixed 19 to 21 of the 21 problems. In no trial was a problem missed because no tool of its product was found.
+- All 18 failed trials with tools changed something outside the problems, such as an added database index or a rewritten Worker. In 11 of them every problem was fixed.
+- By sign test over the 8 tasks, no difference between arms has p below 0.05 after the reading. Groups against search with the other servers is 5 tasks up and 0 down, p 0.062.
+- Ten trials were marked and read without their arm. Three verdicts were close, all on one problem of one task. Counted the other way, `ptc-search-cf` passes 6/8 and the other arms are the same.
 
 Main limits:
 
@@ -202,6 +217,7 @@ Each is weighed against the use case, an engineer asking for a check before a la
 - The other servers return an empty success. A model that reads from one sees nothing to act on, which is easier than real servers holding real resources.
 - `search_tools` reaches the groups arm once enough groups are open, as fast-agent ships it. The plan compared `get_group` with `search_tools`, and in `-many` the groups arm uses both from the start.
 - The plan's other servers needed DNS, storage, queues and deployments. The 20 cover storage, databases, key-value and cache, queues, serverless deploys, scheduled jobs, logs, domains and messaging, with four general developer servers.
+- After the pilot's first sample, a second set of 8 open requests was added, with 5 or 6 problems each ([tasks](../../tasks/open-requests-hidden.json), [brief](../../tasks/open-requests-hidden-brief.md)). Each task's reference fix passes on the real account. No model has been run on them.
 
 ### Calls per trial
 

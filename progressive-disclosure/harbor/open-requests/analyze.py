@@ -22,10 +22,11 @@ from math import comb
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TASKS = {t["id"]: t for t in json.loads((ROOT / "tasks/open-requests.json").read_text(encoding="utf-8"))}
+TASKS = {t["id"]: t for f in ("open-requests", "open-requests-hidden") if (ROOT / f"tasks/{f}.json").exists()
+         for t in json.loads((ROOT / f"tasks/{f}.json").read_text(encoding="utf-8"))}
 ARMS = ["ptc-search", "ptc-groups", "ptc-search-listed"]
 SCOPES = ["cf", "many"]
-FOUND = re.compile(r"cloudflare__(workers|kv|d1|queues)_\w+")
+FOUND = re.compile(r"cloudflare__(workers|kv|d1|queues|turnstile|workflows)_\w+")
 
 
 def under(path: str, prefix: str) -> bool:

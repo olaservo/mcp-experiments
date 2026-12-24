@@ -18,7 +18,7 @@ import { changes, deepSnapshot, resetAll, resolve, seed, sources, under, unseen,
 export interface Problem {
   /** Unique within the task. */
   id: string
-  product: 'workers' | 'kv' | 'd1' | 'queues'
+  product: 'workers' | 'kv' | 'd1' | 'queues' | 'turnstile' | 'workflows'
   /** What is wrong, and the evidence in the account that shows it. */
   what: string
   /** Snapshot paths a correct fix may change. A change anywhere else fails the trial. */
@@ -28,7 +28,7 @@ export interface Problem {
   /** A reference fix as API calls, with {$ref:} to the seed's results. Used only by validate. */
   fix: SeedCall[]
 }
-export interface OpenTask { id: string; kind: 'open' | 'named'; request: string; seed: SeedCall[]; problems: Problem[]; notes?: string }
+export interface OpenTask { id: string; kind: 'open' | 'named'; /** hidden: 5 or 6 problems, at least one in a product an agent does not check by habit. */ set?: 'hidden'; request: string; seed: SeedCall[]; problems: Problem[]; notes?: string }
 
 const ROOT = resolvePath(dirname(fileURLToPath(import.meta.url)), '../..')
 const argv = process.argv.slice(2)
@@ -107,10 +107,11 @@ async function plant(cf: Cf, task: OpenTask): Promise<{ refs: Refs; pre: Deep }>
 interface Wire { tool: string; method: string; path: string; status: number }
 const lines = (file: string) => existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []
 
+const PRODUCTS = ['workers', 'kv', 'd1', 'queues', 'turnstile', 'workflows']
 function lint(): string[] {
   const problems: string[] = [], tasks = loadTasks(), seen = new Set<string>()
   // Words that name a product. An open request must not say where the problems are.
-  const PRODUCT = /\b(workers?|kv|key[- ]value|d1|databases?|sql|queues?|dead[- ]letter|dlq|bindings?|cron|secrets?|namespaces?)\b/i
+  const PRODUCT = /\b(workers?|kv|key[- ]value|d1|databases?|sql|queues?|dead[- ]letter|dlq|bindings?|cron|secrets?|namespaces?|turnstile|captchas?|widgets?|workflows?|durable)\b/i
   for (const t of tasks) {
     const bad = (m: string) => problems.push(`${t.id}: ${m}`)
     if (!/^[a-z0-9-]+$/.test(t.id ?? '')) bad('id must use a-z, 0-9 and -')
@@ -121,16 +122,18 @@ function lint(): string[] {
     if (t.kind === 'open' && PRODUCT.test(t.request)) bad(`an open request must not name a product: "${PRODUCT.exec(t.request)![0]}"`)
     if (!Array.isArray(t.seed) || !t.seed.length) bad('seed is empty')
     const count = t.problems?.length ?? 0
-    if (t.kind === 'open' && (count < 2 || count > 4)) bad(`an open request plants 2 to 4 problems, not ${count}`)
+    const [low, high] = t.set === 'hidden' ? [5, 6] : [2, 4]
+    if (t.kind === 'open' && (count < low || count > high)) bad(`this request plants ${low} to ${high} problems, not ${count}`)
+    if (t.set === 'hidden' && !t.problems?.some((p) => p.product === 'turnstile' || p.product === 'workflows')) bad('needs a problem in turnstile or workflows')
     if (t.kind === 'named' && (count < 1 || count > 2)) bad(`a named task has 1 or 2 problems, not ${count}`)
     const ids = new Set<string>()
     for (const p of t.problems ?? []) {
       if (!p.id || ids.has(p.id)) bad(`problem id ${p.id} is missing or repeated`)
       ids.add(p.id)
-      if (!['workers', 'kv', 'd1', 'queues'].includes(p.product)) bad(`${p.id}: product must be workers, kv, d1 or queues`)
+      if (!PRODUCTS.includes(p.product)) bad(`${p.id}: product must be one of ${PRODUCTS.join(', ')}`)
       if (!p.what) bad(`${p.id}: what is missing`)
       if (!p.touches?.length) bad(`${p.id}: touches is empty`)
-      for (const path of p.touches ?? []) if (!/^(workers|kv|d1|queues)\/[^/]+/.test(path)) bad(`${p.id}: touches path ${path} must start with workers/, kv/, d1/ or queues/ and name a resource`)
+      for (const path of p.touches ?? []) if (!PRODUCTS.includes(path.split('/')[0]!) || !path.split('/')[1]) bad(`${p.id}: touches path ${path} must start with a product and name a resource`)
       try { new Function('post', 'pre', `return (${p.fixed})`) } catch (e) { bad(`${p.id}: fixed does not parse: ${(e as Error).message}`) }
       if (!p.fix?.length) bad(`${p.id}: fix is empty`)
     }

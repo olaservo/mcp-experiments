@@ -267,7 +267,7 @@ export async function deepSnapshot(cf: Cf): Promise<Deep> {
         })),
       }
     }),
-    turnstile: Object.fromEntries(widgets.map((w) => [w.name, { domains: [...(w.domains ?? [])].sort(), mode: w.mode, bot_fight_mode: w.bot_fight_mode, clearance_level: w.clearance_level, region: w.region, offlabel: w.offlabel }])),
+    turnstile: Object.fromEntries(widgets.map((w) => [w.name, { sitekey: w.sitekey, domains: [...(w.domains ?? [])].sort(), mode: w.mode, bot_fight_mode: w.bot_fight_mode, clearance_level: w.clearance_level, region: w.region, offlabel: w.offlabel }])),
     durableObjects: Object.fromEntries(dos.map((n) => [`${n.script}:${n.class}`, { use_sqlite: Boolean(n.use_sqlite) }])),
     aiGateways: Object.fromEntries(gateways.map((g) => [g.id, {}])),
     workflows: Object.fromEntries(workflows.map((w) => [w.name, { script_name: w.script_name ?? null, class_name: w.class_name ?? null }])),

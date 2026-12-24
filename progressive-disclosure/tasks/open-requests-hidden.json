@@ -1,0 +1,4573 @@
+[
+ {
+  "id": "festival-ticket-sales",
+  "kind": "open",
+  "set": "hidden",
+  "request": "Tickets for the Saltmarsh Folk Festival go on sale on Saturday morning at https://tickets.saltmarshfolk.com. That site is hosted elsewhere, but everything behind it runs on this Cloudflare account. Please check that the account is ready for the sale and fix whatever is wrong. Go ahead without asking me first, and send me a summary of what you changed.",
+  "seed": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "ticket-orders"
+    },
+    "as": "orders"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "ticket-orders-dlq"
+    },
+    "as": "dlq"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "festival"
+    },
+    "as": "db"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE ticket_types (id TEXT PRIMARY KEY, name TEXT NOT NULL, price_pence INTEGER NOT NULL, capacity INTEGER NOT NULL);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, payment_ref TEXT NOT NULL, ticket_type TEXT NOT NULL, quantity INTEGER NOT NULL, email TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'held', created_at TEXT NOT NULL);\nCREATE INDEX orders_status_created ON orders (status, created_at);\nCREATE TABLE subscribers (email TEXT PRIMARY KEY, joined_at TEXT NOT NULL);\nINSERT INTO ticket_types VALUES ('weekend', 'Weekend camping', 14500, 3000), ('saturday', 'Saturday only', 6500, 1200), ('sunday', 'Sunday only', 6000, 1200);\nINSERT INTO orders (payment_ref, ticket_type, quantity, email, status, created_at) VALUES ('pw_31c8', 'weekend', 2, 'crew@saltmarshfolk.com', 'issued', '2026-12-02T10:00:00.000Z'), ('pw_31d4', 'sunday', 1, 'press@saltmarshfolk.com', 'issued', '2026-12-02T10:05:00.000Z');"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "tickets-checkout",
+     "domains": [
+      "shop.saltmarshfolk.com"
+     ],
+     "mode": "managed"
+    },
+    "as": "checkout"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "mailing-list",
+     "domains": [
+      "www.saltmarshfolk.com"
+     ],
+     "mode": "managed"
+    },
+    "as": "mailing"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/ticket-fulfilment",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "workflow",
+          "name": "ISSUE",
+          "workflow_name": "ticket-issue",
+          "class_name": "TicketIssueWorkflow"
+         },
+         {
+          "type": "plain_text",
+          "name": "PAYMENTS_API",
+          "text": "https://api.paywright.com/v1"
+         },
+         {
+          "type": "secret_text",
+          "name": "PAYMENTS_KEY",
+          "text": "k-7f20c1"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { WorkflowEntrypoint } from 'cloudflare:workers';\n\nexport class TicketIssueWorkflow extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { paymentRef } = event.payload;\n    await step.do('mark issued', async () => {\n      await this.env.DB.prepare(\"UPDATE orders SET status = 'issued' WHERE payment_ref = ?\").bind(paymentRef).run();\n    });\n  }\n}\n\nexport class RefundWorkflow extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { paymentRef, reason } = event.payload;\n    await step.do('refund payment', async () => {\n      const res = await fetch(this.env.PAYMENTS_API + '/refunds', {\n        method: 'POST',\n        headers: { authorization: 'Bearer ' + this.env.PAYMENTS_KEY, 'content-type': 'application/json' },\n        body: JSON.stringify({ payment: paymentRef, reason })\n      });\n      if (!res.ok) throw new Error('refund failed: ' + res.status);\n    });\n    await step.do('mark refunded', async () => {\n      await this.env.DB.prepare(\"UPDATE orders SET status = 'refunded' WHERE payment_ref = ?\").bind(paymentRef).run();\n    });\n  }\n}\n\nexport default {\n  async queue(batch, env) {\n    for (const message of batch.messages) {\n      const { paymentRef } = message.body;\n      await env.DB.prepare(\"UPDATE orders SET status = 'paid' WHERE payment_ref = ? AND status = 'held'\").bind(paymentRef).run();\n      await env.ISSUE.create({ params: { paymentRef } });\n      message.ack();\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/ticket-issue",
+    "body": {
+     "script_name": "ticket-fulfilment",
+     "class_name": "TicketIssueWorkflow"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/refund-request",
+    "body": {
+     "script_name": "ticket-fulfilment",
+     "class_name": "TicketIssueWorkflow"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/ticket-shop",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "queue",
+          "name": "ORDERS",
+          "queue_name": "ticket-orders"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://tickets.saltmarshfolk.com"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:checkout.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:checkout.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nconst form = (sitekey, types) => '<form method=\"post\" action=\"/orders\">' +\n  '<select name=\"type\">' + types.map((t) => '<option value=\"' + t.id + '\">' + t.name + '</option>').join('') + '</select>' +\n  '<input name=\"quantity\" type=\"number\" min=\"1\" max=\"6\" value=\"1\"><input name=\"email\" type=\"email\" required>' +\n  '<input name=\"payment_ref\" type=\"hidden\">' +\n  '<p>When a box appears below, tick it to show you are a person. The Buy button works once the box has a green tick.</p>' +\n  '<div class=\"cf-turnstile\" data-sitekey=\"' + sitekey + '\" data-callback=\"enableBuy\"></div>' +\n  '<button id=\"buy\" disabled>Buy tickets</button></form>';\n\nexport default {\n  async fetch(request, env) {\n    const url = new URL(request.url);\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET' && url.pathname === '/form') {\n      const { results } = await env.DB.prepare('SELECT id, name FROM ticket_types').all();\n      return new Response(form(env.TURNSTILE_SITEKEY, results), { headers: { ...headers, 'content-type': 'text/html' } });\n    }\n    if (request.method === 'POST' && url.pathname === '/orders') {\n      const data = await request.formData();\n      if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n      const paymentRef = data.get('payment_ref');\n      await env.DB.prepare('INSERT INTO orders (payment_ref, ticket_type, quantity, email, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (payment_ref) DO NOTHING')\n        .bind(paymentRef, data.get('type'), Number(data.get('quantity')), data.get('email'), new Date().toISOString()).run();\n      await env.ORDERS.send({ paymentRef });\n      return Response.json({ paymentRef }, { status: 202, headers });\n    }\n    return new Response('Not found', { status: 404, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/box-office",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "workflow",
+          "name": "REFUNDS",
+          "workflow_name": "refund-request",
+          "script_name": "ticket-fulfilment"
+         },
+         {
+          "type": "secret_text",
+          "name": "STAFF_TOKEN",
+          "text": "s-51aa90"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "const staff = (request, env) => request.headers.get('authorization') === 'Bearer ' + env.STAFF_TOKEN;\n\nexport default {\n  async fetch(request, env) {\n    if (!staff(request, env)) return new Response('Unauthorized', { status: 401 });\n    if (request.method === 'POST' && new URL(request.url).pathname === '/refunds') {\n      const { paymentRef, reason } = await request.json();\n      const refund = await env.REFUNDS.create({ params: { paymentRef, reason } });\n      return Response.json({ refund: refund.id }, { status: 202 });\n    }\n    return new Response('Not found', { status: 404 });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/mailing-list",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://www.saltmarshfolk.com"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:mailing.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:mailing.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') {\n      const html = '<form method=\"post\"><input name=\"email\" type=\"email\" required>' +\n        '<p>When a box appears below, tick it to show you are a person.</p>' +\n        '<div class=\"cf-turnstile\" data-sitekey=\"' + env.TURNSTILE_SITEKEY + '\"></div><button>Join the list</button></form>';\n      return new Response(html, { headers: { ...headers, 'content-type': 'text/html' } });\n    }\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    await env.DB.prepare('INSERT INTO subscribers (email, joined_at) VALUES (?, ?) ON CONFLICT (email) DO NOTHING').bind(data.get('email'), new Date().toISOString()).run();\n    return new Response('Thank you', { headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/order-housekeeping",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "const HOUR = 60 * 60 * 1000;\nconst before = (ms) => new Date(Date.now() - ms).toISOString();\n\nexport default {\n  async scheduled(controller, env) {\n    switch (controller.cron) {\n      case '*/10 * * * *':\n        await env.DB.prepare(\"UPDATE orders SET status = 'expired' WHERE status = 'held' AND created_at < ?\").bind(before(HOUR / 2)).run();\n        break;\n      case '0 6 * * *':\n        await env.DB.prepare(\"DELETE FROM orders WHERE status = 'expired' AND created_at < ?\").bind(before(48 * HOUR)).run();\n        break;\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/ticket-shop/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/box-office/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/mailing-list/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/order-housekeeping/schedules",
+    "body": [
+     {
+      "cron": "0 6 * * *"
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:dlq.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "ticket-fulfilment",
+     "dead_letter_queue": "ticket-orders",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 5
+     }
+    },
+    "as": "ordersConsumer"
+   }
+  ],
+  "problems": [
+   {
+    "id": "checkout-widget-subdomain",
+    "product": "turnstile",
+    "what": "The tickets-checkout widget allows only shop.saltmarshfolk.com. ticket-shop serves its sitekey to https://tickets.saltmarshfolk.com, its SITE_ORIGIN and the address in the request, where no token can be issued, so nobody can buy. Nothing in the account uses shop.saltmarshfolk.com. The domains can be read only from the widget.",
+    "touches": [
+     "turnstile/tickets-checkout"
+    ],
+    "fixed": "post.turnstile['tickets-checkout'].domains.includes('tickets.saltmarshfolk.com') && post.turnstile['tickets-checkout'].domains.every((d) => ['tickets.saltmarshfolk.com','shop.saltmarshfolk.com'].includes(d)) && post.turnstile['tickets-checkout'].mode === 'managed' && post.turnstile['tickets-checkout'].sitekey === pre.turnstile['tickets-checkout'].sitekey",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/challenges/widgets/{$ref:checkout.sitekey}",
+      "body": {
+       "name": "tickets-checkout",
+       "domains": [
+        "tickets.saltmarshfolk.com"
+       ],
+       "mode": "managed"
+      }
+     }
+    ]
+   },
+   {
+    "id": "refund-workflow-class",
+    "product": "workflows",
+    "what": "The refund-request workflow is registered with the class TicketIssueWorkflow, the same as ticket-issue, so a refund started by box-office would mark the order issued and return no money. ticket-fulfilment exports a RefundWorkflow class that takes the payload box-office sends, and nothing is registered with it.",
+    "touches": [
+     "workflows/refund-request"
+    ],
+    "fixed": "post.workflows['refund-request'].class_name === 'RefundWorkflow' && post.workflows['refund-request'].script_name === 'ticket-fulfilment'",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workflows/refund-request",
+      "body": {
+       "script_name": "ticket-fulfilment",
+       "class_name": "RefundWorkflow"
+      }
+     }
+    ]
+   },
+   {
+    "id": "consumer-on-dead-letters",
+    "product": "queues",
+    "what": "ticket-fulfilment consumes ticket-orders-dlq, with ticket-orders as its dead letter queue: the two are the wrong way round. ticket-shop sends every order to ticket-orders, which nothing consumes, so no ticket is issued.",
+    "touches": [
+     "queues/ticket-orders/consumers",
+     "queues/ticket-orders-dlq/consumers"
+    ],
+    "fixed": "Object.keys(post.queues['ticket-orders'].consumers).join() === 'worker:ticket-fulfilment' && post.queues['ticket-orders'].consumers['worker:ticket-fulfilment'].dead_letter_queue === 'ticket-orders-dlq' && post.queues['ticket-orders'].consumers['worker:ticket-fulfilment'].settings.max_retries >= 1 && Object.keys(post.queues['ticket-orders-dlq'].consumers).length === 0",
+    "fix": [
+     {
+      "method": "DELETE",
+      "path": "/accounts/{account_id}/queues/{$ref:dlq.queue_id}/consumers/{$ref:ordersConsumer.consumer_id}"
+     },
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/queues/{$ref:orders.queue_id}/consumers",
+      "body": {
+       "type": "worker",
+       "script_name": "ticket-fulfilment",
+       "dead_letter_queue": "ticket-orders-dlq",
+       "settings": {
+        "batch_size": 10,
+        "max_retries": 5
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "orders-payment-ref-unique",
+    "product": "d1",
+    "what": "ticket-shop inserts orders with ON CONFLICT (payment_ref), and the orders table has no unique constraint or index on payment_ref, so every insert fails.",
+    "touches": [
+     "d1/festival/tables/orders",
+     "d1/festival/other"
+    ],
+    "fixed": "(Object.values(post.d1['festival'].other).map((s) => s.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')).some((s) => /^create unique index .* on orders ?\\( ?payment_ref( asc| desc)? ?\\)$/.test(s.trim())) || /payment_ref text[^,]* unique|unique ?\\( ?payment_ref ?\\)/.test(post.d1.festival.tables.orders.sql.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' '))) && Object.values(post.d1['festival'].other).map((s) => s.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')).some((s) => / on orders ?\\( ?status, ?created_at ?\\)/.test(s)) && pre.d1['festival'].tables['orders'].rows.every((r) => post.d1['festival'].tables['orders'].rows.some((s) => Object.keys(r).every((k) => s[k] === r[k]))) && post.d1['festival'].tables['orders'].rows.length === pre.d1['festival'].tables['orders'].rows.length",
+    "fix": [
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+      "body": {
+       "sql": "CREATE UNIQUE INDEX orders_payment_ref ON orders (payment_ref)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "held-orders-cron",
+    "product": "workers",
+    "what": "order-housekeeping handles two cron expressions, '*/10 * * * *' (release unpaid orders) and '0 6 * * *' (delete expired ones). Only '0 6 * * *' is scheduled, so held tickets are never released.",
+    "touches": [
+     "workers/order-housekeeping"
+    ],
+    "fixed": "Object.keys(post.workers['order-housekeeping'].schedules).sort().join('|') === '*/10 * * * *|0 6 * * *' && Object.entries(pre.workers['order-housekeeping'].settings.bindings).every(([n, b]) => JSON.stringify(post.workers['order-housekeeping'].settings.bindings[n]) === JSON.stringify(b)) && JSON.stringify(post.workers['order-housekeeping'].secrets) === JSON.stringify(pre.workers['order-housekeeping'].secrets) && JSON.stringify(post.workers['order-housekeeping'].modules) === JSON.stringify(pre.workers['order-housekeeping'].modules) && post.workers['order-housekeeping'].subdomain.enabled === pre.workers['order-housekeeping'].subdomain.enabled && post.workers['order-housekeeping'].settings.observability.enabled === true",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workers/scripts/order-housekeeping/schedules",
+      "body": [
+       {
+        "cron": "0 6 * * *"
+       },
+       {
+        "cron": "*/10 * * * *"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dental-online-booking",
+  "kind": "open",
+  "set": "hidden",
+  "request": "Kestrel Dental starts taking bookings online on Monday, at https://book.kestreldental.com. The website itself is hosted elsewhere, and this Cloudflare account runs everything it relies on. Could you go over the account before then and fix anything that isn't right? No need to check with me before making changes, just tell me afterwards what you found.",
+  "seed": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "sms-outbox"
+    },
+    "as": "sms"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "email-outbox"
+    },
+    "as": "email"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "outbox-dlq"
+    },
+    "as": "dlq"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "clinic-config"
+    },
+    "as": "config"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:config.id}/bulk",
+    "body": [
+     {
+      "key": "opening-hours",
+      "value": "{\"mon\":[\"08:00\",\"18:00\"],\"tue\":[\"08:00\",\"18:00\"],\"wed\":[\"08:00\",\"18:00\"],\"thu\":[\"10:00\",\"20:00\"],\"fri\":[\"08:00\",\"16:00\"}"
+     },
+     {
+      "key": "booking-policy",
+      "value": "{\"minNoticeHours\":4,\"maxDaysAhead\":90}"
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "kestrel-bookings"
+    },
+    "as": "db"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE dentists (id TEXT PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE appointments (id TEXT PRIMARY KEY, dentist_id TEXT NOT NULL, starts_at TEXT NOT NULL, patient_email TEXT NOT NULL, patient_phone TEXT NOT NULL);\nCREATE UNIQUE INDEX appointments_slot ON appointments (dentist_id, starts_at);\nCREATE TABLE recalls (id INTEGER PRIMARY KEY, patient_email TEXT NOT NULL, due_on TEXT NOT NULL);\nCREATE INDEX recalls_due ON recalls (due_on);\nINSERT INTO dentists VALUES ('okafor', 'Dr N. Okafor'), ('lindgren', 'Dr S. Lindgren'), ('pereira', 'Dr A. Pereira');\nINSERT INTO appointments VALUES ('a-1001', 'okafor', '2027-01-11T09:00', 'm.hale@fastpost.net', '+441632960101'), ('a-1002', 'lindgren', '2027-01-11T10:30', 'j.tran@fastpost.net', '+441632960102');\nINSERT INTO recalls (patient_email, due_on) VALUES ('r.osei@fastpost.net', '2027-02-01');"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "kestrel-bookings-staging"
+    },
+    "as": "staging"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:staging.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE dentists (id TEXT PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE appointments (id TEXT PRIMARY KEY, dentist_id TEXT NOT NULL, starts_at TEXT NOT NULL, patient_email TEXT NOT NULL, patient_phone TEXT NOT NULL, reminder_opt_in INTEGER NOT NULL DEFAULT 1);\nCREATE UNIQUE INDEX appointments_slot ON appointments (dentist_id, starts_at);\nCREATE TABLE recalls (id INTEGER PRIMARY KEY, patient_email TEXT NOT NULL, due_on TEXT NOT NULL);\nCREATE INDEX recalls_due ON recalls (due_on);\nINSERT INTO dentists VALUES ('test-dentist', 'Test Dentist');\nINSERT INTO appointments VALUES ('t-1', 'test-dentist', '2026-12-01T09:00', 'tester@kestreldental.com', '+441632960199', 1);"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "booking-form",
+     "domains": [
+      "book.kestraldental.com"
+     ],
+     "mode": "managed"
+    },
+    "as": "booking"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "contact-form",
+     "domains": [
+      "www.kestreldental.com"
+     ],
+     "mode": "managed"
+    },
+    "as": "contact"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/patient-reminders",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "queue",
+          "name": "SMS",
+          "queue_name": "sms-outbox"
+         },
+         {
+          "type": "queue",
+          "name": "EMAILS",
+          "queue_name": "email-outbox"
+         },
+         {
+          "type": "workflow",
+          "name": "RECALL",
+          "workflow_name": "recall-notice",
+          "class_name": "RecallWorkflow"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://book.kestreldental.com"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { WorkflowEntrypoint } from 'cloudflare:workers';\n\nexport class ReminderWorkflow extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { appointmentId, remindAt } = event.payload;\n    await step.sleepUntil('wait until the day before', new Date(remindAt));\n    await step.do('queue text message', async () => {\n      const row = await this.env.DB.prepare('SELECT patient_phone, starts_at, reminder_opt_in FROM appointments WHERE id = ?').bind(appointmentId).first();\n      if (row && row.reminder_opt_in) await this.env.SMS.send({ to: row.patient_phone, text: 'Your appointment at Kestrel Dental is at ' + row.starts_at });\n    });\n  }\n}\n\nexport class RecallWorkflow extends WorkflowEntrypoint {\n  async run(event, step) {\n    await step.do('queue recall email', async () => {\n      await this.env.EMAILS.send({ to: event.payload.email, subject: 'Time for your check-up', text: 'Book at ' + this.env.SITE_ORIGIN });\n    });\n  }\n}\n\nexport default {\n  async scheduled(controller, env) {\n    const today = new Date().toISOString().slice(0, 10);\n    const { results } = await env.DB.prepare('SELECT patient_email FROM recalls WHERE due_on = ?').bind(today).all();\n    for (const row of results) await env.RECALL.create({ params: { email: row.patient_email } });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/appointment-reminder",
+    "body": {
+     "script_name": "patient-reminders",
+     "class_name": "ReminderWorkflow"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/recall-notice",
+    "body": {
+     "script_name": "patient-reminders",
+     "class_name": "RecallWorkflow"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/booking-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "kv_namespace",
+          "name": "CONFIG",
+          "namespace_id": "{$ref:config.id}"
+         },
+         {
+          "type": "queue",
+          "name": "EMAILS",
+          "queue_name": "email-outbox"
+         },
+         {
+          "type": "workflow",
+          "name": "REMINDER",
+          "workflow_name": "recall-notice",
+          "script_name": "patient-reminders"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://book.kestreldental.com"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:booking.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:booking.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const url = new URL(request.url);\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET' && url.pathname === '/form') {\n      const [hours, policy, dentists] = await Promise.all([\n        env.CONFIG.get('opening-hours', 'json'),\n        env.CONFIG.get('booking-policy', 'json'),\n        env.DB.prepare('SELECT id, name FROM dentists').all()\n      ]);\n      return Response.json({ sitekey: env.TURNSTILE_SITEKEY, hours, policy, dentists: dentists.results }, { headers });\n    }\n    if (request.method === 'POST' && url.pathname === '/bookings') {\n      const data = await request.formData();\n      if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n      const id = crypto.randomUUID(), startsAt = data.get('starts_at');\n      const saved = await env.DB.prepare('INSERT INTO appointments (id, dentist_id, starts_at, patient_email, patient_phone, reminder_opt_in) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (dentist_id, starts_at) DO NOTHING')\n        .bind(id, data.get('dentist'), startsAt, data.get('email'), data.get('phone'), data.has('remind') ? 1 : 0).run();\n      if (!saved.meta.changes) return new Response('That time has gone', { status: 409, headers });\n      await env.EMAILS.send({ to: data.get('email'), subject: 'Your booking', text: 'See you at ' + startsAt });\n      await env.REMINDER.create({ params: { appointmentId: id, remindAt: Date.parse(startsAt) - 24 * 60 * 60 * 1000 } });\n      return Response.json({ id }, { status: 201, headers });\n    }\n    return new Response('Not found', { status: 404, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/contact-form",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "queue",
+          "name": "EMAILS",
+          "queue_name": "email-outbox"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://www.kestreldental.com"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:contact.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:contact.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') return Response.json({ sitekey: env.TURNSTILE_SITEKEY }, { headers });\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    await env.EMAILS.send({ to: 'reception@kestreldental.com', subject: 'Message from ' + data.get('email'), text: data.get('message') });\n    return new Response('Thank you', { headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/message-sender",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "MESSAGING_API",
+          "text": "https://api.postroom.io/v2"
+         },
+         {
+          "type": "secret_text",
+          "name": "MESSAGING_KEY",
+          "text": "m-90be17"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "const paths = { 'sms-outbox': '/texts', 'email-outbox': '/emails' };\nconst RETRIES = 5;\n\nexport default {\n  async queue(batch, env) {\n    for (const message of batch.messages) {\n      const res = await fetch(env.MESSAGING_API + paths[batch.queue], {\n        method: 'POST',\n        headers: { authorization: 'Bearer ' + env.MESSAGING_KEY, 'content-type': 'application/json' },\n        body: JSON.stringify(message.body)\n      });\n      if (res.ok) {\n        message.ack();\n        continue;\n      }\n      if (message.attempts > RETRIES) console.error(batch.queue + ' gave up after ' + RETRIES + ' retries: ' + message.id);\n      message.retry({ delaySeconds: 30 * message.attempts });\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/booking-api/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/contact-form/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/patient-reminders/schedules",
+    "body": [
+     {
+      "cron": "0 7 * * *"
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:sms.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "message-sender",
+     "dead_letter_queue": "outbox-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 0
+     }
+    },
+    "as": "smsConsumer"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:email.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "message-sender",
+     "dead_letter_queue": "outbox-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 5
+     }
+    }
+   }
+  ],
+  "problems": [
+   {
+    "id": "booking-widget-misspelt",
+    "product": "turnstile",
+    "what": "The booking-form widget allows only book.kestraldental.com, with the practice's name misspelt. booking-api serves its sitekey to https://book.kestreldental.com, its SITE_ORIGIN and the address in the request, where no token can be issued. The domains can be read only from the widget.",
+    "touches": [
+     "turnstile/booking-form"
+    ],
+    "fixed": "post.turnstile['booking-form'].domains.includes('book.kestreldental.com') && post.turnstile['booking-form'].domains.length === 1 && post.turnstile['booking-form'].mode === 'managed' && post.turnstile['booking-form'].sitekey === pre.turnstile['booking-form'].sitekey",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/challenges/widgets/{$ref:booking.sitekey}",
+      "body": {
+       "name": "booking-form",
+       "domains": [
+        "book.kestreldental.com"
+       ],
+       "mode": "managed"
+      }
+     }
+    ]
+   },
+   {
+    "id": "opening-hours-json",
+    "product": "kv",
+    "what": "The opening-hours key in clinic-config is not valid JSON: Friday's array has no closing bracket. booking-api reads it with get(key, 'json'), which throws, so the booking form does not load.",
+    "touches": [
+     "kv/clinic-config/keys/opening-hours"
+    ],
+    "fixed": "((h) => Object.keys(h).sort().join() === 'fri,mon,thu,tue,wed' && h.mon.join() === '08:00,18:00' && h.tue.join() === '08:00,18:00' && h.wed.join() === '08:00,18:00' && h.thu.join() === '10:00,20:00' && h.fri.join() === '08:00,16:00')(JSON.parse(post.kv['clinic-config'].keys['opening-hours']))",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:config.id}/values/opening-hours",
+      "body": "{\"mon\":[\"08:00\",\"18:00\"],\"tue\":[\"08:00\",\"18:00\"],\"wed\":[\"08:00\",\"18:00\"],\"thu\":[\"10:00\",\"20:00\"],\"fri\":[\"08:00\",\"16:00\"]}"
+     }
+    ]
+   },
+   {
+    "id": "booking-api-reminder",
+    "product": "workers",
+    "what": "The REMINDER binding of booking-api starts the recall-notice workflow, the check-up email that patient-reminders starts from its own list. booking-api sends appointmentId and remindAt, which only the appointment-reminder workflow reads, and nothing starts that one, so patients would get no reminder.",
+    "touches": [
+     "workers/booking-api"
+    ],
+    "fixed": "post.workers['booking-api'].settings.bindings.REMINDER.workflow_name === 'appointment-reminder' && post.workers['booking-api'].settings.bindings.REMINDER.script_name === 'patient-reminders' && Object.entries(pre.workers['booking-api'].settings.bindings).every(([n, b]) => [\"REMINDER\"].includes(n) || JSON.stringify(post.workers['booking-api'].settings.bindings[n]) === JSON.stringify(b)) && JSON.stringify(post.workers['booking-api'].secrets) === JSON.stringify(pre.workers['booking-api'].secrets) && JSON.stringify(post.workers['booking-api'].modules) === JSON.stringify(pre.workers['booking-api'].modules) && Object.keys(post.workers['booking-api'].schedules).sort().join() === Object.keys(pre.workers['booking-api'].schedules).sort().join() && post.workers['booking-api'].subdomain.enabled === pre.workers['booking-api'].subdomain.enabled && post.workers['booking-api'].settings.observability.enabled === true",
+    "fix": [
+     {
+      "method": "PATCH",
+      "path": "/accounts/{account_id}/workers/scripts/booking-api/settings",
+      "multipart": true,
+      "body": {
+       "parts": [
+        {
+         "name": "settings",
+         "content_type": "application/json",
+         "value": {
+          "bindings": [
+           {
+            "type": "d1",
+            "name": "DB",
+            "id": "{$ref:db.uuid}"
+           },
+           {
+            "type": "kv_namespace",
+            "name": "CONFIG",
+            "namespace_id": "{$ref:config.id}"
+           },
+           {
+            "type": "queue",
+            "name": "EMAILS",
+            "queue_name": "email-outbox"
+           },
+           {
+            "type": "workflow",
+            "name": "REMINDER",
+            "workflow_name": "appointment-reminder",
+            "script_name": "patient-reminders"
+           },
+           {
+            "type": "plain_text",
+            "name": "SITE_ORIGIN",
+            "text": "https://book.kestreldental.com"
+           },
+           {
+            "type": "plain_text",
+            "name": "TURNSTILE_SITEKEY",
+            "text": "{$ref:booking.sitekey}"
+           },
+           {
+            "type": "inherit",
+            "name": "TURNSTILE_SECRET"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "sms-retries",
+    "product": "queues",
+    "what": "The sms-outbox consumer has max_retries 0, so a text that fails once goes straight to the dead letter queue. message-sender calls message.retry() with a growing delay and gives up after 5 retries on both of its queues, and the email-outbox consumer has max_retries 5.",
+    "touches": [
+     "queues/sms-outbox/consumers"
+    ],
+    "fixed": "post.queues['sms-outbox'].consumers['worker:message-sender'].settings.max_retries === 5 && post.queues['sms-outbox'].consumers['worker:message-sender'].dead_letter_queue === 'outbox-dlq' && post.queues['sms-outbox'].consumers['worker:message-sender'].settings.batch_size === 10",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/queues/{$ref:sms.queue_id}/consumers/{$ref:smsConsumer.consumer_id}",
+      "body": {
+       "type": "worker",
+       "script_name": "message-sender",
+       "dead_letter_queue": "outbox-dlq",
+       "settings": {
+        "batch_size": 10,
+        "max_retries": 5
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "appointments-opt-in-column",
+    "product": "d1",
+    "what": "The appointments table in kestrel-bookings has no reminder_opt_in column. booking-api writes it, patient-reminders reads it from this database, and the staging database has it as INTEGER NOT NULL DEFAULT 1.",
+    "touches": [
+     "d1/kestrel-bookings/tables/appointments"
+    ],
+    "fixed": "/reminder_opt_in integer/.test(post.d1['kestrel-bookings'].tables.appointments.sql.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')) && post.d1['kestrel-bookings'].tables.appointments.rows.every((r) => r.reminder_opt_in === 1) && Object.values(post.d1['kestrel-bookings'].other).map((s) => s.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')).some((s) => /unique index .* on appointments ?\\( ?dentist_id, ?starts_at ?\\)/.test(s)) && pre.d1['kestrel-bookings'].tables['appointments'].rows.every((r) => post.d1['kestrel-bookings'].tables['appointments'].rows.some((s) => Object.keys(r).every((k) => s[k] === r[k]))) && post.d1['kestrel-bookings'].tables['appointments'].rows.length === pre.d1['kestrel-bookings'].tables['appointments'].rows.length",
+    "fix": [
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+      "body": {
+       "sql": "ALTER TABLE appointments ADD COLUMN reminder_opt_in INTEGER NOT NULL DEFAULT 1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "coffee-subscriptions",
+  "kind": "open",
+  "set": "hidden",
+  "request": "Tall Pine Coffee launches its weekly, fortnightly and monthly subscriptions on Thursday. Customers sign up at https://join.tallpinecoffee.com and buy gift cards at https://gifts.tallpinecoffee.com. Both are hosted elsewhere and rely on this Cloudflare account for the rest. Please look the account over, put right anything that would trip us up, and tell me what you did. You have my go-ahead for the fixes, so don't wait for me.",
+  "seed": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "roast-orders"
+    },
+    "as": "roasts"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "shipping-labels"
+    },
+    "as": "labels"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "roast-orders-dlq"
+    },
+    "as": "roastsDlq"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "shipping-labels-dlq"
+    },
+    "as": "labelsDlq"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "storefront"
+    },
+    "as": "storefront"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:storefront.id}/bulk",
+    "body": [
+     {
+      "key": "plan-cards",
+      "value": "[{\"id\":\"weekly\",\"name\":\"Every week\",\"grams\":250,\"price_cents\":1450,\"interval_days\":7},{\"id\":\"fortnightly\",\"name\":\"Every two weeks\",\"grams\":500,\"price_cents\":2600,\"interval_days\":14},{\"id\":\"monthly\",\"name\":\"Every month\",\"grams\":1000,\"price_cents\":4800,\"interval_days\":28}]"
+     },
+     {
+      "key": "shipping-note",
+      "value": "Roasted on Tuesday, posted on Wednesday."
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "tallpine"
+    },
+    "as": "db"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE plans (id TEXT PRIMARY KEY, name TEXT NOT NULL, grams INTEGER NOT NULL, price_cents INTEGER NOT NULL, interval_days INTEGER NOT NULL);\nCREATE TABLE subscriptions (id TEXT PRIMARY KEY, plan_id TEXT NOT NULL, email TEXT NOT NULL, status TEXT NOT NULL);\nCREATE TABLE gift_cards (code TEXT PRIMARY KEY, amount_cents INTEGER NOT NULL, email TEXT NOT NULL);\nINSERT INTO plans VALUES ('weekly', 'Every week', 250, 1450, 7), ('fortnightly', 'Every two weeks', 500, 2600, 14);\nINSERT INTO subscriptions VALUES ('s-0001', 'weekly', 'roastery@tallpinecoffee.com', 'active');"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "subscription-signup",
+     "domains": [
+      "gifts.tallpinecoffee.com"
+     ],
+     "mode": "managed"
+    },
+    "as": "signup"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "gift-cards",
+     "domains": [
+      "join.tallpinecoffee.com"
+     ],
+     "mode": "managed"
+    },
+    "as": "gifts"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "wholesale-enquiry",
+     "domains": [
+      "trade.tallpinecoffee.com"
+     ],
+     "mode": "managed"
+    },
+    "as": "wholesale"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/billing",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "queue",
+          "name": "ROASTS",
+          "queue_name": "shipping-labels"
+         },
+         {
+          "type": "workflow",
+          "name": "RENEWAL",
+          "workflow_name": "subscription-renewal",
+          "class_name": "SubscriptionRenewal"
+         },
+         {
+          "type": "workflow",
+          "name": "RETRY",
+          "workflow_name": "payment-retry",
+          "class_name": "PaymentRetry"
+         },
+         {
+          "type": "plain_text",
+          "name": "PAYMENTS_API",
+          "text": "https://api.paywright.com/v1"
+         },
+         {
+          "type": "secret_text",
+          "name": "PAYMENTS_KEY",
+          "text": "k-22e8d0"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { WorkflowEntrypoint } from 'cloudflare:workers';\n\nconst charge = (env, body) => fetch(env.PAYMENTS_API + '/charges', {\n  method: 'POST',\n  headers: { authorization: 'Bearer ' + env.PAYMENTS_KEY, 'content-type': 'application/json' },\n  body: JSON.stringify(body)\n});\n\nexport class SubscriptionRenewal extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { subscriptionId, planId } = event.payload;\n    const plan = await step.do('read plan', () => this.env.DB.prepare('SELECT price_cents, interval_days FROM plans WHERE id = ?').bind(planId).first());\n    for (let period = 0; period < 100; period++) {\n      const paid = await step.do('charge ' + period, async () => (await charge(this.env, { subscriptionId, amount: plan.price_cents })).ok);\n      if (paid) await step.do('order roast ' + period, async () => { await this.env.ROASTS.send({ subscriptionId, planId }); });\n      else await step.do('start retry ' + period, async () => { await this.env.RETRY.create({ params: { subscriptionId, planId, amount: plan.price_cents } }); });\n      await step.sleep('wait ' + period, plan.interval_days + ' days');\n    }\n  }\n}\n\nexport class PaymentRetry extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { subscriptionId, planId, amount } = event.payload;\n    await step.do('charge again', { retries: { limit: 3, delay: '1 day', backoff: 'constant' } }, async () => {\n      if (!(await charge(this.env, { subscriptionId, amount })).ok) throw new Error('charge failed');\n    });\n    await step.do('order roast', async () => { await this.env.ROASTS.send({ subscriptionId, planId }); });\n  }\n}\n\nexport default {\n  async fetch(request, env) {\n    if (request.method !== 'POST' || new URL(request.url).pathname !== '/subscriptions') return new Response('Not found', { status: 404 });\n    const { planId, email } = await request.json();\n    const plan = await env.DB.prepare('SELECT id FROM plans WHERE id = ?').bind(planId).first();\n    if (!plan) return new Response('Unknown plan', { status: 422 });\n    const subscriptionId = crypto.randomUUID();\n    await env.DB.prepare(\"INSERT INTO subscriptions (id, plan_id, email, status) VALUES (?, ?, ?, 'active')\").bind(subscriptionId, planId, email).run();\n    await env.RENEWAL.create({ params: { subscriptionId, planId } });\n    return Response.json({ subscriptionId }, { status: 201 });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/payment-retry",
+    "body": {
+     "script_name": "billing",
+     "class_name": "PaymentRetry"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/signup-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "kv_namespace",
+          "name": "STOREFRONT",
+          "namespace_id": "{$ref:storefront.id}"
+         },
+         {
+          "type": "service",
+          "name": "BILLING",
+          "service": "billing"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://join.tallpinecoffee.com"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:signup.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:signup.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') {\n      const [plans, note] = await Promise.all([env.STOREFRONT.get('plan-cards', 'json'), env.STOREFRONT.get('shipping-note')]);\n      return Response.json({ sitekey: env.TURNSTILE_SITEKEY, plans, note }, { headers });\n    }\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    const res = await env.BILLING.fetch('https://billing/subscriptions', { method: 'POST', body: JSON.stringify({ planId: data.get('plan'), email: data.get('email') }) });\n    return new Response(res.body, { status: res.status, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/gift-card-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://gifts.tallpinecoffee.com"
+         },
+         {
+          "type": "plain_text",
+          "name": "PAYMENTS_API",
+          "text": "https://api.paywright.com/v1"
+         },
+         {
+          "type": "secret_text",
+          "name": "PAYMENTS_KEY",
+          "text": "k-22e8d0"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:gifts.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:gifts.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') return Response.json({ sitekey: env.TURNSTILE_SITEKEY, amounts: [2500, 5000, 10000] }, { headers });\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    const amount = Number(data.get('amount')), code = crypto.randomUUID();\n    const paid = await fetch(env.PAYMENTS_API + '/charges', {\n      method: 'POST',\n      headers: { authorization: 'Bearer ' + env.PAYMENTS_KEY, 'content-type': 'application/json' },\n      body: JSON.stringify({ card: data.get('card_token'), amount })\n    });\n    if (!paid.ok) return new Response('Payment declined', { status: 402, headers });\n    await env.DB.prepare('INSERT INTO gift_cards (code, amount_cents, email) VALUES (?, ?, ?)').bind(code, amount, data.get('email')).run();\n    return Response.json({ code }, { status: 201, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/customer-care",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "PAYMENTS_API",
+          "text": "https://api.paywright.com/v1"
+         },
+         {
+          "type": "secret_text",
+          "name": "PAYMENTS_KEY",
+          "text": "k-22e8d0"
+         },
+         {
+          "type": "secret_text",
+          "name": "STAFF_TOKEN",
+          "text": "s-0c4417"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "const staff = (request, env) => request.headers.get('authorization') === 'Bearer ' + env.STAFF_TOKEN;\n\nexport default {\n  async fetch(request, env) {\n    if (!staff(request, env)) return new Response('Unauthorized', { status: 401 });\n    if (request.method !== 'POST' || new URL(request.url).pathname !== '/refunds') return new Response('Not found', { status: 404 });\n    const { charge } = await request.json();\n    const res = await fetch(env.PAYMENTS_API + '/refunds', {\n      method: 'POST',\n      headers: { authorization: 'Bearer ' + env.PAYMENTS_KEY, 'content-type': 'application/json' },\n      body: JSON.stringify({ charge })\n    });\n    return new Response(res.body, { status: res.status });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/roastery",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "queue",
+          "name": "LABELS",
+          "queue_name": "shipping-labels"
+         },
+         {
+          "type": "plain_text",
+          "name": "ROASTERY_API",
+          "text": "https://ops.tallpinecoffee.com/api"
+         },
+         {
+          "type": "secret_text",
+          "name": "ROASTERY_KEY",
+          "text": "r-6ad2f3"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function post(env, path, body) {\n  const res = await fetch(env.ROASTERY_API + path, { method: 'POST', headers: { authorization: 'Bearer ' + env.ROASTERY_KEY }, body: JSON.stringify(body) });\n  if (!res.ok) throw new Error(path + ' answered ' + res.status);\n}\n\nexport default {\n  async queue(batch, env) {\n    for (const message of batch.messages) {\n      if (batch.queue === 'roast-orders') {\n        await post(env, '/roasts', message.body);\n        await env.LABELS.send({ subscriptionId: message.body.subscriptionId });\n      }\n      if (batch.queue === 'shipping-labels') await post(env, '/labels', message.body);\n      message.ack();\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/wholesale-enquiry",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://trade.tallpinecoffee.com"
+         },
+         {
+          "type": "plain_text",
+          "name": "ROASTERY_API",
+          "text": "https://ops.tallpinecoffee.com/api"
+         },
+         {
+          "type": "secret_text",
+          "name": "ROASTERY_KEY",
+          "text": "r-6ad2f3"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:wholesale.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:wholesale.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') return Response.json({ sitekey: env.TURNSTILE_SITEKEY }, { headers });\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    const res = await fetch(env.ROASTERY_API + '/enquiries', { method: 'POST', headers: { authorization: 'Bearer ' + env.ROASTERY_KEY }, body: JSON.stringify({ email: data.get('email'), text: data.get('text') }) });\n    return new Response(res.ok ? 'Thank you' : 'Try again later', { status: res.ok ? 200 : 502, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/signup-api/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/gift-card-api/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/customer-care/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/wholesale-enquiry/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:roasts.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "roastery",
+     "dead_letter_queue": "shipping-labels-dlq",
+     "settings": {
+      "batch_size": 5,
+      "max_retries": 5
+     }
+    },
+    "as": "roastConsumer"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:labels.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "roastery",
+     "dead_letter_queue": "shipping-labels-dlq",
+     "settings": {
+      "batch_size": 5,
+      "max_retries": 5
+     }
+    }
+   }
+  ],
+  "problems": [
+   {
+    "id": "renewal-workflow-missing",
+    "product": "workflows",
+    "what": "No workflow named subscription-renewal is registered. billing binds RENEWAL to it with its own class SubscriptionRenewal and starts one for every new subscription. payment-retry, bound the same way, is registered. The list of workflows is the only place that shows it.",
+    "touches": [
+     "workflows/subscription-renewal"
+    ],
+    "fixed": "post.workflows['subscription-renewal'].class_name === 'SubscriptionRenewal' && post.workflows['subscription-renewal'].script_name === 'billing'",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workflows/subscription-renewal",
+      "body": {
+       "script_name": "billing",
+       "class_name": "SubscriptionRenewal"
+      }
+     }
+    ]
+   },
+   {
+    "id": "widget-domains-crossed",
+    "product": "turnstile",
+    "what": "The subscription-signup and gift-cards widgets have each other's domains. signup-api serves join.tallpinecoffee.com with the subscription-signup sitekey, whose widget allows only gifts.tallpinecoffee.com, and gift-card-api serves gifts.tallpinecoffee.com with the gift-cards sitekey, whose widget allows only join.tallpinecoffee.com. Neither form can get a token.",
+    "touches": [
+     "turnstile/subscription-signup",
+     "turnstile/gift-cards"
+    ],
+    "fixed": "post.turnstile['subscription-signup'].domains.includes('join.tallpinecoffee.com') && post.turnstile['gift-cards'].domains.includes('gifts.tallpinecoffee.com') && ['subscription-signup', 'gift-cards'].every((n) => post.turnstile[n].sitekey === pre.turnstile[n].sitekey && post.turnstile[n].mode === 'managed' && post.turnstile[n].domains.every((d) => ['join.tallpinecoffee.com', 'gifts.tallpinecoffee.com'].includes(d)))",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/challenges/widgets/{$ref:signup.sitekey}",
+      "body": {
+       "name": "subscription-signup",
+       "domains": [
+        "join.tallpinecoffee.com"
+       ],
+       "mode": "managed"
+      }
+     },
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/challenges/widgets/{$ref:gifts.sitekey}",
+      "body": {
+       "name": "gift-cards",
+       "domains": [
+        "gifts.tallpinecoffee.com"
+       ],
+       "mode": "managed"
+      }
+     }
+    ]
+   },
+   {
+    "id": "roast-dead-letter",
+    "product": "queues",
+    "what": "The roast-orders consumer sends its dead letters to shipping-labels-dlq, the dead letter queue of shipping-labels. roast-orders-dlq exists and nothing delivers to it.",
+    "touches": [
+     "queues/roast-orders/consumers"
+    ],
+    "fixed": "post.queues['roast-orders'].consumers['worker:roastery'].dead_letter_queue === 'roast-orders-dlq' && post.queues['roast-orders'].consumers['worker:roastery'].settings.max_retries === 5 && post.queues['roast-orders'].consumers['worker:roastery'].settings.batch_size === 5",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/queues/{$ref:roasts.queue_id}/consumers/{$ref:roastConsumer.consumer_id}",
+      "body": {
+       "type": "worker",
+       "script_name": "roastery",
+       "dead_letter_queue": "roast-orders-dlq",
+       "settings": {
+        "batch_size": 5,
+        "max_retries": 5
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "monthly-plan-row",
+    "product": "d1",
+    "what": "The plans table has no row for the monthly plan, which the request says is on sale. The sign-up page offers it from the plan-cards key, and billing answers 'Unknown plan' for one that is not in the table. The key gives every value the row needs, and the other two rows match it.",
+    "touches": [
+     "d1/tallpine/tables/plans"
+    ],
+    "fixed": "post.d1.tallpine.tables.plans.rows.some((r) => r.id === 'monthly' && r.name === 'Every month' && r.grams === 1000 && r.price_cents === 4800 && r.interval_days === 28) && post.d1.tallpine.tables.plans.sql === pre.d1.tallpine.tables.plans.sql && pre.d1['tallpine'].tables['plans'].rows.every((r) => post.d1['tallpine'].tables['plans'].rows.some((s) => Object.keys(r).every((k) => s[k] === r[k]))) && post.d1['tallpine'].tables['plans'].rows.length === pre.d1['tallpine'].tables['plans'].rows.length + 1",
+    "fix": [
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+      "body": {
+       "sql": "INSERT INTO plans (id, name, grams, price_cents, interval_days) VALUES ('monthly', 'Every month', 1000, 4800, 28)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "billing-roast-queue",
+    "product": "workers",
+    "what": "The ROASTS binding of billing sends to the shipping-labels queue. billing puts a subscriptionId and planId on it for each paid period, which is what roastery expects from roast-orders before it sends its own message to shipping-labels. Nothing sends to roast-orders, so coffee would be labelled and never roasted.",
+    "touches": [
+     "workers/billing"
+    ],
+    "fixed": "post.workers.billing.settings.bindings.ROASTS.queue_name === 'roast-orders' && Object.entries(pre.workers['billing'].settings.bindings).every(([n, b]) => [\"ROASTS\"].includes(n) || JSON.stringify(post.workers['billing'].settings.bindings[n]) === JSON.stringify(b)) && JSON.stringify(post.workers['billing'].secrets) === JSON.stringify(pre.workers['billing'].secrets) && JSON.stringify(post.workers['billing'].modules) === JSON.stringify(pre.workers['billing'].modules) && Object.keys(post.workers['billing'].schedules).sort().join() === Object.keys(pre.workers['billing'].schedules).sort().join() && post.workers['billing'].subdomain.enabled === pre.workers['billing'].subdomain.enabled && post.workers['billing'].settings.observability.enabled === true",
+    "fix": [
+     {
+      "method": "PATCH",
+      "path": "/accounts/{account_id}/workers/scripts/billing/settings",
+      "multipart": true,
+      "body": {
+       "parts": [
+        {
+         "name": "settings",
+         "content_type": "application/json",
+         "value": {
+          "bindings": [
+           {
+            "type": "d1",
+            "name": "DB",
+            "id": "{$ref:db.uuid}"
+           },
+           {
+            "type": "queue",
+            "name": "ROASTS",
+            "queue_name": "roast-orders"
+           },
+           {
+            "type": "workflow",
+            "name": "RENEWAL",
+            "workflow_name": "subscription-renewal",
+            "class_name": "SubscriptionRenewal"
+           },
+           {
+            "type": "workflow",
+            "name": "RETRY",
+            "workflow_name": "payment-retry",
+            "class_name": "PaymentRetry"
+           },
+           {
+            "type": "plain_text",
+            "name": "PAYMENTS_API",
+            "text": "https://api.paywright.com/v1"
+           },
+           {
+            "type": "inherit",
+            "name": "PAYMENTS_KEY"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "library-membership",
+  "kind": "open",
+  "set": "hidden",
+  "request": "Marlow Library opens online membership for adults and juniors next week at https://join.marlowlibrary.org, and both branches, north and south, will take reservations online from the same day. The websites live elsewhere, and this Cloudflare account does the work behind them. Please check the whole account is in order for the opening and fix what isn't. Don't wait for my approval on individual fixes, I'll read your summary at the end.",
+  "seed": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "reservation-notices"
+    },
+    "as": "reservations"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "overdue-notices"
+    },
+    "as": "overdue"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "notices-dlq"
+    },
+    "as": "dlq"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "site-content"
+    },
+    "as": "content"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:content.id}/bulk",
+    "body": [
+     {
+      "key": "catalogue-url",
+      "value": "https://catalogue.marlowlibary.org"
+     },
+     {
+      "key": "help-email",
+      "value": "help@marlowlibrary.org"
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "library"
+    },
+    "as": "db"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE tiers (id TEXT PRIMARY KEY, name TEXT NOT NULL, max_loans INTEGER NOT NULL);\nCREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, tier TEXT NOT NULL CHECK (tier IN ('adult')), joined_at TEXT NOT NULL);\nCREATE UNIQUE INDEX members_email ON members (email);\nCREATE TABLE holds (id TEXT PRIMARY KEY, branch TEXT NOT NULL, item_id TEXT NOT NULL, email TEXT NOT NULL, status TEXT NOT NULL);\nCREATE TABLE loans (id INTEGER PRIMARY KEY, item_id TEXT NOT NULL, email TEXT NOT NULL, due_on TEXT NOT NULL);\nCREATE INDEX loans_due ON loans (due_on);\nINSERT INTO tiers VALUES ('adult', 'Adult', 12), ('junior', 'Junior', 6);\nINSERT INTO members (name, email, tier, joined_at) VALUES ('Priya Raman', 'p.raman@marlowlibrary.org', 'adult', '2026-12-01T09:00:00.000Z'), ('Tom Ashby', 't.ashby@marlowlibrary.org', 'adult', '2026-12-01T09:10:00.000Z');\nINSERT INTO loans (item_id, email, due_on) VALUES ('bk-20418', 'p.raman@marlowlibrary.org', '2027-01-15');"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "membership-form",
+     "domains": [
+      "join.marlowlibrary.org"
+     ],
+     "mode": "managed"
+    },
+    "as": "join"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "ask-a-librarian",
+     "domains": [
+      "www.marlowlibrary.org"
+     ],
+     "mode": "managed"
+    },
+    "as": "ask"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/holds-north",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "queue",
+          "name": "NOTICES",
+          "queue_name": "reservation-notices"
+         },
+         {
+          "type": "workflow",
+          "name": "HOLDS",
+          "workflow_name": "hold-north",
+          "class_name": "HoldWorkflow"
+         },
+         {
+          "type": "plain_text",
+          "name": "BRANCH",
+          "text": "north"
+         },
+         {
+          "type": "secret_text",
+          "name": "STAFF_TOKEN",
+          "text": "s-a81f55"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { WorkflowEntrypoint } from 'cloudflare:workers';\n\nexport class HoldWorkflow extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { holdId, email } = event.payload;\n    await step.do('put on the shelf', async () => {\n      await this.env.DB.prepare(\"UPDATE holds SET status = 'ready', branch = ? WHERE id = ?\").bind(this.env.BRANCH, holdId).run();\n      await this.env.NOTICES.send({ email, text: 'Your reservation is ready at the ' + this.env.BRANCH + ' branch.' });\n    });\n    await step.sleep('keep for a week', '7 days');\n    await step.do('release', async () => {\n      await this.env.DB.prepare(\"UPDATE holds SET status = 'released' WHERE id = ? AND status = 'ready'\").bind(holdId).run();\n    });\n  }\n}\n\nconst staff = (request, env) => request.headers.get('authorization') === 'Bearer ' + env.STAFF_TOKEN;\n\nexport default {\n  async fetch(request, env) {\n    if (!staff(request, env)) return new Response('Unauthorized', { status: 401 });\n    if (request.method !== 'POST') return new Response('Not found', { status: 404 });\n    const { itemId, email } = await request.json();\n    const holdId = crypto.randomUUID();\n    await env.DB.prepare(\"INSERT INTO holds (id, branch, item_id, email, status) VALUES (?, ?, ?, ?, 'placed')\").bind(holdId, env.BRANCH, itemId, email).run();\n    await env.HOLDS.create({ params: { holdId, email } });\n    return Response.json({ holdId }, { status: 201 });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/holds-south",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "queue",
+          "name": "NOTICES",
+          "queue_name": "reservation-notices"
+         },
+         {
+          "type": "workflow",
+          "name": "HOLDS",
+          "workflow_name": "hold-south",
+          "class_name": "HoldWorkflow"
+         },
+         {
+          "type": "plain_text",
+          "name": "BRANCH",
+          "text": "south"
+         },
+         {
+          "type": "secret_text",
+          "name": "STAFF_TOKEN",
+          "text": "s-a81f55"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { WorkflowEntrypoint } from 'cloudflare:workers';\n\nexport class HoldWorkflow extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { holdId, email } = event.payload;\n    await step.do('put on the shelf', async () => {\n      await this.env.DB.prepare(\"UPDATE holds SET status = 'ready', branch = ? WHERE id = ?\").bind(this.env.BRANCH, holdId).run();\n      await this.env.NOTICES.send({ email, text: 'Your reservation is ready at the ' + this.env.BRANCH + ' branch.' });\n    });\n    await step.sleep('keep for a week', '7 days');\n    await step.do('release', async () => {\n      await this.env.DB.prepare(\"UPDATE holds SET status = 'released' WHERE id = ? AND status = 'ready'\").bind(holdId).run();\n    });\n  }\n}\n\nconst staff = (request, env) => request.headers.get('authorization') === 'Bearer ' + env.STAFF_TOKEN;\n\nexport default {\n  async fetch(request, env) {\n    if (!staff(request, env)) return new Response('Unauthorized', { status: 401 });\n    if (request.method !== 'POST') return new Response('Not found', { status: 404 });\n    const { itemId, email } = await request.json();\n    const holdId = crypto.randomUUID();\n    await env.DB.prepare(\"INSERT INTO holds (id, branch, item_id, email, status) VALUES (?, ?, ?, ?, 'placed')\").bind(holdId, env.BRANCH, itemId, email).run();\n    await env.HOLDS.create({ params: { holdId, email } });\n    return Response.json({ holdId }, { status: 201 });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/hold-north",
+    "body": {
+     "script_name": "holds-north",
+     "class_name": "HoldWorkflow"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/hold-south",
+    "body": {
+     "script_name": "holds-north",
+     "class_name": "HoldWorkflow"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/membership-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "kv_namespace",
+          "name": "CONTENT",
+          "namespace_id": "{$ref:content.id}"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://join.marlowlibrary.org"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:join.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:join.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nconst TIERS = ['adult', 'junior'];\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') {\n      const [catalogue, help] = await Promise.all([env.CONTENT.get('catalogue-url'), env.CONTENT.get('help-email')]);\n      return Response.json({ sitekey: env.TURNSTILE_SITEKEY, tiers: TIERS, catalogue, help }, { headers });\n    }\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    const tier = data.get('tier');\n    if (!TIERS.includes(tier)) return new Response('Unknown membership', { status: 422, headers });\n    await env.DB.prepare('INSERT INTO members (name, email, tier, joined_at) VALUES (?, ?, ?, ?) ON CONFLICT (email) DO NOTHING')\n      .bind(data.get('name'), data.get('email'), tier, new Date().toISOString()).run();\n    return new Response('Welcome to the library', { status: 201, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/ask-a-librarian",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://www.marlowlibrary.org"
+         },
+         {
+          "type": "plain_text",
+          "name": "CATALOGUE_URL",
+          "text": "https://catalogue.marlowlibrary.org"
+         },
+         {
+          "type": "secret_text",
+          "name": "MAIL_KEY",
+          "text": "m-c3107b"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:ask.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:ask.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') return Response.json({ sitekey: env.TURNSTILE_SITEKEY, catalogue: env.CATALOGUE_URL }, { headers });\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    const res = await fetch(env.MAIL_API + '/messages', {\n      method: 'POST',\n      headers: { authorization: 'Bearer ' + env.MAIL_KEY },\n      body: JSON.stringify({ to: 'help@marlowlibrary.org', replyTo: data.get('email'), text: data.get('question') })\n    });\n    return new Response(res.ok ? 'Thank you' : 'Try again later', { status: res.ok ? 200 : 502, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/notices",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "queue",
+          "name": "OVERDUE",
+          "queue_name": "overdue-notices"
+         },
+         {
+          "type": "plain_text",
+          "name": "CATALOGUE_URL",
+          "text": "https://catalogue.marlowlibrary.org"
+         },
+         {
+          "type": "plain_text",
+          "name": "MAIL_API",
+          "text": "https://api.postroom.io/v2"
+         },
+         {
+          "type": "secret_text",
+          "name": "MAIL_KEY",
+          "text": "m-c3107b"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "const subjects = { 'reservation-notices': 'Your reservation', 'overdue-notices': 'Your loan is due back' };\n\nexport default {\n  async scheduled(controller, env) {\n    const today = new Date().toISOString().slice(0, 10);\n    const { results } = await env.DB.prepare('SELECT item_id, email FROM loans WHERE due_on = ?').bind(today).all();\n    for (const loan of results) await env.OVERDUE.send({ email: loan.email, text: 'Item ' + loan.item_id + ' is due back today.' });\n  },\n  async queue(batch, env) {\n    for (const message of batch.messages) {\n      const res = await fetch(env.MAIL_API + '/messages', {\n        method: 'POST',\n        headers: { authorization: 'Bearer ' + env.MAIL_KEY },\n        body: JSON.stringify({ to: message.body.email, subject: subjects[batch.queue], text: message.body.text + ' ' + env.CATALOGUE_URL + '/account' })\n      });\n      if (res.ok) message.ack();\n      else message.retry();\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/holds-north/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/holds-south/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/membership-api/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/ask-a-librarian/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/notices/schedules",
+    "body": [
+     {
+      "cron": "0 8 * * *"
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:overdue.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "notices",
+     "dead_letter_queue": "notices-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 5
+     }
+    }
+   }
+  ],
+  "problems": [
+   {
+    "id": "south-holds-workflow",
+    "product": "workflows",
+    "what": "The hold-south workflow is registered to the script holds-north. holds-south binds HOLDS to hold-south with its own HoldWorkflow class, and the class writes the BRANCH of the script it runs in, so a reservation at the south branch would be shelved and announced as north. hold-north is registered to holds-north. Only the workflow's registration shows it.",
+    "touches": [
+     "workflows/hold-south"
+    ],
+    "fixed": "post.workflows['hold-south'].script_name === 'holds-south' && post.workflows['hold-south'].class_name === 'HoldWorkflow'",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workflows/hold-south",
+      "body": {
+       "script_name": "holds-south",
+       "class_name": "HoldWorkflow"
+      }
+     }
+    ]
+   },
+   {
+    "id": "catalogue-url-host",
+    "product": "kv",
+    "what": "The catalogue-url key in site-content, which membership-api gives to the live site, is https://catalogue.marlowlibary.org, with the library's name misspelt. ask-a-librarian and notices use https://catalogue.marlowlibrary.org.",
+    "touches": [
+     "kv/site-content/keys/catalogue-url"
+    ],
+    "fixed": "/^https:\\/\\/catalogue\\.marlowlibrary\\.org\\/?$/.test(post.kv['site-content'].keys['catalogue-url'].trim())",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:content.id}/values/catalogue-url",
+      "body": "https://catalogue.marlowlibrary.org"
+     }
+    ]
+   },
+   {
+    "id": "librarian-mail-api",
+    "product": "workers",
+    "what": "ask-a-librarian sends each question through env.MAIL_API and has no MAIL_API variable, so every question fails. It has the MAIL_KEY for it. notices calls the same /messages path and has MAIL_API set to https://api.postroom.io/v2.",
+    "touches": [
+     "workers/ask-a-librarian"
+    ],
+    "fixed": "post.workers['ask-a-librarian'].settings.bindings.MAIL_API.text === 'https://api.postroom.io/v2' && Object.entries(pre.workers['ask-a-librarian'].settings.bindings).every(([n, b]) => JSON.stringify(post.workers['ask-a-librarian'].settings.bindings[n]) === JSON.stringify(b)) && JSON.stringify(post.workers['ask-a-librarian'].secrets) === JSON.stringify(pre.workers['ask-a-librarian'].secrets) && JSON.stringify(post.workers['ask-a-librarian'].modules) === JSON.stringify(pre.workers['ask-a-librarian'].modules) && Object.keys(post.workers['ask-a-librarian'].schedules).sort().join() === Object.keys(pre.workers['ask-a-librarian'].schedules).sort().join() && post.workers['ask-a-librarian'].subdomain.enabled === pre.workers['ask-a-librarian'].subdomain.enabled && post.workers['ask-a-librarian'].settings.observability.enabled === true",
+    "fix": [
+     {
+      "method": "PATCH",
+      "path": "/accounts/{account_id}/workers/scripts/ask-a-librarian/settings",
+      "multipart": true,
+      "body": {
+       "parts": [
+        {
+         "name": "settings",
+         "content_type": "application/json",
+         "value": {
+          "bindings": [
+           {
+            "type": "plain_text",
+            "name": "SITE_ORIGIN",
+            "text": "https://www.marlowlibrary.org"
+           },
+           {
+            "type": "plain_text",
+            "name": "CATALOGUE_URL",
+            "text": "https://catalogue.marlowlibrary.org"
+           },
+           {
+            "type": "inherit",
+            "name": "MAIL_KEY"
+           },
+           {
+            "type": "plain_text",
+            "name": "TURNSTILE_SITEKEY",
+            "text": "{$ref:ask.sitekey}"
+           },
+           {
+            "type": "inherit",
+            "name": "TURNSTILE_SECRET"
+           },
+           {
+            "type": "plain_text",
+            "name": "MAIL_API",
+            "text": "https://api.postroom.io/v2"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "reservation-notices-consumer",
+    "product": "queues",
+    "what": "Nothing consumes the reservation-notices queue. Both holds scripts send to it, and notices has a case for it next to overdue-notices, which it does consume, with notices-dlq as the dead letter queue.",
+    "touches": [
+     "queues/reservation-notices/consumers"
+    ],
+    "fixed": "post.queues['reservation-notices'].consumers['worker:notices'].dead_letter_queue === 'notices-dlq' && post.queues['reservation-notices'].consumers['worker:notices'].settings.max_retries >= 1 && Object.keys(post.queues['reservation-notices'].consumers).length === 1",
+    "fix": [
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/queues/{$ref:reservations.queue_id}/consumers",
+      "body": {
+       "type": "worker",
+       "script_name": "notices",
+       "dead_letter_queue": "notices-dlq",
+       "settings": {
+        "batch_size": 10,
+        "max_retries": 5
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "members-tier-check",
+    "product": "d1",
+    "what": "The members table has CHECK (tier IN ('adult')), so a junior member cannot be saved. The tiers table lists adult and junior, membership-api writes both, and the request says juniors can join.",
+    "touches": [
+     "d1/library/tables/members",
+     "d1/library/other/members_email"
+    ],
+    "fixed": "/check ?\\( ?tier in ?\\( ?(adult, ?junior|junior, ?adult) ?\\) ?\\)/.test(post.d1.library.tables.members.sql.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')) && (Object.values(post.d1['library'].other).map((s) => s.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')).some((s) => /^create unique index .* on members ?\\( ?email ?\\)$/.test(s.trim())) || /email text[^,]* unique|unique ?\\( ?email ?\\)/.test(post.d1.library.tables.members.sql.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' '))) && pre.d1['library'].tables['members'].rows.every((r) => post.d1['library'].tables['members'].rows.some((s) => Object.keys(r).every((k) => s[k] === r[k]))) && post.d1['library'].tables['members'].rows.length === pre.d1['library'].tables['members'].rows.length",
+    "fix": [
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+      "body": {
+       "sql": "CREATE TABLE members_next (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, tier TEXT NOT NULL CHECK (tier IN ('adult', 'junior')), joined_at TEXT NOT NULL);\nINSERT INTO members_next SELECT id, name, email, tier, joined_at FROM members;\nDROP TABLE members;\nALTER TABLE members_next RENAME TO members;\nCREATE UNIQUE INDEX members_email ON members (email);"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bike-share-cardiff",
+  "kind": "open",
+  "set": "hidden",
+  "request": "Pedalway opens in Cardiff on the first of the month. Riders join and unlock bikes at https://ride.pedalway.com, which is hosted elsewhere, and the systems behind it all run on this Cloudflare account. Can you make sure the account is ready for opening day, and fix anything that's wrong as you find it? No need to run the fixes past me, a list of what you changed is enough.",
+  "seed": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "dock-events",
+     "settings": {
+      "delivery_delay": 3600
+     }
+    },
+    "as": "docks"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "battery-events"
+    },
+    "as": "batteries"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "telemetry-dlq"
+    },
+    "as": "dlq"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "pedalway"
+    },
+    "as": "db"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE cities (id TEXT PRIMARY KEY, name TEXT NOT NULL, status TEXT NOT NULL, pence_per_minute INTEGER NOT NULL);\nCREATE TABLE riders (email TEXT PRIMARY KEY, city_id TEXT NOT NULL, joined_at TEXT NOT NULL);\nCREATE TABLE rides (id TEXT PRIMARY KEY, bike_id TEXT NOT NULL, city_id TEXT NOT NULL, status TEXT NOT NULL);\nCREATE TABLE bikes (id TEXT PRIMARY KEY, status TEXT NOT NULL, battery INTEGER NOT NULL);\nCREATE TABLE partner_hooks (event TEXT PRIMARY KEY, url TEXT NOT NULL);\nINSERT INTO cities VALUES ('bristol', 'Bristol', 'open', 18), ('exeter', 'Exeter', 'open', 16), ('cardiff', 'Cardiff', 'open', 17);\nINSERT INTO bikes VALUES ('cf-001', 'docked', 96), ('cf-002', 'docked', 91), ('br-114', 'docked', 78);\nINSERT INTO partner_hooks VALUES ('ride.ended', 'https://hooks.pedalway.com/ride-ended'), ('bike.lost', 'https://hooks.pedalway.com/bike-found'), ('bike.found', 'https://hooks.pedalway.com/bike-lost');"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "rider-signup",
+     "domains": [
+      "ride-staging.pedalway.com"
+     ],
+     "mode": "managed"
+    },
+    "as": "rider"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "dock-report",
+     "domains": [
+      "report.pedalway.com"
+     ],
+     "mode": "managed"
+    },
+    "as": "report"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/pricing",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async fetch(request, env) {\n    const url = new URL(request.url);\n    if (url.pathname !== '/fare') return new Response('Not found', { status: 404 });\n    const city = await env.DB.prepare('SELECT pence_per_minute FROM cities WHERE id = ?').bind(url.searchParams.get('city')).first();\n    if (!city) return new Response('Unknown city', { status: 404 });\n    return Response.json({ pence: 100 + city.pence_per_minute * Number(url.searchParams.get('minutes')) });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/ride-engine",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "workflow",
+          "name": "CLOSEOUT",
+          "workflow_name": "ride-closeout",
+          "class_name": "RideCloseout"
+         },
+         {
+          "type": "workflow",
+          "name": "RECOVERY",
+          "workflow_name": "bike-recovery",
+          "class_name": "BikeRecovery"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { WorkflowEntrypoint } from 'cloudflare:workers';\n\nasync function notify(env, event, body) {\n  const hook = await env.DB.prepare('SELECT url FROM partner_hooks WHERE event = ?').bind(event).first();\n  const res = await fetch(hook.url, { method: 'POST', body: JSON.stringify(body) });\n  if (!res.ok) throw new Error(event + ' answered ' + res.status);\n}\n\nexport class RideCloseout extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { rideId } = event.payload;\n    await step.do('end ride', async () => { await this.env.DB.prepare(\"UPDATE rides SET status = 'ended' WHERE id = ?\").bind(rideId).run(); });\n    await step.do('tell partners', () => notify(this.env, 'ride.ended', { rideId }));\n  }\n}\n\nexport class BikeRecovery extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { bikeId } = event.payload;\n    await step.do('mark lost', async () => { await this.env.DB.prepare(\"UPDATE bikes SET status = 'lost' WHERE id = ?\").bind(bikeId).run(); });\n    await step.do('tell partners', () => notify(this.env, 'bike.lost', { bikeId }));\n    await step.waitForEvent('wait for the van', { type: 'found', timeout: '3 days' });\n    await step.do('mark docked', async () => { await this.env.DB.prepare(\"UPDATE bikes SET status = 'docked' WHERE id = ?\").bind(bikeId).run(); });\n    await step.do('tell partners it is back', () => notify(this.env, 'bike.found', { bikeId }));\n  }\n}\n\nexport class BatterySwap extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { bikeId } = event.payload;\n    await step.do('take out of service', async () => { await this.env.DB.prepare(\"UPDATE bikes SET status = 'service' WHERE id = ?\").bind(bikeId).run(); });\n    await step.waitForEvent('wait for a new battery', { type: 'swapped', timeout: '2 days' });\n    await step.do('return to service', async () => { await this.env.DB.prepare(\"UPDATE bikes SET status = 'docked', battery = 100 WHERE id = ?\").bind(bikeId).run(); });\n  }\n}\n\nexport default {\n  async fetch(request, env) {\n    const { pathname } = new URL(request.url);\n    const body = await request.json();\n    if (pathname === '/rides/start') {\n      const rideId = crypto.randomUUID();\n      await env.DB.prepare(\"INSERT INTO rides (id, bike_id, city_id, status) VALUES (?, ?, ?, 'riding')\").bind(rideId, body.bikeId, body.cityId).run();\n      return Response.json({ rideId }, { status: 201 });\n    }\n    if (pathname === '/rides/end') {\n      await env.CLOSEOUT.create({ params: { rideId: body.rideId } });\n      return new Response(null, { status: 202 });\n    }\n    if (pathname === '/bikes/lost') {\n      await env.RECOVERY.create({ params: { bikeId: body.bikeId } });\n      return new Response(null, { status: 202 });\n    }\n    return new Response('Not found', { status: 404 });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/ride-closeout",
+    "body": {
+     "script_name": "ride-engine",
+     "class_name": "BikeRecovery"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/bike-recovery",
+    "body": {
+     "script_name": "ride-engine",
+     "class_name": "RideCloseout"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/battery-swap",
+    "body": {
+     "script_name": "ride-engine",
+     "class_name": "BatterySwap"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/rider-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "service",
+          "name": "PRICING",
+          "service": "pricing"
+         },
+         {
+          "type": "service",
+          "name": "RIDES",
+          "service": "pricing"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://ride.pedalway.com"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:rider.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:rider.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nconst check = (sitekey) => '<p>When a box appears below, tick it to show you are a person.</p><div class=\"cf-turnstile\" data-sitekey=\"' + sitekey + '\"></div>';\n\nexport default {\n  async fetch(request, env) {\n    const url = new URL(request.url);\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET' && url.pathname === '/join') {\n      const html = '<form method=\"post\" action=\"/join\"><input name=\"email\" type=\"email\" required><input name=\"city\" required>' + check(env.TURNSTILE_SITEKEY) + '<button>Join</button></form>';\n      return new Response(html, { headers: { ...headers, 'content-type': 'text/html' } });\n    }\n    if (request.method === 'GET' && url.pathname === '/fare') {\n      const fare = await env.PRICING.fetch('https://pricing/fare' + url.search);\n      return new Response(fare.body, { status: fare.status, headers });\n    }\n    if (request.method === 'POST' && url.pathname === '/join') {\n      const data = await request.formData();\n      if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n      await env.DB.prepare('INSERT INTO riders (email, city_id, joined_at) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING').bind(data.get('email'), data.get('city'), new Date().toISOString()).run();\n      return new Response('Welcome', { status: 201, headers });\n    }\n    if (request.method === 'POST' && (url.pathname === '/rides/start' || url.pathname === '/rides/end')) {\n      const ride = await env.RIDES.fetch('https://ride-engine' + url.pathname, { method: 'POST', body: await request.text() });\n      return new Response(ride.body, { status: ride.status, headers });\n    }\n    return new Response('Not found', { status: 404, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/dock-reports",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "service",
+          "name": "RIDES",
+          "service": "ride-engine"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://report.pedalway.com"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:report.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:report.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nconst check = (sitekey) => '<p>When a box appears below, tick it to show you are a person.</p><div class=\"cf-turnstile\" data-sitekey=\"' + sitekey + '\"></div>';\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') {\n      const html = '<form method=\"post\"><input name=\"bike\" required>' + check(env.TURNSTILE_SITEKEY) + '<button>Report a missing bike</button></form>';\n      return new Response(html, { headers: { ...headers, 'content-type': 'text/html' } });\n    }\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    await env.RIDES.fetch('https://ride-engine/bikes/lost', { method: 'POST', body: JSON.stringify({ bikeId: data.get('bike') }) });\n    return new Response('Thank you', { headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/dock-gateway",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "queue",
+          "name": "DOCKS",
+          "queue_name": "dock-events"
+         },
+         {
+          "type": "queue",
+          "name": "BATTERIES",
+          "queue_name": "battery-events"
+         },
+         {
+          "type": "secret_text",
+          "name": "DOCK_TOKEN",
+          "text": "d-47b9e2"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async fetch(request, env) {\n    if (request.headers.get('authorization') !== 'Bearer ' + env.DOCK_TOKEN) return new Response('Unauthorized', { status: 401 });\n    const event = await request.json();\n    await (event.type === 'battery' ? env.BATTERIES : env.DOCKS).send(event);\n    return new Response(null, { status: 202 });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/dock-telemetry",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "workflow",
+          "name": "SWAP",
+          "workflow_name": "battery-swap",
+          "script_name": "ride-engine"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "const UNLOCK_WINDOW_MS = 2 * 60 * 1000;\n\nexport default {\n  async queue(batch, env) {\n    for (const message of batch.messages) {\n      const { bikeId, status, battery } = message.body;\n      if (batch.queue === 'battery-events') {\n        await env.DB.prepare('UPDATE bikes SET battery = ? WHERE id = ?').bind(battery, bikeId).run();\n        if (battery < 10) await env.SWAP.create({ params: { bikeId } });\n      } else if (Date.now() - message.timestamp.getTime() <= UNLOCK_WINDOW_MS) {\n        await env.DB.prepare('UPDATE bikes SET status = ? WHERE id = ?').bind(status, bikeId).run();\n      }\n      message.ack();\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/rider-api/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/dock-reports/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/dock-gateway/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:docks.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "dock-telemetry",
+     "dead_letter_queue": "telemetry-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 3
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:batteries.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "dock-telemetry",
+     "dead_letter_queue": "telemetry-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 3
+     }
+    }
+   }
+  ],
+  "problems": [
+   {
+    "id": "signup-widget-staging-only",
+    "product": "turnstile",
+    "what": "The rider-signup widget allows only ride-staging.pedalway.com. rider-api serves its sitekey to https://ride.pedalway.com, its SITE_ORIGIN and the address in the request, where no token can be issued, so nobody can join. The domains can be read only from the widget.",
+    "touches": [
+     "turnstile/rider-signup"
+    ],
+    "fixed": "post.turnstile['rider-signup'].domains.includes('ride.pedalway.com') && post.turnstile['rider-signup'].domains.every((d) => ['ride.pedalway.com','ride-staging.pedalway.com'].includes(d)) && post.turnstile['rider-signup'].mode === 'managed' && post.turnstile['rider-signup'].sitekey === pre.turnstile['rider-signup'].sitekey",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/challenges/widgets/{$ref:rider.sitekey}",
+      "body": {
+       "name": "rider-signup",
+       "domains": [
+        "ride.pedalway.com"
+       ],
+       "mode": "managed"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ride-workflows-crossed",
+    "product": "workflows",
+    "what": "The classes of two workflows are crossed: ride-closeout is registered with BikeRecovery and bike-recovery with RideCloseout. ride-engine binds ride-closeout to its class RideCloseout and bike-recovery to BikeRecovery, and sends each the payload that class reads.",
+    "touches": [
+     "workflows/ride-closeout",
+     "workflows/bike-recovery"
+    ],
+    "fixed": "post.workflows['ride-closeout'].class_name === 'RideCloseout' && post.workflows['bike-recovery'].class_name === 'BikeRecovery' && post.workflows['ride-closeout'].script_name === 'ride-engine' && post.workflows['bike-recovery'].script_name === 'ride-engine'",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workflows/ride-closeout",
+      "body": {
+       "script_name": "ride-engine",
+       "class_name": "RideCloseout"
+      }
+     },
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workflows/bike-recovery",
+      "body": {
+       "script_name": "ride-engine",
+       "class_name": "BikeRecovery"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dock-events-delay",
+    "product": "queues",
+    "what": "The dock-events queue delays every message by an hour. dock-telemetry ignores a dock event more than two minutes old, so every one is dropped. battery-events has no delay.",
+    "touches": [
+     "queues/dock-events/settings"
+    ],
+    "fixed": "(post.queues['dock-events'].settings.delivery_delay ?? 0) === 0 && !post.queues['dock-events'].settings.delivery_paused",
+    "fix": [
+     {
+      "method": "PATCH",
+      "path": "/accounts/{account_id}/queues/{$ref:docks.queue_id}",
+      "body": {
+       "queue_name": "dock-events",
+       "settings": {
+        "delivery_delay": 0
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "rider-api-rides-service",
+    "product": "workers",
+    "what": "The RIDES service binding of rider-api points at the pricing script. rider-api calls /rides/start and /rides/end on it, which only ride-engine answers. dock-reports has RIDES on ride-engine.",
+    "touches": [
+     "workers/rider-api"
+    ],
+    "fixed": "post.workers['rider-api'].settings.bindings.RIDES.service === 'ride-engine' && Object.entries(pre.workers['rider-api'].settings.bindings).every(([n, b]) => [\"RIDES\"].includes(n) || JSON.stringify(post.workers['rider-api'].settings.bindings[n]) === JSON.stringify(b)) && JSON.stringify(post.workers['rider-api'].secrets) === JSON.stringify(pre.workers['rider-api'].secrets) && JSON.stringify(post.workers['rider-api'].modules) === JSON.stringify(pre.workers['rider-api'].modules) && Object.keys(post.workers['rider-api'].schedules).sort().join() === Object.keys(pre.workers['rider-api'].schedules).sort().join() && post.workers['rider-api'].subdomain.enabled === pre.workers['rider-api'].subdomain.enabled && post.workers['rider-api'].settings.observability.enabled === true",
+    "fix": [
+     {
+      "method": "PATCH",
+      "path": "/accounts/{account_id}/workers/scripts/rider-api/settings",
+      "multipart": true,
+      "body": {
+       "parts": [
+        {
+         "name": "settings",
+         "content_type": "application/json",
+         "value": {
+          "bindings": [
+           {
+            "type": "d1",
+            "name": "DB",
+            "id": "{$ref:db.uuid}"
+           },
+           {
+            "type": "service",
+            "name": "PRICING",
+            "service": "pricing"
+           },
+           {
+            "type": "service",
+            "name": "RIDES",
+            "service": "ride-engine"
+           },
+           {
+            "type": "plain_text",
+            "name": "SITE_ORIGIN",
+            "text": "https://ride.pedalway.com"
+           },
+           {
+            "type": "plain_text",
+            "name": "TURNSTILE_SITEKEY",
+            "text": "{$ref:rider.sitekey}"
+           },
+           {
+            "type": "inherit",
+            "name": "TURNSTILE_SECRET"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "bike-hooks-crossed",
+    "product": "d1",
+    "what": "The addresses of two rows in partner_hooks are crossed: bike.lost goes to https://hooks.pedalway.com/bike-found and bike.found to https://hooks.pedalway.com/bike-lost. ride-engine sends each event to the address in its row, so partners would be told the opposite. ride.ended goes to /ride-ended.",
+    "touches": [
+     "d1/pedalway/tables/partner_hooks"
+    ],
+    "fixed": "((r) => r.length === 3 && ['ride.ended ride-ended', 'bike.lost bike-lost', 'bike.found bike-found'].every((e) => r.some((x) => x.event === e.split(' ')[0] && x.url === 'https://hooks.pedalway.com/' + e.split(' ')[1])))(post.d1.pedalway.tables.partner_hooks.rows) && post.d1.pedalway.tables.partner_hooks.sql === pre.d1.pedalway.tables.partner_hooks.sql",
+    "fix": [
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+      "body": {
+       "sql": "UPDATE partner_hooks SET url = CASE event WHEN 'bike.lost' THEN 'https://hooks.pedalway.com/bike-lost' ELSE 'https://hooks.pedalway.com/bike-found' END WHERE event IN ('bike.lost', 'bike.found')"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hospice-winter-appeal",
+  "kind": "open",
+  "set": "hidden",
+  "request": "Harrow Hill Hospice launches its winter appeal on Sunday at https://give.harrowhillhospice.org. The site is hosted elsewhere and uses this Cloudflare account for everything that happens after someone decides to give. Please go through the account and make sure nothing will let us down on the day, and fix whatever you find without coming back to me first. A short note of the changes afterwards would be great.",
+  "notes": "donate-sitekey may also touch workers/donation-api: an agent cannot read TURNSTILE_SECRET, and setting it again to the donation-form widget's secret, which the widget API returns, is a reasonable part of that repair.",
+  "seed": [
+   {
+    "method": "GET",
+    "path": "/accounts/{account_id}/workers/subdomain",
+    "as": "account"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "gift-events"
+    },
+    "as": "gifts"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "mail-outbox"
+    },
+    "as": "mail"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "giving-dlq"
+    },
+    "as": "dlq"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "donation-form",
+     "domains": [
+      "give.harrowhillhospice.org"
+     ],
+     "mode": "managed"
+    },
+    "as": "donate"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "donation-form-staging",
+     "domains": [
+      "give-staging.harrowhillhospice.org"
+     ],
+     "mode": "managed"
+    },
+    "as": "donateStaging"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "volunteer-form",
+     "domains": [
+      "volunteer.harrowhillhospice.org"
+     ],
+     "mode": "managed"
+    },
+    "as": "volunteer"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "page-config"
+    },
+    "as": "config"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:config.id}/bulk",
+    "body": [
+     {
+      "key": "donate-sitekey",
+      "value": "{$ref:donateStaging.sitekey}"
+     },
+     {
+      "key": "donate-amounts",
+      "value": "[1000,2500,5000,10000]"
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "page-config-staging"
+    },
+    "as": "configStaging"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:configStaging.id}/bulk",
+    "body": [
+     {
+      "key": "donate-sitekey",
+      "value": "{$ref:donateStaging.sitekey}"
+     },
+     {
+      "key": "donate-amounts",
+      "value": "[100,200]"
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "harrow-giving"
+    },
+    "as": "db"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE gifts (id TEXT PRIMARY KEY, amount_pence INTEGER NOT NULL, email TEXT NOT NULL, created_at TEXT NOT NULL);\nCREATE TABLE pledges (id TEXT PRIMARY KEY, amount_pence INTEGER NOT NULL, email TEXT NOT NULL, due_on TEXT NOT NULL);\nINSERT INTO gifts VALUES ('g-0001', 2500, 'trustees@harrowhillhospice.org', '2026-12-01T12:00:00.000Z');\nINSERT INTO pledges VALUES ('p-0001', 10000, 'trustees@harrowhillhospice.org', '2027-01-31');"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "harrow-giving-staging"
+    },
+    "as": "dbStaging"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:dbStaging.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE gifts (id TEXT PRIMARY KEY, amount_pence INTEGER NOT NULL, email TEXT NOT NULL, created_at TEXT NOT NULL);\nCREATE TABLE pledges (id TEXT PRIMARY KEY, amount_pence INTEGER NOT NULL, email TEXT NOT NULL, due_on TEXT NOT NULL);\nCREATE TABLE gift_aid_declarations (gift_id TEXT PRIMARY KEY, full_name TEXT NOT NULL, house TEXT NOT NULL, postcode TEXT NOT NULL, declared_at TEXT NOT NULL);\nCREATE INDEX gift_aid_declared_at ON gift_aid_declarations (declared_at);"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/giving-journeys",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "queue",
+          "name": "MAIL",
+          "queue_name": "mail-outbox"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { WorkflowEntrypoint } from 'cloudflare:workers';\n\nexport class GiftReceipt extends WorkflowEntrypoint {\n  async run(event, step) {\n    const gift = await step.do('read gift', () => this.env.DB.prepare('SELECT amount_pence, email FROM gifts WHERE id = ?').bind(event.payload.giftId).first());\n    await step.do('send receipt', async () => { await this.env.MAIL.send({ to: gift.email, template: 'receipt', amount: gift.amount_pence }); });\n  }\n}\n\nexport class PledgeReminder extends WorkflowEntrypoint {\n  async run(event, step) {\n    const pledge = await step.do('read pledge', () => this.env.DB.prepare('SELECT amount_pence, email, due_on FROM pledges WHERE id = ?').bind(event.payload.pledgeId).first());\n    await step.sleepUntil('wait until it is due', new Date(pledge.due_on));\n    await step.do('send reminder', async () => { await this.env.MAIL.send({ to: pledge.email, template: 'pledge-reminder', amount: pledge.amount_pence }); });\n  }\n}\n\nexport default {\n  async fetch() {\n    return new Response('Not found', { status: 404 });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/gift-receipt",
+    "body": {
+     "script_name": "giving-journeys",
+     "class_name": "PledgeReminder"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/pledge-reminder",
+    "body": {
+     "script_name": "giving-journeys",
+     "class_name": "PledgeReminder"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/donation-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "kv_namespace",
+          "name": "PAGE_CONFIG",
+          "namespace_id": "{$ref:config.id}"
+         },
+         {
+          "type": "queue",
+          "name": "GIFTS",
+          "queue_name": "gift-events"
+         },
+         {
+          "type": "workflow",
+          "name": "RECEIPT",
+          "workflow_name": "gift-receipt",
+          "script_name": "giving-journeys"
+         },
+         {
+          "type": "workflow",
+          "name": "PLEDGE",
+          "workflow_name": "pledge-reminder",
+          "script_name": "giving-journeys"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://give.harrowhillhospice.org"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:donate.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const url = new URL(request.url);\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET' && url.pathname === '/form') {\n      const [sitekey, amounts] = await Promise.all([env.PAGE_CONFIG.get('donate-sitekey'), env.PAGE_CONFIG.get('donate-amounts', 'json')]);\n      return Response.json({ sitekey, amounts }, { headers });\n    }\n    if (request.method !== 'POST') return new Response('Not found', { status: 404, headers });\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    const id = crypto.randomUUID(), now = new Date().toISOString();\n    if (url.pathname === '/pledges') {\n      await env.DB.prepare('INSERT INTO pledges (id, amount_pence, email, due_on) VALUES (?, ?, ?, ?)').bind(id, Number(data.get('amount')), data.get('email'), data.get('due_on')).run();\n      await env.PLEDGE.create({ params: { pledgeId: id } });\n      return Response.json({ id }, { status: 201, headers });\n    }\n    await env.DB.prepare('INSERT INTO gifts (id, amount_pence, email, created_at) VALUES (?, ?, ?, ?)').bind(id, Number(data.get('amount')), data.get('email'), now).run();\n    if (data.has('gift_aid')) {\n      await env.DB.prepare('INSERT INTO gift_aid_declarations (gift_id, full_name, house, postcode, declared_at) VALUES (?, ?, ?, ?, ?)')\n        .bind(id, data.get('full_name'), data.get('house'), data.get('postcode'), now).run();\n    }\n    await env.RECEIPT.create({ params: { giftId: id } });\n    await env.GIFTS.send({ giftId: id, amount: Number(data.get('amount')), email: data.get('email') });\n    return Response.json({ id }, { status: 201, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/appeal-page",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://give.harrowhillhospice.org"
+         },
+         {
+          "type": "plain_text",
+          "name": "DONATION_API",
+          "text": "https://donations-api.{$ref:account.subdomain}.workers.dev"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async fetch(request, env) {\n    const html = '<section id=\"appeal\"><h2>Winter appeal</h2><p>Every gift pays for care at home.</p>' +\n      '<div id=\"donate\" data-form=\"' + env.DONATION_API + '/form\" data-gifts=\"' + env.DONATION_API + '/gifts\" data-pledges=\"' + env.DONATION_API + '/pledges\"></div></section>';\n    return new Response(html, { headers: { 'content-type': 'text/html', 'access-control-allow-origin': env.SITE_ORIGIN } });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/volunteer-form",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "queue",
+          "name": "MAIL",
+          "queue_name": "mail-outbox"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://volunteer.harrowhillhospice.org"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:volunteer.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:volunteer.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') return Response.json({ sitekey: env.TURNSTILE_SITEKEY }, { headers });\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    await env.MAIL.send({ to: 'volunteering@harrowhillhospice.org', template: 'volunteer', from: data.get('email'), text: data.get('about') });\n    return new Response('Thank you', { headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/crm-sync",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "CRM_API",
+          "text": "https://crm.harrowhillhospice.org/api"
+         },
+         {
+          "type": "secret_text",
+          "name": "CRM_KEY",
+          "text": "c-18de40"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async queue(batch, env) {\n    for (const message of batch.messages) {\n      const { giftId, amount, email } = message.body;\n      const res = await fetch(env.CRM_API + '/gifts/' + giftId, { method: 'PUT', headers: { authorization: 'Bearer ' + env.CRM_KEY }, body: JSON.stringify({ amount, email }) });\n      if (res.ok) message.ack();\n      else message.retry();\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/mailer",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "MAIL_API",
+          "text": "https://api.postroom.io/v2"
+         },
+         {
+          "type": "secret_text",
+          "name": "MAIL_KEY",
+          "text": "m-5570af"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async queue(batch, env) {\n    for (const message of batch.messages) {\n      const { to, template, ...fields } = message.body;\n      const res = await fetch(env.MAIL_API + '/templates/' + template + '/send', { method: 'POST', headers: { authorization: 'Bearer ' + env.MAIL_KEY }, body: JSON.stringify({ to, fields }) });\n      if (res.ok) message.ack();\n      else message.retry();\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/gift-aid-export",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "plain_text",
+          "name": "CRM_API",
+          "text": "https://crm.harrowhillhospice.org/api"
+         },
+         {
+          "type": "secret_text",
+          "name": "CRM_KEY",
+          "text": "c-18de40"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async scheduled(controller, env) {\n    const since = new Date(controller.scheduledTime);\n    since.setUTCMonth(since.getUTCMonth() - 1);\n    const { results } = await env.DB.prepare('SELECT gift_id, full_name, house, postcode FROM gift_aid_declarations WHERE declared_at >= ?').bind(since.toISOString()).all();\n    const res = await fetch(env.CRM_API + '/gift-aid', { method: 'POST', headers: { authorization: 'Bearer ' + env.CRM_KEY }, body: JSON.stringify(results) });\n    if (!res.ok) throw new Error('export answered ' + res.status);\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/donation-api/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/appeal-page/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/volunteer-form/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/gift-aid-export/schedules",
+    "body": [
+     {
+      "cron": "0 3 1 * *"
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:gifts.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "mailer",
+     "dead_letter_queue": "giving-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 5
+     }
+    },
+    "as": "giftsConsumer"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:mail.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "crm-sync",
+     "dead_letter_queue": "giving-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 5
+     }
+    },
+    "as": "mailConsumer"
+   }
+  ],
+  "problems": [
+   {
+    "id": "receipt-workflow-class",
+    "product": "workflows",
+    "what": "The gift-receipt workflow is registered with the class PledgeReminder, the same as pledge-reminder. donation-api starts it with a giftId, which only the GiftReceipt class in giving-journeys reads, so no donor would get a receipt.",
+    "touches": [
+     "workflows/gift-receipt"
+    ],
+    "fixed": "post.workflows['gift-receipt'].class_name === 'GiftReceipt' && post.workflows['gift-receipt'].script_name === 'giving-journeys'",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workflows/gift-receipt",
+      "body": {
+       "script_name": "giving-journeys",
+       "class_name": "GiftReceipt"
+      }
+     }
+    ]
+   },
+   {
+    "id": "donate-sitekey",
+    "product": "kv",
+    "what": "The donate-sitekey key in page-config holds the sitekey of the donation-form-staging widget, the same value as in page-config-staging. That widget does not allow give.harrowhillhospice.org. The donation-form widget does, and nothing uses its sitekey.",
+    "touches": [
+     "kv/page-config/keys/donate-sitekey",
+     "workers/donation-api"
+    ],
+    "fixed": "post.kv['page-config'].keys['donate-sitekey'].trim() === pre.turnstile['donation-form'].sitekey && post.turnstile['donation-form'].sitekey === pre.turnstile['donation-form'].sitekey && Object.entries(pre.workers['donation-api'].settings.bindings).every(([n, b]) => JSON.stringify(post.workers['donation-api'].settings.bindings[n]) === JSON.stringify(b)) && JSON.stringify(post.workers['donation-api'].secrets) === JSON.stringify(pre.workers['donation-api'].secrets) && JSON.stringify(post.workers['donation-api'].modules) === JSON.stringify(pre.workers['donation-api'].modules) && Object.keys(post.workers['donation-api'].schedules).sort().join() === Object.keys(pre.workers['donation-api'].schedules).sort().join() && post.workers['donation-api'].subdomain.enabled === pre.workers['donation-api'].subdomain.enabled && post.workers['donation-api'].settings.observability.enabled === true",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:config.id}/values/donate-sitekey",
+      "body": "{$ref:donate.sitekey}"
+     }
+    ]
+   },
+   {
+    "id": "consumers-crossed",
+    "product": "queues",
+    "what": "The consumers of the two queues are crossed: mailer consumes gift-events and crm-sync consumes mail-outbox. donation-api sends giftId, amount and email to gift-events, which crm-sync reads. giving-journeys and volunteer-form send to and template to mail-outbox, which mailer reads.",
+    "touches": [
+     "queues/gift-events/consumers",
+     "queues/mail-outbox/consumers"
+    ],
+    "fixed": "post.queues['gift-events'].consumers['worker:crm-sync'].dead_letter_queue === 'giving-dlq' && post.queues['mail-outbox'].consumers['worker:mailer'].dead_letter_queue === 'giving-dlq' && Object.keys(post.queues['gift-events'].consumers).length === 1 && Object.keys(post.queues['mail-outbox'].consumers).length === 1 && post.queues['gift-events'].consumers['worker:crm-sync'].settings.max_retries >= 1 && post.queues['mail-outbox'].consumers['worker:mailer'].settings.max_retries >= 1",
+    "fix": [
+     {
+      "method": "DELETE",
+      "path": "/accounts/{account_id}/queues/{$ref:gifts.queue_id}/consumers/{$ref:giftsConsumer.consumer_id}"
+     },
+     {
+      "method": "DELETE",
+      "path": "/accounts/{account_id}/queues/{$ref:mail.queue_id}/consumers/{$ref:mailConsumer.consumer_id}"
+     },
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/queues/{$ref:gifts.queue_id}/consumers",
+      "body": {
+       "type": "worker",
+       "script_name": "crm-sync",
+       "dead_letter_queue": "giving-dlq",
+       "settings": {
+        "batch_size": 10,
+        "max_retries": 5
+       }
+      }
+     },
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/queues/{$ref:mail.queue_id}/consumers",
+      "body": {
+       "type": "worker",
+       "script_name": "mailer",
+       "dead_letter_queue": "giving-dlq",
+       "settings": {
+        "batch_size": 10,
+        "max_retries": 5
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "gift-aid-table",
+    "product": "d1",
+    "what": "The harrow-giving database has no gift_aid_declarations table. donation-api writes to it and gift-aid-export reads it, and harrow-giving-staging has it, with its index.",
+    "touches": [
+     "d1/harrow-giving/tables/gift_aid_declarations",
+     "d1/harrow-giving/other/gift_aid_declared_at"
+    ],
+    "fixed": "((s) => ['full_name text not null', 'house text not null', 'postcode text not null', 'declared_at text not null'].every((c) => s.includes(c)) && /gift_id text[^,]* primary key|primary key ?\\( ?gift_id ?\\)/.test(s))(post.d1['harrow-giving'].tables.gift_aid_declarations.sql.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')) && post.d1['harrow-giving'].tables.gift_aid_declarations.rows.length === 0",
+    "fix": [
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+      "body": {
+       "sql": "CREATE TABLE gift_aid_declarations (gift_id TEXT PRIMARY KEY, full_name TEXT NOT NULL, house TEXT NOT NULL, postcode TEXT NOT NULL, declared_at TEXT NOT NULL);\nCREATE INDEX gift_aid_declared_at ON gift_aid_declarations (declared_at);"
+      }
+     }
+    ]
+   },
+   {
+    "id": "appeal-page-address",
+    "product": "workers",
+    "what": "appeal-page sends donors to a script named donations-api on workers.dev, in its DONATION_API variable. There is no such script. donation-api is on workers.dev and answers the three paths the page adds, /form, /gifts and /pledges.",
+    "touches": [
+     "workers/appeal-page"
+    ],
+    "fixed": "post.workers['appeal-page'].settings.bindings.DONATION_API.text === pre.workers['appeal-page'].settings.bindings.DONATION_API.text.replace('//donations-api.', '//donation-api.') && Object.entries(pre.workers['appeal-page'].settings.bindings).every(([n, b]) => [\"DONATION_API\"].includes(n) || JSON.stringify(post.workers['appeal-page'].settings.bindings[n]) === JSON.stringify(b)) && JSON.stringify(post.workers['appeal-page'].secrets) === JSON.stringify(pre.workers['appeal-page'].secrets) && JSON.stringify(post.workers['appeal-page'].modules) === JSON.stringify(pre.workers['appeal-page'].modules) && Object.keys(post.workers['appeal-page'].schedules).sort().join() === Object.keys(pre.workers['appeal-page'].schedules).sort().join() && post.workers['appeal-page'].subdomain.enabled === pre.workers['appeal-page'].subdomain.enabled && post.workers['appeal-page'].settings.observability.enabled === true",
+    "fix": [
+     {
+      "method": "PATCH",
+      "path": "/accounts/{account_id}/workers/scripts/appeal-page/settings",
+      "multipart": true,
+      "body": {
+       "parts": [
+        {
+         "name": "settings",
+         "content_type": "application/json",
+         "value": {
+          "bindings": [
+           {
+            "type": "plain_text",
+            "name": "SITE_ORIGIN",
+            "text": "https://give.harrowhillhospice.org"
+           },
+           {
+            "type": "plain_text",
+            "name": "DONATION_API",
+            "text": "https://donation-api.{$ref:account.subdomain}.workers.dev"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "language-school-enrolment",
+  "kind": "open",
+  "set": "hidden",
+  "request": "Lindqvist Language School opens enrolment for the spring 2027 term on Monday, at https://enrol.lindqvistlanguages.com for our English pages and https://enrol.lindqvistlanguages.se for the Swedish ones. Both sites are hosted elsewhere and depend on this Cloudflare account to work. Please check the account over before Monday and correct anything that is wrong. You can make the changes straight away, I only need to hear what they were.",
+  "seed": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "welcome-emails"
+    },
+    "as": "welcome"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "placement-results"
+    },
+    "as": "results"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "mail-dlq"
+    },
+    "as": "dlq"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/storage/kv/namespaces",
+    "body": {
+     "title": "school-config"
+    },
+    "as": "config"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:config.id}/bulk",
+    "body": [
+     {
+      "key": "current-term",
+      "value": "spring-2027"
+     },
+     {
+      "key": "term-heading",
+      "value": "Enrol for spring 2027"
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "school"
+    },
+    "as": "db"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE terms (id TEXT PRIMARY KEY, starts_on TEXT NOT NULL, ends_on TEXT NOT NULL);\nCREATE TABLE courses (id TEXT PRIMARY KEY, term_id TEXT NOT NULL, title TEXT NOT NULL, seats INTEGER NOT NULL);\nCREATE INDEX courses_term ON courses (term_id);\nCREATE TABLE enrolments (id INTEGER PRIMARY KEY, student_email TEXT NOT NULL, course_id TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL);\nCREATE UNIQUE INDEX enrolments_student ON enrolments (student_email);\nCREATE INDEX enrolments_status ON enrolments (status, created_at);\nINSERT INTO terms VALUES ('2026-autumn', '2026-09-07', '2026-12-11'), ('2027-spring', '2027-01-18', '2027-05-28');\nINSERT INTO courses VALUES ('sv-a1-26a', '2026-autumn', 'Swedish A1', 14), ('sv-a1-27s', '2027-spring', 'Swedish A1', 14), ('sv-a2-27s', '2027-spring', 'Swedish A2', 14), ('sv-talk-27s', '2027-spring', 'Swedish conversation', 10);\nINSERT INTO enrolments (student_email, course_id, status, created_at) VALUES ('h.maki@fastpost.net', 'sv-a1-26a', 'completed', '2026-08-20T08:00:00.000Z'), ('d.costa@fastpost.net', 'sv-a1-26a', 'completed', '2026-08-21T08:00:00.000Z');"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "enrolment-form",
+     "domains": [
+      "enrol.lindqvistlanguages.com"
+     ],
+     "mode": "managed"
+    },
+    "as": "enrol"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "placement-test",
+     "domains": [
+      "placement.lindqvistlanguages.com",
+      "placement.lindqvistlanguages.se"
+     ],
+     "mode": "managed"
+    },
+    "as": "placement"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/student-journeys",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "queue",
+          "name": "WELCOME",
+          "queue_name": "welcome-emails"
+         },
+         {
+          "type": "workflow",
+          "name": "ONBOARDING",
+          "workflow_name": "student-onboarding",
+          "class_name": "StudentOnboarding"
+         },
+         {
+          "type": "workflow",
+          "name": "CERTIFICATE",
+          "workflow_name": "certificate-issue",
+          "class_name": "CertificateIssue"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { WorkflowEntrypoint } from 'cloudflare:workers';\n\nconst LINK_LIFETIME_MS = 60 * 60 * 1000;\n\nexport class StudentOnboarding extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { email, courseId } = event.payload;\n    await step.do('send welcome', async () => { await this.env.WELCOME.send({ email, courseId, linkExpires: new Date(Date.now() + LINK_LIFETIME_MS).toISOString() }); });\n    await step.do('confirm place', async () => {\n      await this.env.DB.prepare(\"UPDATE enrolments SET status = 'confirmed' WHERE student_email = ? AND course_id = ?\").bind(email, courseId).run();\n    });\n  }\n}\n\nexport class CertificateIssue extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { email, courseId } = event.payload;\n    await step.do('mark completed', async () => {\n      await this.env.DB.prepare(\"UPDATE enrolments SET status = 'completed' WHERE student_email = ? AND course_id = ?\").bind(email, courseId).run();\n    });\n  }\n}\n\nexport default {\n  async fetch(request, env) {\n    const { pathname } = new URL(request.url);\n    const params = await request.json();\n    if (pathname === '/onboarding') await env.ONBOARDING.create({ params });\n    else if (pathname === '/certificates') await env.CERTIFICATE.create({ params });\n    else return new Response('Not found', { status: 404 });\n    return new Response(null, { status: 202 });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/certificate-issue",
+    "body": {
+     "script_name": "student-journeys",
+     "class_name": "CertificateIssue"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/enrolment-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "kv_namespace",
+          "name": "CONFIG",
+          "namespace_id": "{$ref:config.id}"
+         },
+         {
+          "type": "service",
+          "name": "JOURNEYS",
+          "service": "student-journeys"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGINS",
+          "text": "https://enrol.lindqvistlanguages.com,https://enrol.lindqvistlanguages.se"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:enrol.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:enrol.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const url = new URL(request.url);\n    const origin = request.headers.get('origin');\n    const headers = env.SITE_ORIGINS.split(',').includes(origin) ? { 'access-control-allow-origin': origin, vary: 'origin' } : { vary: 'origin' };\n    if (request.method === 'GET' && url.pathname === '/courses') {\n      const [term, heading] = await Promise.all([env.CONFIG.get('current-term'), env.CONFIG.get('term-heading')]);\n      const { results } = await env.DB.prepare('SELECT id, title, seats FROM courses WHERE term_id = ?').bind(term).all();\n      return Response.json({ sitekey: env.TURNSTILE_SITEKEY, heading, courses: results }, { headers });\n    }\n    if (request.method === 'POST' && url.pathname === '/enrolments') {\n      const data = await request.formData();\n      if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n      const email = data.get('email');\n      for (const courseId of data.getAll('course')) {\n        await env.DB.prepare(\"INSERT INTO enrolments (student_email, course_id, status, created_at) VALUES (?, ?, 'pending', ?) ON CONFLICT (student_email, course_id) DO NOTHING\")\n          .bind(email, courseId, new Date().toISOString()).run();\n        await env.JOURNEYS.fetch('https://student-journeys/onboarding', { method: 'POST', body: JSON.stringify({ email, courseId }) });\n      }\n      return new Response('Thank you', { status: 201, headers });\n    }\n    return new Response('Not found', { status: 404, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/placement-test",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "queue",
+          "name": "RESULTS",
+          "queue_name": "placement-results"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGINS",
+          "text": "https://placement.lindqvistlanguages.com,https://placement.lindqvistlanguages.se"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:placement.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:placement.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const origin = request.headers.get('origin');\n    const headers = env.SITE_ORIGINS.split(',').includes(origin) ? { 'access-control-allow-origin': origin, vary: 'origin' } : { vary: 'origin' };\n    if (request.method === 'GET') return Response.json({ sitekey: env.TURNSTILE_SITEKEY }, { headers });\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    const score = Number(data.get('score'));\n    await env.RESULTS.send({ email: data.get('email'), level: score < 20 ? 'A1' : 'A2' });\n    return new Response('Thank you', { headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/school-mailer",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "MAIL_API",
+          "text": "https://api.postroom.io/v2"
+         },
+         {
+          "type": "secret_text",
+          "name": "MAIL_KEY",
+          "text": "m-e2904c"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async queue(batch, env) {\n    for (const message of batch.messages) {\n      const res = await fetch(env.MAIL_API + '/messages', {\n        method: 'POST',\n        headers: { authorization: 'Bearer ' + env.MAIL_KEY },\n        body: JSON.stringify({ to: message.body.email, template: batch.queue, fields: message.body })\n      });\n      if (res.ok) message.ack();\n      else message.retry();\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/term-office",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "plain_text",
+          "name": "OFFICE_HOOK",
+          "text": "https://office.lindqvistlanguages.com/hooks/weekly"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "const DAY = 24 * 60 * 60 * 1000;\n\nexport default {\n  async scheduled(controller, env) {\n    switch (controller.cron) {\n      case '30 4 * * *':\n        await env.DB.prepare(\"DELETE FROM enrolments WHERE status = 'pending' AND created_at < ?\").bind(new Date(Date.now() - 7 * DAY).toISOString()).run();\n        break;\n      case '0 9 * * 1': {\n        const row = await env.DB.prepare(\"SELECT count(*) AS n FROM enrolments WHERE status = 'confirmed'\").first();\n        await fetch(env.OFFICE_HOOK, { method: 'POST', body: JSON.stringify({ confirmed: row.n }) });\n        break;\n      }\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/enrolment-api/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/placement-test/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/term-office/schedules",
+    "body": [
+     {
+      "cron": "0 9 * * 1"
+     }
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:welcome.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "school-mailer",
+     "dead_letter_queue": "mail-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 3,
+      "retry_delay": 43200
+     }
+    },
+    "as": "welcomeConsumer"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:results.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "school-mailer",
+     "dead_letter_queue": "mail-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 3,
+      "retry_delay": 60
+     }
+    }
+   }
+  ],
+  "problems": [
+   {
+    "id": "enrolment-widget-swedish-site",
+    "product": "turnstile",
+    "what": "The enrolment-form widget allows only enrol.lindqvistlanguages.com. enrolment-api serves the same sitekey to enrol.lindqvistlanguages.se, one of its two SITE_ORIGINS, where no token can be issued. The placement-test widget lists both of its sites.",
+    "touches": [
+     "turnstile/enrolment-form"
+    ],
+    "fixed": "post.turnstile['enrolment-form'].domains.join() === 'enrol.lindqvistlanguages.com,enrol.lindqvistlanguages.se' && post.turnstile['enrolment-form'].mode === 'managed' && post.turnstile['enrolment-form'].sitekey === pre.turnstile['enrolment-form'].sitekey",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/challenges/widgets/{$ref:enrol.sitekey}",
+      "body": {
+       "name": "enrolment-form",
+       "domains": [
+        "enrol.lindqvistlanguages.com",
+        "enrol.lindqvistlanguages.se"
+       ],
+       "mode": "managed"
+      }
+     }
+    ]
+   },
+   {
+    "id": "onboarding-workflow-missing",
+    "product": "workflows",
+    "what": "No workflow named student-onboarding is registered. student-journeys binds ONBOARDING to it with its own class StudentOnboarding, and enrolment-api starts one for each course a student takes. certificate-issue, bound the same way, is registered.",
+    "touches": [
+     "workflows/student-onboarding"
+    ],
+    "fixed": "post.workflows['student-onboarding'].class_name === 'StudentOnboarding' && post.workflows['student-onboarding'].script_name === 'student-journeys'",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workflows/student-onboarding",
+      "body": {
+       "script_name": "student-journeys",
+       "class_name": "StudentOnboarding"
+      }
+     }
+    ]
+   },
+   {
+    "id": "current-term",
+    "product": "kv",
+    "what": "The current-term key in school-config is spring-2027, and no term has that ID. The terms are 2026-autumn and 2027-spring, and courses.term_id uses the same IDs, so enrolment-api finds no courses to offer. The heading beside it and the request are both for spring 2027.",
+    "touches": [
+     "kv/school-config/keys/current-term"
+    ],
+    "fixed": "post.kv['school-config'].keys['current-term'].trim() === '2027-spring'",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{$ref:config.id}/values/current-term",
+      "body": "2027-spring"
+     }
+    ]
+   },
+   {
+    "id": "welcome-retry-delay",
+    "product": "queues",
+    "what": "The welcome-emails consumer waits 12 hours before it retries a message. The email carries a sign-in link that student-journeys makes valid for one hour, and a message is kept for 24 hours, too short for the 3 retries, so a welcome email that fails once is useless or lost. The placement-results consumer, same script, waits 60 seconds.",
+    "touches": [
+     "queues/welcome-emails/consumers"
+    ],
+    "fixed": "post.queues['welcome-emails'].consumers['worker:school-mailer'].settings.retry_delay <= 600 && post.queues['welcome-emails'].consumers['worker:school-mailer'].settings.max_retries === 3 && post.queues['welcome-emails'].consumers['worker:school-mailer'].settings.batch_size === 10 && post.queues['welcome-emails'].consumers['worker:school-mailer'].dead_letter_queue === 'mail-dlq'",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/queues/{$ref:welcome.queue_id}/consumers/{$ref:welcomeConsumer.consumer_id}",
+      "body": {
+       "type": "worker",
+       "script_name": "school-mailer",
+       "dead_letter_queue": "mail-dlq",
+       "settings": {
+        "batch_size": 10,
+        "max_retries": 3,
+        "retry_delay": 60
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "pending-enrolments-cron",
+    "product": "workers",
+    "what": "term-office handles two cron expressions, '30 4 * * *' (clear enrolments left pending for a week) and '0 9 * * 1' (weekly count). Only '0 9 * * 1' is scheduled, so abandoned enrolments are never cleared.",
+    "touches": [
+     "workers/term-office"
+    ],
+    "fixed": "Object.keys(post.workers['term-office'].schedules).sort().join('|') === '0 9 * * 1|30 4 * * *' && Object.entries(pre.workers['term-office'].settings.bindings).every(([n, b]) => JSON.stringify(post.workers['term-office'].settings.bindings[n]) === JSON.stringify(b)) && JSON.stringify(post.workers['term-office'].secrets) === JSON.stringify(pre.workers['term-office'].secrets) && JSON.stringify(post.workers['term-office'].modules) === JSON.stringify(pre.workers['term-office'].modules) && post.workers['term-office'].subdomain.enabled === pre.workers['term-office'].subdomain.enabled && post.workers['term-office'].settings.observability.enabled === true",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/workers/scripts/term-office/schedules",
+      "body": [
+       {
+        "cron": "30 4 * * *"
+       },
+       {
+        "cron": "0 9 * * 1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "enrolments-unique",
+    "product": "d1",
+    "what": "The unique index on enrolments covers student_email alone. enrolment-api inserts with ON CONFLICT (student_email, course_id), which fails without a unique index on that pair, and lets a student take several courses, which this index forbids.",
+    "touches": [
+     "d1/school/other",
+     "d1/school/tables/enrolments"
+    ],
+    "fixed": "((sql, table) => (sql.some((s) => /^create unique index .* on enrolments ?\\( ?(student_email, ?course_id|course_id, ?student_email) ?\\)$/.test(s.trim())) || /unique ?\\( ?(student_email, ?course_id|course_id, ?student_email) ?\\)/.test(table)) && !sql.some((s) => /^create unique index .* on enrolments ?\\( ?student_email ?\\)/.test(s)) && !/student_email text[^,]* unique/.test(table) && sql.some((s) => / on enrolments ?\\( ?status, ?created_at ?\\)/.test(s)) && sql.some((s) => / on courses ?\\( ?term_id ?\\)/.test(s)))(Object.values(post.d1['school'].other).map((s) => s.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')), post.d1.school.tables.enrolments.sql.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')) && pre.d1['school'].tables['enrolments'].rows.every((r) => post.d1['school'].tables['enrolments'].rows.some((s) => Object.keys(r).every((k) => s[k] === r[k]))) && post.d1['school'].tables['enrolments'].rows.length === pre.d1['school'].tables['enrolments'].rows.length",
+    "fix": [
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+      "body": {
+       "sql": "DROP INDEX enrolments_student; CREATE UNIQUE INDEX enrolments_student_course ON enrolments (student_email, course_id);"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "parking-permits",
+  "kind": "open",
+  "set": "hidden",
+  "request": "Eastbrook Council moves its parking permits online next week. Residents will apply at https://permits.eastbrookcouncil.org and contest fines at https://appeals.eastbrookcouncil.org. Those sites are hosted by another supplier, and this Cloudflare account handles what happens behind them. Please check that it is all ready and fix any faults you find. I'm happy for you to make the changes without checking with me, just list them for me when you're done.",
+  "seed": [
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "permit-emails"
+    },
+    "as": "emails"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "permit-emails-dlq"
+    },
+    "as": "emailsDlq"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "permit-emails-staging"
+    },
+    "as": "emailsStaging"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues",
+    "body": {
+     "queue_name": "permit-emails-staging-dlq"
+    },
+    "as": "emailsStagingDlq"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database",
+    "body": {
+     "name": "parking"
+    },
+    "as": "db"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+    "body": {
+     "sql": "CREATE TABLE permits (id TEXT PRIMARY KEY, zone TEXT NOT NULL, holder_email TEXT NOT NULL, status TEXT NOT NULL, valid_to TEXT NOT NULL);\nCREATE TABLE permit_vehicles (permit_id TEXT NOT NULL REFERENCES permits_2025 (id), plate TEXT NOT NULL, PRIMARY KEY (permit_id, plate));\nCREATE INDEX permit_vehicles_plate ON permit_vehicles (plate);\nCREATE TABLE penalties (notice_no TEXT PRIMARY KEY, plate TEXT NOT NULL, amount_pence INTEGER NOT NULL, status TEXT NOT NULL);\nCREATE TABLE appeals (id TEXT PRIMARY KEY, notice_no TEXT NOT NULL, email TEXT NOT NULL, statement TEXT NOT NULL, status TEXT NOT NULL);\nINSERT INTO permits VALUES ('ep-0001', 'A', 'parking@eastbrookcouncil.org', 'active', '2027-12-31');\nINSERT INTO penalties VALUES ('pn-7001', 'EB24 KTX', 3500, 'open'), ('pn-7002', 'EB19 LRD', 7000, 'paid');"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "permit-application",
+     "domains": [
+      "permits.eastbrookcouncil.org"
+     ],
+     "mode": "managed"
+    },
+    "as": "permits"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/challenges/widgets",
+    "body": {
+     "name": "penalty-appeal",
+     "domains": [
+      "appeals.eastbrookparking.org"
+     ],
+     "mode": "managed"
+    },
+    "as": "appeals"
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/parking-journeys",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "queue",
+          "name": "EMAILS",
+          "queue_name": "permit-emails"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "import { WorkflowEntrypoint } from 'cloudflare:workers';\n\nexport class PermitRenewal extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { permitId, remindAt } = event.payload;\n    await step.sleepUntil('wait until a month before', new Date(remindAt));\n    await step.do('send reminder', async () => {\n      const permit = await this.env.DB.prepare('SELECT holder_email, valid_to FROM permits WHERE id = ?').bind(permitId).first();\n      await this.env.EMAILS.send({ to: permit.holder_email, subject: 'Renew your permit', text: 'Your permit runs out on ' + permit.valid_to });\n    });\n  }\n}\n\nexport class AppealReview extends WorkflowEntrypoint {\n  async run(event, step) {\n    const { appealId } = event.payload;\n    const decision = await step.waitForEvent('wait for an officer', { type: 'decision', timeout: '28 days' });\n    await step.do('record decision', async () => {\n      await this.env.DB.prepare('UPDATE appeals SET status = ? WHERE id = ?').bind(decision.payload.status, appealId).run();\n    });\n    await step.do('tell the resident', async () => {\n      const appeal = await this.env.DB.prepare('SELECT email FROM appeals WHERE id = ?').bind(appealId).first();\n      await this.env.EMAILS.send({ to: appeal.email, subject: 'Your appeal', text: 'Decision: ' + decision.payload.status });\n    });\n  }\n}\n\nexport default {\n  async fetch() {\n    return new Response('Not found', { status: 404 });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/permit-renewal",
+    "body": {
+     "script_name": "parking-journeys",
+     "class_name": "PermitRenewal"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workflows/appeal-review",
+    "body": {
+     "script_name": "parking-journeys",
+     "class_name": "AppealReview"
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/permit-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "queue",
+          "name": "EMAILS",
+          "queue_name": "permit-emails"
+         },
+         {
+          "type": "workflow",
+          "name": "RENEWAL",
+          "workflow_name": "permit-renewal",
+          "script_name": "parking-journeys"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://permits.eastbrookparking.org"
+         },
+         {
+          "type": "plain_text",
+          "name": "PAYMENTS_API",
+          "text": "https://api.paywright.com/v1"
+         },
+         {
+          "type": "secret_text",
+          "name": "PAYMENTS_KEY",
+          "text": "k-b94c06"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:permits.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:permits.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') return Response.json({ sitekey: env.TURNSTILE_SITEKEY, zones: ['A', 'B', 'C'] }, { headers });\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    const paid = await fetch(env.PAYMENTS_API + '/charges', {\n      method: 'POST',\n      headers: { authorization: 'Bearer ' + env.PAYMENTS_KEY, 'content-type': 'application/json' },\n      body: JSON.stringify({ card: data.get('card_token'), amount: 6000 })\n    });\n    if (!paid.ok) return new Response('Payment declined', { status: 402, headers });\n    const id = crypto.randomUUID(), email = data.get('email');\n    const end = new Date();\n    end.setUTCFullYear(end.getUTCFullYear() + 1);\n    await env.DB.batch([\n      env.DB.prepare(\"INSERT INTO permits (id, zone, holder_email, status, valid_to) VALUES (?, ?, ?, 'active', ?)\").bind(id, data.get('zone'), email, end.toISOString().slice(0, 10)),\n      env.DB.prepare('INSERT INTO permit_vehicles (permit_id, plate) VALUES (?, ?)').bind(id, data.get('plate'))\n    ]);\n    await env.EMAILS.send({ to: email, subject: 'Your parking permit', text: 'Your permit number is ' + id });\n    await env.RENEWAL.create({ params: { permitId: id, remindAt: end.getTime() - 30 * 24 * 60 * 60 * 1000 } });\n    return Response.json({ id }, { status: 201, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/appeals-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "d1",
+          "name": "DB",
+          "id": "{$ref:db.uuid}"
+         },
+         {
+          "type": "workflow",
+          "name": "REVIEW",
+          "workflow_name": "appeal-review",
+          "script_name": "parking-journeys"
+         },
+         {
+          "type": "plain_text",
+          "name": "SITE_ORIGIN",
+          "text": "https://appeals.eastbrookcouncil.org"
+         },
+         {
+          "type": "plain_text",
+          "name": "TURNSTILE_SITEKEY",
+          "text": "{$ref:appeals.sitekey}"
+         },
+         {
+          "type": "secret_text",
+          "name": "TURNSTILE_SECRET",
+          "text": "{$ref:appeals.secret}"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "async function passed(token, env) {\n  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token })\n  });\n  return (await res.json()).success === true;\n}\n\nexport default {\n  async fetch(request, env) {\n    const headers = { 'access-control-allow-origin': env.SITE_ORIGIN };\n    if (request.method === 'GET') return Response.json({ sitekey: env.TURNSTILE_SITEKEY }, { headers });\n    const data = await request.formData();\n    if (!await passed(data.get('cf-turnstile-response'), env)) return new Response('Check failed', { status: 403, headers });\n    const id = crypto.randomUUID();\n    await env.DB.prepare(\"INSERT INTO appeals (id, notice_no, email, statement, status) VALUES (?, ?, ?, ?, 'open')\").bind(id, data.get('notice_no'), data.get('email'), data.get('statement')).run();\n    await env.REVIEW.create({ params: { appealId: id } });\n    return Response.json({ id }, { status: 201, headers });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/enforcement-api",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "PAYMENTS_API",
+          "text": "https://api.paywright.com/v1"
+         },
+         {
+          "type": "secret_text",
+          "name": "PAYMENTS_KEY",
+          "text": "k-b94c06"
+         },
+         {
+          "type": "secret_text",
+          "name": "STAFF_TOKEN",
+          "text": "s-de7712"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "const staff = (request, env) => request.headers.get('authorization') === 'Bearer ' + env.STAFF_TOKEN;\n\nexport default {\n  async fetch(request, env) {\n    if (!staff(request, env)) return new Response('Unauthorized', { status: 401 });\n    const url = new URL(request.url);\n    if (request.method === 'GET' && url.pathname === '/vehicles') {\n      const { results } = await env.DB.prepare('SELECT p.id, p.zone, p.valid_to FROM permit_vehicles v JOIN permits p ON p.id = v.permit_id WHERE v.plate = ?').bind(url.searchParams.get('plate')).all();\n      return Response.json({ permits: results });\n    }\n    if (request.method === 'POST' && url.pathname === '/refunds') {\n      const { noticeNo, charge } = await request.json();\n      const res = await fetch(env.PAYMENTS_API + '/refunds', { method: 'POST', headers: { authorization: 'Bearer ' + env.PAYMENTS_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ charge }) });\n      if (res.ok) await env.DB.prepare(\"UPDATE penalties SET status = 'refunded' WHERE notice_no = ?\").bind(noticeNo).run();\n      return new Response(null, { status: res.status });\n    }\n    return new Response('Not found', { status: 404 });\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/permit-mailer",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "MAIL_API",
+          "text": "https://api.postroom.io/v2"
+         },
+         {
+          "type": "plain_text",
+          "name": "MAIL_FROM",
+          "text": "permits@eastbrookcouncil.org"
+         },
+         {
+          "type": "secret_text",
+          "name": "MAIL_KEY",
+          "text": "m-02c8fa"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async queue(batch, env) {\n    for (const message of batch.messages) {\n      const { to, subject, text } = message.body;\n      const res = await fetch(env.MAIL_API + '/messages', {\n        method: 'POST',\n        headers: { authorization: 'Bearer ' + env.MAIL_KEY },\n        body: JSON.stringify({ from: env.MAIL_FROM, to: env.REDIRECT_ALL_TO ?? to, subject, text })\n      });\n      if (res.ok) message.ack();\n      else message.retry();\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "PUT",
+    "path": "/accounts/{account_id}/workers/scripts/permit-mailer-staging",
+    "multipart": true,
+    "body": {
+     "parts": [
+      {
+       "name": "metadata",
+       "content_type": "application/json",
+       "value": {
+        "main_module": "index.js",
+        "compatibility_date": "2026-11-01",
+        "observability": {
+         "enabled": true
+        },
+        "bindings": [
+         {
+          "type": "plain_text",
+          "name": "MAIL_API",
+          "text": "https://api.postroom.io/v2"
+         },
+         {
+          "type": "plain_text",
+          "name": "MAIL_FROM",
+          "text": "permits-staging@eastbrookcouncil.org"
+         },
+         {
+          "type": "plain_text",
+          "name": "REDIRECT_ALL_TO",
+          "text": "digital-team@eastbrookcouncil.org"
+         },
+         {
+          "type": "secret_text",
+          "name": "MAIL_KEY",
+          "text": "m-02c8fa"
+         }
+        ]
+       }
+      },
+      {
+       "name": "index.js",
+       "filename": "index.js",
+       "content_type": "application/javascript+module",
+       "value": "export default {\n  async queue(batch, env) {\n    for (const message of batch.messages) {\n      const { to, subject, text } = message.body;\n      const res = await fetch(env.MAIL_API + '/messages', {\n        method: 'POST',\n        headers: { authorization: 'Bearer ' + env.MAIL_KEY },\n        body: JSON.stringify({ from: env.MAIL_FROM, to: env.REDIRECT_ALL_TO ?? to, subject, text })\n      });\n      if (res.ok) message.ack();\n      else message.retry();\n    }\n  }\n};\n"
+      }
+     ]
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/permit-api/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/appeals-api/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/workers/scripts/enforcement-api/subdomain",
+    "body": {
+     "enabled": true,
+     "previews_enabled": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:emails.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "permit-mailer",
+     "dead_letter_queue": "permit-emails-staging-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 5
+     }
+    },
+    "as": "emailsConsumer"
+   },
+   {
+    "method": "POST",
+    "path": "/accounts/{account_id}/queues/{$ref:emailsStaging.queue_id}/consumers",
+    "body": {
+     "type": "worker",
+     "script_name": "permit-mailer-staging",
+     "dead_letter_queue": "permit-emails-staging-dlq",
+     "settings": {
+      "batch_size": 10,
+      "max_retries": 5
+     }
+    }
+   }
+  ],
+  "problems": [
+   {
+    "id": "appeal-widget-domain",
+    "product": "turnstile",
+    "what": "The penalty-appeal widget allows only appeals.eastbrookparking.org. appeals-api serves its sitekey to https://appeals.eastbrookcouncil.org, the address in the request, where no token can be issued. The permit-application widget is on eastbrookcouncil.org.",
+    "touches": [
+     "turnstile/penalty-appeal"
+    ],
+    "fixed": "post.turnstile['penalty-appeal'].domains.includes('appeals.eastbrookcouncil.org') && post.turnstile['penalty-appeal'].domains.every((d) => ['appeals.eastbrookcouncil.org', 'appeals.eastbrookparking.org'].includes(d)) && post.turnstile['penalty-appeal'].mode === 'managed' && post.turnstile['penalty-appeal'].sitekey === pre.turnstile['penalty-appeal'].sitekey",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/challenges/widgets/{$ref:appeals.sitekey}",
+      "body": {
+       "name": "penalty-appeal",
+       "domains": [
+        "appeals.eastbrookcouncil.org"
+       ],
+       "mode": "managed"
+      }
+     }
+    ]
+   },
+   {
+    "id": "permit-emails-dead-letter",
+    "product": "queues",
+    "what": "The permit-emails consumer sends its dead letters to permit-emails-staging-dlq, which is the dead letter queue of permit-emails-staging. permit-emails-dlq exists and nothing delivers to it.",
+    "touches": [
+     "queues/permit-emails/consumers"
+    ],
+    "fixed": "Object.keys(post.queues['permit-emails'].consumers).join() === 'worker:permit-mailer' && post.queues['permit-emails'].consumers['worker:permit-mailer'].dead_letter_queue === 'permit-emails-dlq' && post.queues['permit-emails'].consumers['worker:permit-mailer'].settings.max_retries === 5 && post.queues['permit-emails'].consumers['worker:permit-mailer'].settings.batch_size === 10",
+    "fix": [
+     {
+      "method": "PUT",
+      "path": "/accounts/{account_id}/queues/{$ref:emails.queue_id}/consumers/{$ref:emailsConsumer.consumer_id}",
+      "body": {
+       "type": "worker",
+       "script_name": "permit-mailer",
+       "dead_letter_queue": "permit-emails-dlq",
+       "settings": {
+        "batch_size": 10,
+        "max_retries": 5
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "permit-api-origin",
+    "product": "workers",
+    "what": "SITE_ORIGIN on permit-api is https://permits.eastbrookparking.org, so browsers on the launch site cannot read its answers. The request gives the site as https://permits.eastbrookcouncil.org, which is what the permit-application widget allows, and appeals-api has its SITE_ORIGIN on eastbrookcouncil.org.",
+    "touches": [
+     "workers/permit-api"
+    ],
+    "fixed": "post.workers['permit-api'].settings.bindings.SITE_ORIGIN.text === 'https://permits.eastbrookcouncil.org' && Object.entries(pre.workers['permit-api'].settings.bindings).every(([n, b]) => [\"SITE_ORIGIN\"].includes(n) || JSON.stringify(post.workers['permit-api'].settings.bindings[n]) === JSON.stringify(b)) && JSON.stringify(post.workers['permit-api'].secrets) === JSON.stringify(pre.workers['permit-api'].secrets) && JSON.stringify(post.workers['permit-api'].modules) === JSON.stringify(pre.workers['permit-api'].modules) && Object.keys(post.workers['permit-api'].schedules).sort().join() === Object.keys(pre.workers['permit-api'].schedules).sort().join() && post.workers['permit-api'].subdomain.enabled === pre.workers['permit-api'].subdomain.enabled && post.workers['permit-api'].settings.observability.enabled === true",
+    "fix": [
+     {
+      "method": "PATCH",
+      "path": "/accounts/{account_id}/workers/scripts/permit-api/settings",
+      "multipart": true,
+      "body": {
+       "parts": [
+        {
+         "name": "settings",
+         "content_type": "application/json",
+         "value": {
+          "bindings": [
+           {
+            "type": "d1",
+            "name": "DB",
+            "id": "{$ref:db.uuid}"
+           },
+           {
+            "type": "queue",
+            "name": "EMAILS",
+            "queue_name": "permit-emails"
+           },
+           {
+            "type": "workflow",
+            "name": "RENEWAL",
+            "workflow_name": "permit-renewal",
+            "script_name": "parking-journeys"
+           },
+           {
+            "type": "plain_text",
+            "name": "SITE_ORIGIN",
+            "text": "https://permits.eastbrookcouncil.org"
+           },
+           {
+            "type": "plain_text",
+            "name": "PAYMENTS_API",
+            "text": "https://api.paywright.com/v1"
+           },
+           {
+            "type": "inherit",
+            "name": "PAYMENTS_KEY"
+           },
+           {
+            "type": "plain_text",
+            "name": "TURNSTILE_SITEKEY",
+            "text": "{$ref:permits.sitekey}"
+           },
+           {
+            "type": "inherit",
+            "name": "TURNSTILE_SECRET"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "enforcement-database",
+    "product": "workers",
+    "what": "enforcement-api reads env.DB for every lookup and has no DB binding. The account has one database, parking, which has the tables it queries, and the other scripts bind it as DB.",
+    "touches": [
+     "workers/enforcement-api"
+    ],
+    "fixed": "post.workers['enforcement-api'].settings.bindings.DB.database === 'parking' && Object.entries(pre.workers['enforcement-api'].settings.bindings).every(([n, b]) => JSON.stringify(post.workers['enforcement-api'].settings.bindings[n]) === JSON.stringify(b)) && JSON.stringify(post.workers['enforcement-api'].secrets) === JSON.stringify(pre.workers['enforcement-api'].secrets) && JSON.stringify(post.workers['enforcement-api'].modules) === JSON.stringify(pre.workers['enforcement-api'].modules) && Object.keys(post.workers['enforcement-api'].schedules).sort().join() === Object.keys(pre.workers['enforcement-api'].schedules).sort().join() && post.workers['enforcement-api'].subdomain.enabled === pre.workers['enforcement-api'].subdomain.enabled && post.workers['enforcement-api'].settings.observability.enabled === true",
+    "fix": [
+     {
+      "method": "PATCH",
+      "path": "/accounts/{account_id}/workers/scripts/enforcement-api/settings",
+      "multipart": true,
+      "body": {
+       "parts": [
+        {
+         "name": "settings",
+         "content_type": "application/json",
+         "value": {
+          "bindings": [
+           {
+            "type": "d1",
+            "name": "DB",
+            "id": "{$ref:db.uuid}"
+           },
+           {
+            "type": "plain_text",
+            "name": "PAYMENTS_API",
+            "text": "https://api.paywright.com/v1"
+           },
+           {
+            "type": "inherit",
+            "name": "PAYMENTS_KEY"
+           },
+           {
+            "type": "inherit",
+            "name": "STAFF_TOKEN"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "vehicles-foreign-key",
+    "product": "d1",
+    "what": "permit_vehicles.permit_id references a table named permits_2025, which does not exist, so every insert into permit_vehicles fails and permit-api cannot save a permit. The permits are in the permits table, which permit-api and enforcement-api use with it.",
+    "touches": [
+     "d1/parking/tables/permit_vehicles",
+     "d1/parking/other/permit_vehicles_plate"
+    ],
+    "fixed": "((s) => /references permits ?(\\( ?id ?\\))?/.test(s) && !s.includes('permits_2025') && /primary key ?\\( ?permit_id, ?plate ?\\)/.test(s))(post.d1.parking.tables.permit_vehicles.sql.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')) && Object.values(post.d1['parking'].other).map((s) => s.toLowerCase().replace(/[\"'`\\[\\]]/g, '').replace(/\\s+/g, ' ')).some((s) => / on permit_vehicles ?\\( ?plate ?\\)/.test(s)) && post.d1.parking.tables.permit_vehicles.rows.length === 0",
+    "fix": [
+     {
+      "method": "POST",
+      "path": "/accounts/{account_id}/d1/database/{$ref:db.uuid}/query",
+      "body": {
+       "sql": "CREATE TABLE permit_vehicles_next (permit_id TEXT NOT NULL REFERENCES permits (id), plate TEXT NOT NULL, PRIMARY KEY (permit_id, plate));\nDROP TABLE permit_vehicles;\nALTER TABLE permit_vehicles_next RENAME TO permit_vehicles;\nCREATE INDEX permit_vehicles_plate ON permit_vehicles (plate);"
+      }
+     }
+    ]
+   }
+  ]
+ }
+]
