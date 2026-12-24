@@ -13,7 +13,7 @@
       ],
       "readme": "progressive-disclosure/README.md",
       "index": "progressive-disclosure/docs/results.md",
-      "experiments": 25
+      "experiments": 26
     },
     {
       "id": "tasks-and-events",
@@ -1925,6 +1925,82 @@
       "check": {
         "run_from": "progressive-disclosure",
         "commands": []
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-24-open-requests-code-faults",
+      "path": "progressive-disclosure/docs/experiments/2026-12-24-open-requests-code-faults.md",
+      "card_format": 1,
+      "status": "running",
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "Open requests with a fault in the code",
+      "date": "2026-12-24",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
+      "question": "When some of the faults are in a Worker's code, and every fault can be repaired with the tools at hand, does an agent using the draft Groups extension repair a Cloudflare account, without breaking anything else, more often than one using a client's tool search?",
+      "diagram": {
+        "setup": "An engineer asks an agent to check a Cloudflare account before a launch and fix what is wrong, without saying what to check",
+        "paths": [
+          {
+            "id": "ptc_search",
+            "condition": "The flat server, with fast-agent's search_tools called from code",
+            "measure": "Check that every planted problem is fixed and that nothing that worked was lost",
+            "baseline": true
+          },
+          {
+            "id": "ptc_groups",
+            "condition": "The groups server, with get_group called from code",
+            "measure": "Check that every planted problem is fixed and that nothing that worked was lost"
+          },
+          {
+            "id": "test1",
+            "condition": "Both again with 20 other servers attached",
+            "measure": "Check that every planted problem is fixed and that nothing that worked was lost"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "As in the [earlier card](2026-12-23-open-requests-search-and-groups.md): a core maintainer asked for evals that show clear correctness gains over tool search before MCP takes on the [draft Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19).",
+        "Question": "When some of the faults are in a Worker's code, and every fault can be repaired with the tools at hand, does an agent using the draft Groups extension repair a Cloudflare account, without breaking anything else, more often than one using a client's tool search?",
+        "Compared": "`ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group`. Each with Cloudflare's server alone (`-cf`) and with 20 other servers attached (`-many`). The arms are those of the earlier card, without `ptc-search-listed`.",
+        "Catalog": "As in the earlier card: all 3,036 tools of Cloudflare's API MCP server, flat or in 271 groups, with calls to the real API in a dedicated eval account, and the tool lists of 20 published servers with calls recorded by a stub.",
+        "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests with 5 or 6 planted problems each, 44 in all. In each request one of the problems is in a Worker's code. 2 named tasks that every arm should pass. 3 samples, 120 trials, and the 8 open requests once with no tools.",
+        "Models": "DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `deepinfra`, reasoning `low`, as in the earlier card's harder round.",
+        "Harness": "The image of the earlier card's harder round: olaservo/fast-agent `groups-extension` merged with upstream v0.11.3, its default instruction, Skills over MCP off, in containers by this repo's kit through Harbor 0.30.0, one trial at a time, at most 128 model calls in a trial.",
+        "Measured": "Passed: every planted problem fixed and no change labelled `harm` by a blind reader. Also the same by code alone, what was lost, problems fixed, requests and input tokens. See [Scoring](#scoring).",
+        "Versions": "Client at `a85045e46`, catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, kit, tasks and scorer: this repo at the Plan commit.",
+        "Plan": "This card with the tasks, scorer and analysis script, committed before any trial.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "8 tasks and one model. The main test can show only a large difference, about 30 points or more in the share of trials passed ([Plan](#plan)).",
+        "The code faults were written by someone who had read the earlier round's results, and are all in Workers, a product every arm found in that round.",
+        "One client and one search, fast-agent's, under programmatic tool calling."
+      ],
+      "raw_data": [],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "cd progressive-disclosure",
+          "npx tsx scripts/open/host.ts lint --tasks tasks/open-requests-code.json",
+          "npx tsx scripts/open/host.ts tools --tasks tasks/open-requests-code.json   # needs the full catalog",
+          "node harbor/open-requests/check_variants.mjs",
+          "python harbor/open-requests/code_table.py"
+        ]
       }
     },
     {

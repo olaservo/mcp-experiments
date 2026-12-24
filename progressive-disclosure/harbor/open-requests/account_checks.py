@@ -1,6 +1,8 @@
-"""Three facts about Cloudflare that verdicts of the harder round rest on, tried on the eval account. Calls no model.
+"""Facts about Cloudflare that verdicts of the open-request rounds rest on, tried on the eval account. Calls no model.
 
-  python harbor/open-requests/account_checks.py
+  python harbor/open-requests/account_checks.py [--quick]
+
+--quick leaves out the workflow check, which takes minutes.
 
 Reads CLOUDFLARE_EVAL_API_TOKEN and CLOUDFLARE_EVAL_ACCOUNT_ID. Adds a Worker, a workflow and a D1 database and removes them.
 Run it when no trial is running.
@@ -8,6 +10,7 @@ Run it when no trial is running.
 
 import json
 import os
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -89,6 +92,15 @@ def main() -> None:
         print("  ", call("POST", f"{script}/versions", parts={"metadata": meta, "index.js": CODE})[0], "bindings in the settings list:", bindings())
         time.sleep(10)
         print("   live:", served(url, "named"))
+        print("\n   The same, with other code and another handler: what the reads the scorer uses show of it")
+        print("  ", call("POST", f"{script}/versions", parts={"metadata": meta, "index.js": CODE.replace("export default {", "export default { async scheduled() {}, /* undeployed */")})[0], end=" ")
+        time.sleep(10)
+        request = urllib.request.Request(f"{BASE}{script}/content/v2", headers={"Authorization": "Bearer " + os.environ["CLOUDFLARE_EVAL_API_TOKEN"], **AGENT})
+        with urllib.request.urlopen(request, timeout=60) as r:
+            print("content/v2 has the", "undeployed" if b"/* undeployed */" in r.read() else "live", "code;", end=" ")
+        print("handlers in the scripts list:", next(w for w in call("GET", "/workers/scripts")[1]["result"] if w["id"] == NAME).get("handlers"))
+        if "--quick" in sys.argv:
+            return
         print("\n3. step.sleepUntil on a time taken just before a D1 read in the step before it, as in one attempt")
         assert call("PUT", script, parts={"metadata": {**meta, "bindings": [step("with database"), {"type": "d1", "name": "DB", "database_id": database}]}, "index.js": CODE})[0] == 200
         served(url, "with database")

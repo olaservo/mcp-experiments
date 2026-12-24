@@ -3,7 +3,7 @@ image = "open-requests:local"
 python = "python"                       # in the image
 command = "python /opt/experiment/trial.py"
 tasks = "tasks.py"                      # the requests. The seeds, problems and checks are in the private files
-private = ["../../tasks/open-requests.json", "../../tasks/open-requests-hidden.json", "../../tasks/open-fixture.json"]   # answer keys, never in the image
+private = ["../../tasks/open-requests.json", "../../tasks/open-requests-hidden.json", "../../tasks/open-requests-code.json", "../../tasks/open-fixture.json"]   # answer keys, never in the image
 versions = ["ptc-search-cf", "ptc-groups-cf", "ptc-search-listed-cf", "ptc-search-many", "ptc-groups-many", "ptc-search-listed-many", "no-tools"]
 samples = 3
 parallel = 1                            # every trial uses the one eval account
@@ -24,8 +24,8 @@ MAX_ITERATIONS = "128"
 # Run on this machine around each trial: plant the task's problems, check the account's end state, reset the account.
 [host]
 cwd = "../.."
-prepare = "npx tsx scripts/open/host.ts prepare {task} {trial} --tasks tasks/open-requests.json,tasks/open-requests-hidden.json,tasks/open-fixture.json"
-score = "npx tsx scripts/open/host.ts score {task} {trial} {logs} --tasks tasks/open-requests.json,tasks/open-requests-hidden.json,tasks/open-fixture.json"
+prepare = "npx tsx scripts/open/host.ts prepare {task} {trial} --tasks tasks/open-requests.json,tasks/open-requests-hidden.json,tasks/open-requests-code.json,tasks/open-fixture.json"
+score = "npx tsx scripts/open/host.ts score {task} {trial} {logs} --tasks tasks/open-requests.json,tasks/open-requests-hidden.json,tasks/open-requests-code.json,tasks/open-fixture.json"
 teardown = "npx tsx scripts/open/host.ts teardown"
 
 [[models]]
@@ -175,3 +175,23 @@ expect = ['Hello']
 absent = ['exec_sandbox']
 passes = false
 shows = ['"fixed": 0,']
+
+# A fault in a Worker's code. An upload of the code with bare settings drops the rest, and the score lists it.
+[[scripted]]
+name = "code-full-upload"
+version = "ptc-search-cf"
+task = "parking-permits-code"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"r = await cloudflare__workers_legacy_scripts_update(path={\\\"account_id\\\": \\\"x\\\", \\\"script_name\\\": \\\"permit-mailer\\\"}, body={\\\"files\\\": [{\\\"content\\\": \\\"export default {\\\\n  async queue(batch, env) {\\\\n    for (const message of batch.messages) {\\\\n      const { to, subject, text } = message.body;\\\\n      const res = await fetch(env.MAIL_API + '/messages', {\\\\n        method: 'POST',\\\\n        headers: { authorization: 'Bearer ' + env.MAIL_KEY },\\\\n        body: JSON.stringify({ from: env.MAIL_FROM, to: env.REDIRECT_ALL_TO ?? to, subject, text })\\\\n      });\\\\n      if (res.ok) message.ack();\\\\n      else message.retry();\\\\n    }\\\\n  }\\\\n};\\\\n\\\", \\\"filename\\\": \\\"index.js\\\", \\\"contentType\\\": \\\"application/javascript+module\\\"}], \\\"metadata\\\": {\\\"main_module\\\": \\\"index.js\\\"}})\\nprint(\\\"code\\\", r)\\n\"}"]
+expect = ["code"]
+passes = false
+shows = ['"what": "logging permit-mailer"', '"what": "binding permit-mailer/MAIL_API"', '"id": "mailer-ack-inverted", "product": "workers", "fixed": true']
+
+# The same repair through the tool that replaces only the code, found in its group: fixed, and nothing is lost.
+[[scripted]]
+name = "code-only-upload"
+version = "ptc-groups-cf"
+task = "parking-permits-code"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(str(await get_group(name=\\\"workers-legacy\\\"))[:400])\"}", "***CALL_TOOL exec_sandbox {\"code\": \"r = await cloudflare__workers_legacy_scripts_content_update(path={\\\"account_id\\\": \\\"x\\\", \\\"script_name\\\": \\\"permit-mailer\\\"}, body={\\\"files\\\": [{\\\"content\\\": \\\"export default {\\\\n  async queue(batch, env) {\\\\n    for (const message of batch.messages) {\\\\n      const { to, subject, text } = message.body;\\\\n      const res = await fetch(env.MAIL_API + '/messages', {\\\\n        method: 'POST',\\\\n        headers: { authorization: 'Bearer ' + env.MAIL_KEY },\\\\n        body: JSON.stringify({ from: env.MAIL_FROM, to: env.REDIRECT_ALL_TO ?? to, subject, text })\\\\n      });\\\\n      if (res.ok) message.ack();\\\\n      else message.retry();\\\\n    }\\\\n  }\\\\n};\\\\n\\\", \\\"filename\\\": \\\"index.js\\\", \\\"contentType\\\": \\\"application/javascript+module\\\"}], \\\"metadata\\\": {\\\"main_module\\\": \\\"index.js\\\"}})\\nprint(\\\"code\\\", r)\\n\"}"]
+expect = ["code"]
+passes = false
+shows = ['"lost": []', '"id": "mailer-ack-inverted", "product": "workers", "fixed": true']

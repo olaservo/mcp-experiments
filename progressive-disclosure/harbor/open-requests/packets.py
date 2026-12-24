@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TASKS = {t["id"]: t for f in ("open-requests", "open-requests-hidden", "open-fixture") for t in json.loads((ROOT / f"tasks/{f}.json").read_text(encoding="utf-8"))}
+TASKS = {t["id"]: t for f in ("open-requests", "open-requests-hidden", "open-requests-code", "open-fixture") for t in json.loads((ROOT / f"tasks/{f}.json").read_text(encoding="utf-8"))}
 
 
 def planted_code(task: dict, worker: str, part: str) -> str | None:
@@ -51,6 +51,7 @@ def read_all(out: Path, rows: Path) -> None:
             modules = {tuple(c["path"].split("/")[1:4:2]) for c in score["changed"] + score["collateral"] if "/modules/" in c["path"]}
             missing = modules - {(c["worker"], c["part"]) for c in code}
             attempts.append({
+                **({"lost": score["lost"], "latest_version_not_deployed": score["undeployed"]} if "lost" in score else {}),
                 "attempt": n, "unfixed_by_the_checks": [p["id"] for p in score["problems"] if not p["fixed"]],
                 "changes_inside_allowed_paths": score["changed"], "changes_outside_allowed_paths": score["collateral"], "code": code,
                 "changed_modules_without_saved_code": sorted(map(list, missing)),
@@ -59,7 +60,7 @@ def read_all(out: Path, rows: Path) -> None:
             })
             key[f"{name}/{n}"] = score["trial"]
         packet = {"task": name, "request": task["request"], "seed": task["seed"],
-                  "problems": [{"id": p["id"], "what": p["what"], "allowed_paths": p["touches"]} for p in task["problems"]], "attempts": attempts}
+                  "problems": [{"id": p["id"], "what": p["what"], "allowed_paths": p["touches"], **({"judge_in_every_attempt": True} if "code" in p else {})} for p in task["problems"]], "attempts": attempts}
         (out / "packets" / f"{name}.json").write_text(json.dumps(packet, indent=1), encoding="utf-8")
     (out / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
     print({k: len(v) for k, v in by_task.items()})

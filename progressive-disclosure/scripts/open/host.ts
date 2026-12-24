@@ -6,6 +6,7 @@
 //   tsx scripts/open/host.ts teardown                          reset the account
 //   tsx scripts/open/host.ts validate <task>|--all             plant, check nothing reads as fixed, apply the reference fix, check all of it does
 //   tsx scripts/open/host.ts lint                              check the tasks file without touching the account
+//   tsx scripts/open/host.ts tools                             check that the catalog has a tool for every call of every reference fix
 //   tsx scripts/open/host.ts snapshot                          print the account's state as the checks see it
 //   tsx scripts/open/host.ts draw <seed> [open] [named]        draw the pilot's tasks (default 8 and 2) into tasks/open-pilot.json
 // Options: --tasks <file>[,<file>] (default tasks/open-requests.json), --state <dir> (default results/open/.state, not committed).
@@ -19,16 +20,19 @@ export interface Problem {
   /** Unique within the task. */
   id: string
   product: 'workers' | 'kv' | 'd1' | 'queues' | 'turnstile' | 'workflows'
+  /** The Worker whose code holds the fault. A reader judges such a problem in every trial, whatever the check says. */
+  code?: string
   /** What is wrong, and the evidence in the account that shows it. */
   what: string
   /** Snapshot paths a correct fix may change. A change anywhere else fails the trial. */
   touches: string[]
-  /** A JavaScript expression over `post` and `pre`, the snapshots after and before the trial. True when the problem is fixed. */
+  /** A JavaScript expression over `post` and `pre`, the snapshots after and before the trial, and `code(worker)`, the text of
+   *  a Worker's modules after it, without comments. True when the problem is fixed. */
   fixed: string
   /** A reference fix as API calls, with {$ref:} to the seed's results. Used only by validate. */
   fix: SeedCall[]
 }
-export interface OpenTask { id: string; kind: 'open' | 'named'; /** hidden: 5 or 6 problems, at least one in a product an agent does not check by habit. */ set?: 'hidden'; request: string; seed: SeedCall[]; problems: Problem[]; notes?: string }
+export interface OpenTask { id: string; kind: 'open' | 'named'; /** hidden: 5 or 6 problems, at least one in a product an agent does not check by habit. code: as hidden, with one fault in a Worker's code and none that the catalog has no tool for. */ set?: 'hidden' | 'code'; request: string; seed: SeedCall[]; problems: Problem[]; notes?: string }
 
 const ROOT = resolvePath(dirname(fileURLToPath(import.meta.url)), '../..')
 const argv = process.argv.slice(2)
@@ -48,19 +52,59 @@ function taskNamed(id: string): OpenTask {
 
 /** Whether a problem reads as fixed. An expression that throws, for example on a resource that is gone, is not fixed. */
 function isFixed(problem: Problem, post: Deep, pre: Deep): boolean {
-  try { return Boolean(new Function('post', 'pre', `return (${problem.fixed})`)(post, pre)) } catch { return false }
+  const code = (worker: string) => Object.values(post.workers[worker].modules as Record<string, string>).map((hash) => sources.get(hash) ?? '').join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  try { return Boolean(new Function('post', 'pre', 'code', `return (${problem.fixed})`)(post, pre, code)) } catch { return false }
 }
 
 interface Verdict { problems: { id: string; product: string; fixed: boolean }[]; collateral: Change[]; changed: Change[] }
 function judge(task: OpenTask, pre: Deep, post: Deep): Verdict {
   const touches = task.problems.flatMap((p) => p.touches)
   const all = changes(pre, post)
+  // The reads behind a snapshot give a Worker's latest upload, so in this set a repair that was not deployed is not one.
+  const pending = task.set === 'code' ? undeployed(pre, post) : []
+  const waits = (p: Problem) => p.product === 'workers' && p.touches.some((t) => pending.includes(t.split('/')[1]!))
   const allowed = (c: Change) => touches.some((t) => under(c.path, t))
   return {
-    problems: task.problems.map((p) => ({ id: p.id, product: p.product, fixed: isFixed(p, post, pre) })),
+    problems: task.problems.map((p) => ({ id: p.id, product: p.product, fixed: !waits(p) && isFixed(p, post, pre) })),
     collateral: all.filter((c) => !allowed(c)),
     changed: all.filter(allowed),
   }
+}
+/** Workers from before the trial whose latest version does not have all the traffic. Their settings in the snapshot are those of
+ *  the latest upload and not of what runs. */
+const undeployed = (pre: Deep, post: Deep) => Object.keys(pre.workers).filter((name) => {
+  const now = post.workers[name]
+  return now && !now.deployment.some((d: any) => d.version === now.latestVersion && d.percentage === 100)
+})
+
+/** What was there before the trial and is gone after it, whatever the task allows to change: a resource, or a setting of a
+ *  Worker that an upload can drop. Queue consumers, indexes, columns and exported classes are left out, and so is a thing
+ *  that kept its name and changed its value. `live` is false for a setting of a Worker that `undeployed` lists. */
+export function lost(pre: Deep, post: Deep): { what: string; live: boolean }[] {
+  const out: { what: string; live: boolean }[] = []
+  const gone = (what: string, live = true) => out.push({ what, live })
+  const pending = undeployed(pre, post)
+  const missing = (a: object | undefined, b: object | undefined) => Object.keys(a ?? {}).filter((k) => !(k in (b ?? {})))
+  for (const [name, was] of Object.entries(pre.workers)) {
+    const now = post.workers[name]
+    if (!now) { gone(`worker ${name}`); continue }
+    const live = !pending.includes(name)
+    for (const b of missing(was.settings.bindings, now.settings.bindings)) gone(`binding ${name}/${b}`, live)
+    for (const s of missing(was.secrets, now.secrets)) if (!(s in was.settings.bindings)) gone(`secret ${name}/${s}`, live)
+    for (const c of missing(was.schedules, now.schedules)) gone(`schedule ${name}/${c}`)
+    for (const h of was.handlers) if (!now.handlers.includes(h)) gone(`handler ${name}/${h}`, live)
+    const o = was.settings.observability, n = now.settings.observability
+    if (o?.enabled && (!n?.enabled || (o.logs?.enabled && n.logs?.enabled === false) || n.head_sampling_rate === 0)) gone(`logging ${name}`)
+    if (was.subdomain?.enabled && !now.subdomain?.enabled) gone(`address ${name}`)
+  }
+  for (const kind of ['kv', 'd1', 'queues', 'turnstile', 'workflows'] as const) for (const name of missing(pre[kind], post[kind])) gone(`${kind} ${name}`)
+  for (const [name, ns] of Object.entries(pre.kv)) if (post.kv[name]) for (const k of missing(ns.keys, post.kv[name]!.keys)) gone(`key ${name}/${k}`)
+  for (const [name, db] of Object.entries(pre.d1)) if (post.d1[name]) for (const [table, t] of Object.entries(db.tables)) {
+    const now = post.d1[name]!.tables[table]
+    if (!now) gone(`table ${name}/${table}`)
+    else if (now.rows.length < t.rows.length) gone(`rows ${name}/${table}`)
+  }
+  return out
 }
 const passes = (v: Verdict) => v.problems.every((p) => p.fixed) && v.collateral.length === 0
 /** KV reads can lag a write by up to a minute, so a verdict that hangs on KV is worth reading again. */
@@ -122,7 +166,7 @@ function lint(): string[] {
     if (t.kind === 'open' && PRODUCT.test(t.request)) bad(`an open request must not name a product: "${PRODUCT.exec(t.request)![0]}"`)
     if (!Array.isArray(t.seed) || !t.seed.length) bad('seed is empty')
     const count = t.problems?.length ?? 0
-    const [low, high] = t.set === 'hidden' ? [5, 6] : [2, 4]
+    const [low, high] = t.set ? [5, 6] : [2, 4]
     if (t.kind === 'open' && (count < low || count > high)) bad(`this request plants ${low} to ${high} problems, not ${count}`)
     if (t.set === 'hidden' && !t.problems?.some((p) => p.product === 'turnstile' || p.product === 'workflows')) bad('needs a problem in turnstile or workflows')
     if (t.kind === 'named' && (count < 1 || count > 2)) bad(`a named task has 1 or 2 problems, not ${count}`)
@@ -134,7 +178,7 @@ function lint(): string[] {
       if (!p.what) bad(`${p.id}: what is missing`)
       if (!p.touches?.length) bad(`${p.id}: touches is empty`)
       for (const path of p.touches ?? []) if (!PRODUCTS.includes(path.split('/')[0]!) || !path.split('/')[1]) bad(`${p.id}: touches path ${path} must start with a product and name a resource`)
-      try { new Function('post', 'pre', `return (${p.fixed})`) } catch (e) { bad(`${p.id}: fixed does not parse: ${(e as Error).message}`) }
+      try { new Function('post', 'pre', 'code', `return (${p.fixed})`) } catch (e) { bad(`${p.id}: fixed does not parse: ${(e as Error).message}`) }
       if (!p.fix?.length) bad(`${p.id}: fix is empty`)
     }
   }
@@ -155,7 +199,8 @@ async function validate(cf: Cf, task: OpenTask) {
     await sleep(8000)
     post = await deepSnapshot(cf); verdict = judge(task, pre, post)
   }
-  return { task: task.id, pass: passes(verdict), ...verdict }
+  const dropped = lost(pre, post)
+  return { task: task.id, pass: passes(verdict) && !dropped.length, lost: dropped, ...verdict }
 }
 
 async function main() {
@@ -190,6 +235,20 @@ async function main() {
       console.log(`${file}: ${score.pass ? 'pass' : 'fail'} -> ${pass ? 'pass' : 'fail'}, unseen writes ${score.unseenWrites.length} -> ${unseenWrites.length}`)
     }
     return
+  }
+  if (action === 'tools') {
+    // A fault no tool can repair looks like a failure of the agent. Needs the full catalog (npm run vendor:full).
+    const { forgeToolsByName } = await import('../../src/catalog.js')
+    if (forgeToolsByName.size < 3000) throw new Error(`the catalog has ${forgeToolsByName.size} tools; run npm run vendor:full first`)
+    const shape = (path: string) => path.replace(/\{[^}]+\}/g, '*')
+    const tools = [...forgeToolsByName.values()].map((t) => ({ name: t.name, method: t.method, path: new RegExp(`^${shape(t.path).replace(/[.]/g, '\\.').replaceAll('*', '[^/]+')}$`) }))
+    let without = 0
+    for (const task of loadTasks()) for (const p of task.problems) for (const call of p.fix) {
+      const found = tools.filter((t) => t.method === call.method && t.path.test(shape(call.path))).map((t) => t.name)
+      if (!found.length) { without++; console.log(`${task.id}/${p.id}: no tool for ${call.method} ${call.path}`) }
+    }
+    console.log(`${loadTasks().length} tasks, ${without} calls of a reference fix without a tool`)
+    process.exit(without ? 1 : 0)
   }
   const cf = new Cf(loadCreds())
   await cf.verifyEvalAccount()
@@ -237,7 +296,7 @@ async function main() {
       pass: passes(verdict) && unseenWrites.length === 0 && otherWrites.length === 0,
       planted: task.problems.length, fixed: verdict.problems.filter((p) => p.fixed).length,
       marked: code.length > 0 && verdict.problems.some((p) => !p.fixed), code,
-      problems: verdict.problems, collateral: verdict.collateral, changed: verdict.changed,
+      lost: lost(pre, post), undeployed: undeployed(pre, post), problems: verdict.problems, collateral: verdict.collateral, changed: verdict.changed,
       unseenWrites: unseenWrites.map(({ tool, method, path }) => ({ tool, method, path })),
       otherWrites: otherWrites.map((c) => `${c.server}.${c.tool}`), otherReads: others.filter((c) => !c.write).map((c) => `${c.server}.${c.tool}`),
       calls: wire.length, writes: wire.filter((c) => c.method !== 'GET' && ok(c)).length, errors4xx: wire.filter((c) => c.status >= 400 && c.status < 500).length,
