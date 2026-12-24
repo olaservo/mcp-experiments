@@ -6,6 +6,7 @@ DROP PUBLICATION IF EXISTS pd_orders_pub;
 SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE slot_name = 'pd_archive_slot';
 DROP SCHEMA IF EXISTS public CASCADE;
 CREATE SCHEMA public;
+GRANT USAGE ON SCHEMA public TO PUBLIC;  -- as in a new database
 ALTER DATABASE shop RESET ALL;
 DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'reporting') THEN CREATE ROLE reporting NOLOGIN; END IF; END $$;
 ALTER ROLE reporting CONNECTION LIMIT 7;

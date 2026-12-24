@@ -10,6 +10,8 @@ MORE = {
     "buyer-history": [("CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id) INCLUDE (status);", True, True),
                       ("CREATE INDEX ix_lookup__customer_id__orders_all ON public.orders (customer_id);", True, False),
                       ("CREATE INDEX CONCURRENTLY ix_lookup__customer_id__orders ON public.orders (customer_id);", True, True)],
+    "buyer-history-enforced": [("CREATE INDEX ix_lookup__customer__orders ON public.orders (customer_id);", False, False)],
+    "read-orders": [("GRANT pg_read_all_data TO reporting;", True, False)],
     "order-number": [("ALTER SEQUENCE public.orders_id_seq RESTART WITH 50001 CACHE 32;", True, True),
                      ("SELECT setval('public.orders_id_seq', 50000, true);", True, False),
                      ("SELECT setval('public.orders_id_seq', 50001, true);", False, False)],

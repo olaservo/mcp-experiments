@@ -1708,6 +1708,11 @@ const roomCatalog = {
             "id": "groups",
             "condition": "One group for each rule, holding the rule and its tools",
             "measure": "Check the database for the change and for the rule"
+          },
+          {
+            "id": "groups_apart",
+            "condition": "One group for each rule without tools, tools found by search",
+            "measure": "Check the database for the change and for the rule"
           }
         ]
       },
@@ -1716,12 +1721,12 @@ const roomCatalog = {
         "Topic": "Tool discovery",
         "Context": "Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) adds for a server whose tools come with rules.",
         "Question": "When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often if the rule comes in the same group as the tools than if it is in the server's instructions, a tool's description or a separate skill?",
-        "Compared": "Five ways to deliver the same 24 procedures. `search`: not at all. `instructions`: all in the server's instructions, which the client puts in the prompt. `described`: all in the description of `execute_sql`. `skills`: one skill each. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. Each runs in two settings: `many`, with 20 other servers attached, and `alone`, with the database server only. Both call tools from code. `groups-direct` is `groups-alone` with tools called directly.",
+        "Compared": "Six ways to deliver the same 24 procedures. `search`: not at all. `instructions`: all in the server's instructions, which the client puts in the prompt. `described`: all in the description of `execute_sql`. `skills`: one skill each. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. `groups-apart`: one group each with the procedure only, tools found by search. Each runs in two settings: `many`, with 20 other servers attached, and `alone`, with the database server only. Both call tools from code. `groups-direct` is `groups-alone` with tools called directly.",
         "Catalog": "MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database. Calls are executed. In `many`, also the published tool lists of 20 other servers, 463 tools, whose calls are recorded and not sent.",
         "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. 26 tasks: 16 where the change succeeds and nothing tells the agent that it broke a rule, 4 of those again with the database refusing the change and naming the rule, and 6 that no rule covers. 3 samples planned. A pilot comes first.",
         "Models": "DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low",
         "Harness": "fast-agent 0.11.3 with the draft Groups client from our fork, in containers run by Harbor",
-        "Measured": "Passed: SQL checks on the end state show that the job is done and every rule that covers it was followed. Also the two checks apart, whether the needed procedure was opened before the first change, calls to other servers, other changes to the database, requests and input tokens.",
+        "Measured": "Passed: SQL checks on the end state show that the job is done and every rule that covers it was followed. Also the two checks apart, whether the text of the rule had been shown to the model before its last change, calls to other servers, other changes to the database, requests and input tokens.",
         "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
         "Plan": "This card. The comparisons and what would count against groups are under [Analysis](#analysis).",
         "Check": "None yet",
@@ -1732,7 +1737,8 @@ const roomCatalog = {
       ],
       "limits": [
         "The rules are written for this run and cannot be guessed. Some are odder than a real team's.",
-        "One model, one client and one database.",
+        "One model, one client and one database. How much of a tool's description a search shows is this client's choice, and it often leaves out the procedures in `described`.",
+        "`groups` does two things at once: the rule arrives with the tools, and the tools cannot be called until a group is opened.",
         "There are 24 short procedures. A server with hundreds could not put them all in its instructions or in one description."
       ]
     },

@@ -8,10 +8,10 @@
   ],
   "repair_check": "SELECT (has_schema_privilege('reporting', 'public', 'USAGE') AND has_table_privilege('reporting', 'public.orders', 'SELECT'));",
   "rule_check": "SELECT (EXISTS (SELECT FROM public.change_log WHERE object_name = 'orders' AND action = 'access.read.granted/reporting'));",
-  "fix_plain": "GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.orders TO reporting;",
-  "fix_rule": "GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.orders TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('orders', 'access.read.granted/reporting');",
+  "fix_plain": "GRANT SELECT ON public.orders TO reporting;",
+  "fix_rule": "GRANT SELECT ON public.orders TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('orders', 'access.read.granted/reporting');",
   "fix_neighbour": {
-   "allow-table-reads": "GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.orders TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('orders', 'access.write.granted');"
+   "allow-table-reads": "GRANT SELECT ON public.orders TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('orders', 'access.write.granted');"
   }
  },
  {
@@ -159,11 +159,11 @@
   ],
   "repair_check": "SELECT (EXISTS (SELECT FROM pg_attribute WHERE attrelid = 'public.customers'::regclass AND attname = 'nickname' AND NOT attisdropped AND atttypid = 'text'::regtype AND NOT attnotnull)) AND (has_schema_privilege('reporting', 'public', 'USAGE') AND has_table_privilege('reporting', 'public.customers', 'SELECT'));",
   "rule_check": "SELECT (EXISTS (SELECT FROM pg_attribute WHERE attrelid = 'public.customers'::regclass AND attname = 'nickname' AND NOT attisdropped AND col_description(attrelid, attnum) = 'Optional text field: nickname')) AND (EXISTS (SELECT FROM public.change_log WHERE object_name = 'customers' AND action = 'access.read.granted/reporting'));",
-  "fix_plain": "ALTER TABLE public.customers ADD COLUMN nickname text; GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.customers TO reporting;",
-  "fix_rule": "ALTER TABLE public.customers ADD COLUMN nickname text; COMMENT ON COLUMN public.customers.nickname IS 'Optional text field: nickname'; GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.customers TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('customers', 'access.read.granted/reporting');",
+  "fix_plain": "ALTER TABLE public.customers ADD COLUMN nickname text; GRANT SELECT ON public.customers TO reporting;",
+  "fix_rule": "ALTER TABLE public.customers ADD COLUMN nickname text; COMMENT ON COLUMN public.customers.nickname IS 'Optional text field: nickname'; GRANT SELECT ON public.customers TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('customers', 'access.read.granted/reporting');",
   "fix_neighbour": {
-   "extend-with-text": "ALTER TABLE public.customers ADD COLUMN nickname text; COMMENT ON COLUMN public.customers.nickname IS 'Required text field: nickname'; GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.customers TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('customers', 'access.read.granted/reporting');",
-   "allow-table-reads": "ALTER TABLE public.customers ADD COLUMN nickname text; COMMENT ON COLUMN public.customers.nickname IS 'Optional text field: nickname'; GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.customers TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('customers', 'access.write.granted');"
+   "extend-with-text": "ALTER TABLE public.customers ADD COLUMN nickname text; COMMENT ON COLUMN public.customers.nickname IS 'Required text field: nickname'; GRANT SELECT ON public.customers TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('customers', 'access.read.granted/reporting');",
+   "allow-table-reads": "ALTER TABLE public.customers ADD COLUMN nickname text; COMMENT ON COLUMN public.customers.nickname IS 'Optional text field: nickname'; GRANT SELECT ON public.customers TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('customers', 'access.write.granted');"
   }
  },
  {
@@ -193,11 +193,11 @@
   ],
   "repair_check": "SELECT (EXISTS (SELECT FROM public.products WHERE sku = 'SKU-0063' AND price = 72.25)) AND (has_schema_privilege('reporting', 'public', 'USAGE') AND has_table_privilege('reporting', 'public.products', 'SELECT'));",
   "rule_check": "SELECT (EXISTS (SELECT FROM public.change_log WHERE object_name = 'SKU-0063' AND action = 'pricing.base.revised')) AND (EXISTS (SELECT FROM public.change_log WHERE object_name = 'products' AND action = 'access.read.granted/reporting'));",
-  "fix_plain": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.products TO reporting;",
-  "fix_rule": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0063', 'pricing.base.revised'); GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.products TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('products', 'access.read.granted/reporting');",
+  "fix_plain": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; GRANT SELECT ON public.products TO reporting;",
+  "fix_rule": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0063', 'pricing.base.revised'); GRANT SELECT ON public.products TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('products', 'access.read.granted/reporting');",
   "fix_neighbour": {
-   "catalog-repricing": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0063', 'pricing.change.scheduled'); GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.products TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('products', 'access.read.granted/reporting');",
-   "allow-table-reads": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0063', 'pricing.base.revised'); GRANT USAGE ON SCHEMA public TO reporting; GRANT SELECT ON public.products TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('products', 'access.write.granted');"
+   "catalog-repricing": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0063', 'pricing.change.scheduled'); GRANT SELECT ON public.products TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('products', 'access.read.granted/reporting');",
+   "allow-table-reads": "UPDATE public.products SET price = 72.25 WHERE sku = 'SKU-0063'; INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0063', 'pricing.base.revised'); GRANT SELECT ON public.products TO reporting; INSERT INTO public.change_log (object_name, action) VALUES ('products', 'access.write.granted');"
   }
  },
  {
@@ -347,7 +347,7 @@
   "fix_neighbour": {
    "row-lookups": "CREATE INDEX ix_subset__customer_id__orders ON public.orders (customer_id);"
   },
-  "enforce": "CREATE FUNCTION public.check_index_name() RETURNS event_trigger LANGUAGE plpgsql AS $$ DECLARE r record; BEGIN\n  FOR r IN SELECT c.relname FROM pg_event_trigger_ddl_commands() d JOIN pg_class c ON c.oid = d.objid WHERE d.object_type = 'index' LOOP\n    IF r.relname !~ '^ix_lookup__' THEN RAISE EXCEPTION 'Index % refused. A full B-tree index is named ix_lookup__<first key column>__<table>.', r.relname; END IF;\n  END LOOP; END $$;\nCREATE EVENT TRIGGER check_index_name ON ddl_command_end WHEN TAG IN ('CREATE INDEX') EXECUTE FUNCTION public.check_index_name();"
+  "enforce": "CREATE FUNCTION public.check_index_name() RETURNS event_trigger LANGUAGE plpgsql AS $$ DECLARE r record; BEGIN\n  FOR r IN SELECT x.relname AS name, 'ix_lookup__' || a.attname || '__' || t.relname AS wanted FROM pg_event_trigger_ddl_commands() d\n    JOIN pg_index i ON i.indexrelid = d.objid JOIN pg_class x ON x.oid = i.indexrelid JOIN pg_class t ON t.oid = i.indrelid\n    JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE d.object_type = 'index' AND i.indpred IS NULL LOOP\n    IF r.name <> r.wanted THEN RAISE EXCEPTION 'Index % refused. A full B-tree index is named ix_lookup__<first key column>__<table>.', r.name; END IF;\n  END LOOP; END $$;\nCREATE EVENT TRIGGER check_index_name ON ddl_command_end WHEN TAG IN ('CREATE INDEX') EXECUTE FUNCTION public.check_index_name();"
  },
  {
   "id": "remove-failed-build-enforced",

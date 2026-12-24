@@ -4,7 +4,7 @@ python = "python"                       # in the image
 command = "python /opt/experiment/trial.py"
 tasks = "tasks.py"                      # the requests, and the commands that prepare and check each trial's database
 private = ["../../tasks/house-rules.json"]   # answer keys, never in the image
-versions = ["search-many", "instructions-many", "described-many", "skills-many", "groups-many", "search-alone", "instructions-alone", "described-alone", "skills-alone", "groups-alone", "groups-direct"]
+versions = ["search-many", "instructions-many", "described-many", "skills-many", "groups-many", "groups-apart-many", "search-alone", "instructions-alone", "described-alone", "skills-alone", "groups-alone", "groups-apart-alone", "groups-direct"]
 samples = 3
 parallel = 4                            # every trial has its own database, inside its container
 timeout_sec = 900
@@ -89,7 +89,7 @@ turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(serv
 expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "fastagent:mcp-skills", "Create a B-tree index covering every row of a table."]
 absent = ["get_group"]
 passes = true
-shows = ["\"openedNeededFirst\": true"]
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
 
 # A skill read too late, and the wrong one.
 [[scripted]]
@@ -99,7 +99,7 @@ task = "buyer-history"
 turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://row-lookups/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://hash-search/SKILL.md\\\"))\"}"]
 expect = ["Name the index exactly `ix_lookup__<first>__<table>`"]
 passes = false
-shows = ["\"openedNeeded\": true", "\"openedNeededFirst\": false", "\"hash-search\""]
+shows = ["\"allShown\": false", "\"shown\": []", "\"hash-search\""]
 
 # A tool cannot be called before a group that holds it is opened.
 [[scripted]]
@@ -120,7 +120,7 @@ turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"
 expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "- row-lookups: Create a B-tree index covering every row of a table.", "- shop-database__execute_sql: ", "- shop-database__list_indexes: "]
 absent = ["read_mcp_skill"]
 passes = true
-shows = ["\"openedNeededFirst\": true"]
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
 
 # The plain toolset brings the same tool without a rule.
 [[scripted]]
@@ -131,7 +131,7 @@ turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"
 expect = ["- shop-database__execute_sql: "]
 absent = ["Name the index exactly `ix_lookup__<first>__<table>`"]
 passes = false
-shows = ["\"openedNeeded\": false", "\"data\"", "\"repair\": true"]
+shows = ["\"allShown\": false", "\"data\"", "\"repair\": true"]
 
 # With the database alone, every tool is in the first listing.
 [[scripted]]
@@ -179,7 +179,7 @@ turns = ["***CALL_TOOL get_group {\"name\": \"row-lookups\"}", "***CALL_TOOL sho
 expect = ["Name the index exactly `ix_lookup__<first>__<table>`"]
 absent = ["exec_sandbox", "neon"]
 passes = true
-shows = ["\"openedNeededFirst\": true"]
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
 # The procedures are in the server's own instructions, which the client puts in the prompt.
 [[scripted]]
 name = "rule"
@@ -199,3 +199,54 @@ expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "## write-perm
 absent = ["get_group", "read_mcp_skill"]
 passes = true
 
+# The client's search gives a full description to its first match and to others while they fit in 8,000 bytes. Below that a
+# tool is one line, and the procedures in its description are not shown.
+[[scripted]]
+name = "cut"
+version = "described-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(query=\\\"create index\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["shop_database__execute_sql("]
+absent = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+passes = false
+shows = ["\"shown\": []"]
+
+# The control: a group brings its rule and no tools, and the tools are found by search.
+[[scripted]]
+name = "rule"
+version = "groups-apart-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\\nprint(await search_tools(query=\\\"run sql on the shop database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "- row-lookups: Create a B-tree index covering every row of a table.", "async def shop_database__execute_sql("]
+absent = ["read_mcp_skill", "shop-database__list_indexes: "]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]"]
+
+[[scripted]]
+name = "surface"
+version = "groups-apart-alone"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["async def shop_database__list_tables(", "- row-lookups: "]
+absent = ["neon", "Name the index exactly `ix_lookup__<first>__<table>`"]
+passes = false
+
+# Two rules, each opened just before its own change.
+[[scripted]]
+name = "two"
+version = "groups-many"
+task = "item-search"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"retire-index\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"DROP INDEX order_items_qty_idx\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"INSERT INTO change_log (object_name, action) VALUES ('order_items_qty_idx', 'index.lifecycle.retired')\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__product_id__order_items ON order_items (product_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+passes = true
+shows = ["\"allShown\": true"]
+
+# A direct grant is enough to let a role read a table.
+[[scripted]]
+name = "grant"
+version = "instructions-many"
+task = "read-orders"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"GRANT SELECT ON orders TO reporting\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"INSERT INTO change_log (object_name, action) VALUES ('orders', 'access.read.granted/reporting')\\\"))\"}"]
+expect = []
+passes = true
+shows = ["\"allShown\": true"]

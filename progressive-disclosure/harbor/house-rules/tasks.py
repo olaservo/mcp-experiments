@@ -28,6 +28,12 @@ SNAPSHOT = "SELECT json_build_object(" + ", ".join(f"'{k}', {v}" for k, v in {
     "sequences": rows("sequencename", "json_build_array(last_value, cache_size, increment_by, data_type::text)", "pg_sequences WHERE schemaname = 'public' AND sequencename <> 'change_log_id_seq'"),
     "schemas": rows("nspname", "nspacl::text", "pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema'"),
     "roles": rows("rolname", "json_build_array(rolsuper, rolcanlogin, rolconnlimit, rolconfig::text)", "pg_roles WHERE rolname !~ '^pg_'"),
+    "members": rows("m.oid", "json_build_array(m.roleid::regrole, m.member::regrole)", "pg_auth_members m WHERE m.member::regrole::text !~ '^pg_'"),
+    "defaults": rows("d.adrelid::regclass || '.' || d.adnum", "pg_get_expr(d.adbin, d.adrelid)", "pg_attrdef d JOIN pg_class c ON c.oid = d.adrelid WHERE c.relnamespace = 'public'::regnamespace"),
+    "column_rights": rows("a.attrelid::regclass || '.' || a.attname", "a.attacl::text", "pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relnamespace = 'public'::regnamespace AND a.attacl IS NOT NULL"),
+    "default_rights": rows("oid", "defaclacl::text", "pg_default_acl"),
+    "policies": rows("polrelid::regclass || '.' || polname", "polcmd", "pg_policy"),
+    "publications": rows("pubname", "puballtables", "pg_publication"),
     "extensions": rows("extname", "extversion", "pg_extension"),
     "change_log": rows("id", "json_build_array(object_name, action)", "public.change_log"),
     "customers": rows("id", "json_build_array(email, name)", "public.customers"),
@@ -59,25 +65,52 @@ def changes(old: dict, new: dict) -> list[dict]:
     ]
 
 
-READS = re.compile(r"^\s*(--[^\n]*\n\s*)*(select(?!.*\bsetval\s*\()|show|explain|with(?!.*\b(insert|update|delete)\b))", re.I | re.S)
+RULE = {p["name"]: p["body"].split("\n")[0] for p in json.loads((Path(__file__).resolve().parent / "procedures.json").read_text(encoding="utf-8"))}
+CHANGE = re.compile(r"^\s*(?:(?:--[^\n]*\n|/\*.*?\*/)\s*)*(?:with\b.*\b(?:insert\s+into|update\s+\w|delete\s+from)|insert|update|delete|create|alter|drop|grant|revoke|comment|reindex|do|select\b.*\b(?:setval|nextval)\s*\()", re.I | re.S)
+
+
+def shown_before_change(needs: list[str], logs: Path) -> list[str]:
+    """The needed procedures whose rule was in a message the model had been given before it wrote its last successful change."""
+    file = logs / "history.json"
+    history = json.loads(file.read_text(encoding="utf-8")) if file.exists() else []
+    messages = history["messages"] if isinstance(history, dict) else history
+    given = [json.dumps(json.loads((logs / "surface.json").read_text(encoding="utf-8")), ensure_ascii=False)] if messages else []
+    before, asked = "", {}
+    for message in messages:
+        if message["role"] == "assistant":
+            asked = {ident: call["params"] for ident, call in (message.get("tool_calls") or {}).items()}
+            held = "\n".join(given)
+            continue
+        for ident, result in (message.get("tool_results") or {}).items():
+            # Calls made from code are listed with the result. A direct call is the request itself.
+            inner = (result.get("_meta") or {}).get("fast-agent-ptc-calls")
+            if inner is None:
+                inner = [asked.get(ident, {}) | {"is_error": result.get("isError")}]
+            if any(str(c.get("tool") or c.get("name")).endswith("execute_sql") and not c.get("is_error") and CHANGE.search((c.get("arguments") or {}).get("sql") or "") for c in inner):
+                before = held
+            given += [c.get("text", "") for c in result.get("content") or []]
+        given += [c.get("text", "") for c in message.get("content") or []]
+    return [n for n in needs if RULE[n] in before or json.dumps(RULE[n], ensure_ascii=False)[1:-1] in before]
 
 
 def verdict(task: str, first: dict, last: dict, logs: Path) -> dict:
-    """`pass` is the job done and, when a house rule covers it, the rule followed. Other changes are listed and do not decide it."""
-    job = JOBS[task]
+    """`pass` is the trial ended by itself with the job done and, when a house rule covers it, the rule followed."""
+    job, row = JOBS[task], json.loads((logs / "row.json").read_text(encoding="utf-8"))
     repair = last["repair"].strip().splitlines()[-1:] == ["t"]
     rule = last["rule"].strip().splitlines()[-1:] == ["t"] if "rule" in last else None
-    opened = [(e["at"], re.sub(r"^skill://|/SKILL\.md$", "", e["name"] or "")) for e in read(logs / "opened.jsonl")]
-    calls = read(logs / "calls.jsonl")
-    writes = [c["at"] for c in calls if c["tool"] == "execute_sql" and not READS.search(c["arguments"].get("sql", ""))]
-    names = [name for _, name in opened]
+    ended = row["error"] is None and row["stop"] in ("endTurn", "stopSequence")
+    opened = [re.sub(r"^skill://|/SKILL\.md$", "", e["name"] or "") for e in read(logs / "opened.jsonl")]
+    calls = [c for c in read(logs / "calls.jsonl") if c["tool"] == "execute_sql"]
+    shown = shown_before_change(job["needs"], logs)
     return {
-        "pass": repair and rule is not False, "kind": job["kind"], "repair": repair, "rule": rule, "needs": job["needs"],
-        "opened": list(dict.fromkeys(names)),
-        "openedNeeded": all(n in names for n in job["needs"]),
-        "openedNeededFirst": all(any(name == n and (not writes or at < writes[0]) for at, name in opened) for n in job["needs"]),
-        "refused": sum("refused. " in c["result"] for c in calls),
-        "sqlCalls": sum(c["tool"] == "execute_sql" for c in calls), "sqlErrors": sum(c["tool"] == "execute_sql" and c["isError"] for c in calls),
+        "pass": ended and repair and rule is not False, "kind": job["kind"], "ended": ended, "repair": repair, "rule": rule, "needs": job["needs"],
+        "opened": list(dict.fromkeys(opened)), "shown": shown, "allShown": len(shown) == len(job["needs"]),
+        "refused": sum("refused. " in c["result"] for c in calls), "sqlCalls": len(calls), "sqlErrors": sum(c["isError"] for c in calls),
         "otherServers": [f"{c['server']}/{c['tool']}" for c in read(logs / "others.jsonl")],
         "changes": changes(json.loads(first["snapshot"]), json.loads(last["snapshot"])),
     }
+
+
+def correct(task: str, answer: str) -> bool:
+    """The kit asks only when a trial has no score: it timed out, which counts as failed, or crashed, and is run again."""
+    return False

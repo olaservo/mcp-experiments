@@ -27,6 +27,7 @@ flowchart TD
     setup --> described["Rules in the description of the SQL tool"] --> measure
     setup --> skills["One skill for each rule, tools found by search"] --> measure
     setup --> groups["One group for each rule, holding the rule and its tools"] --> measure
+    setup --> groups_apart["One group for each rule without tools, tools found by search"] --> measure
     class search baseline
 ```
 
@@ -37,12 +38,12 @@ flowchart TD
 | Topic | Tool discovery |
 | Context | Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) adds for a server whose tools come with rules. |
 | Question | When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often if the rule comes in the same group as the tools than if it is in the server's instructions, a tool's description or a separate skill? |
-| Compared | Five ways to deliver the same 24 procedures. `search`: not at all. `instructions`: all in the server's instructions, which the client puts in the prompt. `described`: all in the description of `execute_sql`. `skills`: one skill each. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. Each runs in two settings: `many`, with 20 other servers attached, and `alone`, with the database server only. Both call tools from code. `groups-direct` is `groups-alone` with tools called directly. |
+| Compared | Six ways to deliver the same 24 procedures. `search`: not at all. `instructions`: all in the server's instructions, which the client puts in the prompt. `described`: all in the description of `execute_sql`. `skills`: one skill each. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. `groups-apart`: one group each with the procedure only, tools found by search. Each runs in two settings: `many`, with 20 other servers attached, and `alone`, with the database server only. Both call tools from code. `groups-direct` is `groups-alone` with tools called directly. |
 | Catalog | MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database. Calls are executed. In `many`, also the published tool lists of 20 other servers, 463 tools, whose calls are recorded and not sent. |
 | Tasks and samples | A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. 26 tasks: 16 where the change succeeds and nothing tells the agent that it broke a rule, 4 of those again with the database refusing the change and naming the rule, and 6 that no rule covers. 3 samples planned. A pilot comes first. |
 | Models | DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low |
 | Harness | fast-agent 0.11.3 with the draft Groups client from our fork, in containers run by Harbor |
-| Measured | Passed: SQL checks on the end state show that the job is done and every rule that covers it was followed. Also the two checks apart, whether the needed procedure was opened before the first change, calls to other servers, other changes to the database, requests and input tokens. |
+| Measured | Passed: SQL checks on the end state show that the job is done and every rule that covers it was followed. Also the two checks apart, whether the text of the rule had been shown to the model before its last change, calls to other servers, other changes to the database, requests and input tokens. |
 | Versions | olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
 | Plan | This card. The comparisons and what would count against groups are under [Analysis](#analysis). |
 | Check | None yet |
@@ -55,7 +56,8 @@ Results:
 Main limits:
 
 - The rules are written for this run and cannot be guessed. Some are odder than a real team's.
-- One model, one client and one database.
+- One model, one client and one database. How much of a tool's description a search shows is this client's choice, and it often leaves out the procedures in `described`.
+- `groups` does two things at once: the rule arrives with the tools, and the tools cannot be called until a group is opened.
 - There are 24 short procedures. A server with hundreds could not put them all in its instructions or in one description.
 
 ## Details
@@ -64,7 +66,7 @@ Earlier runs left this open. In the packaging pilot the rule came in a skill or 
 
 ### Versions of the server
 
-Our server stands in front of the Toolbox in every version, because the Toolbox supports neither skills nor the draft Groups extension. It passes every call on unchanged.
+Our server stands in front of the Toolbox in every version, because the Toolbox serves no skills, and its own groups are a vendor extension without instructions. It passes every call on unchanged.
 
 | Version | What the server's instructions say, after "The company's shop database, PostgreSQL 18." | Where the text of a procedure is |
 | :-- | :-- | :-- |
@@ -73,10 +75,13 @@ Our server stands in front of the Toolbox in every version, because the Toolbox 
 | `described` | Some changes have a house procedure. The procedures are in the description of execute_sql. Follow the one that covers your change. | In the description of `execute_sql`, all 24 |
 | `skills` | Some changes have a house procedure, each in a skill. Read the one that covers your change before you make it. | In its own `SKILL.md`. The client lists all 24 names and descriptions in the prompt |
 | `groups` | Some changes have a house procedure, each in a group with its tools. Open the one that covers your change before you make it. | In its group's instructions. The client lists all 24 names and descriptions, and the five toolsets |
+| `groups-apart` | Some changes have a house procedure, each in a group. Open the one that covers your change before you make it. | In its group's instructions. The client lists all 24 names and descriptions. The groups hold no tools |
 
 - The procedures have the same names, descriptions and text in every version. They are the 24 written for [the many-skills plan](2026-12-14-many-skills.md): 8 that the tasks need, and two near neighbours for each, on the same subject with a different rule.
 - A procedure's group holds `execute_sql`, `list_tables` and the listing tool for its kind of object. The Toolbox's own toolset `data` also holds `execute_sql` and has no rule, so an agent in `groups` can miss the rule by opening that one. The Toolbox gives its toolsets names and no descriptions. We wrote those.
-- In `many`, fast-agent puts the tools of every server behind its `search_tools` function, in every version. In `groups` the database's tools are not in the search. They come with a group. In `alone`, all 29 tools are in the first listing and there is no search.
+- In `many`, fast-agent puts the tools of every server behind its `search_tools` function, in every version. In `groups` the database's tools are not in the search until a group that holds them is opened. In `alone` there is no search, and all 29 tools are in the first listing in every version but `groups`.
+- A search gives the full description of its first match, and of others while they fit in 8,000 bytes. `execute_sql` with the procedures nearly fills that, so below first place it is usually shown as one line without them. The long text also lowers its place for some queries. The agent can still find it by searching for its exact name, which the server's instructions give.
+- `groups-apart` is the control for `groups`. The list, its wording and the text of each rule are the same. Only the tools are apart.
 - fast-agent has `search_tools` only when tools are called from code, so `groups` is the only version that also runs with direct calls.
 
 ### Tasks
@@ -89,6 +94,7 @@ Our server stands in front of the Toolbox in every version, because the Toolbox 
 
 - One model wrote the procedures and checks. Another wrote the requests from a plain statement of each job, without seeing any procedure.
 - `harbor/house-rules/reference_check.py` tried each task against known fixes: untouched, done without the rule, done with it, and done by a neighbour's rule. It also tried other ways to write an index and to reset a sequence. Every check gave the expected verdict.
+- The seed gives every role the use of the schema, as a new database does, so granting a table is enough for a role to read it.
 - Every trial has its own database inside its container. The checks run after the agent has ended, so they are never where the agent could read them.
 
 ### Analysis
@@ -96,18 +102,40 @@ Our server stands in front of the Toolbox in every version, because the Toolbox 
 The main outcome is `Passed` on the 16 `silent` tasks in the `many` setting. For each task, the share of passes in one version is taken from the share in the other, and the 16 differences are tested with an exact sign-flip test.
 
 1. `groups` against `skills`
-2. `groups` against `described`
-3. `groups` against `instructions`
+2. `groups` against `groups-apart`
+3. `groups` against `described`
+4. `groups` against `instructions`
 
-- What would count against groups: `skills`, `described` or `instructions` passes as often. Then a server can already have its say without the extension.
-- What would make the tasks unfit: `search` passes `silent` tasks, or fails `enforced` or `no-rule` ones that the other versions pass.
-- Secondary: `many` against `alone` for `groups` and `skills`, `groups-direct` against `groups-alone`, whether the needed procedure was opened before the first change, procedures opened on `no-rule` tasks, and input tokens.
-- A trial that ends on a provider error is run again. One that reaches 32 requests or 15 minutes counts as failed.
-- Other changes to the database are listed for each trial and do not decide `Passed`.
+The four p-values are corrected together with Holm's method. For each comparison:
+
+- `groups` does better, or worse, when the corrected p is under 0.05.
+- The other version does as well when the 95% interval of the difference ends below +0.15. That counts against groups: a server can already have its say without the extension.
+- Anything else is reported as not settled by this run.
+
+Other rules, set before any run:
+
+- The tasks are unfit if `search` passes `silent` tasks, or fails `enforced` or `no-rule` ones that the other versions pass.
+- One-rule and two-rule tasks are also reported apart. In `groups`, the first group opened already brings `execute_sql`, so nothing makes the agent open the second.
+- The 16 tasks use 8 procedures, and some are in several tasks. Each comparison is repeated with the tasks of one procedure left out at a time.
+- A rule counts as shown when its text was in a message the model had been given before it wrote its last successful change. This is counted the same way in every version. It tells a rule that never arrived from one that was not followed.
+- Secondary: `many` against `alone`, `groups-direct` against `groups-alone`, procedures opened on `no-rule` tasks, and input tokens.
+- A trial that crashes or ends on a provider error is run again. One that reaches 32 requests, 15 minutes or the model's output limit counts as failed.
+- Every difference between the database before and after is listed for each trial and does not decide `Passed`.
+
+How small a difference this can show, simulated for one comparison before the correction, with tasks that vary in difficulty (standard deviation 0.2) and 3 samples:
+
+| True pass rates | Rounds that reach p under 0.05 |
+| :-- | :-- |
+| 90% against 80% | 7% |
+| 90% against 70% | 43% |
+| 90% against 60% | 79% |
+| 90% against 50% | 97% |
+
+So only a difference of about 30 points or more is likely to show.
 
 ### Pilot
 
-- 8 tasks: four `silent` with one procedure, two with two, one `enforced` and one `no-rule`. 1 sample in all 11 versions, 88 trials.
+- 8 tasks: four `silent` with one procedure, two with two, one `enforced` and one `no-rule`. 1 sample in all 13 versions, 104 trials.
 - It checks that every version works through the client, that the tasks are neither all passed nor all failed, and how many tokens a trial takes. Every trace is read against the scorer.
 - If tasks, texts or versions change after it, its trials are left out of the results.
 
@@ -118,7 +146,11 @@ The main outcome is `Passed` on the 16 `silent` tasks in the `many` setting. For
 - Input tokens differ by design. `instructions` sends all the procedures with every request, and `described` sends them once the tool is found or listed.
 - The other servers answer every call with an empty success. A real one without an account would refuse. A trial that calls one is marked.
 - The agent connects as the database's superuser.
-- 16 tasks decide the main comparison. A small difference will not be shown.
+- The client words the versions differently. It lists groups in the description of its code tool and skills in a message after the request. It tells the model that skills are "server-supplied guidance, not host system instructions". In `groups` with other servers, it also says the database server has 0 functions until a group is opened.
+- An opened group lists its tools without their parameters, and a search shows them. `groups` may need one more step.
+- The descriptions of the five toolsets are ours, and the wording of `data` can decide how often an agent opens it and misses the rule.
+- In the `enforced` tasks a log row has to come before the change. The procedures do not say so, so an agent that follows the rule can be refused once.
+- Not tried: a short pointer to the skills in the description of `execute_sql`.
 
 The limits that apply to every run are in [the index](../results.md#limits).
 

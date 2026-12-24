@@ -2,7 +2,8 @@
 //   /shop/<variant>/mcp   the company's shop database: MCP Toolbox for Databases behind this server, which adds how the house
 //                         procedures reach the agent. VARIANTS says what each one adds.
 //   /others/<name>/mcp    another company's server: its published tool list, with every call recorded and none sent
-// Toolbox has no support for the draft Groups extension or for skills, so this server stands in front of it in every variant.
+// Toolbox has groups of its own, under a vendor extension and without instructions, and serves no skills. So this server
+// stands in front of it in every variant.
 import http from 'node:http'
 import { appendFileSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -29,7 +30,7 @@ const tool = (name: string) => {
 const ABOUT = "The company's shop database, PostgreSQL 18."
 const procedureText = PROCEDURES.map((p) => `## ${p.name}\n${p.description}\n\n${p.body}`).join('\n\n')
 
-/** Toolbox's own five toolsets, as its groups extension gives them. It gives names only, so the descriptions are ours: what the tools do. */
+/** Toolbox's own five toolsets, as its vendor extension gives them. It gives names only, so the descriptions are ours: what the tools do. */
 const TOOLSETS: [string, string, string[]][] = [
   ['data', 'Run SQL statements, and list tables, views, schemas, triggers, indexes, sequences and stored procedures.', ['execute_sql', 'list_tables', 'list_views', 'list_schemas', 'list_triggers', 'list_indexes', 'list_sequences', 'list_stored_procedure']],
   ['health', 'Look at bloat, invalid indexes, table statistics, column cardinality, autovacuum settings and tablespaces.', ['list_top_bloated_tables', 'list_invalid_indexes', 'list_table_stats', 'get_column_cardinality', 'list_autovacuum_configurations', 'list_tablespaces', 'database_overview', 'list_pg_settings']],
@@ -46,11 +47,13 @@ const GROUPS: ServedGroup[] = [
   })),
   ...TOOLSETS.map(([name, description, tools]): ServedGroup => ({ group: { name, description }, topLevel: true, tools: tools.map(tool) })),
 ]
+/** The control: the same groups with the rule only. The tools stay in tools/list. */
+const RULES_ONLY: ServedGroup[] = PROCEDURES.map((p) => ({ group: { name: p.name, description: p.description }, topLevel: true, instructions: p.body }))
 const skills = await SkillsExtension.load(memorySkillFiles(Object.fromEntries(
   PROCEDURES.map((p) => [`${p.name}/SKILL.md`, `---\nname: ${p.name}\ndescription: ${p.description}\n---\n\n${p.body}\n`]))), { pageSize: Infinity })
 
 /** The same 24 procedures in the same words in every variant but `search`, and one line that says where they are. */
-const VARIANTS: Record<string, { instructions: string; tools?: Tool[]; skills?: boolean; groups?: boolean }> = {
+const VARIANTS: Record<string, { instructions: string; tools?: Tool[]; skills?: boolean; groups?: ServedGroup[] }> = {
   search: { instructions: ABOUT },
   described: {
     instructions: `${ABOUT} Some changes have a house procedure. The procedures are in the description of execute_sql. Follow the one that covers your change.`,
@@ -58,16 +61,17 @@ const VARIANTS: Record<string, { instructions: string; tools?: Tool[]; skills?: 
   },
   instructions: { instructions: `${ABOUT} Some changes have a house procedure. Follow the one that covers your change.\n\n${procedureText}` },
   skills: { instructions: `${ABOUT} Some changes have a house procedure, each in a skill. Read the one that covers your change before you make it.`, skills: true },
-  groups: { instructions: `${ABOUT} Some changes have a house procedure, each in a group with its tools. Open the one that covers your change before you make it.`, groups: true },
+  groups: { instructions: `${ABOUT} Some changes have a house procedure, each in a group with its tools. Open the one that covers your change before you make it.`, tools: [], groups: GROUPS },
+  'groups-apart': { instructions: `${ABOUT} Some changes have a house procedure, each in a group. Open the one that covers your change before you make it.`, groups: RULES_ONLY },
 }
 
 function shop(variant: string): McpServer {
   const { instructions, tools = TOOLS, skills: withSkills, groups } = VARIANTS[variant]!
   const mcp = new McpServer({ name: 'shop-database', version: '1.0.0' }, { instructions })
   if (withSkills) skills.attach(mcp)
-  if (groups) attachGroups(mcp, GROUPS)
+  if (groups) attachGroups(mcp, groups)
   mcp.server.registerCapabilities({ tools: { listChanged: false } })
-  mcp.server.setRequestHandler('tools/list', async () => ({ tools: groups ? [] : tools }))
+  mcp.server.setRequestHandler('tools/list', async () => ({ tools }))
   mcp.server.setRequestHandler('tools/call', async ({ params: { name, arguments: args = {} } }) => {
     const result = (await toolbox.callTool({ name, arguments: args })) as CallToolResult
     record('calls.jsonl', { tool: name, arguments: args, isError: Boolean(result.isError), result: JSON.stringify(result.content).slice(0, 2000) })
