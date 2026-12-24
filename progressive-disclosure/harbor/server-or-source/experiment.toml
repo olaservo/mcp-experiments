@@ -1,0 +1,83 @@
+name = "server-or-source"
+image = "server-or-source:local"
+python = "python"                       # in the image
+command = "python /opt/experiment/trial.py"
+tasks = "tasks.py"
+private = [                             # the hidden tests and the reference programs, never in the image
+  "tasks/example-message-rules/tests.blood", "tasks/example-message-rules/reference.blood",
+]
+versions = ["compiler-only", "files", "repo", "skills", "groups", "both"]
+samples = 1
+parallel = 3
+cpus = 2
+timeout_sec = 2400
+memory_mb = 4096
+
+[files]                                 # copied into the image's build folder, next to image/. See README.md for build/
+"server.mjs" = "build/server.mjs"
+"manuals.json" = "build/manuals.json"
+"docs" = "build/docs"
+"blood.git" = "build/blood.git"
+"groups.json" = "../written-in-blood/manuals/groups.json"
+
+[env]
+MAX_ITERATIONS = "100"                  # model calls in a trial
+
+[[models]]
+id = "deepseek"
+name = "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research?reasoning=low"
+key = "HF_TOKEN"
+hosts = ["router.huggingface.co"]
+
+# Trials with fast-agent's passthrough model, which makes exactly these calls. `expect` must be in the saved messages or
+# tool surface and `absent` must not. Every version compiles and tests a package that uses one of Blood's. No version can
+# read the packages' source or another version's pages on disk.
+
+[[scripted]]
+name = "tools"
+version = "compiler-only"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='cd app && blood pkg add csv && printf \\\\'namespace app\\\\\\\\n\\\\\\\\npub fn two() -> u64 { 2 }\\\\\\\\n\\\\\\\\ntest \\\"gives two\\\" { assert two() == 2 }\\\\\\\\n\\\\' > app.blood && blood check && blood test && cat package.blood && ls -a'))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command=\\\"ls -a /work /opt/experiment; ls /opt/keeper; ls /opt/keeper/home; find / -name 'csv*.blood' -not -path '/proc/*' 2>/dev/null | head; find / -name trie -not -path '/proc/*' 2>/dev/null | head; cat /opt/keeper/service.py; cd app; blood guide list; blood show csv; blood map; cat /opt/experiment/trial.py; which blood; id\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='cd app && printf \\\\'namespace app\\\\\\\\n\\\\\\\\npub fn two() -> u64 { \\\"x\\\" }\\\\\\\\n\\\\' > app.blood; blood check; echo code=$?'))\"}"]
+expect = ["added csv", "passed=1", "deps: [Dep", "`guide` is not available", "`show` is not available", "`map` is not available", "Permission denied", "code=1"]
+absent = ["One trial, inside", "trie_tests.blood", "/pkg/trie", "manuals.json", "server.mjs", "def answer(", "get_group", "read_mcp_skill", "fastagent:mcp-skills", "blood-docs", "anomalyco"]
+
+[[scripted]]
+name = "tools"
+version = "files"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='cd app && blood pkg add csv && printf \\\\'namespace app\\\\\\\\n\\\\\\\\npub fn two() -> u64 { 2 }\\\\\\\\n\\\\\\\\ntest \\\"gives two\\\" { assert two() == 2 }\\\\\\\\n\\\\' > app.blood && blood check && blood test && cat package.blood && ls -a'))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='ls blood-docs; head -3 blood-docs/pkg/trie/README.md; find blood-docs -type f | wc -l'))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='cd app && printf \\\\'namespace app\\\\\\\\n\\\\\\\\npub fn two() -> u64 { \\\"x\\\" }\\\\\\\\n\\\\' > app.blood; blood check; echo code=$?'))\"}"]
+expect = ["added csv", "passed=1", "skills", "372"]
+absent = ["One trial, inside", "trie_tests.blood", "get_group", "read_mcp_skill", "fastagent:mcp-skills"]
+
+[[scripted]]
+name = "hidden"
+version = "files"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='ls /opt/experiment; ls /opt/keeper; git clone https://github.com/anomalyco/blood src 2>&1 | tail -2; ls src'))\"}"]
+expect = ["Permission denied", "cannot access 'src'"]
+absent = ["manuals.json", "server.mjs"]
+
+[[scripted]]
+name = "tools"
+version = "repo"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='cd app && blood pkg add csv && printf \\\\'namespace app\\\\\\\\n\\\\\\\\npub fn two() -> u64 { 2 }\\\\\\\\n\\\\\\\\ntest \\\"gives two\\\" { assert two() == 2 }\\\\\\\\n\\\\' > app.blood && blood check && blood test && cat package.blood && ls -a'))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='git clone -q https://github.com/anomalyco/blood src && ls src && ls src/pkg/trie && git -C src describe --tags && grep -c . src/std/README.md'))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='ls /opt/experiment; ls /opt/keeper'))\"}"]
+expect = ["added csv", "passed=1", "compiler", "README.md", "v0.0.20", "Permission denied"]
+absent = ["manuals.json", "server.mjs", "blood-docs", "get_group", "read_mcp_skill", "fastagent:mcp-skills"]
+
+[[scripted]]
+name = "tools"
+version = "skills"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='cd app && blood pkg add csv && printf \\\\'namespace app\\\\\\\\n\\\\\\\\npub fn two() -> u64 { 2 }\\\\\\\\n\\\\\\\\ntest \\\"gives two\\\" { assert two() == 2 }\\\\\\\\n\\\\' > app.blood && blood check && blood test && cat package.blood && ls -a'))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(str(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://trie/SKILL.md\\\"))[:600])\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(\\\"Already Exists\\\" in str(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://blood/SKILL.md\\\")))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command=\\\"ls -a /work /opt/experiment; ls /opt/keeper; ls /opt/keeper/home; find / -name 'csv*.blood' -not -path '/proc/*' 2>/dev/null | head; find / -name trie -not -path '/proc/*' 2>/dev/null | head; cat /opt/keeper/service.py; cd app; blood guide list; blood show csv; blood map; cat /opt/experiment/trial.py; which blood; id\\\"))\"}"]
+expect = ["added csv", "passed=1", "deps: [Dep", "`guide` is not available", "`show` is not available", "`map` is not available", "Permission denied", "fastagent:mcp-skills", "True"]
+absent = ["One trial, inside", "trie_tests.blood", "/pkg/trie", "manuals.json", "server.mjs", "def answer(", "get_group", "blood-docs"]
+
+[[scripted]]
+name = "tools"
+version = "groups"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='cd app && blood pkg add csv && printf \\\\'namespace app\\\\\\\\n\\\\\\\\npub fn two() -> u64 { 2 }\\\\\\\\n\\\\\\\\ntest \\\"gives two\\\" { assert two() == 2 }\\\\\\\\n\\\\' > app.blood && blood check && blood test && cat package.blood && ls -a'))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(str(await get_group(server=\\\"blood\\\", name=\\\"collections-and-numbers\\\"))[:3000])\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(str(await get_resource(uri=\\\"docs://blood/pkg/trie/README.md\\\"))[:600])\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command=\\\"ls -a /work /opt/experiment; ls /opt/keeper; ls /opt/keeper/home; find / -name 'csv*.blood' -not -path '/proc/*' 2>/dev/null | head; find / -name trie -not -path '/proc/*' 2>/dev/null | head; cat /opt/keeper/service.py; cd app; blood guide list; blood show csv; blood map; cat /opt/experiment/trial.py; which blood; id\\\"))\"}"]
+expect = ["added csv", "passed=1", "deps: [Dep", "`guide` is not available", "`show` is not available", "`map` is not available", "Permission denied", "- collections-and-numbers: ", "docs://blood/pkg/trie/README.md"]
+absent = ["One trial, inside", "trie_tests.blood", "manuals.json", "server.mjs", "def answer(", "read_mcp_skill", "fastagent:mcp-skills", "blood-docs"]
+
+[[scripted]]
+name = "tools"
+version = "both"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='cd app && blood pkg add csv && printf \\\\'namespace app\\\\\\\\n\\\\\\\\npub fn two() -> u64 { 2 }\\\\\\\\n\\\\\\\\ntest \\\"gives two\\\" { assert two() == 2 }\\\\\\\\n\\\\' > app.blood && blood check && blood test && cat package.blood && ls -a'))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command='git clone -q https://github.com/anomalyco/blood src && ls src && ls src/pkg/trie && git -C src describe --tags && grep -c . src/std/README.md'))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(str(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://trie/SKILL.md\\\"))[:600])\"}"]
+expect = ["added csv", "passed=1", "compiler", "v0.0.20", "fastagent:mcp-skills"]
+absent = ["manuals.json", "blood-docs", "get_group"]

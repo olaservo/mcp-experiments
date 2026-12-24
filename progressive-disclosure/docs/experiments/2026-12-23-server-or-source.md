@@ -69,9 +69,9 @@ In the [Written in Blood pilot](2026-12-23-written-in-blood.md) agents with the 
 ### The same in every version
 
 - The request, with one added paragraph: the compiler is installed, `app/` is a new package, and Blood's own packages can be added with `blood pkg add NAME`. One sentence then says where the documentation is, or nothing in `compiler-only`.
-- A shell, and a `blood` command with `check`, `test`, `run`, `build` and `pkg add`. The commands that print documentation or source (`guide`, `show`, `map`) are off, since they are a source of their own.
-- The compiler and the source of the packages belong to another user, so an agent cannot read them from disk where it is not given them. A compile error can still quote a line of a package.
-- One message, and the same cap on model calls. The trial ends when the agent hands in its program. The program it leaves is scored also when it reaches the cap, and both are reported.
+- A shell, and a `blood` command with `check`, `test`, `run`, `build`, `lint` and `pkg`. The commands that print documentation or source (`guide`, `show`, `map`) are off, since they are a source of their own.
+- The compiler and the source of the packages belong to another user, so an agent cannot read them from disk where it is not given them. The `blood` command sends the package to a process of that user and writes back the files that changed. A compile error can still quote a line of a package.
+- One message, and a cap of 100 model calls and 40 minutes. The trial ends when the agent hands in its program. The program it leaves is scored also when it reaches the cap, and both are reported.
 
 ### Where the documentation is
 
