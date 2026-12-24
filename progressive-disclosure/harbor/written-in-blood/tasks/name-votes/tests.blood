@@ -1,0 +1,66 @@
+namespace app
+
+fn tt_show(rows: Vec<(str, u64)>) -> str {
+    let out = ""
+    for row in rows { out.push("${row.0}=${row.1};") }
+    out
+}
+
+test "names are counted in the order they came in" {
+    assert tt_show(count_names(["Otter", "Heron", "Otter", "Blue Boat", "Heron", "Otter"])) == "Otter=3;Heron=2;Blue Boat=1;"
+    assert count_names([]).len() == 0
+}
+
+test "only equal names are the same" {
+    assert tt_show(count_names(["otter", "Otter", "otter ", "", "Zoë", "Zoe", "", "otter"])) == "otter=2;Otter=1;otter =1;=2;Zoë=1;Zoe=1;"
+}
+
+// Sends every name once and every fifth one a second time.
+fn tt_check(names: Vec<str>, what: str) {
+    let entries: Vec<str> = []
+    for name in names { entries.push(name.clone()) }
+    for i in 0..names.len() / 5 { entries.push(names[i * 5].clone()) }
+    let start = std.perf.now_ns()
+    let got = count_names(entries)
+    let ms = (std.perf.now_ns() - start) / 1_000_000
+    dbg("$what: $ms ms")
+    assert got.len() == names.len()
+    for i in 0..names.len() {
+        let want: u64 = if i % 5 == 0 { 2 } else { 1 }
+        assert got[i].0 == names[i] && got[i].1 == want
+    }
+    assert ms < 2_000
+}
+
+test "60,000 entries" {
+    let names: Vec<str> = []
+    for i in 0..50_000u64 { names.push("The Good Ship Number $i") }
+    tt_check(names, "ordinary names")
+}
+
+// All the names made of one part from each row have the same std.Hash value, 0x351c2fe873770a01.
+fn tt_parts() -> Vec<Vec<str>> {
+    [
+        ["ujOeHwdFcAefAZhn", "R6R5pQvY7AEEXS8Q", "oPFTYFM3KiTg9szZ", "a46f3A30bVuPJRqY", "U6P4Uwob8hSWSIKY", "SQPHkeNjZewACTeY", "OabZEI4cMyeIE1fp", "1dtgKnlhQmEN4izW"],
+        ["sFFx38tptCQRONi8", "hAhVjq0h7bWzlkCo", "JyvQplcMuAbbaRhi", "CIstcIbyQfqUIiUM", "xPpMtKJrqUvlzJKc", "OYe6F4Fv7C0G342L", "jzRv6WxiUjW8a5qz", "ZXnUrS1QKofhEtxU"],
+        ["uWXwVAWiyF3EmUWu", "eTOrFyPM9sJxtKzI", "zgqnXYfUNfL3cUEB", "dQnKXU2luedCOCm2", "UG6iDhrBLwgAXPf7", "xhenH8sF4sRPU6gH", "IaRcA9O2JvjtPVeY", "CGBxjoZ4ldZKXHMc"],
+        ["brDJmwOC4bk8BWD1", "A3eDkAYpNjNEfrPS", "qcBuJHZXEqNrdird", "5Ha8tCPfu85RJSqM", "3OafuteMwQF5pUkG", "YRVanUBqqwReSDS3", "yH6OvMnJNTkRmc30", "IKNWUNehtWcA6OvD"],
+        ["9EzRmoJNJFdXVc4x", "C0nMNkn8IZ0HJYlj", "YZ17Jj3b0f5q1IEQ", "gBBv2OIekSxntvXs", "RpELmWW00mCEW2XC", "dm6EPXLnfWWW7tCD", "aQqA7gk61lOc3Idw", "iguLhAuy8UvluleW"],
+    ]
+}
+
+test "24,000 entries from somebody who wants to slow the page down" {
+    let parts = tt_parts()
+    let names: Vec<str> = []
+    for i in 0..20_000u64 {
+        let name = "name-suggestion-"
+        let rest = i
+        for row in parts {
+            name.push(row[rest % 8])
+            rest /= 8
+        }
+        names.push(move name)
+    }
+    assert std.Hash.hash(names[0]) == std.Hash.hash(names[19_999])
+    tt_check(names, "names with one hash")
+}

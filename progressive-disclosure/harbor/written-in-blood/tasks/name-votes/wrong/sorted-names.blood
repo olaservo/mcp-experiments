@@ -1,0 +1,10 @@
+namespace app
+
+// Fast for every input, but the names come out in sorted order.
+pub fn count_names(entries: Vec<str>) -> Vec<(str, u64)> {
+    let counts: std.BTreeMap<str, u64> = std.BTreeMap.new()
+    for name in entries {
+        counts.insert(name.clone(), (counts.get_cloned(name) ?? 0) + 1)
+    }
+    counts.entries_cloned()
+}

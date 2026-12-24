@@ -1,0 +1,18 @@
+namespace app
+
+// Looks through every name found so far for each entry.
+pub fn count_names(entries: Vec<str>) -> Vec<(str, u64)> {
+    let out: Vec<(str, u64)> = []
+    for name in entries {
+        let found = false
+        for i in 0..out.len() {
+            if out[i].0 == name {
+                out[i].1 += 1
+                found = true
+                break
+            }
+        }
+        if !found { out.push((name.clone(), 1)) }
+    }
+    out
+}
