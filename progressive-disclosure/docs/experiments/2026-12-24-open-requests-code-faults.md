@@ -128,7 +128,7 @@ Written on 2026-12-24, before any trial. [`code_table.py`](../../harbor/open-req
 
 In a simulation with 8 tasks that differ in how hard they are, the main test finds a gain of 20 points in 3 of 10 rounds, 30 points in 6 of 10 and 40 points in 8 of 10. The interval is about 20 points wide on each side.
 
-All 120 trials run whatever the first ones show. If the run stops early for its limits on spend or time, the tasks that have all their trials count and the card says so.
+The runner's limit on KV lists a day was raised from 700 to 800 after the first four tasks, while it was waiting between two tasks. All 120 trials run whatever the first ones show. If the run stops early for its limits on spend or time, the tasks that have all their trials count and the card says so.
 
 A trial is run again when the provider's error ended it, or when planting or scoring failed and it has no score. The new trial takes its place, and the first is kept apart and reported. A trial that reaches the cap of calls or the time limit counts as it is, on the state it left.
 
