@@ -5,12 +5,14 @@ tags:
   - topic/client-behavior
   - extension/interceptors
 date: 2026-12-23
-status: not-vetted
+status: not-reviewed
 published: false
 question: When a check blocks a tool result, does naming the failed item still stop the model blaming the wrong one if the name says nothing about what it covers?
 ---
 
 # Block messages when the name does not help
+
+Not reviewed yet. This is an untested idea, and nobody has checked it closely.
 
 Closest run: [Naming the citation in a block message](../experiments/2026-12-22-block-message-names.md)
 

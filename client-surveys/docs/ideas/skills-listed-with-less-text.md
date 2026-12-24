@@ -5,12 +5,14 @@ tags:
   - topic/client-behavior
   - extension/skills
 date: 2026-12-23
-status: not-vetted
+status: not-reviewed
 published: false
 question: When a client shortens skill descriptions or lists names only, does the model still load the right skill?
 ---
 
 # Skills listed with less text
+
+Not reviewed yet. This is an untested idea, and nobody has checked it closely.
 
 Closest run: [How clients limit their skills catalog](../surveys/2026-12-13-skill-catalog-limits.md)
 

@@ -4,22 +4,22 @@ The format of every idea file in `<project>/docs/ideas/`. This page is the sourc
 
 This is version 1 of the format, and it is a draft.
 
-An idea is a question worth testing that nobody here has tested yet. It is shorter than a [planned experiment](card-format.md#planned-experiments), which has its arms, samples and scoring worked out. An idea needs only enough for a reader to judge whether the answer would be useful and how it might be found.
+An idea is a question that nobody here has tested yet. Most ideas here have not been reviewed either, and each one says so at the top. They are shared so that people can browse them, pick one up or say what is wrong with it.
 
-Anyone can propose one. The bar is the quality of the idea and of the writing.
+An idea is shorter than a [planned experiment](card-format.md#planned-experiments), which has its arms, samples and scoring worked out. An idea needs only enough for a reader to judge whether the answer would be useful and how it might be found.
 
-## The bar
+Anyone can propose one.
 
-An idea is ready to share when:
+## What to include
 
 - The question is clear to someone who has not followed the project. It asks one thing.
 - It names who would use the answer, and what they would do differently.
-- Some result would count against the expected answer, and the idea says which.
-- The closest existing run has been read, and the idea says what that run leaves open.
-- Every fact in it has a link or comes from a card in this repo.
+- It says what result would count against the expected answer.
+- It links the closest existing run and says what that run leaves open.
+- Facts have a link or come from a card in this repo.
 - It says what is not known yet.
 
-An idea that falls short is fixed or set aside. At most 20 ideas in the repo are `not-vetted` at a time. After that, improve, vet or set one aside before adding another.
+At most 20 ideas in the repo are `not-reviewed` at a time. After that, review one or set one aside before adding another.
 
 ## Frontmatter
 
@@ -29,13 +29,13 @@ An idea that falls short is fixed or set aside. At most 20 ideas in the repo are
 | `tags` | `idea-card`, one `topic/` tag, and an `extension/` tag for each MCP extension or draft the question is about, as in the [card format](card-format.md#frontmatter) |
 | `date` | The day the idea was written down |
 | `status` | See below |
-| `published` | `true` shares the idea on the site. New ideas start at `false`, and only Ola sets `true`. An idea can be shared before it is vetted, because its status says so. |
+| `published` | `true` shares the idea on the site. New ideas start at `false`, and only Ola sets `true`. An idea can be shared before it is reviewed, because it says so at the top. |
 | `question` | The `Question` row on one line, without links or backticks |
 
 | Status | Shown as | Meaning |
 | :-- | :-- | :-- |
-| `not-vetted` | Not vetted yet | Written down, and nobody has checked it closely |
-| `vetted` | Vetted | Ola has read it and thinks it is worth running. Only Ola sets this. |
+| `not-reviewed` | Not reviewed yet | Written down, and nobody has checked it closely. The line under the title says so. |
+| `reviewed` | Reviewed | Ola has read it. Only Ola sets this. The line under the title is removed. |
 | `planned` | Planned | It has become a planned experiment. Link to that card under the title. |
 | `set-aside` | Set aside | Not worth running, or already answered. Say why under the title, and keep the file so the idea is not proposed again. |
 
@@ -43,7 +43,7 @@ An idea is not evidence. It never counts as a test or a result in the evidence s
 
 ## The card
 
-The file is named `<slug>.md`, with no date. It has a plain title, a line that links to the closest run, and one table. Keep each row to a few sentences. Notes that do not fit go in an optional `## Notes` section after it.
+The file is named `<slug>.md`, with no date. It has a plain title, the line that says it is not reviewed, a line that links to the closest run, and one table. Keep each row to a few sentences. Notes that do not fit go in an optional `## Notes` section after it.
 
 | Row | What it says |
 | :-- | :-- |
@@ -69,12 +69,14 @@ tags:
   - idea-card
   - topic/
 date: YYYY-MM-DD
-status: not-vetted
+status: not-reviewed
 published: false
 question:
 ---
 
 # Plain title
+
+Not reviewed yet. This is an untested idea, and nobody has checked it closely.
 
 Closest run: [title](../experiments/file.md)
 

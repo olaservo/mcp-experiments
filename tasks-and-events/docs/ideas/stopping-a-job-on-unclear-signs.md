@@ -5,12 +5,14 @@ tags:
   - topic/tasks-and-events
   - extension/tasks
 date: 2026-12-23
-status: not-vetted
+status: not-reviewed
 published: false
 question: When a long job shows mixed signs of trouble, does an agent that can watch it stop the bad runs without also stopping the good ones?
 ---
 
 # Stopping a job when the signs are unclear
+
+Not reviewed yet. This is an untested idea, and nobody has checked it closely.
 
 Closest run: [Plain coroutines with guidance](../experiments/2026-12-14-coroutines-with-guidance.md)
 

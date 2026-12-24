@@ -5,12 +5,14 @@ tags:
   - topic/tool-discovery
   - extension/groups
 date: 2026-12-23
-status: not-vetted
+status: not-reviewed
 published: false
 question: When more servers offer the same tool than a tool search returns, does the agent still find the copy on the right server?
 ---
 
 # More copies of a tool than a search returns
+
+Not reviewed yet. This is an untested idea, and nobody has checked it closely.
 
 Closest run: [Three servers with the same tools](../experiments/2026-11-26-three-servers.md)
 

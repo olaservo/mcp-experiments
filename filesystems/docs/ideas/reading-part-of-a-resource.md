@@ -4,12 +4,14 @@ tags:
   - idea-card
   - topic/client-behavior
 date: 2026-12-23
-status: not-vetted
+status: not-reviewed
 published: false
 question: When a server lets an agent read a range of lines from a resource, does the agent ask for the part it needs, or does it still read the whole file?
 ---
 
 # Reading part of a large resource
+
+Not reviewed yet. This is an untested idea, and nobody has checked it closely.
 
 Closest run: [Code mode over MCP Resources](../experiments/2026-12-19-code-mode-over-resources.md)
 
