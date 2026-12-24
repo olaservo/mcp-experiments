@@ -1,13 +1,14 @@
-"""Runs one round, a task at a time with every arm, and starts no task once the spend or the account's KV use passes its stop.
+"""Runs one round, a task at a time with every arm. It starts no task once the spend passes the stop. When the account's KV use
+passes its limit for the day, it waits for the next day and goes on.
 
   ROUND=hidden python harbor/open-requests/round.py <out folder> --stop <dollars> [--samples 1] [--kv-stop 850] [--tasks <ids>]
 
 HF_TOKEN, CLOUDFLARE_EVAL_API_TOKEN and CLOUDFLARE_EVAL_ACCOUNT_ID in the environment. Each task is a folder, and one that
-exists is skipped, so a round that stopped can go on the next day. A task in progress is not stopped, so the last one can
-pass a stop. The rows of every trial with tools are copied to <out>/rows, and those of no-tools to <out>/rows-no-tools.
+exists is skipped, so a round that stopped can go on. A task in progress is not stopped, so the last one can pass the stop.
+Two tasks in a row that fail as a whole end the round. The rows of every trial with tools are copied to <out>/rows, and those of no-tools to <out>/rows-no-tools.
 Cloudflare's free plan allows 1,000 KV list requests a day from 00:00 UTC, and planting and scoring use most of them.
 """
-import argparse, datetime, json, os, shutil, subprocess, sys, urllib.request
+import argparse, datetime, json, os, shutil, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -44,25 +45,39 @@ def kv_lists() -> int:
         os.environ["CLOUDFLARE_EVAL_ACCOUNT_ID"], datetime.datetime.now(datetime.timezone.utc).date())
     request = urllib.request.Request("https://api.cloudflare.com/client/v4/graphql", data=json.dumps({"query": query}).encode(), headers={
         "Authorization": "Bearer " + os.environ["CLOUDFLARE_EVAL_API_TOKEN"], "Content-Type": "application/json", "User-Agent": "mcp-experiments"})
-    groups = json.load(urllib.request.urlopen(request, timeout=30))["data"]["viewer"]["accounts"][0]["kvOperationsAdaptiveGroups"]
-    return sum(g["sum"]["requests"] for g in groups if g["dimensions"]["actionType"] == "list")
+    for wait in (10, 60, 300, 0):
+        try:
+            groups = json.load(urllib.request.urlopen(request, timeout=30))["data"]["viewer"]["accounts"][0]["kvOperationsAdaptiveGroups"]
+            return sum(g["sum"]["requests"] for g in groups if g["dimensions"]["actionType"] == "list")
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            print("KV count not read:", type(error).__name__, flush=True)
+            time.sleep(wait)
+    return 0
 
 
 named = set(_pilot["named"])
 batches = [(task, task, ARMS, "rows") for task in args.tasks] + [("no-tools", ",".join(t for t in args.tasks if t not in named), "no-tools", "rows-no-tools")]
+failed = 0
 for name, tasks, versions, rows in batches:
     out = args.out / name
     if (out / "job").exists():
         print("have", name)
         continue
-    now, lists = spent(), kv_lists()
-    if now >= args.stop or lists >= args.kv_stop:
-        sys.exit(f"stopped before {name}: ${now:.2f} of ${args.stop:.2f}, {lists} KV lists today of {args.kv_stop}")
+    if (now := spent()) >= args.stop:
+        sys.exit(f"stopped before {name}: ${now:.2f} of ${args.stop:.2f}")
+    while (lists := kv_lists()) >= args.kv_stop:
+        utc = datetime.datetime.now(datetime.timezone.utc)
+        reset = (utc + datetime.timedelta(days=1)).replace(hour=0, minute=10, second=0)
+        print(f"waiting before {name}: {lists} KV lists today of {args.kv_stop}, on again at {reset:%F %H:%M} UTC", flush=True)
+        time.sleep((reset - utc).total_seconds())
     done = subprocess.run(["uv", "run", "-q", str(here.parents[2] / "kit/run.py"), "trials", str(args.experiment), str(out),
                            "--tasks", tasks, "--versions", versions, "--samples", args.samples], capture_output=True, text=True)
     (args.out / rows).mkdir(parents=True, exist_ok=True)
     for file in (out / "rows").glob("*"):
         shutil.copy(file, args.out / rows / file.name)
     print(f"{name}: exit {done.returncode}, {done.stdout.strip().splitlines()[-1:]} ${spent():.2f} so far, {lists} KV lists before it", flush=True)
-    if done.returncode:
-        sys.exit(done.stderr[-800:])
+    failed = failed + 1 if done.returncode else 0
+    if failed:
+        print(done.stderr[-800:], flush=True)
+    if failed == 2:
+        sys.exit("two tasks in a row failed")
