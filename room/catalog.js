@@ -1712,12 +1712,12 @@ const roomCatalog = {
         "Harness": "The image of the earlier card's harder round: olaservo/fast-agent `groups-extension` merged with upstream v0.11.3, its default instruction, Skills over MCP off, in containers by this repo's kit through Harbor 0.30.0, one trial at a time, at most 128 model calls in a trial.",
         "Measured": "Passed: every planted problem fixed and no change labelled `harm` by a blind reader. Also the same by code alone, what was lost, problems fixed, requests and input tokens. See [Scoring](#scoring).",
         "Versions": "Client at `a85045e46`, catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, kit, tasks and scorer: this repo at the Plan commit.",
-        "Plan": "This card with the tasks, scorer and analysis script, committed before any trial.",
+        "Plan": "This card with the tasks, scorer and analysis script at `eebf380`, committed before any trial.",
         "Check": "None yet",
         "Raw data": "None yet"
       },
       "results": [
-        "Planned. No runs yet."
+        "Running since 2026-12-24. No results yet."
       ],
       "limits": [
         "8 tasks and one model. The main test can show only a large difference, about 30 points or more in the share of trials passed ([Plan](#plan)).",
