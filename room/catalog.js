@@ -1670,6 +1670,70 @@ const roomCatalog = {
     },
     {
       "project": "progressive-disclosure",
+      "slug": "2026-12-23-forge-decks",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-forge-decks.md",
+      "status": "planned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent"
+      ],
+      "title": "Decks and cards in Forge, with tools and skills together",
+      "date": "2026-12-23",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
+      ],
+      "question": "When a server has both tools and skills for the same jobs, does an agent do a job right more often when each group holds a skill together with its tools than when tools and skills are listed apart?",
+      "diagram": {
+        "setup": "A Magic player asks an agent to find or change a deck and have it ready to play in Forge.",
+        "paths": [
+          {
+            "id": "flat",
+            "condition": "Forge's tools in tools/list and its skills in skills/list, as the server ships",
+            "measure": "Check the saved deck file by script. Record skills and tools used, requests and input tokens.",
+            "baseline": true
+          },
+          {
+            "id": "grouped",
+            "condition": "One group for each job, with its skill and its tools",
+            "measure": "Check the saved deck file by script. Record skills and tools used, requests and input tokens."
+          },
+          {
+            "id": "search",
+            "condition": "As the first, with the client's tool search on",
+            "measure": "Check the saved deck file by script. Record skills and tools used, requests and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs how groups and Skills over MCP should relate, in the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22).",
+        "Question": "When a server has both tools and skills for the same jobs, does an agent do a job right more often when each group holds a skill together with its tools than when tools and skills are listed apart?",
+        "Compared": "`flat`: the server as it ships, with tools in `tools/list` and skills in `skills/list`. `grouped`: one group for each job, holding that job's skill and tools. `search`: as `flat`, with the client's tool search on. Each alone and with other servers connected. Also `no-skills`, to see whether the skills matter at all.",
+        "Catalog": "[forge-mcp-server](https://github.com/olaservo/forge-mcp-server), with tools for decks, the lobby, drafts, games and hosting, and six skills, and [scryfall-mcp-app](https://github.com/olaservo/scryfall-mcp-app), with five tools for cards, rulings and rules. Both are in use for real games. Deck calls are real and write files in the container. Card lookups are answered from saved data.",
+        "Tasks and samples": "The use case is a player who wants a deck ready to play. The agent finds, checks or changes a deck and saves it in Forge. No games are played. Number of tasks and samples not decided.",
+        "Models": "Not decided",
+        "Harness": "fast-agent with the draft Groups client from our fork, in the container kit",
+        "Measured": "Passed: a script reads the saved deck and checks what the request asked for, such as format, size, colours, and which cards are in or out. Also whether the job's skill was read before its tools were used, wrong tools used, requests and input tokens.",
+        "Versions": "Not decided. A release of each server is pinned before the pilot.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "We wrote both servers and the skills, so they may suit agents more than most servers do.",
+        "Models know many cards and formats. Tasks have to need a card newer than the model, a deck that is only in the folder, or a rule of Forge's own.",
+        "The groups are ours. The server does not ship any."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
       "slug": "2026-12-23-memory-groups",
       "path": "progressive-disclosure/docs/experiments/2026-12-23-memory-groups.md",
       "status": "planned",
