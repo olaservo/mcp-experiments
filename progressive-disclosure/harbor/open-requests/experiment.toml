@@ -7,7 +7,7 @@ private = ["../../tasks/open-requests.json", "../../tasks/open-requests-hidden.j
 versions = ["ptc-search-cf", "ptc-groups-cf", "ptc-search-listed-cf", "ptc-search-many", "ptc-groups-many", "ptc-search-listed-many", "no-tools"]
 samples = 3
 parallel = 1                            # every trial uses the one eval account
-timeout_sec = 1500
+timeout_sec = 3000
 memory_mb = 3072
 hosts = ["api.cloudflare.com"]          # reached by the Cloudflare server inside the container
 secrets = ["CLOUDFLARE_EVAL_API_TOKEN", "CLOUDFLARE_EVAL_ACCOUNT_ID"]   # a token scoped to the eval account
@@ -19,7 +19,7 @@ secrets = ["CLOUDFLARE_EVAL_API_TOKEN", "CLOUDFLARE_EVAL_ACCOUNT_ID"]   # a toke
 
 [env]
 LLM_RETRIES = "4"                       # of a request the provider refused or failed. The client's default is 2
-MAX_ITERATIONS = "64"
+MAX_ITERATIONS = "128"
 
 # Run on this machine around each trial: plant the task's problems, check the account's end state, reset the account.
 [host]
