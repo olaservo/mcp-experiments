@@ -6,7 +6,7 @@ tags:
   - extension/interceptors
 date: 2026-12-23
 status: not-reviewed
-published: false
+published: true
 question: When a check blocks a tool result, does naming the failed item still stop the model blaming the wrong one if the name says nothing about what it covers?
 ---
 

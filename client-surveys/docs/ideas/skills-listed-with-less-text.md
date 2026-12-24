@@ -6,7 +6,7 @@ tags:
   - extension/skills
 date: 2026-12-23
 status: not-reviewed
-published: false
+published: true
 question: When a client shortens skill descriptions or lists names only, does the model still load the right skill?
 ---
 

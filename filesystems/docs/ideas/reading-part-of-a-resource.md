@@ -5,7 +5,7 @@ tags:
   - topic/client-behavior
 date: 2026-12-23
 status: not-reviewed
-published: false
+published: true
 question: When a server lets an agent read a range of lines from a resource, does the agent ask for the part it needs, or does it still read the whole file?
 ---
 

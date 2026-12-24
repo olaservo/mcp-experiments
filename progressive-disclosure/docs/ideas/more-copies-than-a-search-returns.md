@@ -6,7 +6,7 @@ tags:
   - extension/groups
 date: 2026-12-23
 status: not-reviewed
-published: false
+published: true
 question: When more servers offer the same tool than a tool search returns, does the agent still find the copy on the right server?
 ---
 

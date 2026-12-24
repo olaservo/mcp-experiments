@@ -6,7 +6,7 @@ tags:
   - extension/tasks
 date: 2026-12-23
 status: not-reviewed
-published: false
+published: true
 question: When a long job shows mixed signs of trouble, does an agent that can watch it stop the bad runs without also stopping the good ones?
 ---
 
