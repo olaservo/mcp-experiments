@@ -1731,10 +1731,21 @@ const roomCatalog = {
         "Versions": "Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`. The rest are fixed before the pilot.",
         "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
         "Check": "None yet",
-        "Raw data": "None yet"
+        "Raw data": "None yet",
+        "Arm": "DeepSeek passed | Opened the packages' pages | Input tokens, median | GLM passed | Input tokens, both trials",
+        "`skills-many`": "3/4 | 3/3 | 1,018,578 | 2/2 | 672,726 and 658,479",
+        "`groups-many`": "4/4 | 1/3 | 805,181 | 2/2 | 536,767 and 595,384",
+        "`search-many`": "4/4 | 3/3 | 862,688 | 2/2 | 750,779 and 307,753",
+        "`compiler-many`": "3/4 | | 939,013 | 1/2 | 4,097,768 and 672,523",
+        "`skills-alone`": "3/4 | 3/3 | 507,654 | |",
+        "`groups-alone`": "4/4 | 1/3 | 703,550 | |",
+        "`search-alone`": "3/4 | 1/3 | 774,619 | |",
+        "`compiler-alone`": "4/4 | | 861,490 | |",
+        "`given`": "3/4 | | 42,875 | |",
+        "`no-manuals`": "0/4 | | 11,040 | |"
       },
       "results": [
-        "The pilot has not run. Before it, each task ran once on three models with no tools and up to three rounds of compiler errors. On DeepSeek V4.1 Flash 1/16 passed with `no-manuals` and 14/16 with `given`. On GLM 5.4 and Qwen4 35B it was 0/16 and 8/16, all at low effort. GLM 5.4 at high effort passed 1/16 with `no-manuals` and 15/16 with `given` ([rows](../../results/written-in-blood/before-pilot.json))."
+        "Pilot, one sample, four tasks on DeepSeek V4.1 Flash and two of them on GLM 5.4 ([rows](../../results/written-in-blood/pilot.jsonl)). Passed, and the package tasks where the trial opened a page of every package the reference program uses:"
       ],
       "limits": [
         "The agent cannot compile, and Blood's own package list is taken out of the manuals. Both make the task harder than the real case.",
