@@ -12,7 +12,7 @@ Clone the repo, then choose "Open folder as vault" in [Obsidian](https://obsidia
 
 Open `Experiments.base` for a table of every card with its question, date and review status. Its views list the cards still to review, the cards by topic, and all cards with their extensions and models. The `Ideas` view lists questions nobody here has tested yet, in the [idea format](docs/idea-format.md).
 
-The `On the site` checkbox is each card's `published` property. It decides whether the card shows in the hosted room and in `llms.txt`. After changing it, run `node scripts/build-index.mjs`, commit, and push to `main`. The offline room and `cards.json` keep every card.
+The `On the site` checkbox is each card's `published` property. It decides whether the card shows in the hosted room and in `llms.txt`. After changing it, commit and push to `main`. The `Card index` workflow then rebuilds `cards.json`, `llms.txt` and `room/catalog.js` and commits them, so pull before the next push. The room shows the change a few minutes later. The offline room and `cards.json` keep every card.
 
 The repo includes `.obsidian/app.json`, which makes new links relative Markdown links so they also work on GitHub. Your other Obsidian settings for the vault stay out of git.
 
@@ -37,7 +37,7 @@ To propose a follow-up, read the closest runs and their limits. Supply JSON on s
 
 Run commands from inside a project folder. Each project keeps its own toolchain and its own `AGENTS.md`.
 
-[`cards.json`](cards.json) lists every card in the repo with its rows, results, limits, raw data paths and Check commands, and every survey with its answers and client rows, and [`llms.txt`](llms.txt) links the published ones. Both are built from the card files by `node scripts/build-index.mjs`. CI fails when they are out of date.
+[`cards.json`](cards.json) lists every card in the repo with its rows, results, limits, raw data paths and Check commands, and every survey with its answers and client rows, and [`llms.txt`](llms.txt) links the published ones. Both are built from the card files by `node scripts/build-index.mjs`. On `main`, CI rebuilds and commits them. On other branches it fails when they are out of date.
 
 ## History
 

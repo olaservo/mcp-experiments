@@ -1,5 +1,12 @@
 name: Card index
 on: [push, pull_request]
+permissions:
+  contents: write
+concurrency:
+  group: card-index-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  ON_MAIN: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -8,5 +15,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      # On main the indexes are rebuilt and committed. Everywhere else they are only checked.
+      - if: env.ON_MAIN == 'true'
+        run: node scripts/build-index.mjs
       - run: node scripts/build-index.mjs --check
       - run: node --test scripts/search.test.mjs scripts/evidence-search.test.mjs scripts/filters.test.mjs
+      - if: env.ON_MAIN == 'true'
+        run: |
+          git add cards.json llms.txt room/catalog.js
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Rebuild the card index'
+          git push

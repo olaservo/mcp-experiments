@@ -306,6 +306,8 @@ const llms = [
   '',
   'A survey asks one question of a sample of clients or servers. It opens with `## Card` (Question, sample, method, the fixed set of answers), then `Findings:` and `Main limits:` bullets, then `## Clients` or `## Servers`: one row for each with its answer and the source lines it rests on.',
   '',
+  'An idea is a question nobody here has tested, and most ideas have not been reviewed. It is not evidence.',
+  '',
   `- [cards.json](${raw('cards.json')}): every card's rows, results, limits, raw data paths and Check commands, as one JSON file`,
   `- [README](${raw('README.md')}): open the illustrated room locally, search by a decision or PR, or draft a hypothesis issue with the agent CLI`,
   '',
