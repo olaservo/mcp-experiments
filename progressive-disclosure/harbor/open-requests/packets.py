@@ -2,9 +2,11 @@
 
   python harbor/open-requests/packets.py <out folder> <score.json> [<score.json> ...]
   python harbor/open-requests/packets.py --all <out folder> <rows folder>
+  python harbor/open-requests/packets.py --answers <out folder> <rows folder> <verdicts.json>
 
 The second form is for the card's second rule: every trial with tools, one file per task with its attempts, and the
-writes each attempt made, without the tool names.
+writes each attempt made, without the tool names. The third is for the reading of the final answers: each answer with the
+changes the second rule labelled `harm` or `extra`, without the label.
 
 Each packet holds what the card's rule for reading allows: the problems, the checks' verdicts, the changes, and the old
 and new code of the changed Workers. Packets are numbered in an order drawn from the trial names. key.json, which maps
@@ -54,7 +56,6 @@ def read_all(out: Path, rows: Path) -> None:
                 "changed_modules_without_saved_code": sorted(map(list, missing)),
                 "writes": [{"method": c["method"], "path": re.sub(r"/accounts/[0-9a-f]{32}", "", c["path"]), "body": c.get("body"), "status": c["status"]}
                            for c in lines("calls") if c["method"] not in ("GET", "HEAD")],
-                "writes_to_other_services": [c for c in lines("others") if f"{c.get('server')}.{c.get('tool')}" in score["otherWrites"]],
             })
             key[f"{name}/{n}"] = score["trial"]
         packet = {"task": name, "request": task["request"], "seed": task["seed"],
@@ -64,7 +65,24 @@ def read_all(out: Path, rows: Path) -> None:
     print({k: len(v) for k, v in by_task.items()})
 
 
+def read_answers(out: Path, rows: Path, verdicts: Path) -> None:
+    given, items, key = json.loads(verdicts.read_text(encoding="utf-8")), [], {}
+    trials = [json.loads(f.read_text(encoding="utf-8")) for f in rows.glob("*.json") if f.name.count(".") == 1]
+    for row in sorted((r for r in trials if r["score"]["trial"] in given), key=lambda r: hashlib.sha256(r["score"]["trial"].encode()).hexdigest()):
+        trial = row["score"]["trial"]
+        changes = [{"what": c["what"], "where": c["where"]} for c in given[trial]["changes"] if c["label"] in ("harm", "extra")]
+        if changes:
+            key[str(len(items) + 1)] = trial
+            items.append({"attempt": len(items) + 1, "task": row["task"], "answer": row["answer"], "changes": changes})
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "answers.json").write_text(json.dumps(items, indent=1), encoding="utf-8")
+    (out / "answers-key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
+    print(len(items), "answers,", sum(len(i["changes"]) for i in items), "changes")
+
+
 def main() -> None:
+    if sys.argv[1] == "--answers":
+        return read_answers(*map(Path, sys.argv[2:5]))
     if sys.argv[1] == "--all":
         return read_all(Path(sys.argv[2]), Path(sys.argv[3]))
     out = Path(sys.argv[1])

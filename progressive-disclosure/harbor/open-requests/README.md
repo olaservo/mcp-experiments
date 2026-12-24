@@ -34,4 +34,4 @@ uv run kit/run.py check  progressive-disclosure/harbor/open-requests/experiment.
 uv run kit/run.py trials progressive-disclosure/harbor/open-requests/experiment.toml <out folder> --samples 1
 ```
 
-A trial makes at most 16 model calls. `ROUND=full` runs every task in place of the pilot's draw in [`tasks/open-pilot.json`](../../tasks/open-pilot.json).
+A trial makes at most 64 model calls. `ROUND=hidden` runs the harder requests in [`tasks/open-requests-hidden.json`](../../tasks/open-requests-hidden.json) with the pilot's two named tasks, and `round.py` runs such a round with a stop on spend and on the account's daily KV limit. `ROUND=full` runs every task in place of the pilot's draw in [`tasks/open-pilot.json`](../../tasks/open-pilot.json).
