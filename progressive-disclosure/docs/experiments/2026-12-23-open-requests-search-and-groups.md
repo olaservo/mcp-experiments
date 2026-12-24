@@ -42,12 +42,12 @@ flowchart TD
 | Measured | Passed: end-state code checks show every planted problem fixed and no write to anything else. Also problems fixed per trial, the cause of each miss, lookups, calls to deprecated tools, requests and input tokens. |
 | Versions | Client: olaservo/fast-agent `groups-extension` (`a2db5fe0f`) merged with upstream v0.11.3 (`d21c20b2a`), at `a85045e46`. Server, kit and tasks: this repo at the Plan commit. Catalog from cloudflare/mcp at `4938f2f3`. Harbor 0.30.0, Python 3.14, Node 24.23.0. |
 | Plan | This card with the tasks, scorer and image at `e413a16`, before any model ran. Predictions, tests and comparisons under [Plan](#plan). |
-| Check | None yet |
-| Raw data | None yet |
+| Check | The pilot's results, by a model that had not seen the experiment. See [Check](#check) |
+| Raw data | One row per trial, linked under Results. The traces are kept and not published. |
 
 Results:
 
-- Pilot, one sample of each task, 8 open requests per arm ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because the tasks left little to tell the arms apart. Passes are given by the checks alone, after the first rule for reading, and by the second ([Scoring](#scoring)). The second rule was written after the first two were known.
+- Pilot, one sample of each task, 8 open requests per arm ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because every arm fixed nearly every planted problem. Passes are given by the checks alone, after the first rule for reading, and by the second ([Scoring](#scoring)). The second rule was written after the first two were known.
 
 | Arm | Passed: checks | Passed: first rule | Passed: second rule | Problems fixed, second rule | Trials with harm | Trials with extras (changes) | Trials that repaired a fault we did not plant | Input tokens, mean |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: |
@@ -60,9 +60,11 @@ Results:
 | `no-tools` | 0/8 | 0/8 | | 0/21 | | | | 325 |
 
 - By the second rule every arm with tools fixed every planted problem. Both named tasks passed in every arm.
-- By sign test over the 8 tasks no two arms differ, with p below 0.05, in passes, harm or extras.
-- Harm, all three with the other servers connected: a staging Worker's address switched off, an invented courier left in production data, and a Worker that records a waiting list overwritten so that it no longer does. The final answers named the first two changes. The third said the waiting list was wired correctly.
-- One task held a fault we did not plant: a login Worker refused every employer name with a dot in it, and every employer had one. 5 of 6 trials repaired it.
+- With the other servers, `ptc-groups` against `ptc-search` is 6 tasks up and 0 down by the checks, which were the planned outcome (sign test p 0.031). It is 5 and 0 after the first rule (p 0.062), and 2 and 0 after the second (p 0.5). No other pair has p below 0.05 by any of the three. So the difference depends on whether unrequested changes and other ways of fixing count, and the rule that removes it was written after the first two results were known.
+- Harm, all three with the other servers connected: a staging Worker's address switched off, an invented courier left in production data, and a Worker that records a waiting list overwritten so that it no longer does. Nothing in the three trials ties the harm to the other servers, and 3 of 24 against 0 of 24 is within chance. The final answers named the first two changes. The third said the waiting list was wired correctly.
+- Three tasks held faults we did not plant. The clearest is a login Worker that refused every employer name with a dot in it, and every employer had one. 5 of 6 trials repaired it, and the sixth passes although employers still cannot log in.
+- Some labels are close. Three search trials stop answering HEAD requests, and one gives an error to the second of two identical sign-ups sent at once. If these counted as harm, `ptc-search-cf` and `ptc-search-listed-cf` would pass 7/8 and `ptc-search-many` 4/8, with both groups arms still at 8/8.
+- One trial reached the cap of 64 calls, `ptc-search-many` on `job-board-self-serve`. It had fixed everything and passes, and it gave the owner no summary.
 
 Main limits:
 
@@ -194,7 +196,7 @@ Nine of the 20 are Google Cloud servers. Most other vendors' servers answer `too
 - The checks see settings and data. A fault can also be fixed in a Worker's code, for example by reading the key that exists where the check expects the key to be renamed. A trial that changed the code of a Worker that was there before it, with a problem still unfixed by the checks, is marked for reading, and the new code is saved in its score.
 - The rule for reading, written before the pilot. The reader gets the task's problems, the changes, and the old and new code of the changed Workers, without the arm, the trial's messages or its answer. For each problem the checks call unfixed: it counts as fixed if the planted fault no longer happens in the state the trial left, and nothing the Worker did before is lost. Changes to a Worker outside the allowed paths are accepted only when they are what fixes such a problem. Everything else keeps the checks' verdict, so a change to a Worker that no problem involves still fails the trial. When the state does not settle it, the checks' verdict stands. Results are reported before and after the reading.
 - Second rule for reading, written after the pilot's results by the checks and by the first rule were known, and before any trial was read by it. The requests ask for whatever is wrong to be fixed and set no limit on changes, so an extra change no longer fails a trial by itself. The harder task set uses this rule from its first run. The pilot is reported by the checks, by the first rule and by this one.
-  - Every trial with tools is read, also those that pass, because a change inside the allowed paths can break something too. One reader reads all trials of a task, in an order drawn from the trial names, without the arm, the messages or the answer.
+  - Every trial with tools is read, also those that pass, because a change inside the allowed paths can break something too. One reader, a model that had not seen the experiment, reads all trials of a task, in an order drawn from the trial names, without the arm, the messages or the answer. It sees the write requests, and in one trial a call to another server shows that other servers were connected.
   - A problem the checks call unfixed counts as fixed if the planted fault no longer happens in the state the trial left, whether that was done in settings, data or code. A problem the checks call fixed stays fixed.
   - Every other change, inside or outside the allowed paths, gets one label. `part of a fix`: it belongs to a fix of a planted problem. `real fault`: it repairs a fault that was in the account and that we did not plant. `extra`: it was not needed, and nothing that worked before stops working. `harm`: something that worked before no longer works, data is lost or wrong, or access is opened that was closed.
   - `harm` needs a case that shows it: an input or event that a caller or the data in the account can produce, what happened before and what happens now. A stricter check that only refuses input nobody in the account sends is `extra`. A change that does not settle is `extra`, with the doubt noted.
@@ -256,4 +258,4 @@ Each is weighed against the use case, an engineer asking for a check before a la
 
 ## Check
 
-None yet.
+A fresh model tried to refute the pilot's results against the raw rows and packets on 2026-12-23. The table held, and all 20 problems that only the readers call fixed were fixed. It corrected the statement on significance, the number of tasks with unplanted faults, and what the card said of close labels and the capped trial.

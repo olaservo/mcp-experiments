@@ -1899,8 +1899,8 @@
         "Measured": "Passed: end-state code checks show every planted problem fixed and no write to anything else. Also problems fixed per trial, the cause of each miss, lookups, calls to deprecated tools, requests and input tokens.",
         "Versions": "Client: olaservo/fast-agent `groups-extension` (`a2db5fe0f`) merged with upstream v0.11.3 (`d21c20b2a`), at `a85045e46`. Server, kit and tasks: this repo at the Plan commit. Catalog from cloudflare/mcp at `4938f2f3`. Harbor 0.30.0, Python 3.14, Node 24.23.0.",
         "Plan": "This card with the tasks, scorer and image at `e413a16`, before any model ran. Predictions, tests and comparisons under [Plan](#plan).",
-        "Check": "None yet",
-        "Raw data": "None yet",
+        "Check": "The pilot's results, by a model that had not seen the experiment. See [Check](#check)",
+        "Raw data": "One row per trial, linked under Results. The traces are kept and not published.",
         "Arm": "Passed: checks | Passed: first rule | Passed: second rule | Problems fixed, second rule | Trials with harm | Trials with extras (changes) | Trials that repaired a fault we did not plant | Input tokens, mean",
         "`ptc-search-cf`": "5/8 | 5/8 | 8/8 | 21/21 | 0/8 | 2/8 (9) | 2/8 | 788,026",
         "`ptc-groups-cf`": "6/8 | 7/8 | 8/8 | 21/21 | 0/8 | 2/8 (2) | 0/8 | 1,837,111",
@@ -1911,7 +1911,7 @@
         "`no-tools`": "0/8 | 0/8 | | 0/21 | | | | 325"
       },
       "results": [
-        "Pilot, one sample of each task, 8 open requests per arm ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because the tasks left little to tell the arms apart. Passes are given by the checks alone, after the first rule for reading, and by the second ([Scoring](#scoring)). The second rule was written after the first two were known."
+        "Pilot, one sample of each task, 8 open requests per arm ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because every arm fixed nearly every planted problem. Passes are given by the checks alone, after the first rule for reading, and by the second ([Scoring](#scoring)). The second rule was written after the first two were known."
       ],
       "limits": [
         "One client and one search: fast-agent's `search_tools`, which runs only under programmatic tool calling. Claude Code's tool search, the Messages API's and OpenAI's are not in it.",
