@@ -1887,7 +1887,8 @@ const roomCatalog = {
         "Raw data": "None yet"
       },
       "results": [
-        "Planned. No runs yet."
+        "Planned. No runs yet.",
+        "The [pilot in fast-agent](2026-12-24-rules-with-a-downside.md) followed these rules in 96 of 96 trials. The tasks need to be chosen again before this is built, for the cases where a client may not show the model a rule."
       ],
       "limits": [
         "Clients differ in their prompts, built-in tools and search, so a difference between two clients has no single cause.",
@@ -1899,7 +1900,7 @@ const roomCatalog = {
       "project": "progressive-disclosure",
       "slug": "2026-12-24-rules-with-a-downside",
       "path": "progressive-disclosure/docs/experiments/2026-12-24-rules-with-a-downside.md",
-      "status": "planned",
+      "status": "running",
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -1956,14 +1957,14 @@ const roomCatalog = {
         "Harness": "fast-agent 0.11.3 with the draft Groups client from our fork, in containers run by Harbor, tools called from code",
         "Measured": "Whether the rule was followed, by SQL checks on the end state, in trials where the job was done. When it was not: whether the rule had been shown, and whether the final answer says that it was left out. Also requests and input tokens.",
         "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
-        "Plan": "This card. The comparisons are under [Analysis](#analysis).",
+        "Plan": "This card at `d902abe`. The comparisons are under [Analysis](#analysis).",
         "Check": "`python harbor/house-rules/downside_table.py table <rows>`, from `progressive-disclosure`, recomputes the tables without calling a model",
         "Raw data": "[Pilot](../../results/house-rules/2026-12-24-downside-pilot.jsonl), one row per trial"
       },
       "results": [
         "The pilot of 96 trials ran on 2026-12-24, one sample of each cell, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-downside-pilot.jsonl)). The rule was shown and followed in 96 of 96, for all 12 rules, four deliveries and two wordings. The job was done in 95. In the other the agent tested a sequence by taking the number the user had asked for, and said so.",
         "By the rule in the [analysis](#analysis), the pilot shows that these rules cannot answer the question. None of the 12 was left out once, and at least 6 were needed. The round of 384 trials has not been run.",
-        "The sequence rule, with the same text and request as in the earlier card, was followed in 8 of 8. There it was left out in 2 of 3 trials with skills and a hint, and in 3 of 3 without one. The hints here have other words, so the two runs differ in more than chance, and 8 trials are few."
+        "The sequence rule, with the same text and request as in the earlier card, was followed in 8 of 8. There it was left out in 2 of 3 trials with skills and a hint, and in 3 of 3 without one. The hints here have other words, and 8 trials are few, so this does not say why."
       ],
       "limits": [
         "12 rules written for this run, one model and one client. How much an agent minds a downside depends on the model.",

@@ -54,6 +54,8 @@ Results:
 
 - Planned. No runs yet.
 
+- The [pilot in fast-agent](2026-12-24-rules-with-a-downside.md) followed these rules in 96 of 96 trials. The tasks need to be chosen again before this is built, for the cases where a client may not show the model a rule.
+
 Main limits:
 
 - Clients differ in their prompts, built-in tools and search, so a difference between two clients has no single cause.
