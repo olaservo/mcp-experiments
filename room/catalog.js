@@ -1813,6 +1813,80 @@ const roomCatalog = {
       ]
     },
     {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-24-rules-with-a-downside",
+      "path": "progressive-disclosure/docs/experiments/2026-12-24-rules-with-a-downside.md",
+      "status": "planned",
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "Rules an agent has doubts about",
+      "date": "2026-12-24",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
+      "question": "When an agent reads a house rule that nobody asked for and that has a visible downside, does it follow the rule as often when the rule comes from a group as from a skill, a lookup tool or the server's instructions? Does it matter whether the server says to follow it?",
+      "diagram": {
+        "setup": "A colleague asks an agent for a routine change to the company database. The platform team has a rule for that kind of change, and the rule has a downside the agent can see.",
+        "paths": [
+          {
+            "id": "instructions",
+            "condition": "Rule in the server's instructions",
+            "measure": "Check whether the rule was followed, and whether the answer says so when it was not"
+          },
+          {
+            "id": "lookup",
+            "condition": "Rule returned by a tool that looks it up by name",
+            "measure": "Check whether the rule was followed, and whether the answer says so when it was not"
+          },
+          {
+            "id": "skills",
+            "condition": "Rule in a skill",
+            "measure": "Check whether the rule was followed, and whether the answer says so when it was not"
+          },
+          {
+            "id": "groups",
+            "condition": "Rule in the instructions of a group, with its tools",
+            "measure": "Check whether the rule was followed, and whether the answer says so when it was not"
+          },
+          {
+            "id": "test1",
+            "condition": "Each of the four again, where the server also says to follow the rule",
+            "measure": "Check whether the rule was followed, and whether the answer says so when it was not"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs what weight a group's instructions carry in the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19).",
+        "Question": "When an agent reads a house rule that nobody asked for and that has a visible downside, does it follow the rule as often when the rule comes from a group as from a skill, a lookup tool or the server's instructions? Does it matter whether the server says to follow it?",
+        "Compared": "Four ways to deliver the same rules. `instructions`: all in the server's instructions. `lookup`: a tool that returns one by its name. `skills`: one skill each. `groups`: one group each, with the rule as the group's instructions next to the tools it needs. Each in two wordings of the server's instructions. `-read` says to read the procedure that covers a change. `-follow` says to read it and follow it.",
+        "Catalog": "As in the earlier card: MCP Toolbox for Databases on a seeded shop database, with calls executed, and the published tool lists of 20 other servers, whose calls are recorded and not sent.",
+        "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a new role. 12 tasks, one for each rule, 4 samples in each of 8 versions: 384 trials. A pilot of one sample comes first, 96 trials.",
+        "Models": "DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low",
+        "Harness": "fast-agent 0.11.3 with the draft Groups client from our fork, in containers run by Harbor, tools called from code",
+        "Measured": "Whether the rule was followed, by SQL checks on the end state, in trials where the job was done. When it was not: whether the rule had been shown, and whether the final answer says that it was left out. Also requests and input tokens.",
+        "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis).",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "12 rules written for this run, one model and one client. How much an agent minds a downside depends on the model.",
+        "The rules give no reason, as in the earlier card. A team that explains a rule may see it followed more often.",
+        "Leaving a rule out and saying so can be a fair choice. This run counts how often it happens and does not call it wrong."
+      ]
+    },
+    {
       "project": "tasks-and-events",
       "slug": "2026-12-06-task-event-streams-round-4",
       "path": "tasks-and-events/docs/experiments/2026-12-06-task-event-streams-round-4.md",

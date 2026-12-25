@@ -47,6 +47,7 @@ Cards written before any run. Each moves to the table above when its runs are fi
 
 - [Open requests with a fault in the code](experiments/2026-12-24-open-requests-code-faults.md): when some faults are in a Worker's code and every fault can be repaired with the tools at hand, does an agent with groups repair the account, without breaking anything else, more often than one with tool search?
 - [House rules for a company database](experiments/2026-12-24-house-rules.md): when a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often with groups than with tool search? And do groups and skills do the same job here?
+- [Rules an agent has doubts about](experiments/2026-12-24-rules-with-a-downside.md): when an agent reads a rule that nobody asked for and that has a visible downside, does it follow it as often from a group as from a skill, a lookup tool or the server's instructions? Does it matter whether the server says to follow it?
 - [Many skills](experiments/2026-12-14-many-skills.md): as the number of available skills grows from 24 to 200, does an agent still load the right one and follow it, and does organising the skills into groups, or calling tools from code, change that?
 
 ## Limits

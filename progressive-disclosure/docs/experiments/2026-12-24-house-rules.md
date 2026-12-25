@@ -181,9 +181,9 @@ Planned while the main round was running, after the second review and with parti
 - The 16 `silent` tasks, 3 samples, `lookup-nohint` and `groups-nohint` again beside it: 96 trials.
 - One comparison, `groups-nohint` against `lookup-nohint`, on these trials only. `groups` does better, or worse, when p is under 0.05. Tool search does as well when the 95% interval of the difference ends below +0.15. Anything else is not settled.
 
-### Added round, on hold: the same hint in every version
+### Dropped: the same hint in every version
 
-Not run. A review of this plan found that it would mostly repeat a result where nearly every trial passes.
+Never run. A review of this plan found that it would mostly repeat a result where nearly every trial passes. [Rules an agent has doubts about](2026-12-24-rules-with-a-downside.md) takes up the question in its place.
 
 Planned while the main round was running, with 432 of its trials finished and their passes known. Ola approved it on 2026-12-24.
 
