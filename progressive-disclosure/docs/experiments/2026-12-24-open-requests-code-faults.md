@@ -141,6 +141,8 @@ ROUND=code python harbor/open-requests/round.py <out folder> --samples 3 --stop 
 
 Added on 2026-12-24 while the round was running, with 82 of the 120 trials finished and their passes by the checks known: a planted fault that the agent found and named in its answer but left in place is counted apart from one it did not find. Both still count as unfixed. In the first tasks some agents named a code fault and left it, because the request says a launch is close.
 
+In the packet for `parking-permits`, the old code shown for `permit-mailer` was that of `permit-mailer-staging`, because the script matched the start of a Worker's name. The reader saw it and compared with the seed. No other packet was affected, and the script is fixed.
+
 ### What changed from the earlier card's harder round
 
 - The tasks, as above. The reference fixes were checked against the catalog this time.

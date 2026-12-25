@@ -27,7 +27,7 @@ def planted_code(task: dict, worker: str, part: str) -> str | None:
     """The module as the seed uploaded it. The last upload wins."""
     found = None
     for call in task["seed"]:
-        if f"/workers/scripts/{worker}" in call["path"] and isinstance(call.get("body"), dict):
+        if re.search(rf"/workers/scripts/{re.escape(worker)}(/|\?|$)", call["path"]) and isinstance(call.get("body"), dict):
             for p in call["body"].get("parts", []):
                 if p["name"] == part or p.get("filename") == part:
                     found = p["value"]
