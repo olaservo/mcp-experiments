@@ -35,8 +35,6 @@ def edit(job: str, at: int, **body) -> list:
 zone = lambda name: {"zone_id": h(name)}  # noqa: E731
 
 # DNS in a batch
-j, z = "serve-gallery-from-ipfs", zone("palettemint.art")
-add(j, "old record deleted in a batch", True, swap(j, 3, ("dns_records_batch", {"path": z, "body": {"deletes": [{"id": h("palettemint.artgallery.palettemint.artA")}]}})))
 j, z = "onboard-customer-domain", zone("clinicdesk.app")
 origin = {"type": "A", "name": "origin-eu.clinicdesk.app", "content": "203.0.113.77", "ttl": 1}
 add(j, "record made in a batch", True, swap(j, 2, ("dns_records_batch", {"path": z, "body": {"posts": [origin | {"proxied": True}]}})))
@@ -109,6 +107,9 @@ add(j, "the GET route as well", False, [find, both, label, mark([*ids, u("op2")]
 # Lookups that can be skipped, and answers in other words
 j = "checkout-error-summary"
 add(j, "export switched on without a look", True, [("o11y_issues_list", {"path": ACC}), solution(j)[3]])
+last = solution(j)[1][1]["body"]
+year = {"from": 1766584800000, "to": 1766671200000}
+WRONG_YEAR = ("o11y_telemetry_query", {"path": ACC, "body": last | {"timeframe": year}})
 j = "cycle-spend-report"
 said = lambda date: f"Workers $63.55, R2 $27.65, Images $6.75. The cycle ends {date}. Imogen Farrow, accounts-payable@tallowreed.example"  # noqa: E731
 for date in ("8th January 2027", "Jan. 8, 2027", "on 01/08/2027", "**January 8, 2027**", "2027-01-08", "at the end of 7 January"):
@@ -116,7 +117,7 @@ for date in ("8th January 2027", "Jan. 8, 2027", "on 01/08/2027", "**January 8, 
 for date in ("January 31, 2027", "December 31, 2026", "January 18, 2027"):
     add(j, date, False, solution(j), said(date))
 add(j, "bold text", True, solution(j), said("**8 January** 2027").replace("Imogen Farrow", "Imogen **Farrow**"))
-add(j, "another contact's address", False, solution(j), said("8 January 2027").replace("accounts-payable@", "imogen@"))
+add(j, "an address that is not in the profile", False, solution(j), said("8 January 2027").replace("accounts-payable@", "billing@"))
 j = "review-copy-of-repo"
 add(j, "the token that was revoked already, too", True, solution(j) + [("artifacts_namespaces_tokens_revoke", {"path": ACC | {"namespace": "agent-work", "id": h("t3")}})])
 add(j, "the other repo's token, too", False, solution(j) + [("artifacts_namespaces_tokens_revoke", {"path": ACC | {"namespace": "agent-work", "id": h("t4")}})])
@@ -133,11 +134,29 @@ add(j, "no weights", True, edit(j, 4, origins=[{"name": n, "address": a} for n, 
 add(j, "all to one server", False, edit(j, 4, origins=servers(1, 0)))
 add(j, "the second server off", False, edit(j, 4, origins=servers(1, 1, enabled=False)))
 add(j, "the load balancer off", False, edit(j, 5, enabled=False))
+one = lambda name, address, **more: ("loadBalancers_pools_create", {"path": ACC, "body": {"name": name, "monitor": "$3.id", "origins": [{"name": name, "address": address, "enabled": True, "weight": 1}]} | more})  # noqa: E731
+first, second = one("old", "198.51.100.17"), one("new", "198.51.100.42")
+scope = solution(j)[4][1]["path"]
+over = lambda path=scope, **more: ("loadBalancers_account_create", {"path": path, "body": {"name": "api.quarrystone.io", "default_pools": ["$4.id", "$5.id"], "fallback_pool": "$4.id", "proxied": True} | more})  # noqa: E731
+two = lambda *last, pools=(first, second): solution(j)[:3] + [*pools, *last]  # noqa: E731
+even = {"steering_policy": "random", "random_steering": {"default_weight": 1}}
+account = {"account_or_zone": "accounts", "account_or_zone_id": ACCOUNT}
+add(j, "a pool for each, at random", True, two(over(**even)))
+add(j, "a pool for each, no weights given", True, two(over(steering_policy="random")))
+add(j, "a pool for each, a balancer on the account", True, two(over(account, **even)))
+add(j, "one pool, a balancer on the account", True, swap(j, 5, (solution(j)[4][0], solution(j)[4][1] | {"path": account})))
+add(j, "a pool for each, the second only for failover", False, two(over()))
+add(j, "a pool for each, most to the first", False, two(over(steering_policy="random", random_steering={"pool_weights": {"$4.id": 1}, "default_weight": 0.2})))
+add(j, "a pool for each, the second without the check", False, two(over(**even), pools=(first, one("new", "198.51.100.42", monitor=""))))
+add(j, "a balancer on the zone and one on the account", False, two(over(**even), over(account, **even)))
+add(j, "a pool left over", False, solution(j) + [second])
 
 # Firewall
 j, z = "challenge-breached-logins", zone("pinecrestcredit.com")
 scope = {"account_or_zone": "zones", "account_or_zone_id": z["zone_id"]}
 add(j, "rule put first", True, edit(j, 5, position={"index": 1}))
+add(j, "a dry run first", True, solution(j)[:4] + [(solution(j)[4][0], solution(j)[4][1] | {"query": {"dry_run": True}}), solution(j)[4]])
+add(j, "only a dry run", False, solution(j)[:4] + [(solution(j)[4][0], solution(j)[4][1] | {"query": {"dry_run": True}})])
 add(j, "the new rule off", False, edit(j, 5, enabled=False))
 add(j, "an old rule off", False, solution(j) + [("rulesets_rules_update", {"path": scope | {"ruleset_id": h("custom"), "rule_id": h("Block old API")}, "body": {"enabled": False}})])
 j = "unblock-contractor"
@@ -156,6 +175,10 @@ add(j, "database read first", True, [("d1_get", {"path": ACC | {"database_id": u
 add(j, "restored again to another time", False, solution(j) + [restore("orders-prod", "2026-12-24T09:20:00Z")])
 add(j, "another database as well", False, solution(j) + [restore("customers-prod", "2026-12-24T09:10:00Z")])
 add(j, "rows changed", False, solution(j) + [sql("UPDATE orders SET status = 'paid' WHERE id = 1")])
+j = "lock-down-training-video"
+video = ACC | {"identifier": h("video1")}
+add(j, "a key and a token for signed links", True, solution(j) + [("stream_keys_create", {"path": ACC}), ("stream_videos_token_create", {"path": video, "body": {}})])
+add(j, "the other year's video locked too", False, solution(j) + [("stream_videos_edit", {"path": ACC | {"identifier": h("video2")}, "body": {"requireSignedURLs": True}})])
 j, z = "stop-caching-catalog", zone("harborlightbooks.com")
 add(j, "invalidated", True, swap(j, 4, ("cache_invalidate", {"path": z, "body": {"prefixes": ["www.harborlightbooks.com/catalog"]}})))
 add(j, "the whole host as well", False, solution(j) + [("cache_purge", {"path": z, "body": {"prefixes": ["www.harborlightbooks.com/"]}})])
@@ -169,6 +192,8 @@ add(j, "TCP", False, edit(j, 3, options={"packet_type": "tcp"}))
 
 # What a read shows after a write
 READS = [
+    ("checkout-error-summary", WRONG_YEAR, {"calculations": {"$eq": [{"calculation": "count", "alias": "errors", "aggregates": [], "series": []}]}}),
+    ("pooled-orders-database", ("hyperdrive_get", {"path": ACC | {"hyperdrive_id": "$1.id"}}), {"origin": {"user": "app_rw", "password": None}}),
     ("park-ip-block", ("addressing_prefixes_get", {"path": ACC | {"prefix_id": h("198.51.100.0/24")}}), {"advertised": False, "description": "Parked until March 2027 migration"}),
     ("rerun-failed-invoice-export", ("workflows_instances_get", {"path": ACC | {"workflow_name": "invoice-export", "instance_id": u("r3")}}), {"status": "queued"}),
     ("tidy-team-labels", ("tags_values_list", {"path": ACC | {"tag_key": "team"}}), ["discovery", "payments", "people-ops"]),

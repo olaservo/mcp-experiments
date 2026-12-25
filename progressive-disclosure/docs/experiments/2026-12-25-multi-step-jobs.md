@@ -37,7 +37,7 @@ flowchart TD
 | Question | On a job that takes several related tools in order and does not name them all, does an agent finish more often when a large server's tools come in groups than when it finds them one at a time with tool search, and does a plain list of the groups do as much? |
 | Compared | `search`: the API's BM25 tool search over every tool. `groups`: the server's 271 groups with their descriptions in the system prompt, and `open_group`, which loads all tools of a group. No search. `both`: the groups and `open_group`, and the tool search over every tool. `list`: the tool search, with the same names and descriptions in the system prompt as plain text and nothing to open. |
 | Catalog | All 3,036 tools of Cloudflare's API MCP server, served over MCP by this repo's server, as a flat list and as the [rewritten groups build](../terms.md#server-variants). Calls go to a stand-in that keeps the account's state, checks arguments against each tool's schema, and refuses an ID that is not in the account. |
-| Tasks and samples | Someone who runs a site or service on a large cloud account asks an agent for a job that takes several related tools. 23 jobs of three to six scored steps, 12 inside one product and 11 across two or three. A pilot of 1 sample in each of 4 versions, 92 trials, then a round of 5 samples, 460 trials. The pilot's trials are not counted in the round. |
+| Tasks and samples | Someone who runs a site or service on a large cloud account asks an agent for a job that takes several related tools. 21 jobs of three to six scored steps, 11 inside one product and 10 across two or three. A pilot of 23 jobs with 1 sample in each of 4 versions, 92 trials, then a round of 5 samples, 420 trials. The pilot's trials are not counted in the round. |
 | Models | Claude Haiku 5.5 on the Messages API, effort low. A second model is not decided. |
 | Harness | A script of ours on the Messages API, in containers run by Harbor 0.30.0 |
 | Measured | Job done: every part of the end state and of the answer that the key names is there, and nothing else was changed or made. Also the steps done, tools loaded, calls refused, requests, input and output tokens, and time |
@@ -54,7 +54,7 @@ Main limits:
 
 - The account is a stand-in. Its replies follow each tool's method, path and schema, and a real account differs in limits, delays and error texts.
 - One server, one model and one client loop of ours. The groups and their descriptions were written by this project for this server.
-- 23 jobs can show a large difference and not a small one. In a simulation with 5 samples, `search` finishing 70% of its trials and the same gain on every job, a true gap of 0.25 was found in 94% of rounds and one of 0.15 in 44%. With no gap, 71% of rounds came out within the margin and nearly all others not settled.
+- 21 jobs can show a large difference and not a small one. In a simulation with 5 samples, `search` finishing 80% of its trials, about its rate in the pilot, and the same gain on every job, a true gap of 0.19 was found in 76% of rounds, one of 0.15 in 47% and one of 0.1 in 17%. With no gap, 79% of rounds came out within the margin and nearly all others not settled.
 
 ## Details
 
@@ -88,7 +88,7 @@ The four versions send the same 3,036 deferred tools in the same order, the same
 
 - `draw.mjs` put the 81 products with six or more tools in a seeded order, without the products of the 18 earlier jobs. The kinds alternate: a job inside one product, or one across products.
 - Two writers wrote the jobs, one for each kind. Each was a fresh agent (Claude Opus 5.6) that was given product names and the writing rules, and told to read nothing. Neither saw the versions, the groups, the tool names or this question. The rules are those of the earlier jobs, with three to five calls and a checkable end state. One writer skipped three products it did not know.
-- Of the 24 jobs one was left out before any run. It needs a storage credential made with a SHA-256 of a token, which a model with these tools cannot compute.
+- Of the 24 jobs, two were left out after the pilot (see [Changes after the pilot](#changes-after-the-pilot)) and one before any run. That one needs a storage credential made with a SHA-256 of a token, which a model with these tools cannot compute.
 - The starting states, keys and solutions were added afterwards by the agent that built the experiment (Claude Opus 5.6), which knew the versions. A key names end states and answers, with a call only where the result leaves no state, such as a cache purge. It does not name a way of finding tools.
 - The state has things that look alike, such as a second script with the same secret name, or a store whose title is the name the script uses for another.
 
@@ -97,8 +97,9 @@ The four versions send the same 3,036 deferred tools in the same order, the same
 - `GET` reads a document or lists a collection. `POST` creates, `PUT` replaces, `PATCH` merges and `DELETE` removes. DNS batches, KV values, a Worker's settings, secrets and versions, API operations and their labels, and cache purges have rules of their own. Actions with another result, such as rotating a secret or a traceroute, have it written in the job.
 - It refuses arguments that do not fit the schema, a path that names something that is not there, and an ID in a body that is nowhere in the account or the request. Where a schema wants exactly one of several shapes, arguments that fit more than one are accepted.
 - An action it has no rule for is refused as not available. These calls are counted by version, since `groups` and `both` load more tools at a time and could meet more of them.
-- It is more forgiving than the real API in places. A list ignores filters it does not know. Every telemetry query gets the same counts. A request log can be read while keeping logs is off.
+- It is more forgiving than the real API in places. A list ignores filters it does not know. Every telemetry query of the last day gets the same counts, whatever it filters by.
 - One database job runs its SQL on SQLite, and what a statement writes stays.
+- A dry run answers as the call would and keeps nothing. Secret values and passwords can be set and not read.
 - The replies are the same in all versions.
 
 ### Scoring
@@ -132,6 +133,28 @@ How the results will be read:
 ### Before the round
 
 The pilot is for finding faults: replies the stand-in gets wrong, keys that refuse a right way, and jobs every version finishes or none does. A job is changed or left out only for a fault that a reader can see without knowing the version, and each change is listed here. The round is not started if the pilot leaves fewer than 18 jobs.
+
+### Changes after the pilot
+
+Every pilot trial was read against its score. These are faults in the experiment's own parts, changed before the round:
+
+- `trace-failed-request` is left out. Its site keeps no request records, yet the stand-in let one be read, which a real account would not. One trial (`search`) took the readable record as proof that records were kept, and failed for it.
+- `cycle-spend-report`: the billing profile had two addresses, and nothing said which one gets the invoices. All four trials passed because the reply held both. The profile now has one.
+- `checkout-error-summary`: a query for the same day a year before got the same counts, and one trial (`list`) passed with it. A query of another time now gets none.
+- `lock-down-training-video`: a trial (`both`) failed for making a signing key, which a signed link needs. One key is now allowed, and making a key or a token gets a usable reply.
+- `challenge-breached-logins`: a dry run of a new rule saved it. Two trials (`groups` and `both`) had to delete the second copy.
+- `pooled-orders-database`: the reply to creating the connection held its password. It is left out now.
+- `serve-gallery-from-ipfs` is left out. The stand-in refused to make the gateway while the hostname had a DNS record. [Cloudflare's docs](https://developers.cloudflare.com/web3/reference/gateway-dns-records/) say the old record is overwritten, which leaves fewer than three steps. The request could also be read as asking for a gateway that serves any content by its path, and three of the four trials made that one. All four failed.
+- `spread-api-over-two-servers`: the key wanted one pool with both servers. All four trials made a pool for each, with random steering and equal weights, which splits the traffic evenly too. Both ways now pass. One trial (`search`) put the load balancer on the account and not on the zone. The tool offers both, and Cloudflare's [API reference](https://developers.cloudflare.com/api/resources/load_balancers/methods/create/) and [guide](https://developers.cloudflare.com/load-balancing/load-balancers/create-load-balancer/) disagree on whether the first exists, so it passes.
+
+Jobs done in the pilot, one trial of each job in each version:
+
+| | `search` | `list` | `groups` | `both` |
+| --- | --- | --- | --- | --- |
+| As first scored, 23 jobs | 16 | 20 | 20 | 19 |
+| The 21 jobs kept, with the wider keys | 17 | 20 | 20 | 20 |
+
+The second row still counts the trials that passed because of the stand-in's faults: all four of `cycle-spend-report` and `list` in `checkout-error-summary`. No trial ran on the changed stand-in.
 
 ## Limits
 

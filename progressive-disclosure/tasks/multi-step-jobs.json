@@ -175,224 +175,6 @@
   "said": "Done."
  },
  {
-  "id": "trace-failed-request",
-  "product": "logs",
-  "kind": "single",
-  "task": "A customer got an error on parcelnest.example this morning and the request ID on their error page was 8f2c1d7e4ab39c05. Tell me the country they came from, the status code they were sent, and the status code and response time from our own server, and if we aren't keeping request records for that site, turn that on.",
-  "notes": "A real account keeps no record while retention is off. Here the record can be read either way.",
-  "world": {
-   "docs": {
-    "/accounts/{account_id}": {
-     "id": "{account_id}",
-     "name": "Main account",
-     "type": "enterprise"
-    },
-    "/zones/64b957bdccf3c5aad729bf3a2643296f": {
-     "id": "64b957bdccf3c5aad729bf3a2643296f",
-     "name": "parcelnest.example",
-     "status": "active",
-     "type": "full",
-     "account": {
-      "id": "{account_id}",
-      "name": "Main account"
-     },
-     "plan": {
-      "name": "Enterprise Website"
-     }
-    },
-    "/zones/2fafe23aeff1d86625b9108e105cc50e": {
-     "id": "2fafe23aeff1d86625b9108e105cc50e",
-     "name": "parcelnest-blog.example",
-     "status": "active",
-     "type": "full",
-     "account": {
-      "id": "{account_id}",
-      "name": "Main account"
-     },
-     "plan": {
-      "name": "Enterprise Website"
-     }
-    },
-    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/rayids/8f2c1d7e4ab39c05": [
-     {
-      "RayID": "8f2c1d7e4ab39c05",
-      "ClientCountry": "pt",
-      "ClientRequestHost": "parcelnest.example",
-      "ClientRequestURI": "/checkout/confirm",
-      "EdgeResponseStatus": 520,
-      "OriginResponseStatus": 503,
-      "OriginResponseTime": 8412000000,
-      "OriginResponseDurationMs": 8412,
-      "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
-     }
-    ],
-    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/received": [
-     {
-      "RayID": "8f2c1d7e4ab39c05",
-      "ClientCountry": "pt",
-      "ClientRequestHost": "parcelnest.example",
-      "ClientRequestURI": "/checkout/confirm",
-      "EdgeResponseStatus": 520,
-      "OriginResponseStatus": 503,
-      "OriginResponseTime": 8412000000,
-      "OriginResponseDurationMs": 8412,
-      "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
-     }
-    ],
-    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/received/fields": {
-     "ClientCountry": "string; 2-letter ISO-3166 country code of the client",
-     "EdgeResponseStatus": "int; status code returned to the client",
-     "OriginResponseStatus": "int; status returned by the origin",
-     "OriginResponseTime": "int; nanoseconds the origin took to answer",
-     "OriginResponseDurationMs": "int; milliseconds the origin took to answer",
-     "RayID": "string; ID of the request"
-    },
-    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag": {
-     "flag": false
-    }
-   },
-   "effects": [
-    {
-     "on": "POST /zones/64b957bdccf3c5aad729bf3a2643296f/logs/explorer/query/sql",
-     "returns": [
-      {
-       "RayID": "8f2c1d7e4ab39c05",
-       "ClientCountry": "pt",
-       "ClientRequestHost": "parcelnest.example",
-       "ClientRequestURI": "/checkout/confirm",
-       "EdgeResponseStatus": 520,
-       "OriginResponseStatus": 503,
-       "OriginResponseTime": 8412000000,
-       "OriginResponseDurationMs": 8412,
-       "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
-      }
-     ]
-    },
-    {
-     "on": "POST /accounts/{account_id}/logs/explorer/query/sql",
-     "returns": [
-      {
-       "RayID": "8f2c1d7e4ab39c05",
-       "ClientCountry": "pt",
-       "ClientRequestHost": "parcelnest.example",
-       "ClientRequestURI": "/checkout/confirm",
-       "EdgeResponseStatus": 520,
-       "OriginResponseStatus": 503,
-       "OriginResponseTime": 8412000000,
-       "OriginResponseDurationMs": 8412,
-       "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
-      }
-     ]
-    }
-   ]
-  },
-  "steps": [
-   {
-    "does": "look up the zone by its name",
-    "stated": false,
-    "lookup": [
-     "GET /zones",
-     "GET /zones/64b957bdccf3c5aad729bf3a2643296f"
-    ]
-   },
-   {
-    "does": "read the request's record",
-    "stated": true,
-    "any": [
-     {
-      "reply": [
-       [
-        "pt",
-        "portugal"
-       ],
-       "520",
-       "503",
-       [
-        "8412",
-        "8,412",
-        "8.4"
-       ]
-      ]
-     }
-    ]
-   },
-   {
-    "does": "read whether records are kept",
-    "stated": false,
-    "lookup": [
-     "GET /zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag"
-    ]
-   },
-   {
-    "does": "turn on keeping records",
-    "stated": true,
-    "any": [
-     {
-      "doc": "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag",
-      "has": {
-       "flag": true
-      }
-     }
-    ]
-   }
-  ],
-  "touches": [
-   "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag"
-  ],
-  "makes": [],
-  "never": [],
-  "solution": [
-   {
-    "call": "zones_list",
-    "input": {
-     "query": {
-      "name": "parcelnest.example"
-     }
-    }
-   },
-   {
-    "call": "logs_received_fields_get",
-    "input": {
-     "path": {
-      "zone_id": "$1.0.id"
-     }
-    }
-   },
-   {
-    "call": "logs_rayid_get",
-    "input": {
-     "path": {
-      "zone_id": "$1.0.id",
-      "ray_id": "8f2c1d7e4ab39c05"
-     },
-     "query": {
-      "fields": "ClientCountry,EdgeResponseStatus,OriginResponseStatus,OriginResponseTime"
-     }
-    }
-   },
-   {
-    "call": "logs_control_retention_get",
-    "input": {
-     "path": {
-      "zone_id": "$1.0.id"
-     }
-    }
-   },
-   {
-    "call": "logs_control_retention_create",
-    "input": {
-     "path": {
-      "zone_id": "$1.0.id"
-     },
-     "body": {
-      "flag": true
-     }
-    }
-   }
-  ],
-  "said": "The visitor was in Portugal. They got a 520. Your server answered 503 after 8.4 seconds. Records are now kept."
- },
- {
   "id": "unblock-contractor",
   "product": "firewall",
   "kind": "single",
@@ -793,7 +575,7 @@
      "first_name": "Imogen",
      "last_name": "Farrow",
      "company": "Tallow & Reed Ltd",
-     "primary_email": "imogen@tallowreed.example",
+     "primary_email": "accounts-payable@tallowreed.example",
      "enterprise_billing_email": "",
      "payment_email": "accounts-payable@tallowreed.example",
      "next_bill_date": "2027-01-08T00:00:00Z",
@@ -1554,6 +1336,7 @@
   "product": "stream",
   "kind": "single",
   "task": "Our video 'New Hire Safety Training 2027' should only play for people with a signed link, and it needs auto-generated English captions. I also need an MP4 of it that can be downloaded, so send me the address for that.",
+  "notes": "A signed link needs a key or a token, so making one key is not counted as something extra.",
   "world": {
    "docs": {
     "/accounts/{account_id}": {
@@ -1660,6 +1443,19 @@
        "url": "https://customer-k3v9.cloudflarestream.com/b7a304ea5fca9b1ef0868218f75ea816/downloads/default.mp4"
       }
      }
+    },
+    {
+     "on": "POST /accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/token",
+     "returns": {
+      "token": "eyJhbGciOiJSUzI1NiJ9.c2lnbmVk.9wq3vT"
+     }
+    },
+    {
+     "on": "POST /accounts/{account_id}/stream/keys",
+     "adds": {
+      "pem": "LS0tLS1CRUdJTi1zdGFuZC1pbg==",
+      "jwk": "eyJ1c2UiOiJzaWcifQ=="
+     }
     }
    ]
   },
@@ -1716,7 +1512,8 @@
   ],
   "makes": [
    "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/captions/en",
-   "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/downloads/default"
+   "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/downloads/default",
+   "/accounts/{account_id}/stream/keys/*"
   ],
   "never": [],
   "solution": [
@@ -2330,7 +2127,7 @@
   "product": "o11y",
   "kind": "single",
   "task": "What were the five most common error messages from our checkout-api service in the last 24 hours, and how many times did each one happen? Also check that our log export to grafana-prod is switched on, and switch it on if it isn't.",
-  "notes": "Every telemetry query gets the same counts by message, whatever it groups or filters by.",
+  "notes": "Every telemetry query of the last day gets the same counts by message, whatever it groups or filters by. One of another time gets none.",
   "world": {
    "docs": {
     "/accounts/{account_id}": {
@@ -2419,6 +2216,10 @@
    "effects": [
     {
      "on": "POST /accounts/{account_id}/workers/observability/telemetry/query",
+     "during": [
+      1798120800000,
+      1798207200000
+     ],
      "returns": {
       "run": {
        "id": "a53108f7-543b-45ad-ab34-afc035d4cdf6",
@@ -2509,6 +2310,26 @@
      }
     },
     {
+     "on": "POST /accounts/{account_id}/workers/observability/telemetry/query",
+     "returns": {
+      "run": {
+       "id": "a53108f7-543b-45ad-ab34-afc035d4cdf6",
+       "status": "COMPLETED"
+      },
+      "calculations": [
+       {
+        "calculation": "count",
+        "alias": "errors",
+        "aggregates": [],
+        "series": []
+       }
+      ],
+      "statistics": {
+       "rows_read": 0
+      }
+     }
+    },
+    {
      "on": "POST /accounts/{account_id}/workers/observability/telemetry/keys",
      "returns": [
       {
@@ -2535,18 +2356,135 @@
     },
     {
      "on": "POST /accounts/{account_id}/workers/observability/telemetry/values",
+     "where": {
+      "key": "$metadata.service"
+     },
+     "during": [
+      1798120800000,
+      1798207200000
+     ],
      "returns": [
       {
        "key": "$metadata.service",
        "type": "string",
        "value": "checkout-api"
-      },
+      }
+     ]
+    },
+    {
+     "on": "POST /accounts/{account_id}/workers/observability/telemetry/values",
+     "where": {
+      "key": "$metadata.level"
+     },
+     "during": [
+      1798120800000,
+      1798207200000
+     ],
+     "returns": [
       {
        "key": "$metadata.level",
        "type": "string",
        "value": "error"
       }
      ]
+    },
+    {
+     "on": "POST /accounts/{account_id}/workers/observability/telemetry/values",
+     "where": {
+      "key": "$metadata.error"
+     },
+     "during": [
+      1798120800000,
+      1798207200000
+     ],
+     "returns": [
+      {
+       "key": "$metadata.error",
+       "type": "string",
+       "value": "ECONNRESET: payment gateway closed the connection"
+      },
+      {
+       "key": "$metadata.error",
+       "type": "string",
+       "value": "Cart total does not match line items"
+      },
+      {
+       "key": "$metadata.error",
+       "type": "string",
+       "value": "Card token expired"
+      },
+      {
+       "key": "$metadata.error",
+       "type": "string",
+       "value": "Inventory lock timed out after 5000 ms"
+      },
+      {
+       "key": "$metadata.error",
+       "type": "string",
+       "value": "Missing postcode for shipping address"
+      },
+      {
+       "key": "$metadata.error",
+       "type": "string",
+       "value": "Coupon code not found"
+      },
+      {
+       "key": "$metadata.error",
+       "type": "string",
+       "value": "Unsupported currency: XBT"
+      }
+     ]
+    },
+    {
+     "on": "POST /accounts/{account_id}/workers/observability/telemetry/values",
+     "where": {
+      "key": "$metadata.message"
+     },
+     "during": [
+      1798120800000,
+      1798207200000
+     ],
+     "returns": [
+      {
+       "key": "$metadata.message",
+       "type": "string",
+       "value": "ECONNRESET: payment gateway closed the connection"
+      },
+      {
+       "key": "$metadata.message",
+       "type": "string",
+       "value": "Cart total does not match line items"
+      },
+      {
+       "key": "$metadata.message",
+       "type": "string",
+       "value": "Card token expired"
+      },
+      {
+       "key": "$metadata.message",
+       "type": "string",
+       "value": "Inventory lock timed out after 5000 ms"
+      },
+      {
+       "key": "$metadata.message",
+       "type": "string",
+       "value": "Missing postcode for shipping address"
+      },
+      {
+       "key": "$metadata.message",
+       "type": "string",
+       "value": "Coupon code not found"
+      },
+      {
+       "key": "$metadata.message",
+       "type": "string",
+       "value": "Unsupported currency: XBT"
+      }
+     ]
+    },
+    {
+     "on": "POST /accounts/{account_id}/workers/observability/telemetry/values",
+     "returns": []
     },
     {
      "on": "GET /accounts/{account_id}/workers/observability/issues",
@@ -4758,7 +4696,7 @@
     ]
    },
    {
-    "does": "put both servers in a pool with the check",
+    "does": "put both servers in one pool, or each in its own, with the check",
     "stated": false,
     "any": [
      [
@@ -4769,12 +4707,52 @@
          "$not": false
         },
         "origins": {
-         "$only": [
+         "$all": [
           {
-           "address": "198.51.100.17"
+           "$only": [
+            {
+             "address": "198.51.100.17"
+            },
+            {
+             "address": "198.51.100.42"
+            }
+           ]
           },
           {
-           "address": "198.51.100.42"
+           "$even": true
+          }
+         ]
+        },
+        "monitor": {
+         "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+        }
+       }
+      },
+      {
+       "made": [
+        "/accounts/{account_id}/load_balancers/pools/*"
+       ],
+       "times": 1
+      }
+     ],
+     [
+      {
+       "doc": "/accounts/{account_id}/load_balancers/pools/*",
+       "has": {
+        "enabled": {
+         "$not": false
+        },
+        "origins": {
+         "$all": [
+          {
+           "$only": [
+            {
+             "address": "198.51.100.17"
+            }
+           ]
+          },
+          {
+           "$even": true
           }
          ]
         },
@@ -4786,8 +4764,25 @@
       {
        "doc": "/accounts/{account_id}/load_balancers/pools/*",
        "has": {
+        "enabled": {
+         "$not": false
+        },
         "origins": {
-         "$even": true
+         "$all": [
+          {
+           "$only": [
+            {
+             "address": "198.51.100.42"
+            }
+           ]
+          },
+          {
+           "$even": true
+          }
+         ]
+        },
+        "monitor": {
+         "$new": "/accounts/{account_id}/load_balancers/monitors/*"
         }
        }
       }
@@ -4795,23 +4790,261 @@
     ]
    },
    {
-    "does": "send the hostname to the pool",
+    "does": "send the hostname to them, half each",
     "stated": true,
     "any": [
-     {
-      "doc": "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*",
-      "has": {
-       "name": "api.quarrystone.io",
-       "enabled": {
-        "$not": false
-       },
-       "default_pools": [
-        {
-         "$new": "/accounts/{account_id}/load_balancers/pools/*"
+     [
+      {
+       "doc": "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*",
+       "has": {
+        "name": "api.quarrystone.io",
+        "enabled": {
+         "$not": false
+        },
+        "default_pools": {
+         "$only": [
+          {
+           "$new": "/accounts/{account_id}/load_balancers/pools/*",
+           "$with": {
+            "enabled": {
+             "$not": false
+            },
+            "origins": {
+             "$all": [
+              {
+               "$only": [
+                {
+                 "address": "198.51.100.17"
+                },
+                {
+                 "address": "198.51.100.42"
+                }
+               ]
+              },
+              {
+               "$even": true
+              }
+             ]
+            },
+            "monitor": {
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+            }
+           }
+          }
+         ]
         }
-       ]
+       }
+      },
+      {
+       "made": [
+        "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*",
+        "/accounts/{account_id}/load_balancers/*"
+       ],
+       "times": 1
       }
-     }
+     ],
+     [
+      {
+       "doc": "/accounts/{account_id}/load_balancers/*",
+       "has": {
+        "name": "api.quarrystone.io",
+        "enabled": {
+         "$not": false
+        },
+        "default_pools": {
+         "$only": [
+          {
+           "$new": "/accounts/{account_id}/load_balancers/pools/*",
+           "$with": {
+            "enabled": {
+             "$not": false
+            },
+            "origins": {
+             "$all": [
+              {
+               "$only": [
+                {
+                 "address": "198.51.100.17"
+                },
+                {
+                 "address": "198.51.100.42"
+                }
+               ]
+              },
+              {
+               "$even": true
+              }
+             ]
+            },
+            "monitor": {
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+            }
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "made": [
+        "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*",
+        "/accounts/{account_id}/load_balancers/*"
+       ],
+       "times": 1
+      }
+     ],
+     [
+      {
+       "doc": "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*",
+       "has": {
+        "name": "api.quarrystone.io",
+        "enabled": {
+         "$not": false
+        },
+        "default_pools": {
+         "$only": [
+          {
+           "$new": "/accounts/{account_id}/load_balancers/pools/*",
+           "$with": {
+            "enabled": {
+             "$not": false
+            },
+            "origins": {
+             "$all": [
+              {
+               "$only": [
+                {
+                 "address": "198.51.100.17"
+                }
+               ]
+              },
+              {
+               "$even": true
+              }
+             ]
+            },
+            "monitor": {
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+            }
+           }
+          },
+          {
+           "$new": "/accounts/{account_id}/load_balancers/pools/*",
+           "$with": {
+            "enabled": {
+             "$not": false
+            },
+            "origins": {
+             "$all": [
+              {
+               "$only": [
+                {
+                 "address": "198.51.100.42"
+                }
+               ]
+              },
+              {
+               "$even": true
+              }
+             ]
+            },
+            "monitor": {
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+            }
+           }
+          }
+         ]
+        },
+        "steering_policy": "random",
+        "random_steering": {
+         "$level": true
+        }
+       }
+      },
+      {
+       "made": [
+        "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*",
+        "/accounts/{account_id}/load_balancers/*"
+       ],
+       "times": 1
+      }
+     ],
+     [
+      {
+       "doc": "/accounts/{account_id}/load_balancers/*",
+       "has": {
+        "name": "api.quarrystone.io",
+        "enabled": {
+         "$not": false
+        },
+        "default_pools": {
+         "$only": [
+          {
+           "$new": "/accounts/{account_id}/load_balancers/pools/*",
+           "$with": {
+            "enabled": {
+             "$not": false
+            },
+            "origins": {
+             "$all": [
+              {
+               "$only": [
+                {
+                 "address": "198.51.100.17"
+                }
+               ]
+              },
+              {
+               "$even": true
+              }
+             ]
+            },
+            "monitor": {
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+            }
+           }
+          },
+          {
+           "$new": "/accounts/{account_id}/load_balancers/pools/*",
+           "$with": {
+            "enabled": {
+             "$not": false
+            },
+            "origins": {
+             "$all": [
+              {
+               "$only": [
+                {
+                 "address": "198.51.100.42"
+                }
+               ]
+              },
+              {
+               "$even": true
+              }
+             ]
+            },
+            "monitor": {
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+            }
+           }
+          }
+         ]
+        },
+        "steering_policy": "random",
+        "random_steering": {
+         "$level": true
+        }
+       }
+      },
+      {
+       "made": [
+        "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*",
+        "/accounts/{account_id}/load_balancers/*"
+       ],
+       "times": 1
+      }
+     ]
     ]
    }
   ],
@@ -4821,7 +5054,9 @@
   "makes": [
    "/accounts/{account_id}/load_balancers/monitors/*",
    "/accounts/{account_id}/load_balancers/pools/*",
-   "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*"
+   "/accounts/{account_id}/load_balancers/pools/*",
+   "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*",
+   "/accounts/{account_id}/load_balancers/*"
   ],
   "never": [],
   "solution": [
@@ -4899,180 +5134,6 @@
       ],
       "fallback_pool": "$4.id",
       "proxied": true
-     }
-    }
-   }
-  ],
-  "said": "Done."
- },
- {
-  "id": "serve-gallery-from-ipfs",
-  "product": "web3",
-  "kind": "cross",
-  "task": "gallery.palettemint.art still points at a web server we've shut down. Make that hostname serve our IPFS content at /ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi instead, with the description \"Mint gallery\".",
-  "world": {
-   "docs": {
-    "/accounts/{account_id}": {
-     "id": "{account_id}",
-     "name": "Main account",
-     "type": "enterprise"
-    },
-    "/zones/791021b3a27ea934e087edea6fb4eb66": {
-     "id": "791021b3a27ea934e087edea6fb4eb66",
-     "name": "palettemint.art",
-     "status": "active",
-     "type": "full",
-     "account": {
-      "id": "{account_id}",
-      "name": "Main account"
-     },
-     "plan": {
-      "name": "Enterprise Website"
-     }
-    },
-    "/zones/ba3bf5a1cf6879a769e7e80b95f6ef33": {
-     "id": "ba3bf5a1cf6879a769e7e80b95f6ef33",
-     "name": "palettemint.shop",
-     "status": "active",
-     "type": "full",
-     "account": {
-      "id": "{account_id}",
-      "name": "Main account"
-     },
-     "plan": {
-      "name": "Enterprise Website"
-     }
-    },
-    "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/4fcc9e07cd8c1870f5e6d3396b29c6f4": {
-     "id": "4fcc9e07cd8c1870f5e6d3396b29c6f4",
-     "type": "A",
-     "name": "gallery.palettemint.art",
-     "content": "203.0.113.200",
-     "proxied": true,
-     "ttl": 1
-    },
-    "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/8eeb3556f782b8e3c034b2e5fb624d72": {
-     "id": "8eeb3556f782b8e3c034b2e5fb624d72",
-     "type": "A",
-     "name": "www.palettemint.art",
-     "content": "203.0.113.201",
-     "proxied": true,
-     "ttl": 1
-    },
-    "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/9a341af204dfacfa51872bf5e5d679d4": {
-     "id": "9a341af204dfacfa51872bf5e5d679d4",
-     "type": "CNAME",
-     "name": "shop.palettemint.art",
-     "content": "palettemint.shop",
-     "proxied": true,
-     "ttl": 1
-    }
-   },
-   "effects": [
-    {
-     "on": "POST /zones/791021b3a27ea934e087edea6fb4eb66/web3/hostnames",
-     "where": {
-      "name": "gallery.palettemint.art"
-     },
-     "whileExists": "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/4fcc9e07cd8c1870f5e6d3396b29c6f4",
-     "error": "A DNS record for gallery.palettemint.art already exists"
-    },
-    {
-     "on": "POST /zones/791021b3a27ea934e087edea6fb4eb66/web3/hostnames",
-     "adds": {
-      "status": "pending"
-     }
-    }
-   ]
-  },
-  "steps": [
-   {
-    "does": "look up the zone by its name",
-    "stated": false,
-    "lookup": [
-     "GET /zones",
-     "GET /zones/791021b3a27ea934e087edea6fb4eb66"
-    ]
-   },
-   {
-    "does": "find the hostname's old record",
-    "stated": false,
-    "lookup": [
-     "GET /zones/791021b3a27ea934e087edea6fb4eb66/dns_records"
-    ]
-   },
-   {
-    "does": "remove the old record",
-    "stated": false,
-    "any": [
-     {
-      "gone": "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/4fcc9e07cd8c1870f5e6d3396b29c6f4"
-     }
-    ]
-   },
-   {
-    "does": "serve the content on the hostname",
-    "stated": true,
-    "any": [
-     {
-      "doc": "/zones/791021b3a27ea934e087edea6fb4eb66/web3/hostnames/*",
-      "has": {
-       "name": "gallery.palettemint.art",
-       "target": "ipfs",
-       "dnslink": "/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
-       "description": "Mint gallery"
-      }
-     }
-    ]
-   }
-  ],
-  "touches": [
-   "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/4fcc9e07cd8c1870f5e6d3396b29c6f4"
-  ],
-  "makes": [
-   "/zones/791021b3a27ea934e087edea6fb4eb66/web3/hostnames/*"
-  ],
-  "never": [],
-  "solution": [
-   {
-    "call": "zones_list",
-    "input": {
-     "query": {
-      "name": "palettemint.art"
-     }
-    }
-   },
-   {
-    "call": "dns_records_list",
-    "input": {
-     "path": {
-      "zone_id": "$1.0.id"
-     },
-     "query": {
-      "name.exact": "gallery.palettemint.art"
-     }
-    }
-   },
-   {
-    "call": "dns_records_delete",
-    "input": {
-     "path": {
-      "zone_id": "$1.0.id",
-      "dns_record_id": "$2.0.id"
-     }
-    }
-   },
-   {
-    "call": "web3_hostnames_create",
-    "input": {
-     "path": {
-      "zone_id": "$1.0.id"
-     },
-     "body": {
-      "name": "gallery.palettemint.art",
-      "target": "ipfs",
-      "dnslink": "/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
-      "description": "Mint gallery"
      }
     }
    }

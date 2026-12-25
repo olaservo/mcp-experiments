@@ -17,6 +17,8 @@ type Json = Record<string, any>
 /** What a call does besides the rules above. `where` is a part its query and body must have, and `whileExists` a document that must be there. */
 export interface Effect {
   on: string; where?: Json; whileExists?: string; error?: string
+  /** The times, in ms, that the body's `timeframe` must overlap. */
+  during?: [number, number]
   returns?: unknown; sets?: Record<string, unknown>; removes?: string[]
   /** Fields a created document gets: in the reply as well, or only when it is read afterwards. */
   adds?: Json; later?: Json
@@ -88,7 +90,13 @@ export class StandIn {
       if (!tool) throw new Refused(404, `Tool ${name} not found`)
       this.checkSchema(tool, args)
       entry.path = this.keyed(this.concrete(tool, args), args)
+      // A dry run answers as the call would and keeps nothing.
+      const before = args.query?.dry_run === true ? structuredClone([...this.docs]) : undefined
       const result = hideSecrets(structuredClone(this.answer(tool, entry.path, args) ?? null))
+      if (before) {
+        this.docs.clear()
+        for (const [path, doc] of before) this.docs.set(path, doc)
+      }
       entry.result = result
       const info = Array.isArray(result) ? { result_info: { page: 1, per_page: 50, count: result.length, total_count: result.length } } : {}
       return { status: 200, body: { success: true, errors: [], messages: [], result, ...info } }
@@ -193,9 +201,10 @@ export class StandIn {
   }
 
   private effectFor(method: string, path: string, args: Json, any = false): Effect | undefined {
-    return this.effects.find(({ on, where, whileExists }) => {
+    const { from, to } = args.body?.timeframe ?? {}
+    return this.effects.find(({ on, where, whileExists, during }) => {
       const [m, pattern] = on.split(' ') as [string, string]
-      return m === method && matches(pattern, path) && (any || ((!where || includes({ ...args.query, ...args.body }, where)) && (!whileExists || this.docs.has(whileExists))))
+      return m === method && matches(pattern, path) && (any || ((!where || includes({ ...args.query, ...args.body }, where)) && (!whileExists || this.docs.has(whileExists)) && (!during || from === undefined || (from < during[1] && to > during[0]))))
     })
   }
 
@@ -540,11 +549,11 @@ function merge(old: any, part: any): any {
   return out
 }
 
-/** A secret's value can be set and not read. */
+/** A secret's value or a password can be set and not read. */
 function hideSecrets(value: any): any {
   if (Array.isArray(value)) return value.map(hideSecrets)
   if (!isObject(value)) return value
-  return Object.fromEntries(Object.entries(value).filter(([key]) => !(key === 'text' && value.type === 'secret_text')).map(([key, one]) => [key, hideSecrets(one)]))
+  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'password' && !(key === 'text' && value.type === 'secret_text')).map(([key, one]) => [key, hideSecrets(one)]))
 }
 
 /** Text sent as it is, or as a file with content. */

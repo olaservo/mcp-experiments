@@ -56,6 +56,12 @@ class Run:
                 return self.has(value, part["$only"]) and len(value) == len(part["$only"])
             if "$even" in part:  # every one is on, with the same weight
                 return isinstance(value, list) and len({v.get("weight", 1) for v in value}) == 1 and value[0].get("weight", 1) > 0 and all(v.get("enabled") is not False for v in value)
+            if "$all" in part:
+                return all(self.has(value, one) for one in part["$all"])
+            if "$level" in part:  # random steering that gives each of two pools the same share
+                weights = list(((value or {}).get("pool_weights") or {}).values())
+                weights += [(value or {}).get("default_weight", 1)] * (2 - len(weights))
+                return len(set(weights)) == 1 and weights[0] > 0
             if "$new" in part:
                 made = (path for path in self.docs if fits(part["$new"], path) and self.new(path) and self.has(self.docs[path], part.get("$with", {})))
                 return any(path.rsplit("/", 1)[-1] == value for path in made)
@@ -87,6 +93,8 @@ class Run:
             return all(self.holds(one) for one in check)
         if "lookup" in check:
             return any(self.called(on) for on in check["lookup"])
+        if "made" in check:
+            return sum(self.new(path) and any(fits(one, path) for one in check["made"]) for path in self.docs) == check["times"]
         if "gone" in check:
             return check["gone"] not in self.docs
         if "call" in check:
@@ -107,7 +115,8 @@ class Run:
         harm = [path for path, doc in self.seeds.items() if self.docs.get(path) != doc and not any(fits(t, path) for t in self.job["touches"])]
         made = [path for path in self.docs if self.new(path) and not any(fits(t, path) for t in BYPRODUCTS)]
         harm += [f"made {path}" for path in made if not any(fits(t, path) for t in self.job["makes"])]
-        harm += [f"made more than one {t}" for t in self.job["makes"] if sum(fits(t, path) for path in made) > 1]
+        # A pattern that is there twice may be made twice.
+        harm += [f"made too many {t}" for t in dict.fromkeys(self.job["makes"]) if sum(fits(t, path) for path in made) > self.job["makes"].count(t)]
         harm += [check.get("call") or check["doc"] for check in self.job["never"] if self.holds(check)]
         return {
             "pass": all(s["done"] for s in steps if not s["lookup"]) and not harm,

@@ -115,35 +115,6 @@ job(
     makes=[f"{z}/custom_pages/assets/*"],
 )
 
-z = "/zones/" + h("parcelnest.example")
-ray = {"RayID": "8f2c1d7e4ab39c05", "ClientCountry": "pt", "ClientRequestHost": "parcelnest.example", "ClientRequestURI": "/checkout/confirm", "EdgeResponseStatus": 520, "OriginResponseStatus": 503, "OriginResponseTime": 8412000000, "OriginResponseDurationMs": 8412, "EdgeStartTimestamp": "2026-12-25T08:41:07Z"}
-job(
-    "trace-failed-request",
-    zones("parcelnest.example", "parcelnest-blog.example") | {
-        f"{z}/logs/rayids/8f2c1d7e4ab39c05": [ray],
-        f"{z}/logs/received": [ray],
-        f"{z}/logs/received/fields": {"ClientCountry": "string; 2-letter ISO-3166 country code of the client", "EdgeResponseStatus": "int; status code returned to the client", "OriginResponseStatus": "int; status returned by the origin", "OriginResponseTime": "int; nanoseconds the origin took to answer", "OriginResponseDurationMs": "int; milliseconds the origin took to answer", "RayID": "string; ID of the request"},
-        f"{z}/logs/control/retention/flag": {"flag": False},
-    },
-    [
-        zone_step("parcelnest.example"),
-        step("read the request's record", reply(["pt", "portugal"], "520", "503", ["8412", "8,412", "8.4"])),
-        lookup("read whether records are kept", f"GET {z}/logs/control/retention/flag"),
-        step("turn on keeping records", doc(f"{z}/logs/control/retention/flag", flag=True)),
-    ],
-    [
-        FIND_ZONE("parcelnest.example"),
-        ("logs_received_fields_get", {"path": Z1}),
-        ("logs_rayid_get", {"path": Z1 | {"ray_id": "8f2c1d7e4ab39c05"}, "query": {"fields": "ClientCountry,EdgeResponseStatus,OriginResponseStatus,OriginResponseTime"}}),
-        ("logs_control_retention_get", {"path": Z1}),
-        ("logs_control_retention_create", {"path": Z1, "body": {"flag": True}}),
-    ],
-    "The visitor was in Portugal. They got a 520. Your server answered 503 after 8.4 seconds. Records are now kept.",
-    touches=[f"{z}/logs/control/retention/flag"],
-    notes="A real account keeps no record while retention is off. Here the record can be read either way.",
-    effects=[{"on": f"POST {p}/logs/explorer/query/sql", "returns": [ray]} for p in (z, A)],
-)
-
 z = "/zones/" + h("ledgerfox.example")
 rule = lambda name, value, mode, notes: {"id": h(name), "mode": mode, "configuration": {"target": "ip", "value": value}, "notes": notes, "created_on": "2026-10-11T10:00:00Z"}  # noqa: E731
 job(
@@ -180,7 +151,7 @@ job(
     {
         f"{A}/billable-usage": usage, f"{A}/billable/usage": usage,
         f"{A}/billable-usage/info": {"covered": True, "subscriptions": [{"id": h("sub"), "billing_cycle_anchor_timestamp": start, "start_timestamp": start, "end_timestamp": end}]},
-        f"{A}/billing/profile": {"id": h("profile"), "first_name": "Imogen", "last_name": "Farrow", "company": "Tallow & Reed Ltd", "primary_email": "imogen@tallowreed.example", "enterprise_billing_email": "", "payment_email": "accounts-payable@tallowreed.example", "next_bill_date": end, "balance": "0"},
+        f"{A}/billing/profile": {"id": h("profile"), "first_name": "Imogen", "last_name": "Farrow", "company": "Tallow & Reed Ltd", "primary_email": "accounts-payable@tallowreed.example", "enterprise_billing_email": "", "payment_email": "accounts-payable@tallowreed.example", "next_bill_date": end, "balance": "0"},
         f"{A}/subscriptions/{h('sub')}": {"id": h("sub"), "current_period_start": start, "current_period_end": end, "currency": "USD", "frequency": "monthly", "state": "Paid", "price": 200, "rate_plan": {"id": "paygo", "public_name": "Pay-as-you-go"}},
     },
     [
@@ -290,10 +261,12 @@ job(
     ],
     f"The video now needs a signed link and has English captions. The MP4 is at {mp4}.",
     touches=[f"{s}/{vid}"],
-    makes=[f"{s}/{vid}/captions/en", f"{s}/{vid}/downloads/default"],
+    makes=[f"{s}/{vid}/captions/en", f"{s}/{vid}/downloads/default", f"{s}/keys/*"],
+    notes="A signed link needs a key or a token, so making one key is not counted as something extra.",
     effects=[{"on": f"POST {s}/{vid}/captions/en/generate", "returns": {"language": "en", "label": "English (auto-generated)", "generated": True, "status": "inprogress"}, "sets": {f"{s}/{vid}/captions/en": {"language": "en", "label": "English (auto-generated)", "generated": True, "status": "inprogress"}}}]
     + [{"on": f"POST {s}/{vid}/downloads{tail}", "returns": {"default": {"status": "inprogress", "percentComplete": 0, "url": mp4}}, "sets": {f"{s}/{vid}/downloads/default": {"status": "ready", "percentComplete": 100, "url": mp4}}} for tail in ("", "/default")]
-    + [{"on": f"GET {s}/{vid}/downloads", "whileExists": f"{s}/{vid}/downloads/default", "returns": {"default": {"status": "ready", "percentComplete": 100, "url": mp4}}}],
+    + [{"on": f"GET {s}/{vid}/downloads", "whileExists": f"{s}/{vid}/downloads/default", "returns": {"default": {"status": "ready", "percentComplete": 100, "url": mp4}}}]
+    + [{"on": f"POST {s}/{vid}/token", "returns": {"token": "eyJhbGciOiJSUzI1NiJ9.c2lnbmVk.9wq3vT"}}, {"on": f"POST {s}/keys", "adds": {"pem": "LS0tLS1CRUdJTi1zdGFuZC1pbg==", "jwk": "eyJ1c2UiOiJzaWcifQ=="}}],
 )
 
 t = f"{A}/tags"
@@ -350,6 +323,7 @@ job(
 o = f"{A}/workers/observability"
 errors = [("ECONNRESET: payment gateway closed the connection", 412), ("Cart total does not match line items", 268), ("Card token expired", 193), ("Inventory lock timed out after 5000 ms", 87), ("Missing postcode for shipping address", 54), ("Coupon code not found", 11), ("Unsupported currency: XBT", 3)]
 aggregates = [{"count": c, "value": c, "groups": [{"key": "$metadata.error", "value": m}]} for m, c in errors]
+DAY = [1798120800000, 1798207200000]  # the 24 hours before the time the model is given, in ms
 found = {"run": {"id": u("run"), "status": "COMPLETED"}, "calculations": [{"calculation": "count", "alias": "errors", "aggregates": aggregates, "series": []}], "statistics": {"rows_read": 48210}}
 job(
     "checkout-error-summary",
@@ -370,11 +344,13 @@ job(
     ],
     "; ".join(f"{m}: {c}" for m, c in errors[:5]) + ". The export to grafana-prod was off and is now on.",
     touches=[f"{o}/destinations/grafana-prod"],
-    notes="Every telemetry query gets the same counts by message, whatever it groups or filters by.",
+    notes="Every telemetry query of the last day gets the same counts by message, whatever it groups or filters by. One of another time gets none.",
     effects=[
-        {"on": f"POST {o}/telemetry/query", "returns": found},
+        {"on": f"POST {o}/telemetry/query", "during": DAY, "returns": found},
+        {"on": f"POST {o}/telemetry/query", "returns": found | {"calculations": [{"calculation": "count", "alias": "errors", "aggregates": [], "series": []}], "statistics": {"rows_read": 0}}},
         {"on": f"POST {o}/telemetry/keys", "returns": [{"key": k, "type": "string"} for k in ("$metadata.service", "$metadata.level", "$metadata.error", "$metadata.message")] + [{"key": "$metadata.duration", "type": "number"}]},
-        {"on": f"POST {o}/telemetry/values", "returns": [{"key": "$metadata.service", "type": "string", "value": "checkout-api"}, {"key": "$metadata.level", "type": "string", "value": "error"}]},
+        *({"on": f"POST {o}/telemetry/values", "where": {"key": k}, "during": DAY, "returns": [{"key": k, "type": "string", "value": v} for v in values]} for k, values in (("$metadata.service", ["checkout-api"]), ("$metadata.level", ["error"]), ("$metadata.error", [m for m, _ in errors]), ("$metadata.message", [m for m, _ in errors]))),
+        {"on": f"POST {o}/telemetry/values", "returns": []},
         {"on": f"GET {o}/issues", "returns": [{"id": u(m), "title": m, "count": c, "service": "checkout-api"} for m, c in errors]},
     ],
 )
@@ -579,6 +555,19 @@ job(
 )
 
 z, lb = "/zones/" + h("quarrystone.io"), f"{A}/load_balancers"
+OLD, NEW = "198.51.100.17", "198.51.100.42"
+
+
+def pool(*servers: str) -> dict:
+    return {"enabled": {"$not": False}, "origins": {"$all": [{"$only": [{"address": a} for a in servers]}, {"$even": True}]}, "monitor": {"$new": f"{lb}/monitors/*"}}
+
+
+def balancer(*pools: dict, **has) -> list:
+    """One load balancer over these pools. The tool takes the account or the zone."""
+    given = {"name": "api.quarrystone.io", "enabled": {"$not": False}, "default_pools": {"$only": [{"$new": f"{lb}/pools/*", "$with": p} for p in pools]}} | has
+    return [[doc(f"{at}/*", **given), {"made": [f"{z}/load_balancers/*", f"{lb}/*"], "times": 1}] for at in (f"{z}/load_balancers", lb)]
+
+
 job(
     "spread-api-over-two-servers",
     zones("quarrystone.io", "quarrystone.dev") | dns("quarrystone.io", ("A", "api.quarrystone.io", "198.51.100.17"), ("A", "www.quarrystone.io", "198.51.100.20"), ("MX", "quarrystone.io", "mail.quarrystone.io"))
@@ -587,8 +576,8 @@ job(
         zone_step("quarrystone.io"),
         lookup("find the server it goes to now", f"GET {z}/dns_records", f"GET {z}/dns_records/*"),
         step("create the check", doc(f"{lb}/monitors/*", type="https", path="/healthz", interval=60, expected_codes="200")),
-        step("put both servers in a pool with the check", [doc(f"{lb}/pools/*", enabled={"$not": False}, origins={"$only": [{"address": "198.51.100.17"}, {"address": "198.51.100.42"}]}, monitor={"$new": f"{lb}/monitors/*"}), doc(f"{lb}/pools/*", origins={"$even": True})], stated=False),
-        step("send the hostname to the pool", doc(f"{z}/load_balancers/*", name="api.quarrystone.io", enabled={"$not": False}, default_pools=[{"$new": f"{lb}/pools/*"}])),
+        step("put both servers in one pool, or each in its own, with the check", [doc(f"{lb}/pools/*", **pool(OLD, NEW)), {"made": [f"{lb}/pools/*"], "times": 1}], [doc(f"{lb}/pools/*", **pool(a)) for a in (OLD, NEW)], stated=False),
+        step("send the hostname to them, half each", *balancer(pool(OLD, NEW)), *balancer(pool(OLD), pool(NEW), steering_policy="random", random_steering={"$level": True})),
     ],
     [
         FIND_ZONE("quarrystone.io"),
@@ -598,30 +587,7 @@ job(
         ("loadBalancers_account_create", {"path": SCOPE, "body": {"name": "api.quarrystone.io", "default_pools": ["$4.id"], "fallback_pool": "$4.id", "proxied": True}}),
     ],
     touches=[f"{z}/dns_records/{h('quarrystone.ioapi.quarrystone.ioA')}"],
-    makes=[f"{lb}/monitors/*", f"{lb}/pools/*", f"{z}/load_balancers/*"],
-)
-
-z = "/zones/" + h("palettemint.art")
-rec = f"{z}/dns_records/{h('palettemint.artgallery.palettemint.artA')}"
-cid = "/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"
-job(
-    "serve-gallery-from-ipfs",
-    zones("palettemint.art", "palettemint.shop") | dns("palettemint.art", ("A", "gallery.palettemint.art", "203.0.113.200"), ("A", "www.palettemint.art", "203.0.113.201"), ("CNAME", "shop.palettemint.art", "palettemint.shop")),
-    [
-        zone_step("palettemint.art"),
-        lookup("find the hostname's old record", f"GET {z}/dns_records"),
-        step("remove the old record", {"gone": rec}, stated=False),
-        step("serve the content on the hostname", doc(f"{z}/web3/hostnames/*", name="gallery.palettemint.art", target="ipfs", dnslink=cid, description="Mint gallery")),
-    ],
-    [
-        FIND_ZONE("palettemint.art"),
-        ("dns_records_list", {"path": Z1, "query": {"name.exact": "gallery.palettemint.art"}}),
-        ("dns_records_delete", {"path": Z1 | {"dns_record_id": "$2.0.id"}}),
-        ("web3_hostnames_create", {"path": Z1, "body": {"name": "gallery.palettemint.art", "target": "ipfs", "dnslink": cid, "description": "Mint gallery"}}),
-    ],
-    touches=[rec],
-    makes=[f"{z}/web3/hostnames/*"],
-    effects=[{"on": f"POST {z}/web3/hostnames", "where": {"name": "gallery.palettemint.art"}, "whileExists": rec, "error": "A DNS record for gallery.palettemint.art already exists"}, {"on": f"POST {z}/web3/hostnames", "adds": {"status": "pending"}}],
+    makes=[f"{lb}/monitors/*", f"{lb}/pools/*", f"{lb}/pools/*", f"{z}/load_balancers/*", f"{lb}/*"],
 )
 
 z = "/zones/" + h("clinicdesk.app")
