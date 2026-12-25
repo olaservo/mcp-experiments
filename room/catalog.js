@@ -1750,6 +1750,7 @@ const roomCatalog = {
         "Main round, 936 trials on 2026-12-24, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-round.jsonl)). `silent` tasks passed, where the change works and nothing says that a rule was missed:"
       ],
       "limits": [
+        "Requests, tokens and time for groups that hold tools are too high here, because of our client. It listed the tools of a group under names that code cannot use, without their parameters. In `groups-nohint`, 57 of 78 trials of the main round and 39 of 48 of the lookup round had a script refused for a wrong name or parameter, and in `skills-nohint` none did. [A later run](2026-12-24-one-mechanism-for-groups-and-skills.md) corrects the list.",
         "The rules are written for this run and cannot be guessed. Some are odder than a real team's.",
         "The hint and the main comparison without it depend on how this client lists tools ([Analysis](#analysis)).",
         "One model, one client and one database. Which descriptions the model sees is this client's choice. Its listing of a server's functions leaves them out, so agents often do not see the procedures in `described`.",

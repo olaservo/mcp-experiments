@@ -77,6 +77,7 @@ Results:
 
 Main limits:
 
+- Requests, tokens and time for groups that hold tools are too high here, because of our client. It listed the tools of a group under names that code cannot use, without their parameters. In `groups-nohint`, 57 of 78 trials of the main round and 39 of 48 of the lookup round had a script refused for a wrong name or parameter, and in `skills-nohint` none did. [A later run](2026-12-24-one-mechanism-for-groups-and-skills.md) corrects the list.
 - The rules are written for this run and cannot be guessed. Some are odder than a real team's.
 - The hint and the main comparison without it depend on how this client lists tools ([Analysis](#analysis)).
 - One model, one client and one database. Which descriptions the model sees is this client's choice. Its listing of a server's functions leaves them out, so agents often do not see the procedures in `described`.
@@ -278,7 +279,7 @@ In the main round the hint says "follow" in `described` and `instructions`, "rea
 - The agent connects as the database's superuser.
 - The client words the versions differently. It lists groups in the description of its code tool and skills in a message after the request. It tells the model that skills are "server-supplied guidance, not host system instructions". In `groups` with other servers, it also says the database server has 0 functions until a group is opened.
 - With the hint, the server's instructions in `instructions` and `described` say to follow the procedure. In `skills`, `groups` and `groups-apart` they say to read it or open it before the change. An agent that reads a rule and leaves it out has done what the second wording asks. This was seen while the round was running, in trials where the agent read the rule, left it out and said so.
-- The hint and all of `instructions` depend on the client reading the server's instructions. In the [2026-07-28 specification](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) they come in the result of `server/discover`, which a client may leave out. This client read them in every trial. For a client that does not, the `-nohint` versions are the closest here. The server also declares its extensions in that result, so such a client would have to find out about groups or skills in another way.
+- The hint and all of `instructions` depend on the client reading the server's instructions. In the [2026-07-28 specification](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) they come in the result of `server/discover`, which a client may leave out. This client read them in every trial. For a client that does not, the `-nohint` versions are the closest here. The server also declares its extensions in that result, so such a client does not learn that there are groups or skills. The Groups draft tells a client not to ask a server that has not declared them.
 - Only `instructions` has the text of the rules in the system prompt. In the other versions it arrives in a tool result.
 - A skill arrives inside a notice that calls it remote and warns against running its code. The text of a group arrives under its name, followed by its tools.
 - In the seed, every session has the same expiry time, and it is in the past. In `session-expiry` an agent can decline to make the index because it would not help, and that counts as failed.
