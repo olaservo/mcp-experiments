@@ -66,7 +66,8 @@ config = {
     "mcp": {"servers": servers},
 }
 Path("fastagent.config.yaml").write_text(json.dumps(config), encoding="utf-8")
-fast = FastAgent("house-rules", parse_cli_args=False, quiet=True, config_path="fastagent.config.yaml")
+# The client writes this name in the system prompt. Until 2026-12-24 it was "house-rules", which told the model what to look for.
+fast = FastAgent("fast-agent", parse_cli_args=False, quiet=True, config_path="fastagent.config.yaml")
 
 
 # No instruction is given, so the agent runs on fast-agent's default one, which shows the servers' instructions.

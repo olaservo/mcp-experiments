@@ -15,8 +15,8 @@ _spec = importlib.util.spec_from_file_location("house_rules_table", Path(__file_
 shared = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(shared)
 
-G, S2, GS, S = "groups-nohint-many", "skills2-many", "group-skill-many", "skills-nohint-many"
-SAME_JOB = [(S2, G), (GS, G)]
+G, S2, GS, S, L = "groups-nohint-many", "skills2-many", "group-skill-many", "skills-nohint-many", "lookup-nohint-many"
+SAME_JOB = [(S2, G), (GS, G), (L, G)]  # the last one from the second round on
 OTHER = [(S2, S), (G, "groups-nohint-drafted-many"), (S2, "skills2-drafted-many")]
 # How far apart two versions may be and still do the same job, by outcome.
 MARGIN = {"reached": 0.10, "passed": 0.15}

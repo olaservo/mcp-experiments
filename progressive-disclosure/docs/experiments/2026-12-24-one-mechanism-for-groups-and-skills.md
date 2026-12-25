@@ -9,7 +9,7 @@ tags:
   - mode/ptc
   - model/deepseek-v4-1-flash
 date: 2026-12-24
-status: not-reviewed
+status: running
 question: Can one mechanism do the job of both groups and skills? When a skill brings its own tools, do agents find the rule and finish the change as often, and at the same cost, as with a group that holds the same text and tools?
 ---
 
@@ -129,6 +129,17 @@ The unit is the task. Each gives one difference, tested with an exact sign-flip 
 96 trials, none with an error. Nothing in the plan, the versions or the tasks was changed after it. The rule reached the model in all 96, so the main outcome may be at its ceiling in the main round too, and then says only that no version is worse. In `groups-nohint-drafted` 13 of 16 trials had a script refused, and in the other versions none did.
 
 The client's list of skills is longer than its list of groups, by about 6,000 characters for the 29 entries, and it puts a notice of about 1,200 characters on every skill that is read. Input tokens for the versions with skills include both.
+
+### Second round, planned after the first
+
+A review of the first round found that the model's system prompt named the client `house-rules`, in every version and trial. The client puts the name of the program in its prompt, and the runner had given it the name of the experiment. So the prompt held a hint, although the server gave none. Every round of the [house-rules card](2026-12-24-house-rules.md) had it too. The model's use of it differed between versions. In the first round it wrote of a house rule in its first step in 18 of the 288 trials that have groups and in none of the 288 others. In the lookup round of the house-rules card, its reasoning has the client's name in 26 of 48 `lookup-nohint` trials and in 5 of 48 `groups-nohint` trials.
+
+The round is run again with one change to the setup: the client is named `fast-agent`. Everything else is as before, with 6 samples of the same 16 tasks.
+
+- `lookup-nohint` of the house-rules card is added, because its result there is in doubt for the same reason: a tool named `house_procedure` that returns a rule by its name, found by search, with a sentence in the description of `execute_sql` that points to it. 672 trials in 7 versions.
+- The two comparisons of the plan are made again on the new trials alone, and a third is added: `lookup-nohint` against `groups-nohint`. The margins stay, and Holm's correction is over the three.
+- The verdicts of the second round replace those of the first. Both are reported.
+- The scripted trials are run again before it, and the prompt is read in every version for anything else that names the experiment.
 
 ### Main round
 

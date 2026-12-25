@@ -1762,7 +1762,7 @@ const roomCatalog = {
       "project": "progressive-disclosure",
       "slug": "2026-12-24-one-mechanism-for-groups-and-skills",
       "path": "progressive-disclosure/docs/experiments/2026-12-24-one-mechanism-for-groups-and-skills.md",
-      "status": "not-reviewed",
+      "status": "running",
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
