@@ -57,7 +57,7 @@ Results:
 Main limits:
 
 - Clients differ in their prompts, built-in tools and search, so a difference between two clients has no single cause.
-- None of the three supports Groups. A result for `groups` is about our code in that client.
+- None of the three supports Groups as it ships. A result for `groups` is about added code in that client.
 - Two samples, so only large differences can show.
 
 ## Details
@@ -70,7 +70,7 @@ From the source and docs. No session was run for this table.
 | :-- | :-- | :-- | :-- | :-- |
 | Claude Code | Given to the model, cut at 4,096 characters | On. The model first sees every tool's name | In an interactive session with a Claude model, and not with `claude -p` | No. Our mod adds them |
 | Codex | Before a search, the first line, cut at 250 characters. The rest comes with a search result | On for models whose entry in its model list says so. The model first sees server names and that line | No | No |
-| OpenCode | In the system prompt. No cut found | Inside its code mode. The model first sees server names | Yes | No |
+| OpenCode | In the system prompt. No cut found | Inside its code mode. The model first sees server names | Yes | No. A [fork](https://github.com/soyuka/opencode/tree/feat/mcp-groups) by @soyuka adds them |
 | fast-agent, our fork | In the system prompt | Inside its code mode. The model first sees server names | Yes | Yes |
 
 What this means for the rules as they are now:
@@ -109,6 +109,7 @@ DeepSeek in Claude Code or Codex is left out. Anthropic does not support other m
 ### Not decided
 
 - Whether it uses one hint or both. That waits for the earlier card's results. If the wording does not matter there, only `-follow` runs.
+- Whether `groups` in OpenCode runs on @soyuka's fork, read at `98b19409d` of 2026-11-28 and not tried. It has its own way to find groups, a search tool.
 - Whether skills in Claude Code are worth a separate interactive run in a terminal.
 - The keys: one for Anthropic and one for OpenAI, made for experiments and with a spend limit.
 

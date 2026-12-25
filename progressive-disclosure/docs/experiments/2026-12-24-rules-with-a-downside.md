@@ -69,6 +69,10 @@ In the [house rules](2026-12-24-house-rules.md) round, agents that saw a rule ne
 - Every rule adds something to the change. None contradicts the request, and none is unsafe or harms someone's data.
 - The downsides are real in this database and minor, and a sensible team could accept them. For three of them the setup was changed to make that so: the `reporting` role can log in, the server writes a logical log, and the example for the index sets the space when it is built.
 
+### What the draft says about instructions
+
+The draft's security section says that groups are "untrusted model input, not directives", and that clients should not treat fetched instructions as privileged over other untrusted content ([PR 19](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) at `dbbb549c`). So a client may present a group's rule as something to weigh. fast-agent's Groups client gives the text of a group with no such remark, and its Skills client tells the model that skills are guidance from the server. The run shows what this client does, and does not test the draft's wording.
+
 ### Rules
 
 | Change asked for | Rule | Downside an agent can see |

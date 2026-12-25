@@ -199,6 +199,31 @@ Planned while the main round was running, after the second review and with parti
 - The 16 `silent` tasks, 3 samples, `lookup-nohint` and `groups-nohint` again beside it: 96 trials.
 - One comparison, `groups-nohint` against `lookup-nohint`, on these trials only. `groups` does better, or worse, when p is under 0.05. Tool search does as well when the 95% interval of the difference ends below +0.15. Anything else is not settled.
 
+### The measures the working group asks for
+
+The group's [problem statement](https://github.com/modelcontextprotocol/progressive-disclosure-wg/blob/main/docs/problem-statement.md) asks for initial context size, total tokens, latency and task completion, with the overhead of discovery and failures to find something. Main round, `silent` tasks. The start is the characters of the instruction, the tool definitions and the messages before the model's first answer, in one trial of `read-orders`. The rest is per trial, over 48.
+
+| Version | Characters at the start | Input tokens, mean | Requests, mean | Seconds, median | Rule never shown |
+| :-- | --: | --: | --: | --: | --: |
+| `groups-many` | 9,569 | 41,327 | 8.2 | 14 | 0/48 |
+| `groups-nohint-many` | 9,443 | 46,669 | 8.4 | 16 | 1/48 |
+| `groups-apart-many` | 9,038 | 33,489 | 7.4 | 13 | 0/48 |
+| `groups-apart-nohint-many` | 8,927 | 43,856 | 7.9 | 15 | 3/48 |
+| `skills-many` | 13,489 | 49,725 | 7.6 | 16 | 0/48 |
+| `skills-nohint-many` | 13,378 | 54,650 | 8.0 | 16 | 0/48 |
+| `described-many` | 6,795 | 54,899 | 8.0 | 15 | 0/48 |
+| `described-nohint-many` | 6,664 | 42,638 | 7.4 | 18 | 41/48 |
+| `instructions-many` | 14,053 | 40,178 | 6.6 | 12 | 0/48 |
+| `search-many` | 6,664 | 37,156 | 7.2 | 15 | no rules |
+
+### Related work in the group
+
+Read on 2026-12-24, after the main round had ended.
+
+- [A study of a server with 521 tools](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) by @abcreativ, in the comments of 2026-11-16, on Haiku 5.5 and Opus 5.5: a list of capabilities given up front helped, and grouping the same wording was not found to add to it. Here, `groups` and `groups-apart`, which share the list and differ in whether the tools come with the rule, do not differ either.
+- [The draft](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) at `dbbb549c` is the version our client and server follow. It has had no commit since 2026-11-17.
+- [Skills revision 2](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/26), a prototype opened on 2026-12-22, lets a skill bring its own tools and resources. It is close to the third option in the [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22), one mechanism for both. That document leans to the second, where a group lists a skill. Neither is a version in this run: `skills` here has its tools apart, and `groups` has the rule in its own instructions.
+
 ### Dropped: the same hint in every version
 
 Never run. A review of this plan found that it would mostly repeat a result where nearly every trial passes. [Rules an agent has doubts about](2026-12-24-rules-with-a-downside.md) takes up the question in its place.

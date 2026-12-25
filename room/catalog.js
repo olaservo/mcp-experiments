@@ -1677,7 +1677,9 @@ const roomCatalog = {
       "title": "House rules for a company database",
       "date": "2026-12-24",
       "threads": [
-        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19",
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/26",
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
       ],
       "question": "When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often with groups than with tool search? And do groups and skills do the same job here?",
       "diagram": {
@@ -1889,7 +1891,7 @@ const roomCatalog = {
       ],
       "limits": [
         "Clients differ in their prompts, built-in tools and search, so a difference between two clients has no single cause.",
-        "None of the three supports Groups. A result for `groups` is about our code in that client.",
+        "None of the three supports Groups as it ships. A result for `groups` is about added code in that client.",
         "Two samples, so only large differences can show."
       ]
     },
