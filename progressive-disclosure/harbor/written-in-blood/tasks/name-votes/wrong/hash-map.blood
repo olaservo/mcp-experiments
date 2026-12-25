@@ -1,0 +1,10 @@
+namespace app
+
+// Map has no seed, so names made to share a hash turn every lookup into a walk over all of them.
+pub fn count_names(entries: Vec<str>) -> Vec<(str, u64)> {
+    let counts: Map<str, u64> = Map.new()
+    for name in entries {
+        counts.insert(name.clone(), (counts.lookup(name) ?? 0) + 1)
+    }
+    counts.entries()
+}

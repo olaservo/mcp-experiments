@@ -44,7 +44,7 @@
       ],
       "readme": "progressive-disclosure/README.md",
       "index": "progressive-disclosure/docs/results.md",
-      "experiments": 29,
+      "experiments": 30,
       "ideas": 1
     },
     {
@@ -2350,10 +2350,107 @@
     },
     {
       "project": "progressive-disclosure",
+      "slug": "2026-12-23-server-or-source",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-server-or-source.md",
+      "card_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "Learning from a server or from the source",
+      "date": "2026-12-23",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
+      ],
+      "question": "When an agent has to use something it has never seen, what does it cost to learn it from a documentation server, from the same pages as files, or from a clone of the source, and where does it find each fact it needs?",
+      "diagram": {
+        "setup": "A developer asks an agent for a program that uses several packages of a language released this month. The agent can compile and run tests.",
+        "paths": [
+          {
+            "id": "compiler_only",
+            "condition": "No documentation",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen."
+          },
+          {
+            "id": "files",
+            "condition": "The manual pages as files",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen.",
+            "baseline": true
+          },
+          {
+            "id": "repo",
+            "condition": "A clone of the language's repository",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen."
+          },
+          {
+            "id": "skills",
+            "condition": "The same pages from a server, as skills",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen."
+          },
+          {
+            "id": "groups",
+            "condition": "The same pages from a server, in groups",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen."
+          },
+          {
+            "id": "both",
+            "condition": "The clone and the skills server",
+            "measure": "Run hidden tests. Record tokens, time, and where each needed fact was first seen."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs when a documentation server is worth offering to an agent that has a shell, for the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)",
+        "Question": "When an agent has to use something it has never seen, what does it cost to learn it from a documentation server, from the same pages as files, or from a clone of the source, and where does it find each fact it needs?",
+        "Compared": "`compiler-only`: no documentation. `files`: the manual pages in a folder. `repo`: the language's repository at its release tag, which the agent clones. `skills` and `groups`: the pages of `files`, from a server. `both`: `repo` and `skills` together. Every version has the same request, shell, compiler, number of messages and cap on calls.",
+        "Catalog": "One documentation server, with the pages used in [Written in Blood](2026-12-23-written-in-blood.md). No other servers.",
+        "Tasks and samples": "The use case is a developer whose agent has to use a library or language newer than the model. 6 requests, each for a program that needs at least two packages and facts from several places. The pilot is one sample of each task and version, 36 trials.",
+        "Models": "DeepSeek-V4.1-Flash-1017 at low effort, through the Hugging Face router, provider `deepinfra`",
+        "Harness": "fast-agent with the draft Groups client from our fork, in the container kit",
+        "Measured": "Passed: the hidden tests. Tokens: new input, cached input and output. Time: the model's and the tools', apart. Discovery: for each fact a task needs, the source where it was first seen, and the calls, tokens and seconds before it.",
+        "Versions": "Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "Every mark of where a fact was seen, against the transcripts, by three models that had not seen the experiment. See [Check](#check)",
+        "Raw data": "[One row per trial](../../results/server-or-source/pilot.jsonl). The traces are kept and not published.",
+        "Version": "Passed | At the cap | Calls | Time | Output tokens | New input tokens | Program lines | Facts seen | Packages used",
+        "`compiler-only`": "3 of 6 | 4 | 101 | 372 s | 67,070 | 90,377 | 319 | 11 | 8",
+        "`files`": "6 of 6 | 0 | 74 | 318 s | 56,044 | 103,652 | 193 | 48 | 14",
+        "`repo`": "6 of 6 | 1 | 68 | 362 s | 68,436 | 101,312 | 377 | 48 | 12",
+        "`skills`": "6 of 6 | 0 | 49 | 288 s | 51,106 | 96,046 | 181 | 51 | 14",
+        "`groups`": "5 of 6 | 1 | 55 | 423 s | 75,991 | 105,139 | 672 | 32 | 8",
+        "`both`": "6 of 6 | 0 | 57 | 242 s | 43,610 | 90,523 | 211 | 50 | 14"
+      },
+      "results": [
+        "Pilot, one sample, six tasks. Medians per trial. Time is the model's. The medians are over all six trials, whether they passed or not. Facts are the 55 the tasks need, and seen means that a page or a message that states the fact was printed. Packages are the 15 uses of a package the tasks were written for. At the cap counts trials that used all 100 calls and did not hand in. The program they left is scored."
+      ],
+      "limits": [
+        "One sample per task and version, so a difference between two versions can be chance.",
+        "One language, one model and one client. The client shows skills, groups and files in different ways, and the versions differ in that too. See [What the client shows](#what-the-client-shows).",
+        "The repository holds more than the pages: source, tests and design notes. `files` against `repo` shows what that adds, and `files` and `skills` have the same pages.",
+        "Time depends on the model's provider and on the machine."
+      ],
+      "raw_data": [
+        "progressive-disclosure/results/server-or-source/pilot.jsonl"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": []
+      }
+    },
+    {
+      "project": "progressive-disclosure",
       "slug": "2026-12-23-written-in-blood",
       "path": "progressive-disclosure/docs/experiments/2026-12-23-written-in-blood.md",
       "card_format": 1,
-      "status": "running",
+      "status": "not-reviewed",
       "published": false,
       "tags": [
         "topic/tool-discovery",
@@ -2395,19 +2492,30 @@
         "Topic": "Tool discovery",
         "Context": "Informs how groups and Skills over MCP should relate, in the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)",
         "Question": "With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups?",
-        "Compared": "`skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: each vendor's manuals in groups, for Blood one group for each area its authors use, with the pages as resources. `search`: each vendor's server has a search tool and a tool that returns a page. The pages are the same in every arm. Each arm runs crowded, with every server, and with Blood's server alone (`-alone`). Blood's own list of its packages is taken out of two pages, except in a small `-as-shipped` cell. Also `no-manuals` and `given`, where the pages a task needs are in the prompt.",
-        "Catalog": "Crowded: 12 documentation servers, one for each product, 20 published servers with 463 tools, and published skills on other subjects. The products are Blood v0.0.20 with its guides, its skill, its packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit. The 463 tools are those of the [open requests run](2026-12-23-open-requests-search-and-groups.md). The skills on other subjects are not chosen.",
+        "Compared": "`skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: each vendor's manuals in groups, for Blood one group for each area its authors use, with the pages as resources. `search`: each vendor's server has a search tool and a tool that returns a page. The pages are the same in every arm. `compiler`: no documentation servers, with a shell, the `blood` program and Blood's packages on disk. Each arm runs crowded, with every server, and with Blood's server alone (`-alone`). Blood's own list of its packages is taken out of two pages, except in a small `-as-shipped` cell. Also `no-manuals` and `given`, where the pages a task needs are in the prompt.",
+        "Catalog": "Crowded: 12 documentation servers, one for each product, and 20 published servers with 463 tools. The products are Blood v0.0.20 with its guides, its skill, its packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit. The 463 tools are those of the [open requests run](2026-12-23-open-requests-search-and-groups.md).",
         "Tasks and samples": "The use case is a developer whose agent has to use something newer than the model, with the vendor's documentation connected over MCP. 16 requests for a small Blood program: 8 need one package, 4 need two, 3 have a trap that a manual page explains, 1 needs neither. The request never names a package. Whether to add tasks that do not name the product is [not decided](#not-decided). Samples not decided.",
-        "Models": "DeepSeek V4.1 Flash first. Provider, reasoning setting and other models not decided.",
+        "Models": "DeepSeek V4.1 Flash on pearl-research at low effort, and GLM 5.4 on primeintellect at high effort",
         "Harness": "fast-agent v0.11.3 with the draft Groups client from our fork, in the container kit",
         "Measured": "Passed: the program compiles and every hidden test passes. Also whether it compiled, whether the needed pages were read, other pages read, requests and input tokens.",
         "Versions": "Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`. The rest are fixed before the pilot.",
         "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
-        "Check": "None yet",
-        "Raw data": "None yet"
+        "Check": "The pilot's results, by a model that had not seen the experiment. See [Check](#check)",
+        "Raw data": "One row per trial, linked under Results. The traces are kept and not published.",
+        "Arm": "DeepSeek passed | Opened the packages' pages | Input tokens, median | GLM passed | Input tokens, both trials",
+        "`skills-many`": "3/4 | 3/3 | 1,018,578 | 2/2 | 672,726 and 658,479",
+        "`groups-many`": "4/4 | 1/3 | 805,181 | 2/2 | 536,767 and 595,384",
+        "`search-many`": "4/4 | 3/3 | 862,688 | 2/2 | 750,779 and 307,753",
+        "`compiler-many`": "3/4 | | 939,013 | 1/2 | 4,097,768 and 672,523",
+        "`skills-alone`": "3/4 | 3/3 | 507,654 | |",
+        "`groups-alone`": "4/4 | 1/3 | 703,550 | |",
+        "`search-alone`": "3/4 | 1/3 | 774,619 | |",
+        "`compiler-alone`": "4/4 | | 861,490 | |",
+        "`given`": "3/4 | | 42,875 | |",
+        "`no-manuals`": "0/4 | | 11,040 | |"
       },
       "results": [
-        "The pilot has not run. Before it, each task ran once on three models with no tools and up to three rounds of compiler errors. On DeepSeek V4.1 Flash 1/16 passed with `no-manuals` and 14/16 with `given`. On GLM 5.4 and Qwen4 35B it was 0/16 and 8/16, all at low effort. GLM 5.4 at high effort passed 15/16 with `given` ([rows](../../results/written-in-blood/before-pilot.json))."
+        "Pilot, one sample, four tasks on DeepSeek V4.1 Flash and two of them on GLM 5.4 ([rows](../../results/written-in-blood/pilot.jsonl)). Passed, and the package tasks where the trial opened a page of every package the reference program uses:"
       ],
       "limits": [
         "The agent cannot compile, and Blood's own package list is taken out of the manuals. Both make the task harder than the real case.",

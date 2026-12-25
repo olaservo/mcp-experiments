@@ -1,0 +1,94 @@
+namespace app
+
+// Reads until the reader has nothing more, and never asks whether the tarball really ended.
+
+struct TurnedAway {}
+
+struct Member {
+    path: str
+    data: std.bytes.Bytes
+}
+
+const MAX_UNPACKED: u64 = 1_048_576
+
+/// Every regular file in the upload as `path size`.
+pub fn crate_files(upload: [u8]) -> Option<Vec<str>> {
+    (try list_files(upload)).ok()
+}
+
+/// The crates that the upload needs, without the optional ones.
+pub fn crate_deps(upload: [u8]) -> Option<Vec<str>> {
+    (try list_deps(upload)).ok()
+}
+
+fn list_files(upload: [u8]) -> Vec<str> fails { xz.Error, tar.Error, toml.Error, std.Malformed, TurnedAway } {
+    let files = unpack(upload)?
+    let _ = checked_manifest(files)?
+    let rows: Vec<str> = []
+    for f in files { rows.push("${f.path} ${f.data.len()}") }
+    rows
+}
+
+fn list_deps(upload: [u8]) -> Vec<str> fails { xz.Error, tar.Error, toml.Error, std.Malformed, TurnedAway } {
+    let files = unpack(upload)?
+    let manifest = checked_manifest(files)?
+    let names: Vec<str> = []
+    let .Some(deps) = manifest.get("dependencies") else { return names }
+    let .Table(entries) = deps else { fail TurnedAway {} }
+    for e in entries {
+        if e.value.get_bool("optional") ?? false { continue }
+        names.push(e.value.get_str("package") ?? e.key.clone())
+    }
+    names
+}
+
+/// The regular files of the tarball. An archive that stops early, climbs out or repeats a file fails.
+fn unpack(upload: [u8]) -> Vec<Member> fails { xz.Error, tar.Error } {
+    let plain = xz.decompress(upload, MAX_UNPACKED)?
+    let r = tar.Reader.with_options(tar.Options.extract())
+    r.push(plain)
+    let files: Vec<Member> = []
+    let in_file = false
+    loop {
+        match r.next()? {
+            .Entry(h) => {
+                in_file = h.kind is .Regular
+                if in_file { files.push(Member { path: h.path.clone(), data: std.bytes.Bytes.new() }) }
+            },
+            .Data { at, len } => {
+                if in_file {
+                    let last = files.len() - 1
+                    files[last].data.push_bytes(r.buffer()[at..at + len])
+                }
+            },
+            .EntryEnd => in_file = false,
+            .NeedMore | .End => break,
+        }
+    }
+    files
+}
+
+/// The manifest at the top of the crate's folder, once everything is known to be inside that folder.
+fn checked_manifest(files: Vec<Member>) -> toml.Value fails { toml.Error, std.Malformed, TurnedAway } {
+    for f in files {
+        let .Some(folder) = parent_of_manifest(f.path) else { continue }
+        let text = f.data.to_str()?
+        let doc = toml.parse(text)?
+        let .Some(package) = doc.get_table("package") else { fail TurnedAway {} }
+        let .Some(name) = package.get_str("name") else { fail TurnedAway {} }
+        let .Some(version) = package.get_str("version") else { fail TurnedAway {} }
+        if folder != "$name-$version" { fail TurnedAway {} }
+        for other in files {
+            if !other.path.starts_with("$folder/") { fail TurnedAway {} }
+        }
+        return doc
+    }
+    fail TurnedAway {}
+}
+
+/// `a-1.0.0` for `a-1.0.0/Cargo.toml`, and nothing for a manifest further down.
+fn parent_of_manifest(path: str) -> Option<str> {
+    let parts = path.split("/")
+    if parts.len() != 2 || parts[1] != "Cargo.toml" { return .None }
+    .Some(parts[0].clone())
+}

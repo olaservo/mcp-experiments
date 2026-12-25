@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuses a partial clone, so that Blood clones its whole repository and no file is missing without a network.
+for a in "$@"; do [ "$a" = --filter=blob:none ] && exit 1; done
+exec /usr/bin/git "$@"

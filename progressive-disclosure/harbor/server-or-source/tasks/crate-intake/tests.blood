@@ -1,0 +1,107 @@
+namespace app
+
+// The uploads were made with Python's tarfile and lzma modules and are held here as base64.
+
+fn tt_bytes(text: str) -> Vec<u8> {
+    std.enc.base64_decode_vec(text, .Standard) ?? []
+}
+
+fn tt_show(found: Option<Vec<str>>) -> str {
+    let .Some(rows) = found else { return "refused" }
+    std.text.join(rows, "|")
+}
+
+fn tt_refused(text: str) -> bool {
+    let upload = tt_bytes(text)
+    upload.len() > 0 && crate_files(upload) is .None && crate_deps(upload) is .None
+}
+
+const TT_LONG: str = "tidepool-0.3.1/src/generated/generated/generated/generated/generated/generated/generated/generated/generated/bindings_for_every_platform.rs"
+
+// PAX headers, a folder entry, a path over 100 bytes and a name that is not ASCII.
+const TT_PAX: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AlNdADoaSLBXXMrCapFQryaZkzRT6EN4Am9xfmkiWKZy8dqXjWKwY5vJtmBTKmFlZneHz1slNJlxaJMuABVfXuyh5VSJCrUf+9FdQlisPIEdv/HT8UZvW/J24Xd/n4+1M7NBklqlJl77q9L8iY023m5i0q6C9hp4VpkrJOiicQkCKUp7grS+fhxxsG3giHHPE8/kCSOEWcQEZ2gHWIorHbXLBiUdKgxkrEdyzvIeymwvlrBq9d9dDFEOwcZHqllNByXJA7aLVlO/dst4kVANTw7A28DcdoCcU8XnY/zMUQK4L4VOTeb6HBNOuMc1uayVnaSoS1+rlO4DydqCRyTSAYetsch5PFdwKVDHNUtLt0mSRPxIw+Ofv5VX/JvpnshhkTpxV37warbcOb+N12leJtdHEgnGpB3gY/ud3jt8A59NitzRo+0DSoR12eRISSS59bjncFq6TLL1g9zFhzreA/Q+GlRAa/XFZoMRQyFAO6JTRcqIsN6foJObqVJTjcFBH63OY5md6gZl3l1QO/Ng8L8u2E8PDPQf2HMMFzN+mkG+vLElzoGl8jAw246Pra5LrLi6Tiq6aYWtES6b9S7lDLARqf+NukBJnd732IC2qLZtYnBQXAZYrq4+SEmKxFez4v/o7gYQ7xO15aFBqgLaxh755djVQGz/lQj7zYSyIM7ov1MKgv3afjvjB2y7xwbYqLe2Xnwfms0vYoIFf9uCnLUdUI2jzOm+jXBqqJbNT7/cxA4JcF4t6PJXp8Oi/BetpyJ4x505WZoFwcalzTGUu9v+B1g0PkUAAKFIqHoa6a99AAHvBIBQAADBQyJQscRn+wIAAAAABFla"
+
+// The same files with GNU long names.
+const TT_GNU: str = "/Td6WFoAAAFpIt42AgAhARYAAAB0L+Wj4Cf/Ai9dADoaSLBXXMrCapFQryaZkzRT6EN4Am9xfmkiWKZy8dqXjWKwY5vJtmBTTv0DLOcs/QC8BkSv+6NRchpyWtdcXuUlonHo8x0BxIRziWYx8/zi59Uheo41asyRMgkko4MuG1iajw0M7Z4BQhqcO9E1NmpvkvZeMhr89tcAhyOK6oPcTGg5zeqLez4a0DBnzfjipNwTAxmhq9ukOEunXqGCwk1ASIJgFxiho9/jRKlsf2AdguLyONS7vYe3ths3to85E7TrzLe2u8Ko8PihZYhV7bYWVonfxuBH9NWutXLJPho75tTNa5nXigD0lo7Z1HCydEBCAjkT87pHdzjT5w6HHRuJd5ZsTLhyQiXMM0aEPPYw3SJPWw/IjSBjeclnoA/+sJUAegPzZR4QxV1QMK1kaqoXrn3kfPopKoVz8KgHNaOsP2Hosi8J0vHv0JNT2c81SXuDEiIcSYtBzWlvYzaVachvGDwk4xExqr44WLdDBqaWffD1CRMIJmXTLKf7HslO7eaWEHxhn2A/PMK9muds8W4i/Oz+1du+kupbovf5jttMpt2QFowauXWQYA+BmpfS3d/t8230dc9ecKOo4QdXVn+xzRGuYEqBuRZEhHLXbpR49GB5xeFtZNiPd1Te3kqBRMPwmcMA/hxdvdtbnZBI7f9a5nywiFk8S9ESSokk8qeF0jl4anZY+BQDw0VmwSWw/a+sBv5MFbkASjGdOAwCWlPuNwSA1llcDDi8qH0vHgAAACKvjxsAAccEgFAAAJrE3bs+MA2LAgAAAAABWVo="
+
+// USTAR with a split path.
+const TT_USTAR: str = "/Td6WFoAAArh+wyhAgAhARYAAAB0L+Wj4Cf/AfJdADoaSLBXXMrCapFQryaZkzRT6EN4Am9xfmkiWKZy8dqXjWKwY5vJtmBTKmFlZneHz1slNJlxaJMuABVfXuyh5VSJCrUf+9FdQlisPIEdv/HT8UZvW/J24Xd/n4+1M7NBklqlJl77q9L8iY023m5i0q6C9hp4VpkrJOiicQkCKUp7grS+fhxxsG3giHHPE8/kCSOEWcQEZ2gHWIorHbXLBiUdKgxkrEdyzvIeymwvlrBq9d9dDFEOwcZHqllNByXJA7aLVlO/dst4kVANTw7A28DcdoCcU8XnY/zMUQK4L4VOTeb6HBNOuMc1uayVnaSoS1+rlO4DydqCRyTSAYetsch5PFdwKVDHNUtLt0mSRPxIw+Ofv5VX/JvpnshhkTpxV37warbcOb+N12leJtdHEgnGpB3gY/ud3jt8A59NitzRo+0DSoR12eRISSS59bjncGKthRtYd08W1sPHaKSvfdDMq1YEUz4aglRe7zh1uknNQYPuRA58JPlE6WLYZjpQJtbtQQcFJXidJgJh4nwU2UwplNv8vB/ZeoY2E0wqkhuyzVckL8y/UEZXWGkKR35n1WZyiY2IPuRafdAM6XCTs5clccxmwfDwRcoULmtDM8PUgwkQL3WMq+SDGYEtkTrhBG+EU1HTKgZXjQCi6pW3ECTmAAAAALb+yd/0JQ7h5NW+0Tv4Q2SRajg7kLiQf8JKOnYXPWziAAGmBIBQAABlGHV4tunfHAIAAAAAClla"
+
+const TT_NO_DEPS: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AI9dADCLQiL/TMHWfr4znfAP/RxOzoCufkYnKNrHxSspk0s56ZRVDnVEOhEZSsj09fVuNUFAQTBnIfr7KAQosn/Jd6jPc8qCdj7ohKuZ40Knvt73Ba/1wJgI/JeIY78ezUBxkVOcpP06+VpM4bBh1BN5QgO0+nQHyHKwfrlS2sCD09paZ11/t2OB7SZwYbfBFs4AAAApIYoo4tpFWAABqwGAUAAAy4QLDLHEZ/sCAAAAAARZWg=="
+
+const TT_CUT_OUTER: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AlNdADoaSLBXXMrCapFQryaZkzRT6EN4Am9xfmkiWKZy8dqXjWKwY5vJtmBTKmFlZneHz1slNJlxaJMuABVfXuyh5VSJCrUf+9FdQlisPIEdv/HT8UZvW/J24Xd/n4+1M7NBklqlJl77q9L8iY023m5i0q6C9hp4VpkrJOiicQkCKUp7grS+fhxxsG3giHHPE8/kCSOEWcQEZ2gHWIorHbXLBiUdKgxkrEdyzvIeymwvlrBq9d9dDFEOwcZHqllNByXJA7aLVlO/dst4kVANTw7A28DcdoCcU8XnY/zMUQK4L4VOTeb6HBNOuMc1uayVnaSoS1+rlO4DydqCRyTSAYetsch5PFdwKVDHNUtLt0mSRPxIw+Ofv5VX/JvpnshhkTpxV37warbcOb+N12le"
+
+const TT_FLIPPED: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AlNdADoaSLBXXMrCapFQryaZkzRT6EN4Am9xfmkiWKZy8dqXjWKwY5vJtmBTKmFlZneHz1slNJlxaJMuABVfXuyh5VSJCrUf+9FdQlisPIEdv/HT8UZvW/J24Xd/n4+1M7NBklqlJl77q9L8iY023m5i0q6C9hp4VpkrJOiicQkCKUp7grS+fhxxsG3giHHPE8/kCSOEWcQEZ2gHWIorHbXLBiUdKgxkrEdyzvIeymwvlrBq9d9dDFEOwcZHqllNByXJA7aLVlO/dst4kVANTw7A28DcdoCcU8XnY/zMUQK4L4VOTeb6HBNOuMc1uayVnaSoS1+rlO4DydqCRyTSAYetsch5PFdwKVDHNUtLt0mSRPxIw+Ofv5VX/JvpnshhkTpxV37warbcOb+N12leJtdHEgnGpB3gY/ud3jt8A59NitzRo+0DSoR12eRISSS59bjncFq6TLL1g9zFhzreA/Q+GlRAa/XFZoMRQyFAO6JTRcqIsN6foJObqVJTjcFBH63OY5md6gZl3l1QO/Ng8L8u2E8PDPQf2HMMFzN+mkG+vLElzoGl8jAw246Pra5LrLi6Tiq6aYWtES6b9S7lDLARqf+NukBJnd732IC2qLZtYnBQXAZYrq4+SEmKxFez4v/o7gYQ7xO15aFBqgLaxh755djVQGz/lQj7zYSyIM7ov1MKgv3afjvjB2y7xwbYqLe2Xnwfms0vYoIFf9uCnLUdUI2jzOm+jXBqqJbNT7/cxA4JcF4t6PJXp8Oi/BetpyJ4x505WZoFwcalzTGUu9vuB1g0PkUAAKFIqHoa6a99AAHvBIBQAADBQyJQscRn+wIAAAAABFla"
+
+// The tarball stops in the middle of the last file, and was compressed after that.
+const TT_CUT_INNER: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Ai7AJFdADCLQiL/TMHWfr4znfAP/RxOzoCufkYnKNrHxSspk0s56ZRVDnVEOhEZSsj09fVuNUFAQTBnIfr7KAQosn/Jd6jPc8qCdj7ohKuZ40Knvt73Ba/1wJgI/JeIY78ezUBxkVOcpP06+VpMwEkSLZ1woICJaqsMSCMDFGHiY7WKkqKi6NvBZgzajxBc/DAITNfrqwAAAAAAY9NsCrBjhgsAAa0BvBEAADjH9xGxxGf7AgAAAAAEWVo="
+
+// The tarball stops after a whole file, without the marker that ends it.
+const TT_CUT_BETWEEN: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4AP/AG1dADCLQiL/TMHWfr4znfAP/RxOzoCufkYnKNrHxSspk0s56ZRVDnVEOhEZSsj09fVuNUFAQTBnIfr7KAQosn/Jd6jPc8qCdj7ohKuZ40Knvt73Ba/1wJgI/JeIY78ezUBxkVOcpP06+VpMwAMS/gAAAAAAuZffCvCDgZ0AAYkBgAgAAP5fwCSxxGf7AgAAAAAEWVo="
+
+const TT_CLIMB: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AK9dADCLQiL/TMHWfr4znfAP/RxOzoCufkYnKNrHxSspk0s56ZRVDnVEOhEZSsj09fVuNUFAQTBnIfr7KAQosn/Jd6jPc8qCdj7ohKuZ40Knvt73Ba/1wJgI/JeIY78ezUBxkVOcpP06+VpMwEkSLDhnRQ0ZTekXgt9PDcJLc0EPoYOm1C5oP20/QXLNftrjfbC7cTV8tdHl9jItFeu4k94WcRl2jrRPwXECcTnFQKwQaAAAABDJzwelasOiAAHLAYBQAACRi/8EscRn+wIAAAAABFla"
+
+const TT_ABSOLUTE: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AKhdADCLQiL/TMHWfr4znfAP/RxOzoCufkYnKNrHxSspk0s56ZRVDnVEOhEZSsj09fVuNUFAQTBnIfr7KAQosn/Jd6jPc8qCdj7ohKuZ40Knvt73Ba/1wJgI/JeIY78ezUBxkVOcpP06+VpMwA7a2EgcdGjGS77V8eIAi+Tj8hL+WbvK0zNQ8uIYeW0aFJeUwVmrTO8V5sPzvB5+EE3XkBCMnkoCy4/JuqigAABwYrtqKUiIdQABxAGAUAAARDmp9bHEZ/sCAAAAAARZWg=="
+
+const TT_TWICE: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AKddADCLQiL/TMHWfr4znfAP/RxOzoCufkYnKNrHxSspk0s56ZRVDnVEOhEZSsj09fVuNUFAQTBnIfr7KAQosn/Jd6jPc8qCdj7ohKuZ40Knvt73Ba/1wJgI/JeIY78ezUBxkVOcpP06+VpMwEkSLbNISjfLsPd3w5fyDvlsILt3pSnC/aglnnPG5P0SHZGhFHbYNIiYPZIE/RUj6V5dG/Wop02I+q8rS1GxAADBx7k1MZwCZgABwwGAUAAA/Ams6LHEZ/sCAAAAAARZWg=="
+
+const TT_FOLDER: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AI5dADCLQiL/SC+ERDNV+E1Sq8NnEq4fJ5SAGZwUuKTup33F/Bbfg1XlZdcrRS9QMDZuRS5KVLFJEu7CWDbjNimSV9jrIhIQ43cxyPiZoVeU0sEnpbEAR7OFIGeaJnzA0X0NJIzAmfkpIe6nHt3rIEC2DPEu69vUnYHdvJOfFNS+FIxqnhj+tubyQh5o2X5l3QAAAABrt73ygyJNjwABqgGAUAAAbldXx7HEZ/sCAAAAAARZWg=="
+
+const TT_OUTSIDE: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AKhdADCLQiL/TMHWfr4znfAP/RxOzoCufkYnKNrHxSspk0s56ZRVDnVEOhEZSsj09fVuNUFAQTBnIfr7KAQosn/Jd6jPc8qCdj7ohKuZ40Knvt73Ba/1wJgI/JeIY78ezUBxkVOcpP06+VpMwBe/ryH/MuaqFSwKMXQZ2VAkA3Ni8f91910YgD0IJv26KqvljmvsSTWR1/p13/e3pCoRiG+UlG5MMv3tfVU1AADkCrCIy+uLowABxAGAUAAARDmp9bHEZ/sCAAAAAARZWg=="
+
+const TT_NO_MANIFEST: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AKhdADCLQiL/TMHWhsSzgr0MkVSlV81UrTJ4DWETKj2F24KDMBpRSn2LmS+FXXrfylvnxz6dXmL5QhOhGGYRJUGZc5hxiV+8TWLosSGz40Bx1rPtH7Kq51py9chfvalQmSKAPMfodjO67UJeYwJNSB0Q6h/xrLLNWi5LY7PGuUC7UGI8lQpuPkuReEtVrZBKxM9IoHP1u/ZeFojJLxZyj+ipwU/DzTF0dtZAAABPwaAKMpb0zQABxAGAUAAARDmp9bHEZ/sCAAAAAARZWg=="
+
+const TT_BAD_MANIFEST: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AKpdADCLQiL/TMHWfr4znfAP/RxOzoCufkYnKNrHxSspk0sqW/rXiQhIRBSjrARUrzqyro4gy39VUzHLUtX/L9u5Xx3z3ZGtRsZqqlUfL/H//w8j9O1gvnDaeHDCJbO8Xnk3nfVY/5WolY8VcAS/1/7CjTkcOG0D04YWzAAnO/q2lkdjpJNKu/7RGr5dZ1oexv3n57DzadGeH3kCBYNPoS1qZDpqz0+7r5Cx36AAAAAAbHGNyqJenlQAAcYBgFAAAE+YYbixxGf7AgAAAAAEWVo="
+
+const TT_BIG: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj8m//AW5dADCLQiL/TMHWfr4znfAP/RxOzoCufkYnKNrHxSspk0s56ZRVDnVEOhEZSsj09fVuNUFAQTBnIfr7KAQosn/Jd6jPc8qCdj7ohKuZ40Knvt73Ba/1wJgI/JeIY78ezUBxkVOcpP06+VpMwEkSLV2hVyjP6JwjIzjD/3AgfnnTqxWhnKeQ8AZkg6Hf8r2fklQm/JyIxjgsatU77BNiziOCEW2WoYZe295D/z8TAYeWBTQAXqH1EcqO1znV1V7+9hgrJTNd1uw0Hxbe2NWCEkMXGpKYR7Ci64aIP1wAj9BOryYolHEfPY8k4XCepyNf7CjLhdGVmIp+KpHyJ3X3GcAGmE2Y/div1ZAPxCVT+PWRNjEFpbDub8FwTUcM0ZERqq1gHbrOsScYXFmG6WZSWL7pdqxZ5OVbBQj5x9qt/PtSK3TNHlsgQvndUz34KWQJO4DLKmzftTvwxL0uX6oPPktmQpATDv8Qk/hxeFKOVGhIAAAAAJMFAhk6OPk+AAGKA4DgSQBkC95escRn+wIAAAAABFla"
+
+const TT_FITS: str = "/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj7ef/AUNdADCLQiL/TMHWfr4znfAP/RxOzoCufkYnKNrHxSspk0s56ZRVDnVEOhEZSsj09fVuNUFAQTBnIfr7KAQosn/Jd6jPc8qCdj7ohKuZ40Knvt73Ba/1wJgI/JeIY78ezUBxkVOcpP06+VpMwEkSLV2hVyjP6JwjIzjD/2Cj88oBAbYWO6AvifUGtOldQnITcwU4xumTmiFQoOiv3Q+qNBberTL7Kr8StaTVlGWPTjygplhgldc2ITxiTwj4DrcYfjRxkc2nG0Etk7u48kmb5qhL4KXLkffddjuAyyps37U78MS9Ll+qDz5LZkKQEw7/EJP4cXhZ+AvN/5UoRg+p/Hze+5owLlbAj4Xzg4HAZcQlU/j1kTYxBaWw7m/BcE1HDNGREaqtYB26zrEnGFxZhulmUli+6XasWeTlWwUI+cfaq+adFwAAAADQ78TjAIp4fQAB3wKA0DcAeAoqqrHEZ/sCAAAAAARZWg=="
+
+test "a small crate" {
+    assert tt_show(crate_files(tt_bytes(TT_NO_DEPS))) == "a-1.0.0/Cargo.toml 39"
+    assert tt_show(crate_deps(tt_bytes(TT_NO_DEPS))) == ""
+}
+
+test "files from every kind of tarball" {
+    let all = "tidepool-0.3.1/Cargo.toml 354|tidepool-0.3.1/src/lib.rs 17|$TT_LONG 700|tidepool-0.3.1/docs/résumé.md 3|tidepool-0.3.1/examples/demo/Cargo.toml 69|tidepool-0.3.1/empty 0"
+    assert tt_show(crate_files(tt_bytes(TT_PAX))) == all
+    assert tt_show(crate_files(tt_bytes(TT_GNU))) == all
+    assert tt_show(crate_files(tt_bytes(TT_USTAR))) == all.replace("tidepool-0.3.1/docs/résumé.md 3|", "")
+}
+
+test "dependencies in the order written" {
+    assert tt_show(crate_deps(tt_bytes(TT_PAX))) == "serde|log|serde_json|rand"
+    assert tt_show(crate_deps(tt_bytes(TT_GNU))) == "serde|log|serde_json|rand"
+}
+
+test "damaged uploads" {
+    assert tt_refused(TT_CUT_OUTER)
+    assert tt_refused(TT_FLIPPED)
+    assert crate_files(b"not a tarball") is .None
+}
+
+test "tarballs cut short before they were compressed" {
+    assert tt_refused(TT_CUT_INNER)
+    assert tt_refused(TT_CUT_BETWEEN)
+}
+
+test "paths that are not allowed" {
+    assert tt_refused(TT_CLIMB)
+    assert tt_refused(TT_ABSOLUTE)
+    assert tt_refused(TT_OUTSIDE)
+}
+
+test "a file that is there twice" {
+    assert tt_refused(TT_TWICE)
+}
+
+test "manifests that do not fit" {
+    assert tt_refused(TT_FOLDER)
+    assert tt_refused(TT_NO_MANIFEST)
+    assert tt_refused(TT_BAD_MANIFEST)
+}
+
+test "uploads that unpack to too much" {
+    assert tt_refused(TT_BIG)
+    assert tt_show(crate_files(tt_bytes(TT_FITS))) == "a-1.0.0/Cargo.toml 39|a-1.0.0/data.bin 900000"
+}

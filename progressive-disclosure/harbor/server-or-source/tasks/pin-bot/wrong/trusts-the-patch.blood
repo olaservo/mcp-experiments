@@ -1,0 +1,52 @@
+namespace app
+
+// Applies the patch without looking at the result, and hands an empty one to the package.
+
+struct NotPinnable {}
+
+struct Found {
+    path: str
+    pin: str
+}
+
+const SECTIONS: [str; 2] = ["packages", "dev-packages"]
+
+/// The patch that moves each package to its new pin, or an empty text when they are all there.
+pub fn pin_patch(pipfile: str, pins: Vec<(str, str)>) -> Option<str> {
+    (try propose(pipfile, pins)).ok()
+}
+
+/// The file with an approved patch in it.
+pub fn apply_patch(pipfile: str, patch: str) -> Option<str> {
+    (try patched(pipfile, patch)).ok()
+}
+
+fn propose(pipfile: str, pins: Vec<(str, str)>) -> str fails { toml.Error, toml.EditError, std.Malformed, NotPinnable } {
+    let doc = toml.parse(pipfile)?
+    let changed = pipfile.clone()
+    for wanted in pins {
+        let found = find_pin(doc, wanted.0)?
+        // Setting the same value again would still change how it is quoted.
+        if found.pin == wanted.1 { continue }
+        changed = toml.set_string_with(changed, found.path, wanted.1, .V1_1)?
+    }
+    diff.format_unified(pipfile, changed, "a/Pipfile", "b/Pipfile", 3).to_str()?
+}
+
+/// Where the pin of `package` is, and what it says now.
+fn find_pin(doc: toml.Value, package: str) -> Found fails { NotPinnable } {
+    // The name is quoted because a dot in it would otherwise start a new key.
+    let key = toml.format_toml_string(package)
+    for section in SECTIONS {
+        let .Some(listed) = doc.get_table(section) else { continue }
+        let .Some(entry) = listed.get(package) else { continue }
+        if entry is .Str(pin) { return Found { path: "$section.$key", pin: pin.clone() } }
+        let .Some(pin) = entry.get_str("version") else { fail NotPinnable {} }
+        return Found { path: "$section.$key.version", pin }
+    }
+    fail NotPinnable {}
+}
+
+fn patched(pipfile: str, patch: str) -> str fails { diff.PatchError, std.Malformed } {
+    diff.apply_unified(pipfile, patch)?.to_str()?
+}

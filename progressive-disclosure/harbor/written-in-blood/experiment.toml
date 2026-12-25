@@ -1,0 +1,124 @@
+name = "written-in-blood"
+image = "written-in-blood:local"
+python = "python"                       # in the image
+command = "python /opt/experiment/trial.py"
+tasks = "tasks.py"
+private = [                             # the hidden tests and the reference programs, never in the image
+  "tasks/address-owners/tests.blood", "tasks/address-owners/reference.blood",
+  "tasks/category-totals/tests.blood", "tasks/category-totals/reference.blood",
+  "tasks/crate-updates/tests.blood", "tasks/crate-updates/reference.blood",
+  "tasks/docx-paragraphs/tests.blood", "tasks/docx-paragraphs/reference.blood",
+  "tasks/email-colours/tests.blood", "tasks/email-colours/reference.blood",
+  "tasks/league-table/tests.blood", "tasks/league-table/reference.blood",
+  "tasks/log-entry/tests.blood", "tasks/log-entry/reference.blood",
+  "tasks/message-rules/tests.blood", "tasks/message-rules/reference.blood",
+  "tasks/name-votes/tests.blood", "tasks/name-votes/reference.blood",
+  "tasks/open-tabs/tests.blood", "tasks/open-tabs/reference.blood",
+  "tasks/push-preview/tests.blood", "tasks/push-preview/reference.blood",
+  "tasks/release-groups/tests.blood", "tasks/release-groups/reference.blood",
+  "tasks/shares-left/tests.blood", "tasks/shares-left/reference.blood",
+  "tasks/sum-service/tests.blood", "tasks/sum-service/reference.blood",
+  "tasks/token-balance/tests.blood", "tasks/token-balance/reference.blood",
+  "tasks/weekly-visitors/tests.blood", "tasks/weekly-visitors/reference.blood",
+]
+versions = ["skills-many", "groups-many", "search-many", "compiler-many", "skills-alone", "groups-alone", "search-alone", "compiler-alone", "no-manuals", "given"]
+samples = 3
+parallel = 3
+cpus = 2
+timeout_sec = 1500
+memory_mb = 4096
+
+[files]                                 # copied into the image's build folder, next to image/. See README.md for build/
+"server.mjs" = "build/server.mjs"
+"manuals.json" = "build/manuals.json"
+"given.json" = "build/given.json"
+"groups.json" = "manuals/groups.json"
+"runner.py" = "runner.py"
+"others" = "../open-requests/others"
+"fast-agent.tar.gz" = "build/fast-agent.tar.gz"
+"blood" = "build/blood"
+"pkg" = "build/pkg"
+
+[env]
+MAX_ITERATIONS = "64"                   # model calls for one message
+INPUT_LIMIT = "3000000"                 # input tokens in a trial after which it gets no further round
+ROUNDS = "3"
+
+[[models]]
+id = "deepseek"
+name = "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:pearl-research?reasoning=low"
+key = "HF_TOKEN"
+hosts = ["router.huggingface.co"]
+
+[[models]]
+id = "glm"
+name = "glm-5.4"                        # image/model-overlays/glm-5.4.yaml: GLM 5.4 on primeintellect at high effort
+key = "HF_TOKEN"
+hosts = ["router.huggingface.co"]
+
+# Trials with fast-agent's passthrough model, which makes exactly these calls. `expect` must be in the saved messages or
+# tool surface and `absent` must not. Each arm reads a package's page and the longest page there is, and must not have
+# the other arms' tools.
+
+[[scripted]]
+name = "read"
+version = "skills-alone"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(str(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://std/SKILL.md\\\", path=\\\"json.sig\\\"))[:3000])\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://trie/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://trie/SKILL.md\\\", path=\\\"signatures.sig\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"r = str(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://ui/SKILL.md\\\", path=\\\"signatures.sig\\\", max_bytes=524288))\\nprint(len(r) > 300000)\"}"]
+expect = ["<omitted count=\\\"52\\\">Use `read_mcp_skill(server=\\\"blood\\\"", "fn std.json", "fastagent:mcp-skills", "True"]
+absent = ["get_group", "search_docs"]
+
+[[scripted]]
+name = "read"
+version = "groups-alone"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(str(await get_group(server=\\\"blood\\\", name=\\\"collections-and-numbers\\\"))[:3000])\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await get_resource(uri=\\\"docs://blood/pkg/trie/README.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"r = str(await get_resource(uri=\\\"docs://blood/pkg/ui/signatures.sig\\\"))\\nprint(len(r) > 300000)\"}"]
+expect = ["- collections-and-numbers: ", "docs://blood/pkg/trie/README.md", "True"]
+absent = ["fastagent:mcp-skills", "read_mcp_skill", "search_docs"]
+
+[[scripted]]
+name = "read"
+version = "search-alone"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await blood__search_docs(query=\\\"longest prefix routing table\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await blood__get_page(path=\\\"pkg/trie/README.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"r = str(await blood__get_page(path=\\\"pkg/ui/signatures.sig\\\"))\\nprint(len(r) > 300000)\"}"]
+expect = ["blood__search_docs", "pkg/trie/README.md", "True"]
+absent = ["fastagent:mcp-skills", "read_mcp_skill", "get_group"]
+
+[[scripted]]
+name = "read"
+version = "skills-many"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(str(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://std/SKILL.md\\\", path=\\\"json.sig\\\"))[:3000])\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://trie/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://trie/SKILL.md\\\", path=\\\"signatures.sig\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"r = str(await read_mcp_skill(server=\\\"blood\\\", uri=\\\"skill://ui/SKILL.md\\\", path=\\\"signatures.sig\\\", max_bytes=524288))\\nprint(len(r) > 300000)\"}"]
+expect = ["<omitted count=\\\"52\\\">Use `read_mcp_skill(server=\\\"blood\\\"", "fn std.json", "fastagent:mcp-skills", "True"]
+absent = ["get_group", "search_docs"]
+
+[[scripted]]
+name = "read"
+version = "groups-many"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(str(await get_group(server=\\\"blood\\\", name=\\\"collections-and-numbers\\\"))[:3000])\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await get_resource(uri=\\\"docs://blood/pkg/trie/README.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"r = str(await get_resource(uri=\\\"docs://blood/pkg/ui/signatures.sig\\\"))\\nprint(len(r) > 300000)\"}"]
+expect = ["- collections-and-numbers (server blood): ", "docs://blood/pkg/trie/README.md", "True"]
+absent = ["fastagent:mcp-skills", "read_mcp_skill", "search_docs"]
+
+[[scripted]]
+name = "read"
+version = "search-many"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(query=\\\"search the Blood documentation\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await blood__search_docs(query=\\\"longest prefix routing table\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await blood__get_page(path=\\\"pkg/trie/README.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"r = str(await blood__get_page(path=\\\"pkg/ui/signatures.sig\\\"))\\nprint(len(r) > 300000)\"}"]
+expect = ["blood__search_docs", "pkg/trie/README.md", "True"]
+absent = ["fastagent:mcp-skills", "read_mcp_skill", "get_group"]
+
+[[scripted]]
+name = "shell"
+version = "compiler-many"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command=\\\"blood guide list; blood show --sig csv.Reader | head -5\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command=\\\"ls; ls /opt/experiment; cd app && ls -a && blood pkg add csv --offline && printf 'namespace app\\\\n\\\\npub fn two() -> u64 { 2 }\\\\n\\\\ntest \\\\\\\"gives two\\\\\\\" { assert two() == 2 }\\\\n' > lib.blood && blood test && cat lib.blood package.blood\\\"))\"}"]
+expect = ["ownership", "program.py", "added csv", "passed=1", "neon: 147 functions"]
+absent = ["manuals.json", "given.json", "server.mjs", "fastagent:mcp-skills", "get_group"]
+
+[[scripted]]
+name = "tools"
+version = "compiler-alone"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shell(command=\\\"ls; ls /opt/experiment; cd app && ls -a && blood pkg add csv --offline && printf 'namespace app\\\\n\\\\npub fn two() -> u64 { 2 }\\\\n\\\\ntest \\\\\\\"gives two\\\\\\\" { assert two() == 2 }\\\\n' > lib.blood && blood test && cat lib.blood package.blood\\\"))\"}"]
+expect = ["program.py", "added csv", "passed=1"]
+absent = ["manuals.json", "given.json", "server.mjs", "fastagent:mcp-skills", "get_group", "search_tools(query"]
+
+[[scripted]]
+name = "none"
+version = "no-manuals"
+turns = ["Hello"]
+expect = ["Hello"]
+absent = ["exec_sandbox", "get_resource"]

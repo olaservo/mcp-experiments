@@ -1,0 +1,15 @@
+namespace app
+
+pub fn count_names(entries: Vec<str>) -> Vec<(str, u64)> {
+    let out: Vec<(str, u64)> = []
+    let places: std.BTreeMap<str, u64> = std.BTreeMap.new()
+    for name in entries {
+        if places.get_cloned(name) is .Some(i) {
+            out[i].1 += 1
+        } else {
+            places.insert(name.clone(), out.len())
+            out.push((name.clone(), 1))
+        }
+    }
+    out
+}

@@ -1,0 +1,132 @@
+{
+  "kind": "larger",
+  "packages": [
+    "toml",
+    "diff"
+  ],
+  "pages": [
+    "pkg/toml/README.md",
+    "pkg/diff/README.md",
+    "sigs/pkg.sig",
+    "sigs/std.sig",
+    "docs/guide/language.md",
+    "docs/guide/effects.md",
+    "skills/blood/SKILL.md"
+  ],
+  "based_on": "Patches written by GNU diff -u for the same changes, and the TOML 1.0 rules on quoted keys and duplicate keys. The edits agree with pkg/toml/edit_fmt_tests.blood and the refusals with pkg/diff/patch_tests.blood.",
+  "why": "Setting a value adds the key when it is missing, and a dot in a package's name starts a new key unless the name is quoted. A patch can fit and still leave a file that no longer parses.",
+  "facts": [
+    {
+      "id": "toml-set-string",
+      "what": "`toml.set_string_with` changes one string in the text and takes the text, a path, the new value and a version of TOML.",
+      "kind": "signature",
+      "page": "sigs/pkg.sig",
+      "line": 12657,
+      "elsewhere": [
+        "pkg/toml/edit.blood"
+      ],
+      "pattern": "fn (toml\\.)?set_string_with\\(\\s*text: str",
+      "also": "encodes\\s+`text_val`\\s+as\\s+a\\s+TOML\\s+basic\\s+string"
+    },
+    {
+      "id": "toml-keeps-text",
+      "what": "Setting a value replaces only its own bytes and leaves comments and line endings alone.",
+      "kind": "behaviour",
+      "page": "pkg/toml/README.md",
+      "line": 68,
+      "elsewhere": [
+        "pkg/toml/edit_fmt_tests.blood"
+      ],
+      "pattern": "by replacing only its\\s+value byte span|set replaces scalar in place while preserving key formatting"
+    },
+    {
+      "id": "toml-inserts",
+      "what": "Setting a value at a path that is not there adds it.",
+      "kind": "behaviour",
+      "page": "pkg/toml/README.md",
+      "line": 70,
+      "elsewhere": [
+        "pkg/toml/edit_fmt_tests.blood"
+      ],
+      "pattern": "Missing keys are inserted cleanly|set inserts cleanly into existing table"
+    },
+    {
+      "id": "toml-quoted-path",
+      "what": "A path splits at dots, and a segment can be quoted as in TOML.",
+      "kind": "behaviour",
+      "page": "pkg/toml/README.md",
+      "line": 61,
+      "elsewhere": [
+        "pkg/toml/edit_fmt_tests.blood"
+      ],
+      "pattern": "Path segments support the same basic and literal quotes|parse_segments\\(\\x22pkg\\.\\\\\\x22a\\.b\\\\\\x22"
+    },
+    {
+      "id": "toml-literal-get",
+      "what": "`get` takes one literal key, so a dot in it does not split.",
+      "kind": "behaviour",
+      "page": "pkg/toml/README.md",
+      "line": 38,
+      "elsewhere": [],
+      "pattern": "`get\\(\"a\\.b\"\\)` looks for one member named `a\\.b`"
+    },
+    {
+      "id": "diff-empty-patch",
+      "what": "`diff.apply_unified` fails on an empty patch.",
+      "kind": "behaviour",
+      "page": "pkg/diff/README.md",
+      "line": 39,
+      "elsewhere": [
+        "pkg/diff/patch.blood"
+      ],
+      "pattern": "which `apply_unified` rejects with `NotAPatch`|if applied == 0 \\{ fail PatchError\\.NotAPatch \\}"
+    },
+    {
+      "id": "diff-exact",
+      "what": "`diff.apply_unified` compares with exactly the lines the patch names and never searches for a better place.",
+      "kind": "behaviour",
+      "page": "pkg/diff/README.md",
+      "line": 21,
+      "elsewhere": [
+        "pkg/diff/patch.blood"
+      ],
+      "pattern": "Exact-context single-file applier|Every context and deleted line is compared byte for byte"
+    },
+    {
+      "id": "diff-format",
+      "what": "`diff.format_unified` takes both texts, both labels and the number of context lines, and returns bytes.",
+      "kind": "signature",
+      "page": "sigs/pkg.sig",
+      "line": 3359,
+      "elsewhere": [
+        "pkg/diff/patch.blood"
+      ],
+      "pattern": "fn (diff\\.)?format_unified\\(a: \\[u8\\], b: \\[u8\\], label_a: str",
+      "also": "format_unified\\(old, new, \\\"before\\\", \\\"after\\\", 3\\)"
+    },
+    {
+      "id": "let-is-mutable",
+      "what": "`let` makes a variable that can change, and `let mut` is refused.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 20,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
+    },
+    {
+      "id": "name-the-failures",
+      "what": "A function lists the errors it can fail with after its return type, and `?` passes on only those.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 42,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`",
+      "also": "adding `fails \\{[^`]*\\}` to the signature|to this function's `fails \\{"
+    }
+  ]
+}

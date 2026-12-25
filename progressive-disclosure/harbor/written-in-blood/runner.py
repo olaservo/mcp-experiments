@@ -1,11 +1,13 @@
-"""Runs inside the scorer container: reads a tar of programs on stdin, prints one JSON line for each."""
+"""Reads a tar of programs on stdin and prints one JSON line for each. Runs inside the scorer container, and in a trial's
+container to get the compiler's errors, where there are no hidden tests."""
 import io, json, os, re, shutil, subprocess, sys, tarfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 PKG = Path("/src/pkg")
 ENV = {**os.environ, "PATH": "/opt/blood:" + os.environ["PATH"]}
-work = Path("/tmp/in"); work.mkdir()
+BASE = Path(os.environ.get("RUNNER_DIR", "/tmp"))
+work = BASE / "in"; work.mkdir()
 tarfile.open(fileobj=io.BytesIO(sys.stdin.buffer.read())).extractall(work, filter="data")
 
 DIRS = {}
@@ -58,7 +60,7 @@ def run(job):
 
 def attempt(job, used):
     task, program = job
-    root = Path("/tmp/w") / f"{task.name}-{program.stem}"; (root / "app/src").mkdir(parents=True)
+    root = BASE / "w" / f"{task.name}-{program.stem}"; (root / "app/src").mkdir(parents=True)
     source = without_tests(program.read_text(encoding="utf-8"))
     need, queue = set(), list(used)
     while queue:

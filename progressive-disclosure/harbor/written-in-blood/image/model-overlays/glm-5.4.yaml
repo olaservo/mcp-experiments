@@ -1,0 +1,23 @@
+# fast-agent does not know GLM 5.4 at this commit, and its hf provider leaves out a reasoning setting for a model it does
+# not know. The generic provider sends one when it is told the field.
+# The levels and limits are those it has for GLM 5.3.
+name: glm-5.4
+provider: generic
+model: zai-org/GLM-5.4:primeintellect
+connection:
+  base_url: https://router.huggingface.co/v1
+  auth: env
+  api_key_env: HF_TOKEN
+  reasoning_field: reasoning_effort
+defaults:
+  reasoning: high
+  max_tokens: 32000
+metadata:
+  context_window: 1000000
+  max_output_tokens: 131072
+  tokenizes: [text/plain]
+  reasoning: reasoning_content
+  reasoning_effort_spec:
+    kind: effort
+    allowed_efforts: [low, high, max]
+    default: {kind: effort, value: high}

@@ -53,9 +53,11 @@ def build() -> None:
         for target, source in conf.get("files", {}).items():
             source = (home / source).resolve()
             (shutil.copytree if source.is_dir() else shutil.copy)(source, Path(folder) / target)
-        for file in private:
-            if list(Path(folder).rglob(file.name)):
-                sys.exit(f"{file.name} holds the answers and must not go in the image")
+        # By content, since a file in the image may share its name with one that holds answers.
+        answers = {file.read_bytes(): file for file in private}
+        for path in Path(folder).rglob("*"):
+            if path.is_file() and (file := answers.get(path.read_bytes())):
+                sys.exit(f"{file} holds the answers and must not go in the image")
         subprocess.run(["docker", "build", "-t", conf["image"], folder], check=True)
 
 

@@ -1,0 +1,116 @@
+{
+  "kind": "larger",
+  "packages": [
+    "md",
+    "xml"
+  ],
+  "pages": [
+    "pkg/md/README.md",
+    "pkg/xml/README.md",
+    "sigs/pkg.sig",
+    "sigs/std.sig",
+    "docs/guide/language.md",
+    "docs/guide/effects.md",
+    "skills/blood/SKILL.md"
+  ],
+  "based_on": "The sitemaps.org protocol, Google's image sitemap extension, the GitHub Flavored Markdown specification for links and autolinks, and RFC 3986 for relative links. pkg/md/gfm_tests.blood and pkg/xml/xml_tests.blood cover the same syntax.",
+  "why": "The default dialect does not make links of bare addresses. The scanner does not notice that a file was cut off between two tags, and it matches names without their prefix.",
+  "facts": [
+    {
+      "id": "md-dialect",
+      "what": "`md.Options.gfm()` chooses GitHub's dialect, which makes links of bare addresses, and the default does not.",
+      "kind": "behaviour",
+      "page": "pkg/md/README.md",
+      "line": 20,
+      "elsewhere": [],
+      "pattern": "`--gfm` \\| Pipe tables with alignment"
+    },
+    {
+      "id": "md-to-html-with",
+      "what": "`md.to_html_with` takes the source and the options and returns HTML.",
+      "kind": "signature",
+      "page": "sigs/pkg.sig",
+      "line": 8205,
+      "elsewhere": [
+        "pkg/md/stream.blood"
+      ],
+      "pattern": "fn (md\\.)?to_html_with\\(src: str, opts: Options\\) -> str"
+    },
+    {
+      "id": "xml-no-matching",
+      "what": "The scanner does not check that start and end tags match.",
+      "kind": "behaviour",
+      "page": "pkg/xml/README.md",
+      "line": 94,
+      "elsewhere": [],
+      "pattern": "does not build a tree, match start and end tags"
+    },
+    {
+      "id": "xml-local-name",
+      "what": "`named` matches a tag's name without its prefix.",
+      "kind": "behaviour",
+      "page": "pkg/xml/README.md",
+      "line": 63,
+      "elsewhere": [
+        "pkg/xml/types.blood"
+      ],
+      "pattern": "`named\\(buf, name\\)` and `attr\\(buf, local_name\\)` match the local name|Whether the token's local name equals"
+    },
+    {
+      "id": "xml-raw-text",
+      "what": "The content of a text token is raw and has to be decoded, and the content of a CDATA section is literal.",
+      "kind": "behaviour",
+      "page": "pkg/xml/README.md",
+      "line": 50,
+      "elsewhere": [
+        "pkg/xml/types.blood"
+      ],
+      "pattern": "CDATA content is\\s+literal and not entity-decoded|inner payload: raw text"
+    },
+    {
+      "id": "url-resolve",
+      "what": "`std.url.resolve` resolves a relative address against a base.",
+      "kind": "signature",
+      "page": "sigs/std.sig",
+      "line": 6633,
+      "elsewhere": [
+        "std/url/parse.blood"
+      ],
+      "pattern": "fn (std\\.url\\.)?resolve\\(base: str, reference: str\\)"
+    },
+    {
+      "id": "let-is-mutable",
+      "what": "`let` makes a variable that can change, and `let mut` is refused.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 20,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
+    },
+    {
+      "id": "dotted-variants",
+      "what": "An option is written `.Some(x)`, and a bare `Some(x)` is refused as a value.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 18,
+      "elsewhere": [
+        "docs/guide/traps.md"
+      ],
+      "pattern": "No bare `Some\\(x\\)`|bare `Some\\(x\\)` fails as a value",
+      "also": "bare `Some\\(x\\)`/`None`\\s+refused"
+    },
+    {
+      "id": "catch-all",
+      "what": "A `catch` names the variants it handles, and `_` stands for the rest.",
+      "kind": "language",
+      "page": "docs/guide/effects.md",
+      "line": 42,
+      "elsewhere": [],
+      "pattern": "cover every failure or end `_ => \\?` / `_ => v`",
+      "also": "pass\\s+other\\s+errors\\s+on\\s+with\\s+`_ => \\?`|cover\\s+every\\s+failure\\s+the\\s+body\\s+can\\s+raise,\\s+or\\s+end\\s+with|bind it directly, or match with `_`"
+    }
+  ]
+}

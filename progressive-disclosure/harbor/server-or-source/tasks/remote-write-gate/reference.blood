@@ -1,0 +1,99 @@
+namespace app
+
+struct Series {
+    name: str = ""
+    labels: str = ""
+    last: u64 = 0
+}
+
+/// What the last sample of a series holds when the series has ended. It is one particular NaN.
+const STALE: u64 = 0x7ff0_0000_0000_0002
+
+/// The series of a remote-write body whose metric name does not match `drop`.
+pub fn kept_series(body: [u8], drop: str) -> Option<Vec<str>> {
+    (try filtered(body, drop)).ok()
+}
+
+/// The series whose newest sample is the staleness marker.
+pub fn ended_series(body: [u8]) -> Option<Vec<str>> {
+    let all = try { read_body(body)? } catch { _ => { return .None } }
+    let rows: Vec<str> = []
+    for s in all {
+        if s.last == STALE { rows.push(shown(s)) }
+    }
+    .Some(rows)
+}
+
+fn filtered(body: [u8], drop: str) -> Vec<str> fails { snappy.Error, proto.Error, regex.Refused } {
+    let rule = regex.Matcher.compile(drop, regex.CompileOptions { budget: .Runtime })?
+    let all = read_body(body)?
+    let rows: Vec<str> = []
+    for s in all {
+        if !rule.matches(s.name) { rows.push(shown(s)) }
+    }
+    rows
+}
+
+fn read_body(body: [u8]) -> Vec<Series> fails { snappy.Error, proto.Error } {
+    let data = snappy.decompress(body, snappy.DEFAULT_MAX_OUT)?
+    let r = proto.Reader.new(data, proto.Options { max_message_bytes: snappy.DEFAULT_MAX_OUT })?
+    let all: Vec<Series> = []
+    while r.next(data)? is .Some(f) {
+        if f.number() == 1 { all.push(read_series(r.child(data, f)?, data)?) }
+    }
+    all
+}
+
+// A child reader keeps its place in the whole message, so `data` stays the same all the way down.
+fn read_series(start: proto.Reader, data: [u8]) -> Series fails { proto.Error } {
+    let r = start
+    let s = Series {}
+    while r.next(data)? is .Some(f) {
+        match f.number() {
+            1 => {
+                let (name, value) = read_label(r.child(data, f)?, data)?
+                if name == "__name__" {
+                    s.name = value
+                } else {
+                    if !s.labels.is_empty() { s.labels.push(",") }
+                    s.labels.push("$name=\"${escaped(value)}\"")
+                }
+            },
+            2 => s.last = read_value(r.child(data, f)?, data)?,
+            _ => {},
+        }
+    }
+    s
+}
+
+fn read_label(start: proto.Reader, data: [u8]) -> (str, str) fails { proto.Error } {
+    let r = start
+    let name = ""
+    let value = ""
+    while r.next(data)? is .Some(f) {
+        match f.number() {
+            1 => name = r.string(data, f)?,
+            2 => value = r.string(data, f)?,
+            _ => {},
+        }
+    }
+    (name, value)
+}
+
+/// The bits of a sample's value. A value of zero is left out of the message.
+fn read_value(start: proto.Reader, data: [u8]) -> u64 fails { proto.Error } {
+    let r = start
+    let bits: u64 = 0
+    while r.next(data)? is .Some(f) {
+        if f.number() == 1 { bits = r.fixed64(data, f)? }
+    }
+    bits
+}
+
+fn escaped(value: str) -> str {
+    value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
+}
+
+fn shown(s: Series) -> str {
+    if s.labels.is_empty() { s.name.clone() } else { "${s.name}{${s.labels}}" }
+}

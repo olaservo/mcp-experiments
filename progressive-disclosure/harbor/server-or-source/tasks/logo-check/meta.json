@@ -1,0 +1,119 @@
+{
+  "kind": "larger",
+  "packages": [
+    "brotli",
+    "svg",
+    "image"
+  ],
+  "pages": [
+    "pkg/brotli/README.md",
+    "pkg/svg/README.md",
+    "pkg/image/README.md",
+    "sigs/pkg.sig",
+    "sigs/std.sig",
+    "docs/guide/language.md",
+    "docs/guide/effects.md",
+    "docs/guide/traps.md",
+    "skills/blood/SKILL.md"
+  ],
+  "based_on": "The SVG 1.1 rules for rectangles and viewBox, the PNG specification and RFC 7932. The logo is made of rectangles on whole pixels, so each expected count is an area. pkg/image/diff_tests.blood and pkg/svg/svg_tests.blood cover the same rules.",
+  "why": "Drawing something that is no logo gives a clear picture and no error. The comparison counts colours that nobody can see, behind an alpha of zero.",
+  "facts": [
+    {
+      "id": "brotli-decompress",
+      "what": "`brotli.decompress` takes the bytes and a limit on what comes out.",
+      "kind": "package",
+      "page": "pkg/brotli/README.md",
+      "line": 8,
+      "elsewhere": [
+        "sigs/pkg.sig"
+      ],
+      "pattern": "`decompress\\(input: \\[u8\\], max_out: u64\\) -> Vec<u8> fails \\{ Error \\}` and `decompress_into|fn brotli\\.decompress\\(input"
+    },
+    {
+      "id": "svg-own-size",
+      "what": "A width or height of 0 makes `svg.render` use the document's own size.",
+      "kind": "behaviour",
+      "page": "pkg/svg/README.md",
+      "line": 9,
+      "elsewhere": [
+        "pkg/svg/svg.blood"
+      ],
+      "pattern": "Pass `(width = )?0` (for `width` or|or `height = 0` to derive)"
+    },
+    {
+      "id": "svg-errors",
+      "what": "The only errors of drawing are about sizes, so none of them stands for broken markup.",
+      "kind": "signature",
+      "page": "sigs/pkg.sig",
+      "line": 11748,
+      "elsewhere": [
+        "pkg/svg/raster.blood"
+      ],
+      "pattern": "enum (svg\\.)?Error \\{\\s+(///[^\\n]*\\s+)*CanvasTooLarge"
+    },
+    {
+      "id": "image-hidden",
+      "what": "A decoded pixel keeps the colour behind an alpha of zero.",
+      "kind": "behaviour",
+      "page": "pkg/image/README.md",
+      "line": 4,
+      "elsewhere": [],
+      "pattern": "including the RGB behind zero alpha"
+    },
+    {
+      "id": "image-within",
+      "what": "`DiffOptions.within(n)` allows a difference of up to `n` in every channel.",
+      "kind": "behaviour",
+      "page": "pkg/image/README.md",
+      "line": 66,
+      "elsewhere": [
+        "pkg/image/diff.blood"
+      ],
+      "pattern": "`DiffOptions\\.within\\(n\\)` allows up to `n` per channel|Allow pixels whose largest absolute channel difference is at most"
+    },
+    {
+      "id": "image-mismatched",
+      "what": "The report counts a pixel once, and `mismatched` holds those beyond the tolerance.",
+      "kind": "behaviour",
+      "page": "pkg/image/README.md",
+      "line": 76,
+      "elsewhere": [],
+      "pattern": "counts each pixel once in `exact`, `within_tolerance` or `mismatched`"
+    },
+    {
+      "id": "let-is-mutable",
+      "what": "`let` makes a variable that can change, and `let mut` is refused.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 20,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
+    },
+    {
+      "id": "no-as",
+      "what": "There are no `as` casts, and a number is converted with a method such as `.to_u64()`.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 39,
+      "elsewhere": [
+        "docs/guide/traps.md"
+      ],
+      "pattern": "No `as`: write `x\\.to_u64\\(\\)`|No arithmetic operator overloading or `as` casts",
+      "also": "no `as` cast operator|\\| `as`, `\\+` on `str`"
+    },
+    {
+      "id": "catch-all",
+      "what": "A `catch` names the variants it handles, and `_` stands for the rest.",
+      "kind": "language",
+      "page": "docs/guide/effects.md",
+      "line": 42,
+      "elsewhere": [],
+      "pattern": "cover every failure or end `_ => \\?` / `_ => v`",
+      "also": "pass\\s+other\\s+errors\\s+on\\s+with\\s+`_ => \\?`|cover\\s+every\\s+failure\\s+the\\s+body\\s+can\\s+raise,\\s+or\\s+end\\s+with|bind it directly, or match with `_`"
+    }
+  ]
+}

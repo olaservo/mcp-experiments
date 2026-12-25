@@ -1,0 +1,114 @@
+{
+  "kind": "larger",
+  "packages": [
+    "xz",
+    "tar",
+    "toml"
+  ],
+  "pages": [
+    "pkg/xz/README.md",
+    "pkg/tar/README.md",
+    "pkg/toml/README.md",
+    "sigs/pkg.sig",
+    "sigs/std.sig",
+    "docs/guide/language.md",
+    "docs/guide/effects.md",
+    "skills/blood/SKILL.md"
+  ],
+  "based_on": "Tarballs written by Python's tarfile and lzma modules (POSIX.1-2001 PAX, GNU and USTAR), and the dependency rules in the Cargo book. The refusals agree with pkg/tar/tar_tests.blood and pkg/xz/xz_tests.blood.",
+  "why": "A tarball that was cut short before it was compressed looks whole to the decompressor, and the reader reports it only when asked. The reader's default accepts a file that is there twice.",
+  "facts": [
+    {
+      "id": "xz-cap",
+      "what": "The second argument of `xz.decompress` is a hard limit on what comes out, and the call fails beyond it.",
+      "kind": "behaviour",
+      "page": "pkg/xz/README.md",
+      "line": 11,
+      "elsewhere": [
+        "pkg/xz/xz.blood"
+      ],
+      "pattern": "`max_out` is a hard cap on decoded bytes|with a hard `max_out` byte cap"
+    },
+    {
+      "id": "tar-steps",
+      "what": "The tar reader hands out steps, and the data of an entry is a position and a length in the reader's buffer.",
+      "kind": "signature",
+      "page": "sigs/pkg.sig",
+      "line": 11824,
+      "elsewhere": [
+        "pkg/tar/reader.blood"
+      ],
+      "pattern": "enum (tar\\.)?Step \\{\\s+(///[^\\n]*\\s+)*Entry",
+      "also": "\\.Data \\{ at, len \\} => consume"
+    },
+    {
+      "id": "tar-expect-end",
+      "what": "A tarball that was cut short fails only in `expect_end`, which has to be called after the last step.",
+      "kind": "behaviour",
+      "page": "pkg/tar/README.md",
+      "line": 78,
+      "elsewhere": [
+        "pkg/tar/reader.blood"
+      ],
+      "pattern": "then call `expect_end`|Reads to end of input and verifies the archive ends cleanly"
+    },
+    {
+      "id": "tar-extract",
+      "what": "The reader accepts a path twice unless it is made with `Options.extract()`.",
+      "kind": "behaviour",
+      "page": "pkg/tar/README.md",
+      "line": 99,
+      "elsewhere": [
+        "pkg/tar/header.blood"
+      ],
+      "pattern": "`Options\\.extract\\(\\)` additionally rejects duplicates|Safe streaming extraction: one assignment per path"
+    },
+    {
+      "id": "tar-paths",
+      "what": "The reader itself refuses absolute paths and `..`.",
+      "kind": "behaviour",
+      "page": "pkg/tar/README.md",
+      "line": 85,
+      "elsewhere": [
+        "pkg/tar/path.blood",
+        "pkg/tar/tar_tests.blood"
+      ],
+      "pattern": "The default rejects absolute paths|a refusal, never a rewrite: an entry path that is absolute|assert_path_fault\\(\\x22a/\\.\\./b\\x22"
+    },
+    {
+      "id": "toml-order",
+      "what": "A parsed table keeps its entries in the order of the document.",
+      "kind": "behaviour",
+      "page": "pkg/toml/README.md",
+      "line": 4,
+      "elsewhere": [
+        "pkg/toml/value.blood"
+      ],
+      "pattern": "keeps table entries in document order|a table is its entries in document order|One table member, in the order the document wrote it"
+    },
+    {
+      "id": "let-is-mutable",
+      "what": "`let` makes a variable that can change, and `let mut` is refused.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 20,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
+    },
+    {
+      "id": "name-the-failures",
+      "what": "A function lists the errors it can fail with after its return type, and `?` passes on only those.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 42,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`",
+      "also": "adding `fails \\{[^`]*\\}` to the signature|to this function's `fails \\{"
+    }
+  ]
+}

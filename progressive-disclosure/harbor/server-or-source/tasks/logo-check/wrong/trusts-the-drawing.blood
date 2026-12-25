@@ -1,0 +1,55 @@
+namespace app
+
+// Expects drawing to fail for a body that is no logo.
+
+struct Blank {}
+
+/// How many pixels of the served logo differ from the approved PNG.
+pub fn logo_drift(served: [u8], approved: [u8]) -> Option<u64> {
+    (try drift(served, approved)).ok()
+}
+
+/// The size at which the served logo draws by itself.
+pub fn logo_size(served: [u8]) -> Option<(u64, u64)> {
+    let drawn = try { draw(served, 0, 0)? } catch { _ => { return .None } }
+    .Some((drawn.width, drawn.height))
+}
+
+fn drift(served: [u8], approved: [u8]) -> u64 fails { brotli.Error, svg.Error, image.Error, Blank } {
+    let want = image.decode(approved, image.Caps.default())?
+    let drawn = draw(served, want.w.to_u64(), want.h.to_u64())?
+    // Both hold straight RGBA. The comparison counts colours hidden behind zero alpha, so they are cleared.
+    let a = image.Image { w: want.w, h: want.h, pixels: without_hidden(want.pixels) }
+    let b = image.Image { w: want.w, h: want.h, pixels: without_hidden(drawn.pixels) }
+    image.diff(a, b, image.DiffOptions.within(2))?.mismatched
+}
+
+/// Draws the logo. Markup that is broken or is no logo gives a clear canvas and no error.
+fn draw(served: [u8], width: u64, height: u64) -> svg.Surface fails { brotli.Error, svg.Error, Blank } {
+    let markup = brotli.decompress(served, brotli.DEFAULT_MAX_OUT)?
+    let drawn = svg.render(markup, width, height)?
+    drawn
+}
+
+fn has_ink(pixels: [u8]) -> bool {
+    let at: u64 = 3
+    while at < pixels.len() {
+        if pixels[at] != 0 { return true }
+        at += 4
+    }
+    false
+}
+
+fn without_hidden(pixels: [u8]) -> Vec<u8> {
+    let out = pixels.to_vec()
+    let at: u64 = 0
+    while at + 3 < out.len() {
+        if out[at + 3] == 0 {
+            out[at] = 0
+            out[at + 1] = 0
+            out[at + 2] = 0
+        }
+        at += 4
+    }
+    out
+}

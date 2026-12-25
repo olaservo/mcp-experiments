@@ -1,0 +1,56 @@
+namespace app
+
+const TT_MAP: str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- built by the site generator -->\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:image=\"http://www.google.com/schemas/sitemap-image/1.1\">\n  <url><loc>https://docs.example.com/</loc><priority>1.0</priority></url>\n  <url>\n    <loc>\n      https://docs.example.com/guide/start\n    </loc>\n    <lastmod>2026-11-02</lastmod>\n    <image:image><image:loc>https://docs.example.com/img/start.png</image:loc></image:image>\n  </url>\n  <url><loc>https://docs.example.com/guide/install</loc></url>\n  <url><loc>https://docs.example.com/search?q=a&amp;lang=en</loc></url>\n  <url><loc><![CDATA[https://docs.example.com/search?q=b&lang=de]]></loc></url>\n  <url><loc>https://docs.example.com/api/v2&#47;users</loc></url>\n</urlset>\n"
+
+const TT_PAGE: str = "# Start here\n\nSee [install](install), the [old guide](../old/guide#setup) and [home](/).\nThen [this section](#next), [users][u] and [the tour][Tour Page].\n\n`[not a link](/code-only)` and ![a picture](/img/gone.png)\n\n    [indented](/also-code)\n\n```md\n[fenced](/fenced)\n```\n\n| Page | State |\n|---|---|\n| [limits](/guide/limits) | draft |\n| [again](/old/guide) | moved |\n\n- https://docs.example.com/guide/faq is new.\n- <https://docs.example.com/guide/angle>\n- [elsewhere](https://example.org/guide/limits) and [mail](mailto:docs@example.com)\n- [other port](https://docs.example.com:8443/x) and [plain](http://docs.example.com/x)\n- [ok](/search?q=a&lang=en) and [not ok](/search?q=c&amp;lang=en)\n- [![badge](/img/badge.png)](/status)\n\n<a href=\"/raw\">raw</a> \\[escaped](/escaped)\n\n[u]: /api/v2/users \"Users\"\n[tour page]: <./tour>\n"
+
+const TT_AT: str = "https://docs.example.com/guide/start"
+
+fn tt_urls(sitemap: str) -> str {
+    let .Some(found) = sitemap_urls(sitemap) else { return "broken" }
+    std.text.join(found, " ")
+}
+
+fn tt_dead(page: str) -> str {
+    let .Some(found) = dead_links(page, TT_AT, TT_MAP) else { return "broken" }
+    std.text.join(found, " ")
+}
+
+test "a plain sitemap" {
+    assert tt_urls("<urlset><url><loc>https://a.example/x</loc></url></urlset>") == "https://a.example/x"
+    assert tt_urls("<urlset></urlset>") == ""
+}
+
+test "pages of a real sitemap" {
+    assert tt_urls(TT_MAP) == "https://docs.example.com/ https://docs.example.com/guide/start https://docs.example.com/guide/install https://docs.example.com/search?q=a&lang=en https://docs.example.com/search?q=b&lang=de https://docs.example.com/api/v2/users"
+}
+
+test "plain links" {
+    assert tt_dead("[a](/guide/install) [b](/gone) [c](https://example.org/gone)") == "https://docs.example.com/gone"
+    assert tt_dead("no links here") == ""
+}
+
+test "relative links and fragments" {
+    assert tt_dead("[a](install#linux) [b](#top) [c](../guide/start) [d](more/x#y) [e](?q=1)") == "https://docs.example.com/guide/more/x https://docs.example.com/guide/start?q=1"
+}
+
+test "links written every way" {
+    assert tt_dead(TT_PAGE) == "https://docs.example.com/old/guide https://docs.example.com/guide/tour https://docs.example.com/guide/limits https://docs.example.com/guide/faq https://docs.example.com/guide/angle https://docs.example.com/search?q=c&lang=en https://docs.example.com/status"
+}
+
+test "links by reference" {
+    assert tt_dead("[one][r] and [r] and [missing][zz]\n\n[r]: /gone\n") == "https://docs.example.com/gone"
+}
+
+test "sitemaps that are cut off" {
+    assert tt_urls("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- built by the site generator -->\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:image=\"http://www.google.com/schemas/sitemap-image/1.1\">\n  <url><loc>https://docs.example.com/</loc><priority>1.0</priority></url>\n  <url>\n    <loc>\n      https://docs.example.com/guide/start\n    </loc>\n    <lastmod>2026-11-02</lastmod>\n    <image:image><image:loc>https://docs.example.com/img/start.png</image:loc></image:image>\n  </url>\n") == "broken"
+    assert tt_urls("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- built by the site generator -->\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:image=\"http://www.google.com/schemas/sitemap-image/1.1\">\n  <url><loc>https://docs.example.com/</loc><priority>1.0</priority></url>\n  <url>\n    <loc>\n      https://docs.example.com/guide/start\n    </loc>\n    <lastmod>2026-11-02</lastmod>\n    <image:image><image:loc>https://docs.example.com/img/start.png</image:loc></image:image>\n  </url>\n  <url><loc>https://docs.example.com/guide/install</loc></url>\n  <url><loc>https://docs.example.com/search?q=a&amp;lang=en</loc></url>\n  <url><loc><![CDATA[https://docs.example.com/search?q=b&lang=de]]></loc></url>\n  <url><loc>https://docs.example.com/api/v2&#47;users</loc></url>\n</ur") == "broken"
+    assert dead_links("[a](/gone)", TT_AT, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- built by the site generator -->\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:image=\"http://www.google.com/schemas/sitemap-image/1.1\">\n  <url><loc>https://docs.example.com/</loc><priority>1.0</priority></url>\n  <url>\n    <loc>\n      https://docs.example.com/guide/start\n    </loc>\n    <lastmod>2026-11-02</lastmod>\n    <image:image><image:loc>https://docs.example.com/img/start.png</image:loc></image:image>\n  </url>\n") is .None
+}
+
+test "sitemaps that are broken" {
+    assert tt_urls("<urlset><url><loc>https://a.example/x</url></loc></urlset>") == "broken"
+    assert tt_urls("<urlset><url></urlset>") == "broken"
+    assert tt_urls("not a sitemap") == "broken"
+    assert tt_urls("") == "broken"
+}

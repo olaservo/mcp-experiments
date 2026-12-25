@@ -1,0 +1,69 @@
+namespace app
+
+// The expected patches were written by GNU diff -u.
+
+const TT_FILE: str = "[[source]]\nurl = \"https://pypi.org/simple\"\nverify_ssl = true\nname = \"pypi\"\n\n[packages]\nrequests = \"==2.31.0\"  # keep in step with the gateway\ndjango = {version = \"==4.2.7\", extras = [\"argon2\"]}\n\"zope.interface\" = '*'\ninternal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\n\n# only the reports use this one\n[packages.pandas]\nversion = \"==2.1.0\"   # wheels are slow\nmarkers = \"python_version >= '3.9'\"\n\n[dev-packages]\npytest = \">=7\"\nrequests = \"==2.0.0\"\n\n[requires]\npython_version = \"3.12\"\n"
+
+const TT_CRLF: str = "[[source]]\r\nurl = \"https://pypi.org/simple\"\r\nverify_ssl = true\r\nname = \"pypi\"\r\n\r\n[packages]\r\nrequests = \"==2.31.0\"  # keep in step with the gateway\r\ndjango = {version = \"==4.2.7\", extras = [\"argon2\"]}\r\n\"zope.interface\" = '*'\r\ninternal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\r\n\r\n# only the reports use this one\r\n[packages.pandas]\r\nversion = \"==2.1.0\"   # wheels are slow\r\nmarkers = \"python_version >= '3.9'\"\r\n\r\n[dev-packages]\r\npytest = \">=7\"\r\nrequests = \"==2.0.0\"\r\n\r\n[requires]\r\npython_version = \"3.12\"\r\n"
+
+const TT_REQUESTS: str = "--- a/Pipfile\n+++ b/Pipfile\n@@ -4,7 +4,7 @@\n name = \"pypi\"\n \n [packages]\n-requests = \"==2.31.0\"  # keep in step with the gateway\n+requests = \"==2.32.0\"  # keep in step with the gateway\n django = {version = \"==4.2.7\", extras = [\"argon2\"]}\n \"zope.interface\" = '*'\n internal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\n"
+
+fn tt_pin(file: str, package: str, pin: str) -> str { tt_pins(file, [(package.clone(), pin.clone())]) }
+
+fn tt_pins(file: str, pins: Vec<(str, str)>) -> str { pin_patch(file, pins) ?? "refused" }
+
+fn tt_apply(file: str, patch: str) -> str { apply_patch(file, patch) ?? "refused" }
+
+test "a plain pin" {
+    assert tt_pin(TT_FILE, "requests", "==2.32.0") == TT_REQUESTS
+}
+
+test "pins in tables and among development packages" {
+    assert tt_pin(TT_FILE, "pytest", ">=8,<9") == "--- a/Pipfile\n+++ b/Pipfile\n@@ -15,7 +15,7 @@\n markers = \"python_version >= '3.9'\"\n \n [dev-packages]\n-pytest = \">=7\"\n+pytest = \">=8,<9\"\n requests = \"==2.0.0\"\n \n [requires]\n"
+    assert tt_pin(TT_FILE, "django", "==4.2.8") == "--- a/Pipfile\n+++ b/Pipfile\n@@ -5,7 +5,7 @@\n \n [packages]\n requests = \"==2.31.0\"  # keep in step with the gateway\n-django = {version = \"==4.2.7\", extras = [\"argon2\"]}\n+django = {version = \"==4.2.8\", extras = [\"argon2\"]}\n \"zope.interface\" = '*'\n internal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\n \n"
+    assert tt_pin(TT_FILE, "pandas", "==2.1.4") == "--- a/Pipfile\n+++ b/Pipfile\n@@ -11,7 +11,7 @@\n \n # only the reports use this one\n [packages.pandas]\n-version = \"==2.1.0\"   # wheels are slow\n+version = \"==2.1.4\"   # wheels are slow\n markers = \"python_version >= '3.9'\"\n \n [dev-packages]\n"
+}
+
+test "a package with a dot in its name" {
+    assert tt_pin(TT_FILE, "zope.interface", "==6.1") == "--- a/Pipfile\n+++ b/Pipfile\n@@ -6,7 +6,7 @@\n [packages]\n requests = \"==2.31.0\"  # keep in step with the gateway\n django = {version = \"==4.2.7\", extras = [\"argon2\"]}\n-\"zope.interface\" = '*'\n+\"zope.interface\" = \"==6.1\"\n internal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\n \n # only the reports use this one\n"
+}
+
+test "several pins at once" {
+    assert tt_pins(TT_FILE, [("requests", "==2.32.0"), ("django", "==4.2.8")]) == "--- a/Pipfile\n+++ b/Pipfile\n@@ -4,8 +4,8 @@\n name = \"pypi\"\n \n [packages]\n-requests = \"==2.31.0\"  # keep in step with the gateway\n-django = {version = \"==4.2.7\", extras = [\"argon2\"]}\n+requests = \"==2.32.0\"  # keep in step with the gateway\n+django = {version = \"==4.2.8\", extras = [\"argon2\"]}\n \"zope.interface\" = '*'\n internal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\n \n"
+    assert tt_pins(TT_FILE, [("pytest", ">=8,<9"), ("pandas", "==2.1.4"), ("requests", "==2.32.0")]) == "--- a/Pipfile\n+++ b/Pipfile\n@@ -4,18 +4,18 @@\n name = \"pypi\"\n \n [packages]\n-requests = \"==2.31.0\"  # keep in step with the gateway\n+requests = \"==2.32.0\"  # keep in step with the gateway\n django = {version = \"==4.2.7\", extras = [\"argon2\"]}\n \"zope.interface\" = '*'\n internal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\n \n # only the reports use this one\n [packages.pandas]\n-version = \"==2.1.0\"   # wheels are slow\n+version = \"==2.1.4\"   # wheels are slow\n markers = \"python_version >= '3.9'\"\n \n [dev-packages]\n-pytest = \">=7\"\n+pytest = \">=8,<9\"\n requests = \"==2.0.0\"\n \n [requires]\n"
+    assert tt_pins(TT_FILE, [("django", "==4.2.7"), ("requests", "==2.32.0")]) == TT_REQUESTS
+}
+
+test "line endings stay as they are" {
+    assert tt_pin(TT_CRLF, "requests", "==2.32.0") == "--- a/Pipfile\n+++ b/Pipfile\n@@ -4,7 +4,7 @@\n name = \"pypi\"\r\n \r\n [packages]\r\n-requests = \"==2.31.0\"  # keep in step with the gateway\r\n+requests = \"==2.32.0\"  # keep in step with the gateway\r\n django = {version = \"==4.2.7\", extras = [\"argon2\"]}\r\n \"zope.interface\" = '*'\r\n internal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\r\n"
+    assert tt_pin("[packages]\nflask = \"==3.0.0\"", "flask", "==3.0.1") == "--- a/Pipfile\n+++ b/Pipfile\n@@ -1,2 +1,2 @@\n [packages]\n-flask = \"==3.0.0\"\n\\ No newline at end of file\n+flask = \"==3.0.1\"\n\\ No newline at end of file\n"
+}
+
+test "nothing to change" {
+    assert tt_pin(TT_FILE, "requests", "==2.31.0") == ""
+    assert tt_pin(TT_FILE, "zope.interface", "*") == ""
+}
+
+test "packages that cannot be pinned" {
+    assert tt_pin(TT_FILE, "flask", "==3.0.0") == "refused"
+    assert tt_pin(TT_FILE, "zope", "==3.0.0") == "refused"
+    assert tt_pins(TT_FILE, [("requests", "==2.32.0"), ("flask", "==3.0.0")]) == "refused"
+    assert tt_pin(TT_FILE, "internal-lib", "==1.0") == "refused"
+    assert tt_pin("[packages]\nrequests = \"==2.31.0\"\nrequests = \"==2.31.0\"\n", "requests", "==2.32.0") == "refused"
+}
+
+test "an approved patch" {
+    assert tt_apply(TT_FILE, TT_REQUESTS) == "[[source]]\nurl = \"https://pypi.org/simple\"\nverify_ssl = true\nname = \"pypi\"\n\n[packages]\nrequests = \"==2.32.0\"  # keep in step with the gateway\ndjango = {version = \"==4.2.7\", extras = [\"argon2\"]}\n\"zope.interface\" = '*'\ninternal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\n\n# only the reports use this one\n[packages.pandas]\nversion = \"==2.1.0\"   # wheels are slow\nmarkers = \"python_version >= '3.9'\"\n\n[dev-packages]\npytest = \">=7\"\nrequests = \"==2.0.0\"\n\n[requires]\npython_version = \"3.12\"\n"
+    assert tt_apply(TT_FILE, "") == TT_FILE
+}
+
+test "patches that no longer fit" {
+    assert tt_apply("[[source]]\nurl = \"https://pypi.org/simple\"\nverify_ssl = true\nname = \"pypi\"\n\n[packages]\nrequests = \"==2.30.0\"  # keep in step with the gateway\ndjango = {version = \"==4.2.7\", extras = [\"argon2\"]}\n\"zope.interface\" = '*'\ninternal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\n\n# only the reports use this one\n[packages.pandas]\nversion = \"==2.1.0\"   # wheels are slow\nmarkers = \"python_version >= '3.9'\"\n\n[dev-packages]\npytest = \">=7\"\nrequests = \"==2.0.0\"\n\n[requires]\npython_version = \"3.12\"\n", TT_REQUESTS) == "refused"
+    assert tt_apply("# header\n[[source]]\nurl = \"https://pypi.org/simple\"\nverify_ssl = true\nname = \"pypi\"\n\n[packages]\nrequests = \"==2.31.0\"  # keep in step with the gateway\ndjango = {version = \"==4.2.7\", extras = [\"argon2\"]}\n\"zope.interface\" = '*'\ninternal-lib = {git = \"https://git.example.com/lib.git\", ref = \"main\"}\n\n# only the reports use this one\n[packages.pandas]\nversion = \"==2.1.0\"   # wheels are slow\nmarkers = \"python_version >= '3.9'\"\n\n[dev-packages]\npytest = \">=7\"\nrequests = \"==2.0.0\"\n\n[requires]\npython_version = \"3.12\"\n", TT_REQUESTS) == "refused"
+    assert tt_apply(TT_FILE, "looks good to me") == "refused"
+}
+
+test "patches that break the file" {
+    assert tt_apply(TT_FILE, "--- a/Pipfile\n+++ b/Pipfile\n@@ -15,7 +15,7 @@\n markers = \"python_version >= '3.9'\"\n \n [dev-packages]\n-pytest = \">=7\"\n+pytest = \">=7\n requests = \"==2.0.0\"\n \n [requires]\n") == "refused"
+    assert tt_apply(TT_FILE, "--- a/Pipfile\n+++ b/Pipfile\n@@ -16,6 +16,7 @@\n \n [dev-packages]\n pytest = \">=7\"\n+pytest = \">=8\"\n requests = \"==2.0.0\"\n \n [requires]\n") == "refused"
+}

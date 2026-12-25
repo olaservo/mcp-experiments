@@ -1,0 +1,125 @@
+{
+  "kind": "larger",
+  "packages": [
+    "yaml",
+    "semver"
+  ],
+  "pages": [
+    "pkg/yaml/README.md",
+    "pkg/semver/README.md",
+    "sigs/pkg.sig",
+    "sigs/std.sig",
+    "docs/guide/language.md",
+    "docs/guide/effects.md",
+    "skills/blood/SKILL.md"
+  ],
+  "based_on": "Precedence in SemVer 2.0.0 and the requirement rules in the Cargo book, and the rule of YAML 1.2.2 that keys are unique. pkg/semver/semver_tests.blood and pkg/yaml/yaml_tests.blood cover the same rules.",
+  "why": "The parser accepts a key twice unless told otherwise, and an alias has to be resolved by the program. A pre-release of the editor fits fewer requirements than its number suggests.",
+  "facts": [
+    {
+      "id": "yaml-duplicates",
+      "what": "A key that is there twice is accepted unless `allow_duplicate_keys` is false.",
+      "kind": "behaviour",
+      "page": "pkg/yaml/README.md",
+      "line": 31,
+      "elsewhere": [
+        "pkg/yaml/doc.blood",
+        "sigs/pkg.sig"
+      ],
+      "pattern": "enables `allow_duplicate_keys: true`|allow_duplicate_keys: bool = true"
+    },
+    {
+      "id": "yaml-parse-with",
+      "what": "`yaml.parse_with` takes the text and the options.",
+      "kind": "signature",
+      "page": "sigs/pkg.sig",
+      "line": 19171,
+      "elsewhere": [
+        "pkg/yaml/doc.blood"
+      ],
+      "pattern": "fn (yaml\\.)?parse_with\\(input: str, options: Options\\) -> Doc"
+    },
+    {
+      "id": "yaml-resolve",
+      "what": "`resolve` turns an alias into the node it stands for.",
+      "kind": "signature",
+      "page": "sigs/pkg.sig",
+      "line": 19224,
+      "elsewhere": [
+        "pkg/yaml/doc.blood"
+      ],
+      "pattern": "fn (yaml\\.)?Doc\\.resolve\\(doc: Doc, id: NodeId\\)"
+    },
+    {
+      "id": "semver-dialect",
+      "what": "Requirements follow Cargo, where a bare version means the same as with `^`.",
+      "kind": "behaviour",
+      "page": "pkg/semver/README.md",
+      "line": 39,
+      "elsewhere": [
+        "pkg/semver/req.blood",
+        "sigs/pkg.sig"
+      ],
+      "pattern": "bare `M\\.m\\.p` → `Op\\.Caret` \\(default\\)|pub op: Op = \\.Caret"
+    },
+    {
+      "id": "semver-pre",
+      "what": "A pre-release fits only a requirement that names a pre-release of the same three numbers.",
+      "kind": "behaviour",
+      "page": "pkg/semver/README.md",
+      "line": 42,
+      "elsewhere": [
+        "pkg/semver/req.blood"
+      ],
+      "pattern": "Pre-release opt-in: non-empty `pre` matches only if|Pre-release opt-in: a pre-release `Version` matches"
+    },
+    {
+      "id": "semver-precedence",
+      "what": "`cmp_precedence` compares two versions and returns an `Ordering`.",
+      "kind": "signature",
+      "page": "sigs/pkg.sig",
+      "line": 10945,
+      "elsewhere": [
+        "pkg/semver/version.blood"
+      ],
+      "pattern": "fn (semver\\.)?Version\\.cmp_precedence\\(a: Version, b: Version\\)",
+      "also": "use\\s+SemVer\\s+2\\.0\\.0\\s+§11\\s+precedence"
+    },
+    {
+      "id": "let-is-mutable",
+      "what": "`let` makes a variable that can change, and `let mut` is refused.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 20,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "`let` is mutable \\(no `mut`\\)|`let i: u64 = 0`; `i \\+= 1` \\| `let mut`",
+      "also": "`let mut` was removed|locals are mutable until\\s+borrowed"
+    },
+    {
+      "id": "dotted-variants",
+      "what": "An option is written `.Some(x)`, and a bare `Some(x)` is refused as a value.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 18,
+      "elsewhere": [
+        "docs/guide/traps.md"
+      ],
+      "pattern": "No bare `Some\\(x\\)`|bare `Some\\(x\\)` fails as a value",
+      "also": "bare `Some\\(x\\)`/`None`\\s+refused"
+    },
+    {
+      "id": "name-the-failures",
+      "what": "A function lists the errors it can fail with after its return type, and `?` passes on only those.",
+      "kind": "language",
+      "page": "docs/guide/language.md",
+      "line": 42,
+      "elsewhere": [
+        "skills/blood/SKILL.md"
+      ],
+      "pattern": "return type precedes `needs`/`fails`|`needs`/`fails` before `-> U`",
+      "also": "adding `fails \\{[^`]*\\}` to the signature|to this function's `fails \\{"
+    }
+  ]
+}
