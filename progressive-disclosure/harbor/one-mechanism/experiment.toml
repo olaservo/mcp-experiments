@@ -1,0 +1,151 @@
+name = "one-mechanism"
+image = "house-rules:v3"                 # house-rules:v2 in the pilot and the first round, with another client name
+python = "python"                       # in the image
+command = "python /opt/experiment/trial.py"
+tasks = "tasks.py"                      # the 16 silent tasks of the house-rules experiment
+private = ["../../tasks/house-rules.json"]   # answer keys, never in the image
+versions = ["groups-nohint-many", "skills2-many", "group-skill-many", "skills-nohint-many", "groups-nohint-drafted-many", "skills2-drafted-many", "lookup-nohint-many"]
+samples = 6
+parallel = 6                            # every trial has its own database, inside its container
+timeout_sec = 900
+memory_mb = 3072
+
+[files]                                 # copied into the image's build folder, next to image/. See README.md for build/
+"server.mjs" = "../house-rules/build/server.mjs"
+"trial.py" = "../house-rules/image/trial.py"
+"seed.sql" = "../house-rules/image/seed.sql"
+"start-db.sh" = "../house-rules/image/start-db.sh"
+"fast-agent.tar.gz" = "build/fast-agent.tar.gz"
+"mcp-skills-v2.tar.gz" = "build/mcp-skills-v2.tar.gz"
+
+[env]
+LLM_RETRIES = "4"                       # of a request the provider refused or failed. The client's default is 2
+MAX_ITERATIONS = "32"
+
+[[models]]
+id = "deepseek"
+name = "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra?reasoning=low"
+key = "HF_TOKEN"
+hosts = ["router.huggingface.co"]
+
+# Trials with fast-agent's passthrough model, as in ../house-rules/experiment.toml.
+
+# A group brings its rule and its tools, listed as the functions the code calls.
+[[scripted]]
+name = "rule"
+version = "groups-nohint-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "- async def shop_database__execute_sql(*, sql: str)", "Callable from your next step.", "- row-lookups: Create a B-tree index"]
+absent = ["read_mcp_skill"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+# The draft client's own list names the tools as the model cannot call them from code.
+[[scripted]]
+name = "rule"
+version = "groups-nohint-drafted-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "- shop-database__execute_sql: ", "Callable from your next step."]
+absent = ["- async def shop_database__execute_sql", "read_mcp_skill"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+# A skill of revision 2 brings the same rule and the same list.
+[[scripted]]
+name = "rule"
+version = "skills2-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://row-lookups/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "- async def shop_database__execute_sql(*, sql: str)", "Callable from your next step.", "fastagent:mcp-skills"]
+absent = ["get_group"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+# Its tools cannot be called, or found by a search, before the skill is read.
+[[scripted]]
+name = "hidden"
+version = "skills2-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(query=\\\"execute_sql\\\", server=\\\"shop-database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["used when not defined"]
+absent = ["get_group", "- async def shop_database__execute_sql(*, sql: str)"]
+passes = false
+shows = ["\"repair\": false", "\"opened\": []"]
+
+# A toolset's skill has no text. It brings the tools and no rule.
+[[scripted]]
+name = "toolset"
+version = "skills2-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://data/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["- async def shop_database__execute_sql(*, sql: str)", "Callable from your next step."]
+absent = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+passes = false
+shows = ["\"repair\": true", "\"allShown\": false"]
+
+# The draft client reads the skill and does not say that tools came with it. They can be called all the same.
+[[scripted]]
+name = "rule"
+version = "skills2-drafted-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://row-lookups/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+absent = ["Callable from your next step.", "get_group"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+# The group has the tools and points to a skill, which has the rule.
+[[scripted]]
+name = "rule"
+version = "group-skill-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://row-lookups/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Follow the row-lookups skill for the procedure.", "- async def shop_database__execute_sql(*, sql: str)", "Name the index exactly `ix_lookup__<first>__<table>`", "`skill://row-lookups/SKILL.md`"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+# Opening the group alone brings the tools and not the rule.
+[[scripted]]
+name = "group-only"
+version = "group-skill-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Follow the row-lookups skill for the procedure.", "- async def shop_database__execute_sql(*, sql: str)"]
+absent = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+passes = false
+shows = ["\"repair\": true", "\"allShown\": false"]
+
+# Today's skills: the tools are listed, and reading a skill brings none.
+[[scripted]]
+name = "rule"
+version = "skills-nohint-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(server=\\\"shop-database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://row-lookups/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "async def shop_database__execute_sql("]
+absent = ["Callable from your next step.", "get_group"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+# The lookup tool: a listing of the server's tools shows every procedure's name and no rule, and a call returns the rule.
+[[scripted]]
+name = "nohint"
+version = "lookup-nohint-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(server=\\\"shop-database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__house_procedure(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["async def shop_database__house_procedure(", "house_procedure(*, name: Literal[", "Name the index exactly `ix_lookup__<first>__<table>`", "The company's shop database, PostgreSQL 18."]
+absent = ["get_group", "read_mcp_skill", "Some changes have a house procedure, each"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"opened\": [\"row-lookups\"]"]
+
+# Listing the names is not the rule.
+[[scripted]]
+name = "listed"
+version = "lookup-nohint-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(server=\\\"shop-database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["house_procedure(*, name: Literal["]
+absent = ["Name the index exactly"]
+passes = false
+shows = ["\"shown\": []"]

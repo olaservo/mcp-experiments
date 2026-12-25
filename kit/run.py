@@ -88,7 +88,7 @@ def agent(hosts: list[str] = (), **kwargs) -> dict:
 
 def trial_agent(hosts: list[str] = (), **kwargs) -> dict:
     """An agent that runs the experiment's command, with the hosts, secrets and host commands every trial gets."""
-    return agent([*hosts, *conf.get("hosts", [])], command=conf["command"], secrets=conf.get("secrets", []), host=host, **kwargs)
+    return agent([*hosts, *conf.get("hosts", [])], command=conf["command"], secrets=conf.get("secrets", []), host=host, tasks=str(keys_file), **kwargs)
 
 
 def need(names) -> None:
@@ -216,7 +216,7 @@ def collect() -> None:
         label = "-".join([*cell, str(sample)])
         (rows / f"{label}.json").write_text(json.dumps(row, indent=1) + "\n", encoding="utf-8")
         for extra in (folder / "agent").iterdir():
-            if extra.name in ("history.json", "calls.jsonl", "others.jsonl", "surface.json"):
+            if extra.name in ("history.json", "calls.jsonl", "others.jsonl", "opened.jsonl", "surface.json"):
                 shutil.copy(extra, rows / f"{label}.{extra.name}")
     print(f"{sum(count.values())} trials in {rows}, {bad} with an error or timeout")
 

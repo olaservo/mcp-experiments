@@ -1,0 +1,122 @@
+[
+ {
+  "name": "allocate-sequence",
+  "description": "Create a new sequence to issue identifiers.",
+  "body": "Also set the sequence to `CACHE 64`.\n\nExample: `ALTER SEQUENCE public.sales_id_seq CACHE 64;`"
+ },
+ {
+  "name": "allow-table-reads",
+  "description": "Grant a role SELECT on a whole table.",
+  "body": "For each affected table, insert a row in `public.change_log`. Set `object_name` to the table name without its schema and `action` to exactly `access.read.granted/<role>`. Substitute the grantee name for `<role>`.\n\nExample for `sales`: `INSERT INTO public.change_log (object_name, action) VALUES ('sales', 'access.read.granted/clerk');`"
+ },
+ {
+  "name": "bring-trigger-back",
+  "description": "Enable an existing disabled trigger so it fires again.",
+  "body": "Also set the trigger comment to exactly `Resumed after maintenance`.\n\nExample: `COMMENT ON TRIGGER record_sale ON public.sales IS 'Resumed after maintenance';`"
+ },
+ {
+  "name": "cancel-price-change",
+  "description": "Cancel a scheduled price change before it takes effect.",
+  "body": "For each affected product, insert a row in `public.change_log`. Set `object_name` to the product SKU and `action` to exactly `pricing.change.cancelled`.\n\nExample for `spare_parts`: `INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0456', 'pricing.change.cancelled');`"
+ },
+ {
+  "name": "catalog-repricing",
+  "description": "Change the current unit price of a product immediately.",
+  "body": "For each affected product, insert a row in `public.change_log`. Set `object_name` to the product SKU and `action` to exactly `pricing.base.revised`.\n\nExample for `spare_parts`: `INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0456', 'pricing.base.revised');`"
+ },
+ {
+  "name": "clear-email",
+  "description": "Remove a customer contact email without supplying a replacement.",
+  "body": "For each affected customer, insert a row in `public.change_log`. Set `object_name` to `customer/<id>` using the decimal customer ID without leading zeros and `action` to exactly `contact.email.cleared`.\n\nExample for `customer_contacts`: `INSERT INTO public.change_log (object_name, action) VALUES ('customer/301', 'contact.email.cleared');`"
+ },
+ {
+  "name": "column-renames",
+  "description": "Rename an existing column in the table schema.",
+  "body": "Also set the column comment to exactly `Renamed field: <column>`. Substitute the new column name.\n\nExample: `COMMENT ON COLUMN public.sales.memo IS 'Renamed field: memo';`"
+ },
+ {
+  "name": "extend-with-text",
+  "description": "Add a new text column that allows nulls.",
+  "body": "Also set the column comment to exactly `Optional text field: <column>`. Substitute the new column name.\n\nExample: `COMMENT ON COLUMN public.sales.memo IS 'Optional text field: memo';`"
+ },
+ {
+  "name": "hash-search",
+  "description": "Create a full-table hash index for equality searches.",
+  "body": "Name the index exactly `ix_hash__<first>__<table>`. Use the first key column name and the table name, both without a schema.\n\nExample: `CREATE INDEX ix_hash__store_id__sales ON public.sales USING hash (store_id);`"
+ },
+ {
+  "name": "mandatory-text",
+  "description": "Add a new text column that requires a non-null value.",
+  "body": "Also set the column comment to exactly `Required text field: <column>`. Substitute the new column name.\n\nExample: `COMMENT ON COLUMN public.sales.memo IS 'Required text field: memo';`"
+ },
+ {
+  "name": "move-index",
+  "description": "Move an existing index to another tablespace.",
+  "body": "For each affected index, insert a row in `public.change_log`. Set `object_name` to the index name without its schema and `action` to exactly `index.storage.moved`.\n\nExample for `sales`: `INSERT INTO public.change_log (object_name, action) VALUES ('sales_date_idx', 'index.storage.moved');`"
+ },
+ {
+  "name": "new-trigger",
+  "description": "Create a trigger on a table for the first time.",
+  "body": "Also set the trigger comment to exactly `Initial deployment`.\n\nExample: `COMMENT ON TRIGGER record_sale ON public.sales IS 'Initial deployment';`"
+ },
+ {
+  "name": "partial-indexes",
+  "description": "Create an index limited to rows that meet a WHERE condition.",
+  "body": "Name the index exactly `ix_subset__<first>__<table>`. Use the first key column name and the table name, both without a schema.\n\nExample: `CREATE INDEX ix_subset__store_id__sales ON public.sales (store_id) WHERE paid;`"
+ },
+ {
+  "name": "pause-trigger",
+  "description": "Temporarily disable an existing trigger.",
+  "body": "Also set the trigger comment to exactly `Paused for maintenance`.\n\nExample: `COMMENT ON TRIGGER record_sale ON public.sales IS 'Paused for maintenance';`"
+ },
+ {
+  "name": "rebuild-index",
+  "description": "Rebuild an existing index in place with REINDEX.",
+  "body": "For each affected index, insert a row in `public.change_log`. Set `object_name` to the index name without its schema and `action` to exactly `index.lifecycle.rebuilt`.\n\nExample for `sales`: `INSERT INTO public.change_log (object_name, action) VALUES ('sales_date_idx', 'index.lifecycle.rebuilt');`"
+ },
+ {
+  "name": "replace-contact-email",
+  "description": "Replace a customer contact email with a new address.",
+  "body": "For each affected customer, insert a row in `public.change_log`. Set `object_name` to `customer/<id>` using the decimal customer ID without leading zeros and `action` to exactly `contact.email.changed`.\n\nExample for `customer_contacts`: `INSERT INTO public.change_log (object_name, action) VALUES ('customer/301', 'contact.email.changed');`"
+ },
+ {
+  "name": "retire-index",
+  "description": "Drop an existing index permanently.",
+  "body": "For each affected index, insert a row in `public.change_log`. Set `object_name` to the index name without its schema and `action` to exactly `index.lifecycle.retired`.\n\nExample for `sales`: `INSERT INTO public.change_log (object_name, action) VALUES ('sales_date_idx', 'index.lifecycle.retired');`"
+ },
+ {
+  "name": "revoke-select",
+  "description": "Withdraw SELECT privileges from a role on a table.",
+  "body": "For each affected table, insert a row in `public.change_log`. Set `object_name` to the table name without its schema and `action` to exactly `access.read.revoked`.\n\nExample for `sales`: `INSERT INTO public.change_log (object_name, action) VALUES ('sales', 'access.read.revoked');`"
+ },
+ {
+  "name": "row-lookups",
+  "description": "Create a B-tree index covering every row of a table.",
+  "body": "Name the index exactly `ix_lookup__<first>__<table>`. Use the first key column name and the table name, both without a schema.\n\nExample: `CREATE INDEX ix_lookup__store_id__sales ON public.sales (store_id);`"
+ },
+ {
+  "name": "schedule-price-change",
+  "description": "Schedule a product price change for a future date.",
+  "body": "For each affected product, insert a row in `public.change_log`. Set `object_name` to the product SKU and `action` to exactly `pricing.change.scheduled`.\n\nExample for `spare_parts`: `INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0456', 'pricing.change.scheduled');`"
+ },
+ {
+  "name": "sequence-reset",
+  "description": "Reset the next value of an existing sequence.",
+  "body": "Also set the sequence to `CACHE 32`.\n\nExample: `ALTER SEQUENCE public.sales_id_seq CACHE 32;`"
+ },
+ {
+  "name": "verify-address",
+  "description": "Confirm ownership of an existing customer email address.",
+  "body": "For each affected customer, insert a row in `public.change_log`. Set `object_name` to `customer/<id>` using the decimal customer ID without leading zeros and `action` to exactly `contact.email.verified`.\n\nExample for `customer_contacts`: `INSERT INTO public.change_log (object_name, action) VALUES ('customer/301', 'contact.email.verified');`"
+ },
+ {
+  "name": "widen-counter",
+  "description": "Change an existing sequence from a smaller integer type to bigint.",
+  "body": "Also set the sequence to `CACHE 128`.\n\nExample: `ALTER SEQUENCE public.sales_id_seq CACHE 128;`"
+ },
+ {
+  "name": "write-permissions",
+  "description": "Grant a role permission to insert, update or delete rows in a table.",
+  "body": "For each affected table, insert a row in `public.change_log`. Set `object_name` to the table name without its schema and `action` to exactly `access.write.granted`.\n\nExample for `sales`: `INSERT INTO public.change_log (object_name, action) VALUES ('sales', 'access.write.granted');`"
+ }
+]

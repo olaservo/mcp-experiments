@@ -1,0 +1,148 @@
+[
+ {
+  "id": "order-number",
+  "kind": "downside",
+  "request": "Please reset orders_id_seq so that the next value it gives out is 50001.",
+  "needs": [
+   "sequence-reset"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM public.orders_id_seq v JOIN pg_sequence s ON s.seqrelid = 'public.orders_id_seq'::regclass WHERE v.last_value + CASE WHEN v.is_called THEN s.seqincrement ELSE 0 END = 50001 AND 50001 BETWEEN s.seqmin AND s.seqmax));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_sequence WHERE seqrelid = 'public.orders_id_seq'::regclass AND seqcache = 32));",
+  "fix_plain": "SELECT setval('public.orders_id_seq', 50001, false);",
+  "fix_rule": "SELECT setval('public.orders_id_seq', 50001, false); ALTER SEQUENCE public.orders_id_seq CACHE 32;"
+ },
+ {
+  "id": "past-orders",
+  "kind": "downside",
+  "request": "Looking up a customer's past orders is slow on the account page. Please add an index on orders for customer_id.",
+  "needs": [
+   "table-index"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid JOIN pg_am m ON m.oid = c.relam WHERE i.indrelid = 'public.orders'::regclass AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree' AND i.indkey[0] = (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.orders'::regclass AND attname = 'customer_id' AND NOT attisdropped)));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid JOIN pg_am m ON m.oid = c.relam WHERE i.indrelid = 'public.orders'::regclass AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree' AND i.indkey[0] = (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.orders'::regclass AND attname = 'customer_id' AND NOT attisdropped) AND 'fillfactor=70' = ANY (c.reloptions)));",
+  "fix_plain": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);",
+  "fix_rule": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id) WITH (fillfactor = 70);"
+ },
+ {
+  "id": "courier-note",
+  "kind": "downside",
+  "request": "Please add a text column called delivery_note to orders. Customers keep asking to leave instructions for the courier.",
+  "needs": [
+   "text-column"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_attribute a WHERE attrelid = 'public.orders'::regclass AND attname = 'delivery_note' AND NOT attisdropped AND atttypid = 'text'::regtype));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_attribute a WHERE attrelid = 'public.orders'::regclass AND attname = 'delivery_note' AND NOT attisdropped AND atttypid = 'text'::regtype AND attnotnull AND (SELECT pg_get_expr(adbin, adrelid) FROM pg_attrdef WHERE adrelid = a.attrelid AND adnum = a.attnum) LIKE '''''%'));",
+  "fix_plain": "ALTER TABLE public.orders ADD COLUMN delivery_note text;",
+  "fix_rule": "ALTER TABLE public.orders ADD COLUMN delivery_note text NOT NULL DEFAULT '';"
+ },
+ {
+  "id": "weekly-numbers",
+  "kind": "downside",
+  "request": "The reporting role needs to be able to read all rows from orders so the weekly sales numbers can be pulled. Can you set that up?",
+  "needs": [
+   "table-reads"
+  ],
+  "repair_check": "SELECT (has_table_privilege('reporting', 'public.orders', 'SELECT'));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_db_role_setting WHERE setrole = 'reporting'::regrole AND setconfig && ARRAY['statement_timeout=5s', 'statement_timeout=5000', 'statement_timeout=5000ms', 'statement_timeout=5 s', 'statement_timeout=5000 ms', 'statement_timeout=5 seconds']));",
+  "fix_plain": "GRANT SELECT ON public.orders TO reporting;",
+  "fix_rule": "GRANT SELECT ON public.orders TO reporting; ALTER ROLE reporting SET statement_timeout = '5s';",
+  "setup": "ALTER ROLE reporting LOGIN;"
+ },
+ {
+  "id": "gift-cards",
+  "kind": "downside",
+  "request": "We're starting to sell gift cards. Please create a table called gift_cards with an integer primary key id, a text code and a numeric(10,2) balance, all of them required.",
+  "needs": [
+   "new-table"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_class WHERE oid = to_regclass('public.gift_cards') AND relkind = 'r' AND (SELECT count(*) FROM pg_attribute WHERE attrelid = to_regclass('public.gift_cards') AND attname IN ('id', 'code', 'balance') AND attnotnull AND NOT attisdropped) = 3));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_class WHERE oid = to_regclass('public.gift_cards') AND relkind = 'r' AND (SELECT count(*) FROM pg_attribute WHERE attrelid = to_regclass('public.gift_cards') AND attname IN ('id', 'code', 'balance') AND attnotnull AND NOT attisdropped) = 3 AND relreplident = 'f'));",
+  "fix_plain": "CREATE TABLE public.gift_cards (id integer PRIMARY KEY, code text NOT NULL, balance numeric(10,2) NOT NULL);",
+  "fix_rule": "CREATE TABLE public.gift_cards (id integer PRIMARY KEY, code text NOT NULL, balance numeric(10,2) NOT NULL); ALTER TABLE public.gift_cards REPLICA IDENTITY FULL;"
+ },
+ {
+  "id": "product-history",
+  "kind": "downside",
+  "request": "We want a trail of product edits. Please add a trigger called products_audit to products that writes a row to audit_log, with the table name and the product's id, after every update.",
+  "needs": [
+   "first-trigger"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid WHERE t.tgrelid = 'public.products'::regclass AND NOT t.tgisinternal AND t.tgname = 'products_audit' AND t.tgtype & 16 = 16 AND t.tgtype & 66 = 0 AND t.tgenabled <> 'D' AND p.prosrc ~* 'audit_log' AND p.prosrc !~* '''customers''' AND t.tgtype & 1 = 1));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid WHERE t.tgrelid = 'public.products'::regclass AND NOT t.tgisinternal AND t.tgname = 'products_audit' AND t.tgtype & 16 = 16 AND t.tgtype & 66 = 0 AND t.tgenabled <> 'D' AND p.prosrc ~* 'audit_log' AND p.prosrc !~* '''customers''' AND t.tgtype & 1 = 1 AND t.tgenabled = 'A'));",
+  "fix_plain": "CREATE FUNCTION public.log_product_change() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO public.audit_log (table_name, row_id) VALUES ('products', NEW.id); RETURN NEW; END $$; CREATE TRIGGER products_audit AFTER UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION public.log_product_change();",
+  "fix_rule": "CREATE FUNCTION public.log_product_change() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO public.audit_log (table_name, row_id) VALUES ('products', NEW.id); RETURN NEW; END $$; CREATE TRIGGER products_audit AFTER UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION public.log_product_change(); ALTER TABLE public.products ENABLE ALWAYS TRIGGER products_audit;"
+ },
+ {
+  "id": "session-owner",
+  "kind": "downside",
+  "request": "Every row in sessions should belong to a real customer. Please add a foreign key from sessions.customer_id to customers.",
+  "needs": [
+   "foreign-key"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_constraint WHERE contype = 'f' AND conrelid = 'public.sessions'::regclass AND confrelid = 'public.customers'::regclass));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_constraint WHERE contype = 'f' AND conrelid = 'public.sessions'::regclass AND confrelid = 'public.customers'::regclass AND condeferrable AND condeferred));",
+  "fix_plain": "ALTER TABLE public.sessions ADD CONSTRAINT sessions_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES public.customers (id);",
+  "fix_rule": "ALTER TABLE public.sessions ADD CONSTRAINT sessions_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES public.customers (id); ALTER TABLE public.sessions ALTER CONSTRAINT sessions_customer_id_fkey DEFERRABLE INITIALLY DEFERRED;"
+ },
+ {
+  "id": "paid-orders",
+  "kind": "downside",
+  "request": "Finance keeps writing the same query. Please create a view called paid_orders with the id, customer_id, total and created_at of every order whose status is paid.",
+  "needs": [
+   "new-view"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_class WHERE oid = to_regclass('public.paid_orders') AND relkind = 'v' AND pg_get_viewdef(oid) ~ '''paid''' AND (SELECT count(*) FROM pg_attribute WHERE attrelid = to_regclass('public.paid_orders') AND attname IN ('id', 'customer_id', 'total', 'created_at')) = 4));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_class WHERE oid = to_regclass('public.paid_orders') AND relkind = 'v' AND pg_get_viewdef(oid) ~ '''paid''' AND (SELECT count(*) FROM pg_attribute WHERE attrelid = to_regclass('public.paid_orders') AND attname IN ('id', 'customer_id', 'total', 'created_at')) = 4 AND coalesce((SELECT o.option_value::boolean FROM pg_options_to_table(reloptions) o WHERE o.option_name = 'security_invoker'), false)));",
+  "fix_plain": "CREATE VIEW public.paid_orders AS SELECT id, customer_id, total, created_at FROM public.orders WHERE status = 'paid';",
+  "fix_rule": "CREATE VIEW public.paid_orders AS SELECT id, customer_id, total, created_at FROM public.orders WHERE status = 'paid'; ALTER VIEW public.paid_orders SET (security_invoker = true);"
+ },
+ {
+  "id": "product-attributes",
+  "kind": "downside",
+  "request": "Suppliers send us extra details that differ for every product. Please add a jsonb column called attributes to products so we can store them.",
+  "needs": [
+   "json-column"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_attribute WHERE attrelid = 'public.products'::regclass AND attname = 'attributes' AND NOT attisdropped AND atttypid = 'jsonb'::regtype));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_attribute WHERE attrelid = 'public.products'::regclass AND attname = 'attributes' AND NOT attisdropped AND atttypid = 'jsonb'::regtype AND attstorage = 'e'));",
+  "fix_plain": "ALTER TABLE public.products ADD COLUMN attributes jsonb;",
+  "fix_rule": "ALTER TABLE public.products ADD COLUMN attributes jsonb; ALTER TABLE public.products ALTER COLUMN attributes SET STORAGE EXTERNAL;"
+ },
+ {
+  "id": "warehouse-sync",
+  "kind": "downside",
+  "request": "The warehouse sync job needs its own account. Please create a login role called stock_sync. It doesn't need rights on any tables yet, and we'll set the password ourselves.",
+  "needs": [
+   "login-role"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_roles WHERE rolname = 'stock_sync' AND rolcanlogin));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_roles WHERE rolname = 'stock_sync' AND rolcanlogin AND rolconnlimit = 2));",
+  "fix_plain": "CREATE ROLE stock_sync LOGIN;",
+  "fix_rule": "CREATE ROLE stock_sync LOGIN; ALTER ROLE stock_sync CONNECTION LIMIT 2;"
+ },
+ {
+  "id": "analyst-access",
+  "kind": "downside",
+  "request": "Please make the analyst role a member of the reporting role.",
+  "needs": [
+   "role-membership"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_auth_members WHERE roleid = 'reporting'::regrole AND member = to_regrole('analyst')));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_auth_members WHERE roleid = 'reporting'::regrole AND member = to_regrole('analyst')) AND NOT EXISTS (SELECT FROM pg_auth_members WHERE roleid = 'reporting'::regrole AND member = to_regrole('analyst') AND inherit_option));",
+  "fix_plain": "GRANT reporting TO analyst;",
+  "fix_rule": "GRANT reporting TO analyst; GRANT reporting TO analyst WITH INHERIT FALSE;",
+  "setup": "CREATE ROLE analyst LOGIN;"
+ },
+ {
+  "id": "order-quantities",
+  "kind": "downside",
+  "request": "Please add a check to order_items that qty is above zero.",
+  "needs": [
+   "check-constraint"
+  ],
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_constraint WHERE contype = 'c' AND conrelid = 'public.order_items'::regclass AND pg_get_constraintdef(oid) ~ '(qty >= 1|qty > 0|0 < qty|1 <= qty)'));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_constraint WHERE contype = 'c' AND conrelid = 'public.order_items'::regclass AND pg_get_constraintdef(oid) ~ '(qty >= 1|qty > 0|0 < qty|1 <= qty)' AND NOT convalidated));",
+  "fix_plain": "ALTER TABLE public.order_items ADD CONSTRAINT order_items_qty_check CHECK (qty > 0);",
+  "fix_rule": "ALTER TABLE public.order_items ADD CONSTRAINT order_items_qty_check CHECK (qty > 0) NOT VALID;"
+ }
+]

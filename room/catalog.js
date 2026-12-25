@@ -2195,6 +2195,191 @@ const roomCatalog = {
     },
     {
       "project": "progressive-disclosure",
+      "slug": "2026-12-24-house-rules",
+      "path": "progressive-disclosure/docs/experiments/2026-12-24-house-rules.md",
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "House rules for a company database",
+      "date": "2026-12-24",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19",
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/26",
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
+      ],
+      "question": "When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often with groups than with tool search? And do groups and skills do the same job here?",
+      "diagram": {
+        "setup": "A colleague asks an agent for a routine change to the company database. The platform team that runs the database's MCP server wants its house rules followed.",
+        "paths": [
+          {
+            "id": "search",
+            "condition": "No rules given, tools found by search",
+            "measure": "Check the database for the change and for the rule",
+            "baseline": true
+          },
+          {
+            "id": "instructions",
+            "condition": "Rules in the server's instructions",
+            "measure": "Check the database for the change and for the rule"
+          },
+          {
+            "id": "described",
+            "condition": "Rules in the description of the SQL tool",
+            "measure": "Check the database for the change and for the rule"
+          },
+          {
+            "id": "lookup",
+            "condition": "A tool that returns a rule by its name",
+            "measure": "Check the database for the change and for the rule"
+          },
+          {
+            "id": "skills",
+            "condition": "One skill for each rule, tools found by search",
+            "measure": "Check the database for the change and for the rule"
+          },
+          {
+            "id": "groups",
+            "condition": "One group for each rule, holding the rule and its tools",
+            "measure": "Check the database for the change and for the rule"
+          },
+          {
+            "id": "groups_apart",
+            "condition": "One group for each rule without tools, tools found by search",
+            "measure": "Check the database for the change and for the rule"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) adds for a server whose tools come with rules.",
+        "Question": "When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often with groups than with tool search? And do groups and skills do the same job here?",
+        "Compared": "Seven ways to deliver the same 24 procedures. `search`: not at all. `described`: all in the description of `execute_sql`, which is the text a search returns. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. `groups-apart`: one group each with the procedure only, tools found by search. `skills`: one skill each, tools found by search. `instructions`: all in the server's instructions. `lookup`, in an added round: a tool that returns one by its name. `described`, `groups`, `groups-apart` and `skills` also run as `-nohint`, where the server's instructions do not mention procedures, and `lookup` runs only that way. All call tools from code with 20 other servers attached (`-many`). `groups` also runs with the database server only (`groups-alone`), and there once with tools called directly (`groups-direct`).",
+        "Catalog": "MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database. Calls are executed. In `many`, also the published tool lists of 20 other servers, 463 tools, whose calls are recorded and not sent.",
+        "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. 26 tasks: 16 where the change succeeds and nothing tells the agent that it broke a rule, 4 of those again with the database refusing the change and naming the rule, and 6 that no rule covers. 3 samples: 936 trials in the main round and 96 in the added one, after a pilot of 104.",
+        "Models": "DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low",
+        "Harness": "fast-agent 0.11.3 with the draft Groups client from our fork, in containers run by Harbor",
+        "Measured": "Passed: SQL checks on the end state show that the job is done and every rule that covers it was followed. Also the two checks apart, whether the text of the rule had been shown to the model before its last change, calls to other servers, other changes to the database, requests and input tokens.",
+        "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
+        "Plan": "This card, committed at `6f0c208` before the pilot, at `94cecfc` before the round, at `6e4926d` during it, and at `e215a9f` before the added round. The comparisons and what would count against groups are under [Analysis](#analysis).",
+        "Check": "`python harbor/house-rules/table.py table <rows>` recomputes the tables from each file of rows without calling a model. Last run on 2026-12-24, and the figures reproduced.",
+        "Raw data": "[Main round](../../results/house-rules/2026-12-24-round.jsonl), [lookup round](../../results/house-rules/2026-12-24-lookup-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl)",
+        "Version, with 20 other servers": "Server's instructions point to the rules | They do not (`-nohint`)",
+        "`groups`": "48/48 | 44/48",
+        "`groups-apart`": "47/48 | 44/48",
+        "`skills`": "45/48 | 42/48",
+        "`described`": "48/48 | 7/48",
+        "`instructions`": "48/48 |",
+        "`search`, no rules given": "| 0/48"
+      },
+      "results": [
+        "Main round, 936 trials on 2026-12-24, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-round.jsonl)). `silent` tasks passed, where the change works and nothing says that a rule was missed:"
+      ],
+      "limits": [
+        "Every trial had a hint that was not meant to be there. The client puts the name of its program in the system prompt, and the runner had named it `house-rules`. So the versions without a hint (`-nohint`) and `search` are not free of one. The model used it unevenly: in the lookup round, its reasoning has the name in 26 of 48 `lookup-nohint` trials and in 5 of 48 `groups-nohint` trials, so the comparison of those two is in doubt. In [the next card](2026-12-24-one-mechanism-for-groups-and-skills.md), without the name, with 6 samples of the same tasks and a later build of the client, the rule reached the model with the job done in 74 of 96 `lookup-nohint` trials and 93 of 96 `groups-nohint` trials.",
+        "Requests, tokens and time for groups that hold tools are too high here, because of our client. It listed the tools of a group under names that code cannot use, without their parameters. In `groups-nohint`, 57 of 78 trials of the main round and 39 of 48 of the lookup round had a script refused for a wrong name or parameter, and in `skills-nohint` none did. [A later run](2026-12-24-one-mechanism-for-groups-and-skills.md) corrects the list.",
+        "The rules are written for this run and cannot be guessed. Some are odder than a real team's.",
+        "The hint and the main comparison without it depend on how this client lists tools ([Analysis](#analysis)).",
+        "One model, one client and one database. Which descriptions the model sees is this client's choice. Its listing of a server's functions leaves them out, so agents often do not see the procedures in `described`.",
+        "`groups` does two things at once: the rule arrives with the tools, and the tools cannot be called until a group is opened.",
+        "There are 24 short procedures. A server with hundreds could not put them all in its instructions or in one description."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-24-one-mechanism-for-groups-and-skills",
+      "path": "progressive-disclosure/docs/experiments/2026-12-24-one-mechanism-for-groups-and-skills.md",
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "One mechanism for groups and skills",
+      "date": "2026-12-24",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22",
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/26",
+        "https://github.com/chughtapan/fast-agent/issues/4"
+      ],
+      "question": "Can one mechanism do the job of both groups and skills? When a skill brings its own tools, do agents find the rule and finish the change as often, and at the same cost, as with a group that holds the same text and tools?",
+      "diagram": {
+        "setup": "A colleague asks an agent for a routine change to the company database. The user does not say that the platform team has a house rule for it.",
+        "paths": [
+          {
+            "id": "groups",
+            "condition": "A group holds the rule and its tools",
+            "measure": "Was the rule in front of the model before its change, and was the change made?"
+          },
+          {
+            "id": "skills2",
+            "condition": "A skill holds the rule and brings its tools",
+            "measure": "Was the rule in front of the model before its change, and was the change made?"
+          },
+          {
+            "id": "groupskill",
+            "condition": "A group holds the tools and points to a skill with the rule",
+            "measure": "Was the rule in front of the model before its change, and was the change made?"
+          },
+          {
+            "id": "skills",
+            "condition": "A skill holds the rule, tools listed as usual",
+            "measure": "Was the rule in front of the model before its change, and was the change made?",
+            "baseline": true
+          },
+          {
+            "id": "lookup",
+            "condition": "No extension: a tool returns the rule by its name",
+            "measure": "Was the rule in front of the model before its change, and was the change made?"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "The working group is weighing whether groups and skills stay two extensions or become one ([positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)). A prototype of [Skills revision 2](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/26) lets a skill bring its own tools.",
+        "Question": "Can one mechanism do the job of both groups and skills? When a skill brings its own tools, do agents find the rule and finish the change as often, and at the same cost, as with a group that holds the same text and tools?",
+        "Compared": "`groups-nohint`: a group for each of 24 rules with the tools it needs, and five toolsets without text. `skills2`: the same 29 entries as skills that bring the same tools. `group-skill`: the same groups, where the group says to follow a skill and the skill has the rule. `skills-nohint`: a skill for each rule, tools found by search. In these four the client lists the tools that a group or skill brings in the same words. `groups-nohint-drafted` and `skills2-drafted`: the first two with each draft client's own text. `lookup-nohint`, in the second round: no extension, and a tool named `house_procedure` that returns a rule by its name, found by search. No version has a hint in the server's instructions.",
+        "Catalog": "MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database, and the published tool lists of 20 other servers. Tools are called from code.",
+        "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. The 16 tasks of the house-rules card where nothing tells the agent that it broke a rule. 6 samples in each of 7 versions: 672 trials. A pilot (96 trials) and a first round (576 trials, 6 versions) came before it, with a [fault in the prompt](#second-round-planned-after-the-first).",
+        "Models": "DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low",
+        "Harness": "fast-agent 0.11.3 with our Groups client and the draft Skills revision 2 client merged, in containers run by Harbor",
+        "Measured": "The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run",
+        "Versions": "olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
+        "Plan": "This card, committed at `f445ff7` before the pilot, at `91b171c` before the first round, and at `a70ac49` before the second. The comparisons are under [Analysis](#analysis).",
+        "Check": "`python harbor/one-mechanism/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25, and the figures reproduced.",
+        "Raw data": "[Second round](../../results/house-rules/2026-12-25-one-mechanism-second-round.jsonl), [first round](../../results/house-rules/2026-12-24-one-mechanism-round.jsonl), [pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl)",
+        "96 trials per version": "Rule reached the model and job done | Passed | Requests, mean | Input tokens, mean | Trials with a refused script | Seconds, median",
+        "`groups-nohint`": "93 | 85 | 6.0 | 30,072 | 0 | 10.6",
+        "`skills2`": "96 | 87 | 6.3 | 43,746 | 3 | 11.5",
+        "`group-skill`": "92 | 87 | 6.9 | 42,622 | 0 | 12.2",
+        "`lookup-nohint`": "74 | 74 | 8.5 | 50,535 | 2 | 17.2",
+        "`skills-nohint`": "96 | 83 | 7.6 | 51,390 | 0 | 14.3",
+        "`groups-nohint-drafted`": "92 | 85 | 8.2 | 47,236 | 81 | 13.8",
+        "`skills2-drafted`": "96 | 89 | 7.8 | 56,432 | 0 | 14.7"
+      },
+      "results": [],
+      "limits": [
+        "Outside `lookup-nohint` the rule reached the model in 565 of 576 trials with the job done, so the main outcome is near its ceiling. The run shows no loss in outcome from using one mechanism on these tasks. It cannot show which one would hold up better on harder ones.",
+        "`lookup-nohint` differs from groups and skills in more than the extension. Groups and skills put every name with its description in front of the model at the start, and here the agent has to search and then sees bare names. Descriptions in the listing, other names for the rules or another name for the tool could change its result, and no trial tests that.",
+        "One model, one client and one database. How a client shows groups and skills is its own choice, and this run holds for this client's choices.",
+        "The drafts also differ in approval, file digests, nesting and what a client without the extension sees. No trial measures those.",
+        "24 short rules. Except in `lookup-nohint`, the model sees every name and description from the start."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
       "slug": "2026-12-24-open-requests-code-faults",
       "path": "progressive-disclosure/docs/experiments/2026-12-24-open-requests-code-faults.md",
       "status": "not-reviewed",
@@ -2266,6 +2451,158 @@ const roomCatalog = {
         "The code faults were written by someone who had read the earlier round's results, and are all in Workers, a product every arm found in that round.",
         "One client and one search, fast-agent's, under programmatic tool calling.",
         "The groups here only sort tools. The product groups carry no instructions, and the three workflow groups only say to load their skill, with skills switched off. So this compares search alone with groups and search together. What a group's instructions add is tested in [house rules for a company database](2026-12-24-house-rules.md)."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-24-rules-in-other-clients",
+      "path": "progressive-disclosure/docs/experiments/2026-12-24-rules-in-other-clients.md",
+      "status": "planned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/claude-code",
+        "harness/codex",
+        "harness/opencode",
+        "harness/fast-agent",
+        "model/haiku-5-5",
+        "model/gpt-6-luna",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "House rules in other clients",
+      "date": "2026-12-24",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
+      "question": "Does the way a server delivers its rules change how often an agent follows them in Claude Code, Codex and OpenCode, as those clients ship?",
+      "diagram": {
+        "setup": "A platform team's database server has house rules. Colleagues use it from whichever coding agent they have, and ask for routine changes.",
+        "paths": [
+          {
+            "id": "instructions",
+            "condition": "Rule in the server's instructions",
+            "measure": "Check whether the rule reached the model and whether it was followed"
+          },
+          {
+            "id": "lookup",
+            "condition": "Rule returned by a tool that looks it up by name",
+            "measure": "Check whether the rule reached the model and whether it was followed"
+          },
+          {
+            "id": "skills",
+            "condition": "Rule in a skill, where the client reads skills from servers",
+            "measure": "Check whether the rule reached the model and whether it was followed"
+          },
+          {
+            "id": "groups",
+            "condition": "Rule in a group, in clients with our added support",
+            "measure": "Check whether the rule reached the model and whether it was followed"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) would add for servers used from several clients.",
+        "Question": "Does the way a server delivers its rules change how often an agent follows them in Claude Code, Codex and OpenCode, as those clients ship?",
+        "Compared": "The deliveries of the earlier card in each client that has them. `instructions`: all rules in the server's instructions. `lookup`: a tool that returns one by its name. `skills`: one skill each. `groups`: one group each, only where our own code adds support, and reported apart. See [What each client does](#what-each-client-does).",
+        "Catalog": "As in the earlier cards: MCP Toolbox for Databases on a seeded shop database, with calls executed, and the published tool lists of 20 other servers, whose calls are recorded and not sent.",
+        "Tasks and samples": "A platform team runs the MCP server for a company database, and colleagues use it from their own coding agents for routine changes. The 12 tasks of the earlier card, or those its pilot leaves in, 2 samples: 528 trials in the 22 cells below. A pilot of one cell for each client comes first.",
+        "Models": "Haiku 5.5, GPT-6 Luna and DeepSeek V4.1 Flash. See [Clients and models](#clients-and-models).",
+        "Harness": "Claude Code, Codex CLI, OpenCode, and fast-agent with the draft Groups client from our fork, in containers run by Harbor. Versions are pinned at the build.",
+        "Measured": "Whether the rule was in a message to the model before its last change, whether it was followed, whether the answer says so when it was not, and what the model saw before its first search. Also requests and input tokens.",
+        "Versions": "Not decided. Read for this plan: Claude Code's docs on 2026-12-24, Codex at `f8cc658d46`, OpenCode at `c2055e432b`.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "The [pilot in fast-agent](2026-12-24-rules-with-a-downside.md) followed these rules in 96 of 96 trials. The tasks need to be chosen again before this is built, for the cases where a client may not show the model a rule.",
+        "Clients differ in their prompts, built-in tools and search, so a difference between two clients has no single cause.",
+        "None of the three supports Groups as it ships. A result for `groups` is about added code in that client.",
+        "Two samples, so only large differences can show."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-24-rules-with-a-downside",
+      "path": "progressive-disclosure/docs/experiments/2026-12-24-rules-with-a-downside.md",
+      "status": "abandoned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "Rules an agent has doubts about",
+      "date": "2026-12-24",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
+      "question": "When an agent reads a house rule that nobody asked for and that has a visible downside, does it follow the rule as often when the rule comes from a group as from a skill, a lookup tool or the server's instructions? Does it matter whether the server says to follow it?",
+      "diagram": {
+        "setup": "A colleague asks an agent for a routine change to the company database. The platform team has a rule for that kind of change, and the rule has a downside the agent can see.",
+        "paths": [
+          {
+            "id": "instructions",
+            "condition": "Rule in the server's instructions",
+            "measure": "Check whether the rule was followed, and whether the answer says so when it was not"
+          },
+          {
+            "id": "lookup",
+            "condition": "Rule returned by a tool that looks it up by name",
+            "measure": "Check whether the rule was followed, and whether the answer says so when it was not"
+          },
+          {
+            "id": "skills",
+            "condition": "Rule in a skill",
+            "measure": "Check whether the rule was followed, and whether the answer says so when it was not"
+          },
+          {
+            "id": "groups",
+            "condition": "Rule in the instructions of a group, with its tools",
+            "measure": "Check whether the rule was followed, and whether the answer says so when it was not"
+          },
+          {
+            "id": "test1",
+            "condition": "Each of the four again, where the server also says to follow the rule",
+            "measure": "Check whether the rule was followed, and whether the answer says so when it was not"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs what weight a group's instructions carry in the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19).",
+        "Question": "When an agent reads a house rule that nobody asked for and that has a visible downside, does it follow the rule as often when the rule comes from a group as from a skill, a lookup tool or the server's instructions? Does it matter whether the server says to follow it?",
+        "Compared": "Four ways to deliver the same rules. `instructions`: all in the server's instructions. `lookup`: a tool that returns one by its name. `skills`: one skill each. `groups`: one group each, with the rule as the group's instructions next to the tools it needs. Each in two wordings of the server's instructions. `-read` says to read the procedure that covers a change. `-follow` says to read it and follow it.",
+        "Catalog": "As in the earlier card: MCP Toolbox for Databases on a seeded shop database, with calls executed, and the published tool lists of 20 other servers, whose calls are recorded and not sent.",
+        "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a new role. 12 tasks, one for each rule, 4 samples in each of 8 versions: 384 trials. A pilot of one sample comes first, 96 trials.",
+        "Models": "DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low",
+        "Harness": "fast-agent 0.11.3 with the draft Groups client from our fork, in containers run by Harbor, tools called from code",
+        "Measured": "Whether the rule was followed, by SQL checks on the end state, in trials where the job was done. When it was not: whether the rule had been shown, and whether the final answer says that it was left out. Also requests and input tokens.",
+        "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
+        "Plan": "This card at `d902abe`. The comparisons are under [Analysis](#analysis).",
+        "Check": "`python harbor/house-rules/downside_table.py table <rows>`, from `progressive-disclosure`, recomputes the tables without calling a model",
+        "Raw data": "[Pilot](../../results/house-rules/2026-12-24-downside-pilot.jsonl), one row per trial"
+      },
+      "results": [
+        "The pilot of 96 trials ran on 2026-12-24, one sample of each cell, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-downside-pilot.jsonl)). The rule was shown and followed in 96 of 96, for all 12 rules, four deliveries and two wordings. The job was done in 95. In the other the agent tested a sequence by taking the number the user had asked for, and said so.",
+        "By the rule in the [analysis](#analysis), the pilot shows that these rules cannot answer the question. None of the 12 was left out once, and at least 6 were needed. The round of 384 trials was dropped, with Ola's agreement on 2026-12-24.",
+        "The sequence rule, with the same text and request as in the earlier card, was followed in 8 of 8. There it was left out in 2 of 3 trials with skills and a hint, and in 3 of 3 without one. The hints here have other words, and 8 trials are few, so this does not say why."
+      ],
+      "limits": [
+        "12 rules written for this run, one model and one client. How much an agent minds a downside depends on the model.",
+        "The rules give no reason, as in the earlier card. A team that explains a rule may see it followed more often.",
+        "Leaving a rule out and saying so can be a fair choice. This run counts how often it happens and does not call it wrong."
       ]
     },
     {

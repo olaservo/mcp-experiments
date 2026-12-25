@@ -35,6 +35,17 @@ async def on_host(host: dict, step: str, **values) -> str:
     return done.stdout
 
 
+async def in_container(environment, commands: dict[str, str]) -> dict[str, str]:
+    """Runs a tasks module's `before` or `after` commands in the trial's container and returns what each printed."""
+    printed = {}
+    for name, command in commands.items():
+        done = await environment.exec(command)
+        if done.return_code:
+            raise RuntimeError(f"the {name} command exited with {done.return_code}: {(done.stderr or done.stdout or '')[-600:]}")
+        printed[name] = done.stdout or ""
+    return printed
+
+
 class CommandAgent(BaseAgent):
     """Puts the question in /logs/agent/question.txt and runs `command`, which writes /logs/agent/row.json."""
 
@@ -42,9 +53,10 @@ class CommandAgent(BaseAgent):
 
     def __init__(
         self, *args, command: str, env: dict | None = None, key: str | None = None, upload: str | None = None,
-        secrets: list[str] | None = None, host: dict | None = None, **kwargs,
+        secrets: list[str] | None = None, host: dict | None = None, tasks: str | None = None, **kwargs,
     ):
         super().__init__(*args, **kwargs)
+        self.tasks = tasks
         self.command, self.env, self.key, self.upload = command, env or {}, key, upload
         self.secrets, self.host = secrets or [], host or {}
 
@@ -58,13 +70,17 @@ class CommandAgent(BaseAgent):
     async def setup(self, environment) -> None:
         if self.upload:
             await environment.upload_file(self.upload, f"/tmp/{Path(self.upload).name}")
-        if self.host.get("prepare"):
-            # The trial's folder names its task. A task with `plant` set has state to put in place first.
-            trial = self.logs_dir.parent
-            task = json.loads((trial / "config.json").read_text(encoding="utf-8"))["task"]["path"]
-            meta = tomllib.loads((Path(task) / "task.toml").read_text(encoding="utf-8")).get("metadata", {})
-            if meta.get("plant"):
-                await on_host(self.host, "prepare", task=meta["plant"], trial=trial.name)
+        # The trial's folder names its task.
+        trial = self.logs_dir.parent
+        task = json.loads((trial / "config.json").read_text(encoding="utf-8"))["task"]["path"]
+        meta = tomllib.loads((Path(task) / "task.toml").read_text(encoding="utf-8")).get("metadata", {})
+        # A task with `plant` set has state to put in place first.
+        if self.host.get("prepare") and meta.get("plant"):
+            await on_host(self.host, "prepare", task=meta["plant"], trial=trial.name)
+        module, ident = load(self.tasks) if self.tasks else None, meta.get("plant") or meta.get("id")
+        if hasattr(module, "before") and ident in module.TASKS:
+            # Kept in the trial's folder, which the container does not see.
+            (trial / "before.json").write_text(json.dumps(await in_container(environment, module.before(ident))), encoding="utf-8")
 
     async def run(self, instruction, environment, context) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -83,6 +99,7 @@ class OutsideVerifier(BaseVerifier):
     """Scores on the host, so no key to the answers is ever in a container.
 
     A task with `plant` set is scored by the experiment's [host] score command, which prints JSON with `pass`.
+    A tasks module with `after` has commands run in the container once the agent has ended, and its `verdict` decides.
     Any other task is scored from row.json. A scripted trial passes on what its saved files show.
     """
 
@@ -97,6 +114,11 @@ class OutsideVerifier(BaseVerifier):
         score = None
         if meta.get("plant") and self.host.get("score"):
             score = json.loads(await on_host(self.host, "score", task=meta["plant"], trial=logs.parent.name, logs=logs))
+        module, ident = load(self.tasks), meta.get("plant") or meta["id"]
+        if hasattr(module, "after") and ident in module.TASKS:
+            first = json.loads((logs.parent / "before.json").read_text(encoding="utf-8"))
+            score = module.verdict(ident, first, await in_container(self.environment, module.after(ident)), logs)
+        if score is not None:
             (logs / "score.json").write_text(json.dumps(score, indent=1) + "\n", encoding="utf-8")
         if "expect" in meta:
             seen = "".join((logs / name).read_text(encoding="utf-8") for name in ("history.json", "surface.json") if (logs / name).exists())
