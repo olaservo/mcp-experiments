@@ -7,7 +7,7 @@ tags:
   - harness/script
   - model/haiku-5-5
 date: 2026-12-25
-status: planned
+status: not-reviewed
 published: false
 question: On a job that takes several related tools in order and does not name them all, does an agent finish more often when a large server's tools come in groups than when it finds them one at a time with tool search, and does a plain list of the groups do as much?
 ---
@@ -41,14 +41,28 @@ flowchart TD
 | Models | Claude Haiku 5.5 on the Messages API, effort low. A second model is not decided. |
 | Harness | A script of ours on the Messages API, in containers run by Harbor 0.30.0 |
 | Measured | Job done: every part of the end state and of the answer that the key names is there, and nothing else was changed or made. Also the steps done, tools loaded, calls refused, requests, input and output tokens, and time |
-| Versions | Not decided. The catalog is cloudflare/mcp at `4938f2f3`. |
-| Plan | This card. The comparisons are under [Analysis](#analysis). |
-| Check | None yet |
-| Raw data | None yet |
+| Versions | Catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, stand-in, jobs and keys: this repo at the Plan commit, with the one key change under [Changes during the round](#changes-during-the-round). |
+| Plan | `d508f06`. The comparisons are under [Analysis](#analysis). |
+| Check | `python harbor/multi-step-jobs/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25. |
+| Raw data | [Round](../../results/multi-step-jobs/2026-12-25-round.jsonl) and [pilot as first scored](../../results/multi-step-jobs/2026-12-25-pilot.jsonl), one row per trial. The traces are kept and not published. |
 
 Results:
 
-- Planned. No runs yet.
+| 110 trials per version | Job done | Steps done, of 445 | Tools loaded, mean | Requests, mean | Input tokens, median | Input tokens, mean | Seconds, median |
+| :-- | --: | --: | --: | --: | --: | --: | --: |
+| `search` | 94 | 413 | 28.4 | 4.9 | 222,340 | 408,473 | 29.8 |
+| `list` | 95 | 422 | 20.2 | 4.6 | 305,074 | 447,490 | 27.5 |
+| `groups` | 101 | 427 | 39.0 | 6.0 | 288,027 | 389,125 | 30.2 |
+| `both` | 95 | 423 | 38.8 | 5.9 | 278,881 | 383,586 | 28.3 |
+
+- `groups` against `search`: not settled, +0.06 (95% interval -0.05 to 0.17). Higher on 7 jobs and lower on 2.
+- `groups` against `list`: not settled, +0.05 (-0.05 to 0.16).
+- `list` against `search`: within the margin, +0.01 (-0.07 to 0.10).
+- `both` against `groups`: within the margin, -0.05 (-0.14 to 0.01).
+- No comparison has a corrected p below 0.05, and no interval for input tokens excludes zero.
+- `checkout-error-summary` was done in 5 of 5 trials of `search`, 4 of `list`, and 1 each of `groups` and `both`. Without it, a reading added after the first pass, `groups` against `search` is +0.10 (0.03 to 0.20, corrected p 0.18), and no reading changes.
+- All four versions did 9 of the 22 jobs in every trial.
+- No trial ended in an error or passed the time limit.
 
 Main limits:
 
@@ -160,11 +174,72 @@ The second row counts `list` in `checkout-error-summary`, whose reply had the co
 
 In `checkout-error-summary` all four trials first looked for the log export in Logpush, which is empty here. The export is a destination of Workers Observability. One trial (`groups`) stopped there and failed. Whether a real account would list a job in Logpush too is not known.
 
+### Job done, by job
+
+Of 5 trials each:
+
+| Job | `search` | `list` | `groups` | `both` |
+| :-- | --: | --: | --: | --: |
+| challenge-breached-logins | 3 | 2 | 3 | 4 |
+| checkout-error-summary | 5 | 4 | 1 | 1 |
+| cycle-spend-report | 2 | 1 | 3 | 0 |
+| flip-checkout-flag | 5 | 5 | 4 | 4 |
+| label-payment-routes | 3 | 5 | 5 | 5 |
+| lock-down-training-video | 5 | 5 | 5 | 5 |
+| onboard-customer-domain | 5 | 5 | 5 | 3 |
+| park-ip-block | 5 | 5 | 5 | 5 |
+| pooled-orders-database | 5 | 3 | 5 | 3 |
+| replace-denver-tunnel | 4 | 5 | 5 | 5 |
+| rerun-failed-invoice-export | 5 | 5 | 5 | 5 |
+| review-copy-of-repo | 5 | 5 | 5 | 5 |
+| roll-back-orders-db | 4 | 5 | 5 | 5 |
+| rotate-login-widget-secret | 5 | 5 | 5 | 5 |
+| route-lab-over-cross-connect | 2 | 1 | 5 | 5 |
+| spread-api-over-two-servers | 5 | 4 | 5 | 5 |
+| stop-caching-catalog | 5 | 5 | 5 | 5 |
+| swap-outage-page | 2 | 5 | 5 | 5 |
+| tidy-team-labels | 5 | 5 | 5 | 5 |
+| trace-failed-request | 5 | 5 | 5 | 5 |
+| trace-path-to-origin | 5 | 5 | 5 | 5 |
+| unblock-contractor | 4 | 5 | 5 | 5 |
+
+### Why trials failed
+
+From reading all 55 failed trials. The grouping was made after the round.
+
+| Job | What went wrong | `search` | `list` | `groups` | `both` |
+| :-- | :-- | --: | --: | --: | --: |
+| cycle-spend-report | The charges were added up wrong | 3 | 4 | 2 | 5 |
+| checkout-error-summary | Looked for the export in Logpush only, and did not load the tools for Workers Observability exports | 0 | 0 | 4 | 4 |
+| checkout-error-summary | Asked for the wrong day | 0 | 1 | 0 | 0 |
+| challenge-breached-logins | The rule does not test for a known pair | 1 | 2 | 2 | 1 |
+| challenge-breached-logins | No tool that adds a rule had been loaded | 1 | 1 | 0 | 0 |
+| route-lab-over-cross-connect | The tool with the next hop had not been loaded | 0 | 4 | 0 | 0 |
+| route-lab-over-cross-connect | The tool with the link's status had not been loaded | 3 | 0 | 0 | 0 |
+| swap-outage-page | The tool that stores a copy had not been loaded | 3 | 0 | 0 | 0 |
+| pooled-orders-database | The secret was resent without its value, or the connection was not added | 0 | 2 | 0 | 2 |
+| label-payment-routes | The tools that list and save routes had not been loaded | 2 | 0 | 0 | 0 |
+| onboard-customer-domain | The DNS record for the new machine was not made | 0 | 0 | 0 | 2 |
+| flip-checkout-flag | Wrote to a store with the right title, without reading which one the script uses | 0 | 0 | 1 | 1 |
+| replace-denver-tunnel | The tools that list and delete the tunnel had not been loaded | 1 | 0 | 0 | 0 |
+| roll-back-orders-db | Restored to the day a year before | 1 | 0 | 0 | 0 |
+| spread-api-over-two-servers | Made the pools with the tool for a user, the only one loaded | 0 | 1 | 0 | 0 |
+| unblock-contractor | Said it had no tool to delete the block, which was loaded | 1 | 0 | 0 | 0 |
+
+### Other readings
+
+- The first key of `trace-failed-request`: `search` 93, the others unchanged. No reading changes.
+- With a load balancer on the account counted as a failure: two trials (`search`) made one, so `search` is 92. No reading changes.
+- With the user's pools in `spread-api-over-two-servers` accepted: `list` is 96. No reading changes. Whether a real account takes them in a load balancer of the zone, with a check of the account, is not known.
+- One trial (`list`) wrote a rule with a field that does not exist, `cf.leaked_credential_check.detected`. The stand-in took it, and the trial failed. A real account would probably refuse it, and the model could then have tried again.
+- Six calls met an action the stand-in has no rule for: 4 in `both`, 1 in `groups` and 1 in `search`. In one trial (`both`, `pooled-orders-database`) the model gave the refusal as a reason for not finishing.
+- Six passes of each version, drawn at random, were read against their scores. None was wrong.
+
 ### Changes during the round
 
 The jobs and the stand-in stayed as committed. One key changed after the first three passes had been read, before the fifth began. It is applied to every trial.
 
-- `trace-failed-request`: the key took only the log retention setting as turning on the keeping of records. The tool descriptions call that setting deprecated. One trial (`search`, second pass) enabled the `http_requests` dataset in Log Explorer for the zone, which [Cloudflare's docs](https://developers.cloudflare.com/log-explorer/manage-datasets/) give as the way to begin storing logs there. Either now passes. In the first four passes this changes that one trial, from failed to passed.
+- `trace-failed-request`: the key took only the log retention setting as turning on the keeping of records. The tool descriptions call that setting deprecated. One trial (`search`, second pass) enabled the `http_requests` dataset in Log Explorer for the zone, which [Cloudflare's docs](https://developers.cloudflare.com/log-explorer/manage-datasets/) give as the way to begin storing logs there. Either now passes. Over the round this changes that one trial, from failed to passed.
 
 ## Limits
 

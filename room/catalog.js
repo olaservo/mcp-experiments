@@ -2609,7 +2609,7 @@ const roomCatalog = {
       "project": "progressive-disclosure",
       "slug": "2026-12-25-multi-step-jobs",
       "path": "progressive-disclosure/docs/experiments/2026-12-25-multi-step-jobs.md",
-      "status": "planned",
+      "status": "not-reviewed",
       "published": false,
       "tags": [
         "topic/tool-discovery",
@@ -2661,14 +2661,17 @@ const roomCatalog = {
         "Models": "Claude Haiku 5.5 on the Messages API, effort low. A second model is not decided.",
         "Harness": "A script of ours on the Messages API, in containers run by Harbor 0.30.0",
         "Measured": "Job done: every part of the end state and of the answer that the key names is there, and nothing else was changed or made. Also the steps done, tools loaded, calls refused, requests, input and output tokens, and time",
-        "Versions": "Not decided. The catalog is cloudflare/mcp at `4938f2f3`.",
-        "Plan": "This card. The comparisons are under [Analysis](#analysis).",
-        "Check": "None yet",
-        "Raw data": "None yet"
+        "Versions": "Catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, stand-in, jobs and keys: this repo at the Plan commit, with the one key change under [Changes during the round](#changes-during-the-round).",
+        "Plan": "`d508f06`. The comparisons are under [Analysis](#analysis).",
+        "Check": "`python harbor/multi-step-jobs/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25.",
+        "Raw data": "[Round](../../results/multi-step-jobs/2026-12-25-round.jsonl) and [pilot as first scored](../../results/multi-step-jobs/2026-12-25-pilot.jsonl), one row per trial. The traces are kept and not published.",
+        "110 trials per version": "Job done | Steps done, of 445 | Tools loaded, mean | Requests, mean | Input tokens, median | Input tokens, mean | Seconds, median",
+        "`search`": "94 | 413 | 28.4 | 4.9 | 222,340 | 408,473 | 29.8",
+        "`list`": "95 | 422 | 20.2 | 4.6 | 305,074 | 447,490 | 27.5",
+        "`groups`": "101 | 427 | 39.0 | 6.0 | 288,027 | 389,125 | 30.2",
+        "`both`": "95 | 423 | 38.8 | 5.9 | 278,881 | 383,586 | 28.3"
       },
-      "results": [
-        "Planned. No runs yet."
-      ],
+      "results": [],
       "limits": [
         "The account is a stand-in. Its replies follow each tool's method, path and schema, and a real account differs in limits, delays and error texts.",
         "One server, one model and one client loop of ours. The groups and their descriptions were written by this project for this server.",
