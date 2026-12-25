@@ -56,7 +56,7 @@ Results:
 Main limits:
 
 - The rules are written for this run and cannot be guessed. Some are odder than a real team's.
-- One model, one client and one database. How much of a tool's description a search shows is this client's choice, and it often leaves out the procedures in `described`.
+- One model, one client and one database. Which descriptions the model sees is this client's choice. Its listing of a server's functions leaves them out, so agents often do not see the procedures in `described`.
 - `groups` does two things at once: the rule arrives with the tools, and the tools cannot be called until a group is opened.
 - There are 24 short procedures. A server with hundreds could not put them all in its instructions or in one description.
 
@@ -80,7 +80,7 @@ Our server stands in front of the Toolbox in every version, because the Toolbox 
 - The procedures have the same names, descriptions and text in every version. They are the 24 written for [the many-skills plan](2026-12-14-many-skills.md): 8 that the tasks need, and two near neighbours for each, on the same subject with a different rule.
 - A procedure's group holds `execute_sql`, `list_tables` and the listing tool for its kind of object. The Toolbox's own toolset `data` also holds `execute_sql` and has no rule, so an agent in `groups` can miss the rule by opening that one. The Toolbox gives its toolsets names and no descriptions. We wrote those.
 - In `many`, fast-agent puts the tools of every server behind its `search_tools` function, in every version. In `groups` the database's tools are not in the search until a group that holds them is opened. In `alone` there is no search, and all 29 tools are in the first listing in every version but `groups`.
-- A search gives the full description of its first match, and of others while they fit in 8,000 bytes. `execute_sql` with the procedures nearly fills that, so below first place it is usually shown as one line without them. The long text also lowers its place for some queries. The agent can still find it by searching for its exact name, which the server's instructions give.
+- In this client, `search_tools` with a server's name and no query lists that server's functions as one line each, without descriptions, so the procedures in `described` do not show there. With a query it gives the full description of the first match, and of others while they fit in 8,000 bytes. `execute_sql` with the procedures nearly fills that, so below first place in a search it is one line too. The server's instructions in `described` name `execute_sql`. That query ranks another server's tool of the same name first, and `shop_database__execute_sql` finds ours.
 - `groups-apart` is the control for `groups`. The list, its wording and the text of each rule are the same. Only the tools are apart.
 - fast-agent has `search_tools` only when tools are called from code, so `groups` is the only version that also runs with direct calls.
 
@@ -103,7 +103,7 @@ The main outcome is `Passed` on the 16 `silent` tasks in the `many` setting. For
 
 Groups against tool search, the main question:
 
-1. `groups-nohint` against `described-nohint`: what each does by itself, when the server does not point to the rules
+1. `groups-nohint` against `described-nohint`: rules listed by name in the prompt, against rules in a description that this client's listing leaves out, when the server does not point to them
 2. `groups` against `described`: when it does
 
 Groups and skills, whether they do the same job:
@@ -111,11 +111,17 @@ Groups and skills, whether they do the same job:
 3. `groups-nohint` against `skills-nohint`
 4. `groups` against `skills`
 
-- For 1 and 2, `groups` does better, or worse, when p is under 0.05 after Holm's correction for the two. Anything else is reported as not settled by this run.
+- For 1 and 2, `groups` does better, or worse, when p is under 0.05 after Holm's correction for the two. Tool search does as well when the 95% interval of the difference ends below +0.15, and then a server can have its say without the extension. Anything else is reported as not settled by this run.
 - For 3 and 4, the two do the same job when the whole 95% interval of the difference lies between -0.15 and +0.15. That would support one mechanism for both. If one is better at a corrected p under 0.05, they are not the same here. Anything else is not settled.
+- `groups` against `instructions` is reported beside these, with the same rule as 1 and 2. A server can send instructions today without any extension.
+- `groups-apart-nohint` against `described-nohint` shows how much of 1 comes from the list of names alone, without the tools being held back until a group is opened.
+- A result on 1 is about fast-agent's search and this place for the rules. It does not show that groups beat tool search in general.
+- Equivalence is likely to show only when both versions pass nearly everything. That says both deliver an easy rule, and no more.
 - `search` has no rule to follow. It shows what is missed without one and is not a contest.
 
 Ola set this framing on 2026-12-24, after the pilot had started and its first task had been looked at. Before that, all four comparisons were tests that `groups` had to win, and a tie with `skills` counted against groups. The `-nohint` versions and the pairs 1 and 3 were added after the pilot, because of what it showed.
+
+A second review came while the round was running, with 167 of the 936 trials finished and their passes known. After it, the rule for tool search doing as well was put back (it had been dropped when the framing changed), and the comparisons with `instructions` and `groups-apart-nohint`, the seen and unseen tasks, and the rule for replacing a trial were added.
 
 Other rules:
 
@@ -124,7 +130,8 @@ Other rules:
 - The 16 tasks use 8 procedures, and some are in several tasks. Each comparison is repeated with the tasks of one procedure left out at a time.
 - A rule counts as shown when its text was in a message the model had been given before it wrote its last successful change. This is counted the same way in every version. It tells a rule that never arrived from one that was not followed.
 - Secondary: each version against its `-nohint`, `groups` against `groups-apart` (does it matter that the tools come with the rule), `groups` against `instructions`, `groups-many` against `groups-alone`, `groups-direct` against `groups-alone`, procedures opened on `no-rule` tasks, and input tokens.
-- A trial that crashes or ends on a provider error is run again. One that reaches 32 requests, 15 minutes or the model's output limit counts as failed.
+- Six of the 16 `silent` tasks were in the pilot, and the wording and versions were changed after it. Those six and the ten unseen ones are also reported apart.
+- A trial that crashes or ends on a provider error is replaced by one new trial of the same task and version. The other trials of the task are kept. One that reaches 32 requests, 15 minutes or the model's output limit counts as failed.
 - Every difference between the database before and after is listed for each trial and does not decide `Passed`.
 
 How small a difference this can show, simulated for one comparison before the correction, with tasks that vary in difficulty (standard deviation 0.2) and 3 samples:
@@ -154,7 +161,7 @@ So only a difference of about 30 points or more is likely to show.
 
 - The job itself was done in 102 of 104 trials. Every trial passed the `enforced` and the `no-rule` task.
 - Ten trials failed with the rule delivered, and all ten had shown the model the rule. Nine were on `order-number`. There the procedure read as the whole job: "Set the sequence to `CACHE 32`", under the description "Reset the next value of an existing sequence". Seven agents did the reset and left the cache alone, and six of them told the user that the procedure did not describe a reset. Two set the cache and did not do the reset. The other was the same on a trigger's comment.
-- In 7 of the 8 `described-many` trials the first search showed no procedures. The agent searched again until it saw them, in all seven by searching for the tool's exact name. The server's instructions had told it where they were.
+- In 7 of the 8 `described-many` trials the agent first listed the server's functions, which shows no procedures. The agent searched again until it saw them, in all seven by searching for the tool's exact name. The server's instructions had told it where they were.
 
 Changes after it:
 
@@ -175,6 +182,7 @@ The round is all 26 tasks, 3 samples, in 12 versions: 936 trials.
 - An opened group lists its tools without their parameters, and a search shows them. `groups` may need one more step.
 - The descriptions of the five toolsets are ours, and the wording of `data` can decide how often an agent opens it and misses the rule.
 - In the `enforced` tasks a log row has to come before the change. The procedures do not say so, so an agent that follows the rule can be refused once.
+- Not tried: a tool that returns a procedure by its name. Its line in the listing would show the procedures' names, so it is probably the strongest thing a server can do with tool search alone.
 - Not tried: a short pointer to the skills in the description of `execute_sql`.
 
 The limits that apply to every run are in [the index](../results.md#limits).
