@@ -52,6 +52,14 @@ const RULES_ONLY: ServedGroup[] = PROCEDURES.map((p) => ({ group: { name: p.name
 const skills = await SkillsExtension.load(memorySkillFiles(Object.fromEntries(
   PROCEDURES.map((p) => [`${p.name}/SKILL.md`, `---\nname: ${p.name}\ndescription: ${p.description}\n---\n\n${p.body}\n`]))), { pageSize: Infinity })
 
+/** The rules by tool search alone: a tool that returns one. Its parameter lists every name, so a listing of the tools shows them. */
+const LOOKUP_TOOL: Tool = {
+  name: 'house_procedure',
+  description: `Get the house procedure for a change to this database. Read the one that covers your change before you make it.\n\n${PROCEDURES.map((p) => `- ${p.name}: ${p.description}`).join('\n')}`,
+  inputSchema: { type: 'object', properties: { name: { type: 'string', enum: PROCEDURES.map((p) => p.name), description: 'The procedure.' } }, required: ['name'] },
+  annotations: { readOnlyHint: true },
+}
+
 /** The same 24 procedures in the same words in every variant but `search`, and one line that says where they are. */
 const VARIANTS: Record<string, { instructions: string; tools?: Tool[]; skills?: boolean; groups?: ServedGroup[] }> = {
   search: { instructions: ABOUT },
@@ -65,6 +73,11 @@ const VARIANTS: Record<string, { instructions: string; tools?: Tool[]; skills?: 
   'groups-apart': { instructions: `${ABOUT} Some changes have a house procedure, each in a group. Open the one that covers your change before you make it.`, groups: RULES_ONLY },
 }
 
+VARIANTS['lookup-nohint'] = {
+  instructions: ABOUT,
+  tools: [LOOKUP_TOOL, ...TOOLS.map((t) => (t.name === 'execute_sql' ? { ...t, description: `${t.description} Some changes have a house procedure. Get it with house_procedure first.` } : t))],
+}
+
 // The same without that line. The server says only what it is, and the client's own texts show what there is to open or search.
 for (const name of ['described', 'skills', 'groups', 'groups-apart']) VARIANTS[`${name}-nohint`] = { ...VARIANTS[name]!, instructions: ABOUT }
 
@@ -76,6 +89,11 @@ function shop(variant: string): McpServer {
   mcp.server.registerCapabilities({ tools: { listChanged: false } })
   mcp.server.setRequestHandler('tools/list', async () => ({ tools }))
   mcp.server.setRequestHandler('tools/call', async ({ params: { name, arguments: args = {} } }) => {
+    if (name === LOOKUP_TOOL.name && tools.includes(LOOKUP_TOOL)) {
+      const found = PROCEDURES.find((p) => p.name === args.name)
+      record('opened.jsonl', { method: name, name: String(args.name) })
+      return { content: [{ type: 'text', text: found?.body ?? `No procedure ${String(args.name)}` }], ...(!found && { isError: true }) }
+    }
     const result = (await toolbox.callTool({ name, arguments: args })) as CallToolResult
     record('calls.jsonl', { tool: name, arguments: args, isError: Boolean(result.isError), result: JSON.stringify(result.content).slice(0, 2000) })
     return result

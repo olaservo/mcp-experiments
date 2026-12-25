@@ -171,6 +171,14 @@ Changes after it:
 
 The round is all 26 tasks, 3 samples, in 12 versions: 936 trials.
 
+### Added round: a lookup tool
+
+Planned while the main round was running, after the second review and with partial results known. Ola approved it on 2026-12-24.
+
+- `lookup-nohint`: the server has one more tool, `house_procedure`, which returns a procedure by its name. Its parameter lists the 24 names, so the client's listing of the server's functions shows them. Its description holds the 24 names and descriptions, in the same words as groups and skills. The description of `execute_sql` ends with "Some changes have a house procedure. Get it with house_procedure first." The server's instructions do not mention procedures. This is meant as the strongest thing a server can do with tool search and no extension.
+- The 16 `silent` tasks, 3 samples, `lookup-nohint` and `groups-nohint` again beside it: 96 trials.
+- One comparison, `groups-nohint` against `lookup-nohint`, on these trials only. `groups` does better, or worse, when p is under 0.05. Tool search does as well when the 95% interval of the difference ends below +0.15. Anything else is not settled.
+
 ## Limits
 
 - In the `-nohint` versions the client still tells the model that groups or skills can be opened, and lists them. It says nothing like that about what a tool's description may hold.
@@ -182,7 +190,6 @@ The round is all 26 tasks, 3 samples, in 12 versions: 936 trials.
 - An opened group lists its tools without their parameters, and a search shows them. `groups` may need one more step.
 - The descriptions of the five toolsets are ours, and the wording of `data` can decide how often an agent opens it and misses the rule.
 - In the `enforced` tasks a log row has to come before the change. The procedures do not say so, so an agent that follows the rule can be refused once.
-- Not tried: a tool that returns a procedure by its name. Its line in the listing would show the procedures' names, so it is probably the strongest thing a server can do with tool search alone.
 - Not tried: a short pointer to the skills in the description of `execute_sql`.
 
 The limits that apply to every run are in [the index](../results.md#limits).

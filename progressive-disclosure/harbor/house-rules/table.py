@@ -15,7 +15,7 @@ JOBS = {t["id"]: t for t in json.loads((Path(__file__).resolve().parents[2] / "t
 # The comparisons the card names, first against second, on the tasks where nothing tells the agent about the rule.
 SEARCH = [("groups-nohint-many", "described-nohint-many"), ("groups-many", "described-many")]
 SKILLS = [("groups-nohint-many", "skills-nohint-many"), ("groups-many", "skills-many")]
-OTHER = [("groups-many", "instructions-many"), ("groups-apart-nohint-many", "described-nohint-many"), ("groups-nohint-many", "groups-apart-nohint-many"), ("groups-many", "groups-apart-many"), ("described-many", "described-nohint-many"), ("groups-many", "groups-nohint-many"), ("skills-many", "skills-nohint-many"),
+OTHER = [("groups-nohint-many", "lookup-nohint-many"), ("groups-many", "instructions-many"), ("groups-apart-nohint-many", "described-nohint-many"), ("groups-nohint-many", "groups-apart-nohint-many"), ("groups-many", "groups-apart-many"), ("described-many", "described-nohint-many"), ("groups-many", "groups-nohint-many"), ("skills-many", "skills-nohint-many"),
          ("groups-many", "search-many"), ("groups-many", "groups-alone"), ("groups-direct", "groups-alone")]
 # The silent tasks that were in the pilot, before the wording and versions were changed.
 SEEN = {"buyer-history", "restore-audit", "order-number", "catalog-correction", "customer-directory", "item-search"}
