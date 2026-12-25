@@ -1814,6 +1814,79 @@ const roomCatalog = {
     },
     {
       "project": "progressive-disclosure",
+      "slug": "2026-12-24-rules-in-other-clients",
+      "path": "progressive-disclosure/docs/experiments/2026-12-24-rules-in-other-clients.md",
+      "status": "planned",
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/claude-code",
+        "harness/codex",
+        "harness/opencode",
+        "harness/fast-agent",
+        "model/haiku-5-5",
+        "model/gpt-6-luna",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "House rules in other clients",
+      "date": "2026-12-24",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
+      "question": "Does the way a server delivers its rules change how often an agent follows them in Claude Code, Codex and OpenCode, as those clients ship?",
+      "diagram": {
+        "setup": "A platform team's database server has house rules. Colleagues use it from whichever coding agent they have, and ask for routine changes.",
+        "paths": [
+          {
+            "id": "instructions",
+            "condition": "Rule in the server's instructions",
+            "measure": "Check whether the rule reached the model and whether it was followed"
+          },
+          {
+            "id": "lookup",
+            "condition": "Rule returned by a tool that looks it up by name",
+            "measure": "Check whether the rule reached the model and whether it was followed"
+          },
+          {
+            "id": "skills",
+            "condition": "Rule in a skill, where the client reads skills from servers",
+            "measure": "Check whether the rule reached the model and whether it was followed"
+          },
+          {
+            "id": "groups",
+            "condition": "Rule in a group, in clients with our added support",
+            "measure": "Check whether the rule reached the model and whether it was followed"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) would add for servers used from several clients.",
+        "Question": "Does the way a server delivers its rules change how often an agent follows them in Claude Code, Codex and OpenCode, as those clients ship?",
+        "Compared": "The deliveries of the earlier card in each client that has them. `instructions`: all rules in the server's instructions. `lookup`: a tool that returns one by its name. `skills`: one skill each. `groups`: one group each, only where our own code adds support, and reported apart. See [What each client does](#what-each-client-does).",
+        "Catalog": "As in the earlier cards: MCP Toolbox for Databases on a seeded shop database, with calls executed, and the published tool lists of 20 other servers, whose calls are recorded and not sent.",
+        "Tasks and samples": "A platform team runs the MCP server for a company database, and colleagues use it from their own coding agents for routine changes. The 12 tasks of the earlier card, or those its pilot leaves in, 2 samples: 528 trials in the 22 cells below. A pilot of one cell for each client comes first.",
+        "Models": "Haiku 5.5, GPT-6 Luna and DeepSeek V4.1 Flash. See [Clients and models](#clients-and-models).",
+        "Harness": "Claude Code, Codex CLI, OpenCode, and fast-agent with the draft Groups client from our fork, in containers run by Harbor. Versions are pinned at the build.",
+        "Measured": "Whether the rule was in a message to the model before its last change, whether it was followed, whether the answer says so when it was not, and what the model saw before its first search. Also requests and input tokens.",
+        "Versions": "Not decided. Read for this plan: Claude Code's docs on 2026-12-24, Codex at `f8cc658d46`, OpenCode at `c2055e432b`.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "Clients differ in their prompts, built-in tools and search, so a difference between two clients has no single cause.",
+        "None of the three supports Groups. A result for `groups` is about our code in that client.",
+        "Two samples, so only large differences can show."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
       "slug": "2026-12-24-rules-with-a-downside",
       "path": "progressive-disclosure/docs/experiments/2026-12-24-rules-with-a-downside.md",
       "status": "planned",
