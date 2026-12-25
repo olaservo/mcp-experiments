@@ -47,13 +47,14 @@ flowchart TD
 
 Results:
 
-- Running since 2026-12-24. No results yet.
+- Running since 2026-12-24. No results until every trial has run and been read.
 
 Main limits:
 
 - 8 tasks and one model. The main test can show only a large difference, about 30 points or more in the share of trials passed ([Plan](#plan)).
 - The code faults were written by someone who had read the earlier round's results, and are all in Workers, a product every arm found in that round.
 - One client and one search, fast-agent's, under programmatic tool calling.
+- The groups here only sort tools. The product groups carry no instructions, and the three workflow groups only say to load their skill, with skills switched off. So this compares two ways to find tools. What a group's instructions add is tested in [house rules for a company database](2026-12-24-house-rules.md).
 
 ## Details
 
@@ -137,6 +138,8 @@ ROUND=code python harbor/open-requests/round.py <out folder> --samples 3 --stop 
   --versions ptc-search-cf,ptc-groups-cf,ptc-search-many,ptc-groups-many \
   --tasks named-recipe-imports,named-donations-binding,parking-permits-code,festival-ticket-sales-code,bike-share-cardiff-code,dental-online-booking-code,library-membership-code,hospice-winter-appeal-code,language-school-enrolment-code,coffee-subscriptions-code
 ```
+
+Added on 2026-12-24 while the round was running, with 82 of the 120 trials finished and their passes by the checks known: a planted fault that the agent found and named in its answer but left in place is counted apart from one it did not find. Both still count as unfixed. In the first tasks some agents named a code fault and left it, because the request says a launch is close.
 
 ### What changed from the earlier card's harder round
 
