@@ -1817,9 +1817,9 @@ const roomCatalog = {
         "Harness": "fast-agent 0.11.3 with our Groups client and the draft Skills revision 2 client merged, in containers run by Harbor",
         "Measured": "The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run",
         "Versions": "olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
-        "Plan": "This card. The comparisons are under [Analysis](#analysis).",
+        "Plan": "This card, committed at `f445ff7` before the pilot. The comparisons are under [Analysis](#analysis).",
         "Check": "None yet",
-        "Raw data": "None yet"
+        "Raw data": "[Pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl)"
       },
       "results": [
         "Planned. No runs yet."

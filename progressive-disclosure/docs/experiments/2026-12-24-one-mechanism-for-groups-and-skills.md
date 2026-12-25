@@ -43,9 +43,9 @@ flowchart TD
 | Harness | fast-agent 0.11.3 with our Groups client and the draft Skills revision 2 client merged, in containers run by Harbor |
 | Measured | The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run |
 | Versions | olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
-| Plan | This card. The comparisons are under [Analysis](#analysis). |
+| Plan | This card, committed at `f445ff7` before the pilot. The comparisons are under [Analysis](#analysis). |
 | Check | None yet |
-| Raw data | None yet |
+| Raw data | [Pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl) |
 
 Results:
 
@@ -108,3 +108,9 @@ The unit is the task. Each gives one difference, tested with an exact sign-flip 
 
 - A review of the first plan found that it would have measured how the client lists tools, that `skills2` against `skills` changes four things, and that passes hang on one rule. The list of tools, the `group-skill` version and the main outcome come from that review.
 - Scripted trials cover the rule and the tools arriving in every version, tools that cannot be called before their skill is read, a toolset opened without its rule, and a group opened without its skill.
+
+### Pilot
+
+96 trials, none with an error. Nothing in the plan, the versions or the tasks was changed after it. The rule reached the model in all 96, so the main outcome may be at its ceiling in the main round too, and then says only that no version is worse. In `groups-nohint-drafted` 13 of 16 trials had a script refused, and in the other versions none did.
+
+The client's list of skills is longer than its list of groups, by about 6,000 characters for the 29 entries, and it puts a notice of about 1,200 characters on every skill that is read. Input tokens for the versions with skills include both.
