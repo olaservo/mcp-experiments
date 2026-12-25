@@ -44,12 +44,14 @@ flowchart TD
 | Measured | Whether the rule was followed, by SQL checks on the end state, in trials where the job was done. When it was not: whether the rule had been shown, and whether the final answer says that it was left out. Also requests and input tokens. |
 | Versions | olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
 | Plan | This card. The comparisons are under [Analysis](#analysis). |
-| Check | None yet |
-| Raw data | None yet |
+| Check | `python harbor/house-rules/downside_table.py table <rows>`, from `progressive-disclosure`, recomputes the tables without calling a model |
+| Raw data | [Pilot](../../results/house-rules/2026-12-24-downside-pilot.jsonl), one row per trial |
 
 Results:
 
-- Planned. No runs yet.
+- The pilot of 96 trials ran on 2026-12-24, one sample of each cell, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-downside-pilot.jsonl)). The rule was shown and followed in 96 of 96, for all 12 rules, four deliveries and two wordings. The job was done in 95. In the other the agent tested a sequence by taking the number the user had asked for, and said so.
+- By the rule in the [analysis](#analysis), the pilot shows that these rules cannot answer the question. None of the 12 was left out once, and at least 6 were needed. The round of 384 trials has not been run.
+- The sequence rule, with the same text and request as in the earlier card, was followed in 8 of 8. There it was left out in 2 of 3 trials with skills and a hint, and in 3 of 3 without one. The hints here have other words, so the two runs differ in more than chance, and 8 trials are few.
 
 Main limits:
 
