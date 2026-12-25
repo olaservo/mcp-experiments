@@ -75,7 +75,7 @@ From the source and docs. No session was run for this table.
 
 What this means for the rules as they are now:
 
-- The server's instructions with all 24 procedures are 6,202 characters. Claude Code would cut them after 16. They are sorted by name, so the rules for `sequence-reset`, `table-index`, `table-reads` and `text-column` are lost. Codex would show the hint, which is 171 characters, and none of the rules until a search. The text stays as it is, because a team would write it once for every client, and the card reports which rules arrived.
+- The server's instructions with all 24 procedures are 6,202 characters. Claude Code would cut them in or after the 16th. They are sorted by name, so five of the 12 rules under test are lost: `role-membership`, `sequence-reset`, `table-index`, `table-reads` and `text-column`. Codex would show the hint, which is 171 characters, and none of the rules until a search. The text stays as it is, because a team would write it once for every client, and the card reports which rules arrived.
 - In Claude Code the name `house_procedure` is visible from the start. In the others it has to be found.
 
 ### Clients and models
