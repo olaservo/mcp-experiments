@@ -1,0 +1,72 @@
+name = "tool-search-descriptions"
+image = "house-rules:v4"
+python = "python"                       # in the image
+command = "python /opt/experiment/trial.py"
+tasks = "tasks.py"                      # the 16 silent tasks of the house-rules experiment
+private = ["../../tasks/house-rules.json"]   # answer keys, never in the image
+versions = ["groups-nohint-many", "lookup-nohint-listed-many", "lookup-plain-listed-many"]
+samples = 4
+parallel = 6                            # every trial has its own database, inside its container
+timeout_sec = 900
+memory_mb = 3072
+
+[files]                                 # copied into the image's build folder, next to image/. See README.md for build/
+"server.mjs" = "../house-rules/build/server.mjs"
+"trial.py" = "../house-rules/image/trial.py"
+"fast-agent.tar.gz" = "build/fast-agent.tar.gz"
+
+[env]
+LLM_RETRIES = "4"                       # of a request the provider refused or failed. The client's default is 2
+MAX_ITERATIONS = "32"
+
+[[models]]
+id = "deepseek"
+name = "hf.deepseek-ai/DeepSeek-V4.1-Flash-1017:deepinfra?reasoning=low"
+key = "HF_TOKEN"
+hosts = ["router.huggingface.co"]
+
+# Trials with fast-agent's passthrough model, as in ../house-rules/experiment.toml.
+
+# The version of ../one-mechanism, unchanged in the new image.
+[[scripted]]
+name = "rule"
+version = "groups-nohint-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "- async def shop_database__execute_sql(*, sql: str)", "Callable from your next step."]
+absent = ["house_procedure"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+# One listing shows every signature, the 24 descriptions and both sentences that send the agent to the tool.
+[[scripted]]
+name = "rule"
+version = "lookup-nohint-listed-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(server=\\\"shop-database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__house_procedure(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["30 functions in `shop-database`", "- row-lookups: Create a B-tree index covering every row of a table.", "Read the one that covers your change before you make it.", "Some changes have a house procedure. Get it with house_procedure first.", "async def shop_database__replication_stats()", "Name the index exactly `ix_lookup__<first>__<table>`"]
+absent = ["get_group", "read_mcp_skill"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+# The same without the two sentences.
+[[scripted]]
+name = "rule"
+version = "lookup-plain-listed-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(server=\\\"shop-database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__house_procedure(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["30 functions in `shop-database`", "Get a house procedure by its name.", "- row-lookups: Create a B-tree index covering every row of a table.", "async def shop_database__replication_stats()", "Name the index exactly `ix_lookup__<first>__<table>`"]
+absent = ["get_group", "read_mcp_skill", "Read the one that covers your change before you make it.", "Some changes have a house procedure. Get it with house_procedure first."]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+# Listing the descriptions is not the rule.
+[[scripted]]
+name = "listed"
+version = "lookup-plain-listed-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(server=\\\"shop-database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["- row-lookups: Create a B-tree index covering every row of a table."]
+absent = ["Name the index exactly `ix_lookup__<first>__<table>`"]
+passes = false
+shows = ["\"shown\": []"]

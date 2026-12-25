@@ -2606,6 +2606,69 @@ const roomCatalog = {
       ]
     },
     {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-25-tool-search-with-descriptions",
+      "path": "progressive-disclosure/docs/experiments/2026-12-25-tool-search-with-descriptions.md",
+      "status": "planned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "Tool search with descriptions",
+      "date": "2026-12-25",
+      "threads": [],
+      "question": "When a search for a server's tools shows their descriptions, does an agent find a house rule behind a lookup tool, and finish the change, as often as with a group that holds the rule and its tools?",
+      "diagram": {
+        "setup": "A colleague asks an agent for a routine change to the company database. The user does not say that the platform team has a house rule for it.",
+        "paths": [
+          {
+            "id": "groups",
+            "condition": "A group holds the rule and its tools",
+            "measure": "Was the rule in front of the model before its change, and was the change made?",
+            "baseline": true
+          },
+          {
+            "id": "listed",
+            "condition": "A lookup tool returns the rule. Its description, and that of the SQL tool, say to read it first",
+            "measure": "Was the rule in front of the model before its change, and was the change made?"
+          },
+          {
+            "id": "plain",
+            "condition": "The same lookup tool, and no text says to read it",
+            "measure": "Was the rule in front of the model before its change, and was the change made?"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "In the [run before this one](2026-12-24-one-mechanism-for-groups-and-skills.md) a lookup tool found by search did worse than groups or the same, and the result was not settled. The client's listing of a server gave names without descriptions, while groups gave both from the start.",
+        "Question": "When a search for a server's tools shows their descriptions, does an agent find a house rule behind a lookup tool, and finish the change, as often as with a group that holds the rule and its tools?",
+        "Compared": "`groups-nohint`: a group for each of 24 rules with the tools it needs, and five toolsets without text. `lookup-nohint-listed`: no extension, and a tool named `house_procedure` that returns a rule by its name, found by search. Its description says to read the rule that covers a change first, and the description of `execute_sql` says to call it first. `lookup-plain-listed`: the same without those two sentences. In both lookup versions the client gives each tool's description when the agent lists a server's tools. No version has a hint in the server's instructions.",
+        "Catalog": "MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database, and the published tool lists of 20 other servers. Tools are called from code.",
+        "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. The 16 tasks of the house-rules card where nothing tells the agent that it broke a rule. 4 samples in each of 3 versions: 192 trials. A pilot of 16 trials before it.",
+        "Models": "DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low",
+        "Harness": "fast-agent 0.11.3 with our Groups client and one setting of ours for the listing, in containers run by Harbor",
+        "Measured": "The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run",
+        "Versions": "olaservo/fast-agent branch `groups-and-skills-v2` at `203d159d6`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
+        "Plan": "This card, committed before the first run. The comparisons are under [Analysis](#analysis).",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "The listing with descriptions is our change to the client. fast-agent as it ships lists names and parameters, and gives descriptions for the best matches of a search by words.",
+        "One model, one client and one database, with 24 short rules in one tool's description.",
+        "Groups put the names and descriptions in front of the model at the start. With tool search the agent sees them once it has searched. That difference is part of what is compared."
+      ]
+    },
+    {
       "project": "tasks-and-events",
       "slug": "2026-12-06-task-event-streams-round-4",
       "path": "tasks-and-events/docs/experiments/2026-12-06-task-event-streams-round-4.md",

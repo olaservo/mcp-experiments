@@ -4,6 +4,7 @@ VERSION is a way to deliver the house procedures (search, instructions, describe
 the first two with -nohint, where the server's instructions do not mention procedures, and described, instructions, skills and groups with -matched,
 where they all give the same hint, and instructions, lookup, skills and groups with -read and -follow for the rules with a
 downside, which PROCEDURES=downside selects, and skills2 and group-skill, which are explained in ../../one-mechanism) and a setting.
+-listed before the setting has the client give each tool's description when the agent lists a server's tools with search_tools.
 -drafted before the setting keeps each draft client's own text about the tools that a group or a skill brings:
   many    with 20 other servers attached, tools called from code
   alone   the database server only, tools called from code
@@ -26,6 +27,8 @@ from pathlib import Path
 ARM, SETTING = os.environ["VERSION"].rsplit("-", 1)
 DRAFTED = ARM.endswith("-drafted")
 ARM = ARM.removesuffix("-drafted")
+LISTED = ARM.endswith("-listed")
+ARM = ARM.removesuffix("-listed")
 PORT = 3020
 out = Path(os.environ.get("LOG_DIR", "/logs/agent"))
 question = (out / "question.txt").read_text(encoding="utf-8")
@@ -62,7 +65,7 @@ if SETTING == "many":
     servers |= {name: {"url": f"http://127.0.0.1:{PORT}/others/{name}/mcp", "groups": False, "skills": False} for name in json.loads(health)["others"]}
 config = {
     "logger": {"progress_display": False, "show_chat": False, "show_tools": False},
-    "ptc": {"enabled": SETTING != "direct"},
+    "ptc": {"enabled": SETTING != "direct"} | ({"describe_listed_functions": True} if LISTED else {}),
     "mcp": {"servers": servers},
 }
 Path("fastagent.config.yaml").write_text(json.dumps(config), encoding="utf-8")

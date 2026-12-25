@@ -116,6 +116,9 @@ for (const [name, end] of [['read', '.'], ['follow', ' and follow it.']] as cons
 // The same without that line. The server says only what it is, and the client's own texts show what there is to open or search.
 for (const name of ['described', 'skills', 'groups', 'groups-apart']) VARIANTS[`${name}-nohint`] = { ...VARIANTS[name]!, instructions: ABOUT }
 
+// Tool search again, where nothing tells the agent to read a procedure. The tool gives the names and descriptions, as a list of groups does.
+VARIANTS['lookup-plain'] = { instructions: ABOUT, tools: [plainLookup, ...TOOLS] }
+
 // One mechanism for both: the groups again as skills that bring their tools, and as groups that list a skill.
 VARIANTS['skills2'] = { instructions: ABOUT, skills: 'with-tools' }
 VARIANTS['group-skill'] = { instructions: ABOUT, tools: [], skills: 'unlisted', groups: GROUPS_WITH_SKILLS }
