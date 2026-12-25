@@ -10,7 +10,7 @@ tags:
   - model/deepseek-v4-1-flash
 date: 2026-12-24
 status: running
-question: When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often if the rule comes in the same group as the tools than if it is in the server's instructions, a tool's description or a separate skill?
+question: When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often with groups than with tool search? And do groups and skills do the same job here?
 ---
 
 # House rules for a company database, 2026-12-24
@@ -37,7 +37,7 @@ flowchart TD
 | :-- | :-- |
 | Topic | Tool discovery |
 | Context | Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) adds for a server whose tools come with rules. |
-| Question | When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often if the rule comes in the same group as the tools than if it is in the server's instructions, a tool's description or a separate skill? |
+| Question | When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often with groups than with tool search? And do groups and skills do the same job here? |
 | Compared | Six ways to deliver the same 24 procedures. `search`: not at all. `instructions`: all in the server's instructions, which the client puts in the prompt. `described`: all in the description of `execute_sql`. `skills`: one skill each. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. `groups-apart`: one group each with the procedure only, tools found by search. Each runs in two settings: `many`, with 20 other servers attached, and `alone`, with the database server only. Both call tools from code. `groups-direct` is `groups-alone` with tools called directly. |
 | Catalog | MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database. Calls are executed. In `many`, also the published tool lists of 20 other servers, 463 tools, whose calls are recorded and not sent. |
 | Tasks and samples | A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. 26 tasks: 16 where the change succeeds and nothing tells the agent that it broke a rule, 4 of those again with the database refusing the change and naming the rule, and 6 that no rule covers. 3 samples planned. A pilot comes first. |
@@ -101,18 +101,24 @@ Our server stands in front of the Toolbox in every version, because the Toolbox 
 
 The main outcome is `Passed` on the 16 `silent` tasks in the `many` setting. For each task, the share of passes in one version is taken from the share in the other, and the 16 differences are tested with an exact sign-flip test.
 
-1. `groups` against `skills`
-2. `groups` against `groups-apart`
-3. `groups` against `described`
-4. `groups` against `instructions`
+Groups against tool search, the main question:
 
-The four p-values are corrected together with Holm's method. For each comparison:
+1. `groups` against `described`: tool search with the rules in the only text that a search can return, the tool's description.
+2. `groups` against `search`: tool search with the rules nowhere. `search` cannot follow a rule it is never given, so this shows what is missed and is not a fair contest on its own.
 
-- `groups` does better, or worse, when the corrected p is under 0.05.
-- The other version does as well when the 95% interval of the difference ends below +0.15. That counts against groups: a server can already have its say without the extension.
-- Anything else is reported as not settled by this run.
+Groups and skills, whether they do the same job:
 
-Other rules, set before any run:
+3. `groups` against `skills`
+4. `groups` against `groups-apart`, which shows whether it matters that the tools come with the rule
+
+`instructions` is reported beside them as the simplest thing a server can do.
+
+- For 1 and 2, `groups` does better, or worse, when p is under 0.05 after Holm's correction for the two. Anything else is reported as not settled by this run.
+- For 3 and 4, the two do the same job when the whole 95% interval of the difference lies between -0.15 and +0.15. That would support one mechanism for both. If one is better at a corrected p under 0.05, they are not the same here. Anything else is not settled.
+
+Ola set this framing on 2026-12-24, after the pilot had started and its first task had been looked at. Before that, all four comparisons were tests that `groups` had to win, and a tie with `skills` counted against groups. The tasks, texts and versions did not change.
+
+Other rules:
 
 - The tasks are unfit if `search` passes `silent` tasks, or fails `enforced` or `no-rule` ones that the other versions pass.
 - One-rule and two-rule tasks are also reported apart. In `groups`, the first group opened already brings `execute_sql`, so nothing makes the agent open the second.

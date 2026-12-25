@@ -13,8 +13,9 @@ from pathlib import Path
 
 JOBS = {t["id"]: t for t in json.loads((Path(__file__).resolve().parents[2] / "tasks/house-rules.json").read_text(encoding="utf-8"))}
 # The comparisons the card names, first against second, on the tasks where nothing tells the agent about the rule.
-MAIN = [("groups-many", v) for v in ("skills-many", "groups-apart-many", "described-many", "instructions-many")]
-OTHER = [("groups-many", "groups-alone"), ("skills-many", "skills-alone"), ("described-many", "described-alone"), ("groups-direct", "groups-alone")]
+SEARCH = [("groups-many", "described-many"), ("groups-many", "search-many")]
+SKILLS = [("groups-many", "skills-many"), ("groups-many", "groups-apart-many")]
+OTHER = [("groups-many", "instructions-many"), ("groups-many", "groups-alone"), ("skills-many", "skills-alone"), ("described-many", "described-alone"), ("groups-direct", "groups-alone")]
 KEEP = ("ended", "repair", "rule", "opened", "shown", "allShown", "refused", "sqlCalls", "sqlErrors", "otherServers", "changes")
 
 
@@ -88,7 +89,7 @@ def table(source: Path) -> None:
         print()
         line("First against second, silent rules", "Tasks", "First better", "Second better", "Mean difference in passes", "95% interval", "p", "p, corrected (Holm)", "Range with one procedure's tasks left out")
         line(*[":--"] * 9)
-        for named in (MAIN, OTHER):
+        for named in (SEARCH, SKILLS, OTHER):
             found = [(a, b, d) for a, b in named if (d := compare(cell, model, a, b))]
             order, corrected, worst = sorted(range(len(found)), key=lambda i: sign_flip(found[i][2])), {}, 0.0
             for rank, i in enumerate(order):
@@ -97,7 +98,7 @@ def table(source: Path) -> None:
             for i, (a, b, d) in enumerate(found):
                 procedures = {n for r in rows if r["kind"] == "silent" for n in r["needs"]}
                 left = [sum(x) / len(x) for n in procedures if (x := compare(cell, model, a, b, lambda r: n not in r["needs"]))]  # noqa: B023
-                line(f"{a} against {b}", len(d), sum(x > 0 for x in d), sum(x < 0 for x in d), f"{sum(d) / len(d):+.2f}", interval(d), f"{sign_flip(d):.3f}", f"{corrected[i]:.3f}" if named is MAIN else "-",
+                line(f"{a} against {b}", len(d), sum(x > 0 for x in d), sum(x < 0 for x in d), f"{sum(d) / len(d):+.2f}", interval(d), f"{sign_flip(d):.3f}", f"{corrected[i]:.3f}" if named is not OTHER else "-",
                      f"{min(left):+.2f} to {max(left):+.2f}")
 
 
