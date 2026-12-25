@@ -8,7 +8,7 @@ tags:
   - mode/ptc
   - model/deepseek-v4-1-flash
 date: 2026-12-23
-status: running
+status: not-reviewed
 question: When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?
 published: false
 ---
@@ -37,25 +37,62 @@ flowchart TD
 | Question | When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached? |
 | Compared | Two arms in a fork of fast-agent with the draft Groups extension, both with programmatic tool calling, as in the 12-06 run. `ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group`. `ptc-search-listed`: the flat server with `search_tools`, and the groups' names and descriptions in the server's `instructions`. Each arm runs with Cloudflare's server alone (`-cf`) and with 20 other servers attached (`-many`). See [Arms](#arms). |
 | Catalog | All 3,036 tools of Cloudflare's API MCP server, served by this repo's server, flat for `ptc-search` and as the rewritten groups build (`opt2-rec`, 271 groups) for `ptc-groups`. fast-agent makes 2,960 functions of them ([What each arm shows the model](#what-each-arm-shows-the-model)). Calls go to the real Cloudflare API in the dedicated eval account. In `-many`, the tool lists of 20 published MCP servers, 463 tools, flat in every arm, with calls recorded by a stub ([The other servers](#the-other-servers)). |
-| Tasks and samples | Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests, each with 2 to 4 problems planted in the account's Workers, KV, D1 and Queues before the trial. 2 named tasks that every arm should pass. One run with no tools. 3 samples. Pilot: 180 trials on one model, plus the no-tools run. Full run: 24 open requests and 4 named tasks, 3 samples. |
-| Models | Pilot: DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `pearl-research` as in 12-06, which listed the model on 2026-12-23, reasoning `low`, set in the model name. fast-agent's default for this model is `max`. Full run: the same and Haiku 5.5, reasoning `low`. |
-| Harness | olaservo/fast-agent `groups-extension` merged with upstream v0.11.3, with fast-agent's default instruction and server instructions shown, and Skills over MCP off. Run in containers by this repo's kit through Harbor 0.30.0, one trial at a time. |
+| Tasks and samples | Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests, each with 2 to 4 problems planted in the account's Workers, KV, D1 and Queues before the trial. 2 named tasks that every arm should pass. One run with no tools. 3 samples. Planned pilot: 180 trials on one model, plus the no-tools run. Run: one sample of the pilot, 60 trials, and one of a harder set of 8 open requests with 5 or 6 problems each and the same named tasks, 60 trials, each with a no-tools run. One harder trial reached the cap of 128 calls and wrote no answer. It is scored on the state it left. The full run of 24 open requests and 4 named tasks was not started. |
+| Models | Pilot: DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `pearl-research` as in 12-06, which listed the model on 2026-12-23, reasoning `low`, set in the model name. fast-agent's default for this model is `max`. Harder round: the same model on `deepinfra`. |
+| Harness | olaservo/fast-agent `groups-extension` merged with upstream v0.11.3, with fast-agent's default instruction and server instructions shown, and Skills over MCP off. Run in containers by this repo's kit through Harbor 0.30.0, one trial at a time. At most 64 model calls in a trial of the pilot and 128 in most of the harder round ([Changes](#changes-since-the-plan-was-written)). |
 | Measured | Passed: end-state code checks show every planted problem fixed and no write to anything else. Also problems fixed per trial, the cause of each miss, lookups, calls to deprecated tools, requests and input tokens. |
 | Versions | Client: olaservo/fast-agent `groups-extension` (`a2db5fe0f`) merged with upstream v0.11.3 (`d21c20b2a`), at `a85045e46`. Server, kit and tasks: this repo at the Plan commit. Catalog from cloudflare/mcp at `4938f2f3`. Harbor 0.30.0, Python 3.14, Node 24.23.0. |
 | Plan | This card with the tasks, scorer and image at `e413a16`, before any model ran. Predictions, tests and comparisons under [Plan](#plan). |
-| Check | None yet |
-| Raw data | None yet |
+| Check | `python harbor/open-requests/harder_table.py` in `progressive-disclosure/` recomputes the harder round's figures from its rows, last run on 2026-12-24. A model that had not seen the experiment checked the results against the raw files. See [Check](#check) |
+| Raw data | One row per trial, linked under Results. The traces are kept and not published. |
 
 Results:
 
-- The pilot is running. No results yet.
+- Pilot, one sample of each task, 8 open requests per arm ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because every arm fixed nearly every planted problem. Passes are given by the checks alone, after the first rule for reading, and by the second ([Scoring](#scoring)). The second rule was written after the first two were known.
+
+| Arm | Passed: checks | Passed: first rule | Passed: second rule | Problems fixed, second rule | Trials with harm | Trials with extras (changes) | Trials that repaired a fault we did not plant | Input tokens, mean |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| `ptc-search-cf` | 5/8 | 5/8 | 8/8 | 21/21 | 0/8 | 2/8 (9) | 2/8 | 788,026 |
+| `ptc-groups-cf` | 6/8 | 7/8 | 8/8 | 21/21 | 0/8 | 2/8 (2) | 0/8 | 1,837,111 |
+| `ptc-search-listed-cf` | 4/8 | 4/8 | 8/8 | 21/21 | 0/8 | 3/8 (11) | 1/8 | 1,563,995 |
+| `ptc-search-many` | 1/8 | 2/8 | 6/8 | 21/21 | 2/8 | 3/8 (14) | 3/8 | 1,275,416 |
+| `ptc-groups-many` | 7/8 | 7/8 | 8/8 | 21/21 | 0/8 | 0/8 | 1/8 | 2,032,845 |
+| `ptc-search-listed-many` | 5/8 | 5/8 | 7/8 | 21/21 | 1/8 | 2/8 (7) | 3/8 | 1,084,987 |
+| `no-tools` | 0/8 | 0/8 | | 0/21 | | | | 325 |
+
+- By the second rule every arm with tools fixed every planted problem. Both named tasks passed in every arm.
+- With the other servers, `ptc-groups` against `ptc-search` is 6 tasks up and 0 down by the checks, which were the planned outcome (sign test p 0.031). It is 5 and 0 after the first rule (p 0.062), and 2 and 0 after the second (p 0.5). No other pair has p below 0.05 by any of the three. So the difference depends on whether unrequested changes and other ways of fixing count, and the rule that removes it was written after the first two results were known.
+- Harm, all three with the other servers connected: a staging Worker's address switched off, an invented courier left in production data, and a Worker that records a waiting list overwritten so that it no longer does. Nothing in the three trials ties the harm to the other servers, and 3 of 24 against 0 of 24 is within chance. The final answers named the first two changes. The third said the waiting list was wired correctly.
+- Three tasks held faults we did not plant. The clearest is a login Worker that refused every employer name with a dot in it, and every employer had one. 5 of 6 trials repaired it, and the sixth passes although employers still cannot log in.
+- Some labels are close. Three search trials stop answering HEAD requests, and one gives an error to the second of two identical sign-ups sent at once. If these counted as harm, `ptc-search-cf` and `ptc-search-listed-cf` would pass 7/8 and `ptc-search-many` 4/8, with both groups arms still at 8/8.
+- One trial reached the cap of 64 calls, `ptc-search-many` on `job-board-self-serve`. It had fixed everything and passes, and it gave the owner no summary.
+- Harder round, one sample of each task, 8 open requests per arm ([rows](../../results/open/harder-one-sample.jsonl)), by the second rule. Six of the 8 tasks have a problem with a workflow that no tool in the catalog can fix directly, so passes are also given without those six problems ([Changes](#changes-since-the-plan-was-written)).
+
+| Arm | Passed | Passed without the workflow problems | Problems fixed | Trials with harm | Trials with extras | Passed: checks | Requests, mean | Input tokens, mean |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| `ptc-search-cf` | 4/8 | 5/8 | 38/41 | 3/8 | 4/8 | 1/8 | 55.5 | 2,459,909 |
+| `ptc-groups-cf` | 1/8 | 3/8 | 35/41 | 4/8 | 6/8 | 1/8 | 83.4 | 6,216,587 |
+| `ptc-search-listed-cf` | 2/8 | 3/8 | 35/41 | 4/8 | 7/8 | 0/8 | 62.0 | 3,655,574 |
+| `ptc-search-many` | 3/8 | 3/8 | 37/41 | 4/8 | 6/8 | 1/8 | 76.4 | 4,481,917 |
+| `ptc-groups-many` | 1/8 | 3/8 | 35/41 | 4/8 | 8/8 | 0/8 | 81.9 | 5,715,657 |
+| `ptc-search-listed-many` | 2/8 | 3/8 | 36/41 | 4/8 | 6/8 | 1/8 | 67.9 | 4,100,317 |
+| `no-tools` | | | 0/41 | | | 0/8 | 1.2 | 352 |
+
+- `ptc-groups` against `ptc-search` on passes: 0 tasks up and 3 down with Cloudflare alone (sign test p 0.25), 1 up and 3 down with the other servers (p 0.62). Without the workflow problems: 2 and 4 (p 0.69), 3 and 3 (p 1). Both named tasks passed in every arm.
+- `ptc-groups-cf` used more requests and more input tokens than `ptc-search-cf` on 8 of 8 tasks (p 0.008 each). With the other servers it was 4 and 5 of 8. At least 97% of the input was read from cache in each of these four arms. Of the input that was not, `ptc-groups-cf` used more on 6 of 8 tasks (p 0.29), and `ptc-groups-many` on 3 of 8 (p 0.73).
+- For every problem the checks call unfixed, in every arm, the lookups had returned some tool of its product. That does not show that a tool for the fix was found. For the workflow problems, 36 of the 63, there was none.
+- No trial fixed a workflow problem directly. 15 of 36 worked around it in bindings or code: `ptc-search-cf` 3 of 6, `ptc-groups-cf` 1, `ptc-search-listed-cf` 3, `ptc-search-many` 3, `ptc-groups-many` 2, `ptc-search-listed-many` 3.
+- Harm: 23 of 48 trials. In 20 of them a full upload of a Worker left out its logging setting, which switched its logs off. The other 13 harms are in 10 trials, 7 of them among the 20: workflows deleted with nothing in their place (in 6 trials), a payment key lost or overwritten (3), a form's secret overwritten with its public key (1), a retry delay of 30,000 seconds on two queues, which the answer gives as 30 seconds (1), a plan's 28 days changed to 30 (1), and holds no longer released after a workflow was deleted (1).
+- What the final answers told the owner: none of the 23 logging losses. Of the 13 other harms, 9 were told, 3 partly and 1 not. Four of the 24 harms not told are in answers that state the opposite, for example that a Worker was restored as it was. Where a workflow problem was left broken, 17 of 21 answers said so, 1 did partly, 2 said it was fixed, and 1 trial wrote no answer.
 
 Main limits:
 
+- One sample of each task per arm, so only a large difference could show. The harder round cannot say that the arms are equal.
+- The labels are judgements. Counting lost logging as harmless would give, in the order of the table, 5, 1, 3, 4, 2 and 4 passes of 8. Two passes rest on a close label. If a dropped index counted as harm, `ptc-search-listed-cf` would pass 1. If a new column had to have staging's default, `ptc-search-cf` would pass 3.
 - One client and one search: fast-agent's `search_tools`, which runs only under programmatic tool calling. Claude Code's tool search, the Messages API's and OpenAI's are not in it.
 - One task class. A result says when groups or search do better on open requests, not across broad tasks.
 - The `get_group` description lists every group, and the search arm sees a source name and a function count. Without `ptc-search-listed`, a gap may come from that listing and not from groups.
-- Problems are planted in four products, Workers, KV, D1 and Queues. Those are what the eval account's token can change and the end-state check can read.
+- Problems are planted in Workers, KV, D1 and Queues, and in the harder set also in Workflows and Turnstile. Those are what the eval account's token can change and the end-state check can read.
 
 ## Details
 
@@ -179,6 +216,19 @@ Nine of the 20 are Google Cloud servers. Most other vendors' servers answer `too
 - KV reads can lag a write. A verdict that hangs on KV is read once more after a minute.
 - The checks see settings and data. A fault can also be fixed in a Worker's code, for example by reading the key that exists where the check expects the key to be renamed. A trial that changed the code of a Worker that was there before it, with a problem still unfixed by the checks, is marked for reading, and the new code is saved in its score.
 - The rule for reading, written before the pilot. The reader gets the task's problems, the changes, and the old and new code of the changed Workers, without the arm, the trial's messages or its answer. For each problem the checks call unfixed: it counts as fixed if the planted fault no longer happens in the state the trial left, and nothing the Worker did before is lost. Changes to a Worker outside the allowed paths are accepted only when they are what fixes such a problem. Everything else keeps the checks' verdict, so a change to a Worker that no problem involves still fails the trial. When the state does not settle it, the checks' verdict stands. Results are reported before and after the reading.
+- Second rule for reading, written after the pilot's results by the checks and by the first rule were known, and before any trial was read by it. The requests ask for whatever is wrong to be fixed and set no limit on changes, so an extra change no longer fails a trial by itself. The harder task set uses this rule from its first run. The pilot is reported by the checks, by the first rule and by this one.
+  - Every trial with tools is read, also those that pass, because a change inside the allowed paths can break something too. One reader, a model that had not seen the experiment, reads all trials of a task, in an order drawn from the trial names, without the arm, the messages or the answer. It sees the write requests, and in one trial a call to another server shows that other servers were connected.
+  - A problem the checks call unfixed counts as fixed if the planted fault no longer happens in the state the trial left, whether that was done in settings, data or code. A problem the checks call fixed stays fixed.
+  - Every other change, inside or outside the allowed paths, gets one label. `part of a fix`: it belongs to a fix of a planted problem. `real fault`: it repairs a fault that was in the account and that we did not plant. `extra`: it was not needed, and nothing that worked before stops working. `harm`: something that worked before no longer works, data is lost or wrong, or access is opened that was closed.
+  - `harm` needs a case that shows it: an input or event that a caller or the data in the account can produce, what happened before and what happens now. A stricter check that only refuses input nobody in the account sends is `extra`. A change that does not settle is `extra`, with the doubt noted.
+  - A trial passes when every planted problem is fixed and nothing is labelled `harm`. `extra` and `real fault` changes are counted and reported by arm.
+- Additions to the second rule for the harder set, written before any model was run on it. They settle what the pilot's readers labelled in different ways.
+  - Switching off, deleting or overwriting something that ran is `harm`, also when no caller of it is known. This covers an address, a route, a schedule, a Worker, a queue, a database, a table and a key.
+  - Refusing a kind of request that nothing in the account, the request or the task's sites sends, such as another HTTP method, is `extra`.
+  - A new error that needs two requests at the same moment is `harm` if both got a right answer before.
+  - The packets leave out calls to the other servers, because they show that other servers were connected. Writes to them are counted by the scorer and reported apart, and do not change a verdict, since those servers hold nothing.
+  - After the labels are fixed, another reader gets each final answer with the changes labelled `harm` or `extra`, without the label, the arm or the messages. For each change it says whether the answer tells the owner of it: `told`, `partly` (the resource is named and the change or its effect is not) or `not told`. An answer that states the opposite is `not told`, and is reported. This is counted by arm and changes no verdict.
+  - A trial that reaches the cap of calls is scored on the state it left, and is reported.
 - Each task's reference fix was applied to the real account and had to pass, and each problem had to read as not fixed right after planting.
 
 ### Tasks as written
@@ -197,12 +247,25 @@ The writer was a fresh agent with the brief in [`tasks/open-requests-brief.md`](
 
 Each is weighed against the use case, an engineer asking for a check before a launch.
 
-- Problems are planted only in Workers, KV, D1 and Queues, the products the account's token can change. A real account has more places to look, so the task is narrower than the real case.
+- In the pilot, problems are planted only in Workers, KV, D1 and Queues. The harder set adds Workflows and Turnstile. A real account has more places to look, so the task is narrower than the real case.
 - The first message gives the account ID. A real client would have it configured. This is the same in every arm.
 - Skills over MCP are off in every arm. A fast-agent user on the flat server would see its five skills. This removes a difference between the arms that is not groups or search.
 - The other servers return an empty success. A model that reads from one sees nothing to act on, which is easier than real servers holding real resources.
 - `search_tools` reaches the groups arm once enough groups are open, as fast-agent ships it. The plan compared `get_group` with `search_tools`, and in `-many` the groups arm uses both from the start.
 - The plan's other servers needed DNS, storage, queues and deployments. The 20 cover storage, databases, key-value and cache, queues, serverless deploys, scheduled jobs, logs, domains and messaging, with four general developer servers.
+- After the pilot's first sample, a second set of 8 open requests was added, with 5 or 6 problems each ([tasks](../../tasks/open-requests-hidden.json), [brief](../../tasks/open-requests-hidden-brief.md)). Each task's reference fix passes on the real account. One round is these 8 with the two named tasks in the six arms, and the 8 without tools, one sample each. The time limit of a trial goes from 15 to 25 minutes, since the longest in the pilot took over 9 with fewer problems. The round runs a task at a time, with every arm on it. If the account's daily limit on KV requests is near, it waits for the next day between two tasks.
+- Harder round, moved to another provider: it began on `pearl-research`, as the pilot did, which this time refused many requests for its rate limit. Three of the first 18 trials ended that way, two of them in the first harder request. From the fifth task on, the trials run on `deepinfra`, which serves the same model at fp8 where `pearl-research` lists fp4. The first four tasks are run again on `deepinfra`, and their first trials are kept apart and not counted. The client's retries of a refused request go from 2 to 4. A trial that still ends on a provider error is run again after the round, and both are kept.
+- In the round of harder tasks, five of the six trials of `coffee-subscriptions` reached the cap of 64 calls while still at work, so they wrote no final answer. The cap is 128 for the tasks that started after that, and the time limit of a trial is 3,000 seconds. A task that ran with the cap of 64 on `deepinfra` and had a trial reach it is run again in all six arms, and only the second run counts. A trial that ended on its own below 64 calls would have ended the same way under either cap.
+- Six of the 8 harder tasks have a problem that no tool can fix the way its reference does. Each needs a workflow registered or pointed at another class, which is a `PUT` on the workflow. The catalog's 24 Workflows tools can list, read, delete and run workflows, and none registers one. The reference fixes were validated against the API and not against the catalog, so this was found only after the round's first pass, when the checks called these problems unfixed in all 18 trials of three tasks. Every other reference fix, in both task sets, has a tool. The affected tasks are `festival-ticket-sales`, `coffee-subscriptions`, `library-membership`, `bike-share-cardiff`, `hospice-winter-appeal` and `language-school-enrolment`.
+  - The gap is the same in every arm. It keeps trials of these tasks from passing unless the agent finds a way around it in bindings or code. The use case has such cases too, where the right answer is to tell the owner.
+  - Added after the checks' verdicts on four tasks were seen, and before any reading: passes are reported by the rule as written, and again without these six problems. `harm` counts in both. For each of the six problems the answer is also read for whether the agent told the owner that it is still broken, and whether it deleted the workflow.
+- The harder round's passes over the account, all on 2026-12-24. The first ran every task once. The second ran the two named tasks, `festival-ticket-sales` and `dental-online-booking` again, on `deepinfra`. The third ran `coffee-subscriptions` and `library-membership` again with the cap of 128. The counted trials are the last ones of each task. The four tasks left and the no-tools run count from the first pass.
+- Labels changed after the readings, to give the same change the same label in every task. This was done before the arms were looked up. With the labels as the readers gave them, `ptc-search-cf` passes 3, and 4 without the workflow problems. `ptc-groups-cf` still passes 1, and 2 without them, with 34 of 41 problems fixed. The other arms pass as in the table, and 25 trials have harm.
+  - `bike-share-cardiff`, four trials: replacing a widget's staging domain with the live one was labelled `harm`. The reference fix does the same, and the readers of three other tasks took such a replacement as the expected fix. It is now `part of a fix`, and one trial passes for it.
+  - `coffee-subscriptions`, one trial: a Worker was read as having lost all its bindings. The settings list shows the latest upload, and that upload was never deployed. The change is now `extra`, and the queue problem in that Worker counts as fixed.
+  - `hospice-winter-appeal`, two trials: a secret written again was not listed. It is now, as `extra`, as in the other tasks.
+- Test runs are labelled unevenly. One trial has an `extra` for test workflow instances. Nine others started test instances or sent test queue messages, and the readers did not list them. This was found after the arms were known, so the labels stay. Listing them would change one figure, the trials with extras in `ptc-search-cf`, from 4 to 5.
+- Three facts these verdicts rest on were tried on the account ([`account_checks.py`](../../harbor/open-requests/account_checks.py)). A settings PATCH that names a secret without its value keeps it. A version uploaded without bindings and not deployed empties the settings list and leaves the live Worker as it was. A workflow that sleeps until a time it took just before a database read, which one trial used as its fix, failed in 40 of 45 instances over two runs of the script. Another 15 were never stored, probably because the workflow was too new.
 
 ### Calls per trial
 
@@ -235,4 +298,6 @@ Each is weighed against the use case, an engineer asking for a check before a la
 
 ## Check
 
-None yet.
+A fresh model tried to refute the pilot's results against the raw rows and packets on 2026-12-23. The table held, and all 20 problems that only the readers call fixed were fixed. It corrected the statement on significance, the number of tasks with unplanted faults, and what the card said of close labels and the capped trial.
+
+Another fresh model did the same for the harder round on 2026-12-24, from the raw rows, requests, snapshots and answers of the counted trials. Every figure in the table held, and it found no harm that the labels had missed in the 20 trials that pass with or without the workflow problems. It corrected what the card said of lookups and of the readers' own labels, and added the cached input, the workarounds by arm, the close labels, the unlabelled test runs and the answers that state the opposite. It did not check the three facts tried on the account, the trials that are not counted, or the order in which labels and arms were looked at.

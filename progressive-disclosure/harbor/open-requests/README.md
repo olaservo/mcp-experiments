@@ -10,6 +10,9 @@ Runs the trials of [the open requests card](../../docs/experiments/2026-12-23-op
 - `tasks.py`: the requests. The seeds, planted problems and checks are in [`tasks/open-requests.json`](../../tasks/open-requests.json) and never go in the image. [`tasks/open-fixture.json`](../../tasks/open-fixture.json) is a task for the scripted trials only.
 - `search_probe.py`: plain queries through `search_tools`, no model. `listing_check.py`: compares the listing the two arms show.
 - `analyze.py`: recomputes the card's figures from the collected rows, with no model.
+- `harder_table.py`: recomputes the harder round's figures from the rows in [`results/open`](../../results/open/harder-one-sample.jsonl), with no model.
+- `code_table.py`: the figures of [the round with a fault in the code](../../docs/experiments/2026-12-24-open-requests-code-faults.md), from its rows, with no model.
+- `account_checks.py`: three facts about Cloudflare that verdicts rest on, tried on the eval account, with no model.
 
 ## Build
 
@@ -34,4 +37,4 @@ uv run kit/run.py check  progressive-disclosure/harbor/open-requests/experiment.
 uv run kit/run.py trials progressive-disclosure/harbor/open-requests/experiment.toml <out folder> --samples 1
 ```
 
-A trial makes at most 16 model calls. `ROUND=full` runs every task in place of the pilot's draw in [`tasks/open-pilot.json`](../../tasks/open-pilot.json).
+A trial makes at most 64 model calls. `ROUND=hidden` runs the harder requests in [`tasks/open-requests-hidden.json`](../../tasks/open-requests-hidden.json) with the pilot's two named tasks, and `round.py` runs such a round with a stop on spend and on the account's daily KV limit. `ROUND=code` does the same with [`tasks/open-requests-code.json`](../../tasks/open-requests-code.json). `ROUND=full` runs every task in place of the pilot's draw in [`tasks/open-pilot.json`](../../tasks/open-pilot.json).

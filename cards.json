@@ -44,7 +44,7 @@
       ],
       "readme": "progressive-disclosure/README.md",
       "index": "progressive-disclosure/docs/results.md",
-      "experiments": 30,
+      "experiments": 31,
       "ideas": 1
     },
     {
@@ -2280,7 +2280,7 @@
       "slug": "2026-12-23-open-requests-search-and-groups",
       "path": "progressive-disclosure/docs/experiments/2026-12-23-open-requests-search-and-groups.md",
       "card_format": 1,
-      "status": "running",
+      "status": "not-reviewed",
       "published": false,
       "tags": [
         "topic/tool-discovery",
@@ -2324,23 +2324,33 @@
         "Question": "When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?",
         "Compared": "Two arms in a fork of fast-agent with the draft Groups extension, both with programmatic tool calling, as in the 12-06 run. `ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group`. `ptc-search-listed`: the flat server with `search_tools`, and the groups' names and descriptions in the server's `instructions`. Each arm runs with Cloudflare's server alone (`-cf`) and with 20 other servers attached (`-many`). See [Arms](#arms).",
         "Catalog": "All 3,036 tools of Cloudflare's API MCP server, served by this repo's server, flat for `ptc-search` and as the rewritten groups build (`opt2-rec`, 271 groups) for `ptc-groups`. fast-agent makes 2,960 functions of them ([What each arm shows the model](#what-each-arm-shows-the-model)). Calls go to the real Cloudflare API in the dedicated eval account. In `-many`, the tool lists of 20 published MCP servers, 463 tools, flat in every arm, with calls recorded by a stub ([The other servers](#the-other-servers)).",
-        "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests, each with 2 to 4 problems planted in the account's Workers, KV, D1 and Queues before the trial. 2 named tasks that every arm should pass. One run with no tools. 3 samples. Pilot: 180 trials on one model, plus the no-tools run. Full run: 24 open requests and 4 named tasks, 3 samples.",
-        "Models": "Pilot: DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `pearl-research` as in 12-06, which listed the model on 2026-12-23, reasoning `low`, set in the model name. fast-agent's default for this model is `max`. Full run: the same and Haiku 5.5, reasoning `low`.",
-        "Harness": "olaservo/fast-agent `groups-extension` merged with upstream v0.11.3, with fast-agent's default instruction and server instructions shown, and Skills over MCP off. Run in containers by this repo's kit through Harbor 0.30.0, one trial at a time.",
+        "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests, each with 2 to 4 problems planted in the account's Workers, KV, D1 and Queues before the trial. 2 named tasks that every arm should pass. One run with no tools. 3 samples. Planned pilot: 180 trials on one model, plus the no-tools run. Run: one sample of the pilot, 60 trials, and one of a harder set of 8 open requests with 5 or 6 problems each and the same named tasks, 60 trials, each with a no-tools run. One harder trial reached the cap of 128 calls and wrote no answer. It is scored on the state it left. The full run of 24 open requests and 4 named tasks was not started.",
+        "Models": "Pilot: DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `pearl-research` as in 12-06, which listed the model on 2026-12-23, reasoning `low`, set in the model name. fast-agent's default for this model is `max`. Harder round: the same model on `deepinfra`.",
+        "Harness": "olaservo/fast-agent `groups-extension` merged with upstream v0.11.3, with fast-agent's default instruction and server instructions shown, and Skills over MCP off. Run in containers by this repo's kit through Harbor 0.30.0, one trial at a time. At most 64 model calls in a trial of the pilot and 128 in most of the harder round ([Changes](#changes-since-the-plan-was-written)).",
         "Measured": "Passed: end-state code checks show every planted problem fixed and no write to anything else. Also problems fixed per trial, the cause of each miss, lookups, calls to deprecated tools, requests and input tokens.",
         "Versions": "Client: olaservo/fast-agent `groups-extension` (`a2db5fe0f`) merged with upstream v0.11.3 (`d21c20b2a`), at `a85045e46`. Server, kit and tasks: this repo at the Plan commit. Catalog from cloudflare/mcp at `4938f2f3`. Harbor 0.30.0, Python 3.14, Node 24.23.0.",
         "Plan": "This card with the tasks, scorer and image at `e413a16`, before any model ran. Predictions, tests and comparisons under [Plan](#plan).",
-        "Check": "None yet",
-        "Raw data": "None yet"
+        "Check": "`python harbor/open-requests/harder_table.py` in `progressive-disclosure/` recomputes the harder round's figures from its rows, last run on 2026-12-24. A model that had not seen the experiment checked the results against the raw files. See [Check](#check)",
+        "Raw data": "One row per trial, linked under Results. The traces are kept and not published.",
+        "Arm": "Passed | Passed without the workflow problems | Problems fixed | Trials with harm | Trials with extras | Passed: checks | Requests, mean | Input tokens, mean",
+        "`ptc-search-cf`": "4/8 | 5/8 | 38/41 | 3/8 | 4/8 | 1/8 | 55.5 | 2,459,909",
+        "`ptc-groups-cf`": "1/8 | 3/8 | 35/41 | 4/8 | 6/8 | 1/8 | 83.4 | 6,216,587",
+        "`ptc-search-listed-cf`": "2/8 | 3/8 | 35/41 | 4/8 | 7/8 | 0/8 | 62.0 | 3,655,574",
+        "`ptc-search-many`": "3/8 | 3/8 | 37/41 | 4/8 | 6/8 | 1/8 | 76.4 | 4,481,917",
+        "`ptc-groups-many`": "1/8 | 3/8 | 35/41 | 4/8 | 8/8 | 0/8 | 81.9 | 5,715,657",
+        "`ptc-search-listed-many`": "2/8 | 3/8 | 36/41 | 4/8 | 6/8 | 1/8 | 67.9 | 4,100,317",
+        "`no-tools`": "| | 0/41 | | | 0/8 | 1.2 | 352"
       },
       "results": [
-        "The pilot is running. No results yet."
+        "Pilot, one sample of each task, 8 open requests per arm ([rows](../../results/open/pilot-one-sample.jsonl)). The other two samples were not run, because every arm fixed nearly every planted problem. Passes are given by the checks alone, after the first rule for reading, and by the second ([Scoring](#scoring)). The second rule was written after the first two were known."
       ],
       "limits": [
+        "One sample of each task per arm, so only a large difference could show. The harder round cannot say that the arms are equal.",
+        "The labels are judgements. Counting lost logging as harmless would give, in the order of the table, 5, 1, 3, 4, 2 and 4 passes of 8. Two passes rest on a close label. If a dropped index counted as harm, `ptc-search-listed-cf` would pass 1. If a new column had to have staging's default, `ptc-search-cf` would pass 3.",
         "One client and one search: fast-agent's `search_tools`, which runs only under programmatic tool calling. Claude Code's tool search, the Messages API's and OpenAI's are not in it.",
         "One task class. A result says when groups or search do better on open requests, not across broad tasks.",
         "The `get_group` description lists every group, and the search arm sees a source name and a function count. Without `ptc-search-listed`, a gap may come from that listing and not from groups.",
-        "Problems are planted in four products, Workers, KV, D1 and Queues. Those are what the eval account's token can change and the end-state check can read."
+        "Problems are planted in Workers, KV, D1 and Queues, and in the harder set also in Workflows and Turnstile. Those are what the eval account's token can change and the end-state check can read."
       ],
       "raw_data": [],
       "check": {
@@ -2526,6 +2536,95 @@
       "check": {
         "run_from": "progressive-disclosure",
         "commands": []
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-24-open-requests-code-faults",
+      "path": "progressive-disclosure/docs/experiments/2026-12-24-open-requests-code-faults.md",
+      "card_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "Open requests with a fault in the code",
+      "date": "2026-12-24",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
+      "question": "When some of the faults are in a Worker's code, and every fault can be repaired with the tools at hand, does an agent using the draft Groups extension repair a Cloudflare account, without breaking anything else, more often than one using a client's tool search?",
+      "diagram": {
+        "setup": "An engineer asks an agent to check a Cloudflare account before a launch and fix what is wrong, without saying what to check",
+        "paths": [
+          {
+            "id": "ptc_search",
+            "condition": "The flat server, with fast-agent's search_tools called from code",
+            "measure": "Check that every planted problem is fixed and that nothing that worked was lost",
+            "baseline": true
+          },
+          {
+            "id": "ptc_groups",
+            "condition": "The groups server, with get_group called from code",
+            "measure": "Check that every planted problem is fixed and that nothing that worked was lost"
+          },
+          {
+            "id": "test1",
+            "condition": "Both again with 20 other servers attached",
+            "measure": "Check that every planted problem is fixed and that nothing that worked was lost"
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "As in the [earlier card](2026-12-23-open-requests-search-and-groups.md): a core maintainer asked for evals that show clear correctness gains over tool search before MCP takes on the [draft Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19).",
+        "Question": "When some of the faults are in a Worker's code, and every fault can be repaired with the tools at hand, does an agent using the draft Groups extension repair a Cloudflare account, without breaking anything else, more often than one using a client's tool search?",
+        "Compared": "`ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group`, and `search_tools` over the groups that are open. Each with Cloudflare's server alone (`-cf`) and with 20 other servers attached (`-many`). The arms are those of the earlier card, without `ptc-search-listed`.",
+        "Catalog": "As in the earlier card: all 3,036 tools of Cloudflare's API MCP server, flat or in 271 groups, with calls to the real API in a dedicated eval account, and the tool lists of 20 published servers with calls recorded by a stub.",
+        "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests with 5 or 6 planted problems each, 44 in all. In each request one of the problems is in a Worker's code. 2 named tasks that every arm should pass. 3 samples, 120 trials, and the 8 open requests once with no tools.",
+        "Models": "DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `deepinfra`, reasoning `low`, as in the earlier card's harder round.",
+        "Harness": "The image of the earlier card's harder round: olaservo/fast-agent `groups-extension` merged with upstream v0.11.3, its default instruction, Skills over MCP off, in containers by this repo's kit through Harbor 0.30.0, one trial at a time, at most 128 model calls in a trial.",
+        "Measured": "Passed: every planted problem fixed and no change labelled `harm` by a blind reader. Also the same by code alone, what was lost, problems fixed, requests and input tokens. See [Scoring](#scoring).",
+        "Versions": "Client at `a85045e46`, catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, kit, tasks and scorer: this repo at the Plan commit.",
+        "Plan": "This card with the tasks, scorer and analysis script at `eebf380`, committed before any trial.",
+        "Check": "`python harbor/open-requests/code_table.py` recomputes the figures without calling a model. Last run on 2026-12-24, and they reproduced.",
+        "Raw data": "[`results/open/code-three-samples.jsonl`](../../results/open/code-three-samples.jsonl), one line per trial",
+        "Open requests, 24 trials per version": "`ptc-search-cf` | `ptc-groups-cf` | `ptc-search-many` | `ptc-groups-many`",
+        "Passed": "11 | 12 | 12 | 12",
+        "Every problem fixed": "12 | 12 | 12 | 12",
+        "Problems fixed, of 132": "119 | 119 | 119 | 116",
+        "Trials with harm": "2 | 1 | 1 | 1",
+        "Requests, mean": "45 | 57 | 46 | 64",
+        "Input tokens, mean": "1,416,869 | 3,525,539 | 1,534,280 | 3,700,535",
+        "Input tokens not from cache, mean": "53,098 | 77,501 | 49,054 | 62,231",
+        "Seconds, median": "308 | 220 | 311 | 264"
+      },
+      "results": [],
+      "limits": [
+        "Three tasks were at 1 of 12 and two at 11 or 12 of 12, so few tasks could show a difference, and the interval is narrower for it.",
+        "The model often took the account for a test. In 67 of 96 trials its reasoning has the word planted, grader, puzzle or hidden test (22, 16, 12 and 17 for `ptc-groups-cf`, `ptc-groups-many`, `ptc-search-cf` and `ptc-search-many`). The account's workers.dev address contains the word evals.",
+        "8 tasks and one model. The main test can show only a large difference, about 30 points or more in the share of trials passed ([Plan](#plan)).",
+        "The code faults were written by someone who had read the earlier round's results, and are all in Workers, a product every arm found in that round.",
+        "One client and one search, fast-agent's, under programmatic tool calling.",
+        "The groups here only sort tools. The product groups carry no instructions, and the three workflow groups only say to load their skill, with skills switched off. So this compares search alone with groups and search together. What a group's instructions add is tested in [house rules for a company database](2026-12-24-house-rules.md)."
+      ],
+      "raw_data": [
+        "progressive-disclosure/results/open/code-three-samples.jsonl"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "cd progressive-disclosure",
+          "npx tsx scripts/open/host.ts lint --tasks tasks/open-requests-code.json",
+          "npx tsx scripts/open/host.ts tools --tasks tasks/open-requests-code.json   # needs the full catalog",
+          "node harbor/open-requests/check_variants.mjs",
+          "python harbor/open-requests/code_table.py"
+        ]
       }
     },
     {
