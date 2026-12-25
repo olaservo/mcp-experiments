@@ -2003,8 +2003,8 @@
         "Measured": "Passed: SQL checks on the end state show that the job is done and every rule that covers it was followed. Also the two checks apart, whether the text of the rule had been shown to the model before its last change, calls to other servers, other changes to the database, requests and input tokens.",
         "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
         "Plan": "This card, committed at `6f0c208` before the pilot, at `94cecfc` before the round, at `6e4926d` during it, and at `e215a9f` before the added round. The comparisons and what would count against groups are under [Analysis](#analysis).",
-        "Check": "None yet",
-        "Raw data": "[Main round](../../results/house-rules/2026-12-24-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl)",
+        "Check": "`python harbor/house-rules/table.py table <rows>` recomputes the tables from each file of rows without calling a model. Last run on 2026-12-24, and the figures reproduced.",
+        "Raw data": "[Main round](../../results/house-rules/2026-12-24-round.jsonl), [lookup round](../../results/house-rules/2026-12-24-lookup-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl)",
         "Version, with 20 other servers": "Server's instructions point to the rules | They do not (`-nohint`)",
         "`groups`": "48/48 | 44/48",
         "`groups-apart`": "47/48 | 44/48",
@@ -2014,7 +2014,7 @@
         "`search`, no rules given": "| 0/48"
       },
       "results": [
-        "Main round, 936 trials on 2026-12-24, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-round.jsonl)). The added round with a lookup tool is running. `silent` tasks passed, where the change works and nothing says that a rule was missed:"
+        "Main round, 936 trials on 2026-12-24, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-round.jsonl)). `silent` tasks passed, where the change works and nothing says that a rule was missed:"
       ],
       "limits": [
         "The rules are written for this run and cannot be guessed. Some are odder than a real team's.",
@@ -2025,11 +2025,16 @@
       ],
       "raw_data": [
         "progressive-disclosure/results/house-rules/2026-12-24-round.jsonl",
+        "progressive-disclosure/results/house-rules/2026-12-24-lookup-round.jsonl",
         "progressive-disclosure/results/house-rules/2026-12-24-pilot.jsonl"
       ],
       "check": {
         "run_from": "progressive-disclosure",
-        "commands": []
+        "commands": [
+          "cd progressive-disclosure",
+          "python harbor/house-rules/table.py table results/house-rules/2026-12-24-round.jsonl",
+          "python harbor/house-rules/table.py table results/house-rules/2026-12-24-lookup-round.jsonl"
+        ]
       }
     },
     {

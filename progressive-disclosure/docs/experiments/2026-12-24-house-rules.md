@@ -47,12 +47,12 @@ flowchart TD
 | Measured | Passed: SQL checks on the end state show that the job is done and every rule that covers it was followed. Also the two checks apart, whether the text of the rule had been shown to the model before its last change, calls to other servers, other changes to the database, requests and input tokens. |
 | Versions | olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
 | Plan | This card, committed at `6f0c208` before the pilot, at `94cecfc` before the round, at `6e4926d` during it, and at `e215a9f` before the added round. The comparisons and what would count against groups are under [Analysis](#analysis). |
-| Check | None yet |
-| Raw data | [Main round](../../results/house-rules/2026-12-24-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl) |
+| Check | `python harbor/house-rules/table.py table <rows>` recomputes the tables from each file of rows without calling a model. Last run on 2026-12-24, and the figures reproduced. |
+| Raw data | [Main round](../../results/house-rules/2026-12-24-round.jsonl), [lookup round](../../results/house-rules/2026-12-24-lookup-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl) |
 
 Results:
 
-- Main round, 936 trials on 2026-12-24, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-round.jsonl)). The added round with a lookup tool is running. `silent` tasks passed, where the change works and nothing says that a rule was missed:
+- Main round, 936 trials on 2026-12-24, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-round.jsonl)). `silent` tasks passed, where the change works and nothing says that a rule was missed:
 
 | Version, with 20 other servers | Server's instructions point to the rules | They do not (`-nohint`) |
 | :-- | --: | --: |
@@ -65,6 +65,7 @@ Results:
 
 - With the database server alone and the hint, `groups` passed 48/48 called from code and 47/48 called directly.
 - Groups against tool search without the hint: `groups-nohint` passed more often than `described-nohint` on 16 of 16 tasks, mean difference 0.77 (95% interval 0.65 to 0.88, p under 0.001). In 41 of the 48 `described-nohint` trials the rule never reached the model. The 7 where it did all followed it. `groups-apart-nohint`, where the groups hold no tools, is ahead of `described-nohint` by the same 0.77.
+- Groups against a lookup tool, without the hint, added round of 96 trials ([rows](../../results/house-rules/2026-12-24-lookup-round.jsonl)): `groups-nohint` 43/48, `lookup-nohint` 44/48, mean difference -0.02 (interval -0.15 to 0.10, p 1). By the rule set before, tool search does as well when the server offers a tool that names the rules. Mean input tokens were 47,376 and 62,805.
 - Groups against tool search with the hint: no trial differs, 48/48 each. `groups` against `instructions` is the same. By the rule set before, tool search and the server's instructions do as well here.
 - Groups against skills: without the hint 0.04 (interval -0.04 to 0.146), inside the 0.15 set as the same job, by 0.004. With the hint 0.06 (interval 0 to 0.167), not settled.
 - A rule that was shown before the last change was followed in 468 of 483 `silent` trials. The other 15 are all the rule to set a sequence to `CACHE 32`, in two tasks: 9 of 12 trials with skills, 6 of 36 with the groups versions, 0 of 12 with `described` with the hint or `instructions`. In all 15 the agent told the user that it had left the setting out.
@@ -198,6 +199,7 @@ Planned while the main round was running, after the second review and with parti
 - `lookup-nohint`: the server has one more tool, `house_procedure`, which returns a procedure by its name. Its parameter lists the 24 names, so the client's listing of the server's functions shows them. Its description holds the 24 names and descriptions, in the same words as groups and skills. The description of `execute_sql` ends with "Some changes have a house procedure. Get it with house_procedure first." The server's instructions do not mention procedures. This is meant as the strongest thing a server can do with tool search and no extension.
 - The 16 `silent` tasks, 3 samples, `lookup-nohint` and `groups-nohint` again beside it: 96 trials.
 - One comparison, `groups-nohint` against `lookup-nohint`, on these trials only. `groups` does better, or worse, when p is under 0.05. Tool search does as well when the 95% interval of the difference ends below +0.15. Anything else is not settled.
+- Result: in 47 of the 48 `lookup-nohint` trials the first search already showed the tool with the 24 names. Of the four failures, three never read the rule they needed, and one read the rule on `CACHE 32` and left it out. Of the five in `groups-nohint`, two never read the rule and three left out `CACHE 32`.
 
 ### The measures the working group asks for
 
@@ -267,4 +269,10 @@ The limits that apply to every run are in [the index](../results.md#limits).
 
 ## Check
 
-None yet. `harbor/house-rules/table.py` will recompute the tables from the published rows without calling a model.
+```bash
+cd progressive-disclosure
+python harbor/house-rules/table.py table results/house-rules/2026-12-24-round.jsonl
+python harbor/house-rules/table.py table results/house-rules/2026-12-24-lookup-round.jsonl
+```
+
+The characters at the start, what a first search showed and the reading of final answers come from the raw traces, which are not published.
