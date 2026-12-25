@@ -1665,7 +1665,7 @@ const roomCatalog = {
       "project": "progressive-disclosure",
       "slug": "2026-12-24-house-rules",
       "path": "progressive-disclosure/docs/experiments/2026-12-24-house-rules.md",
-      "status": "planned",
+      "status": "running",
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -1728,12 +1728,12 @@ const roomCatalog = {
         "Harness": "fast-agent 0.11.3 with the draft Groups client from our fork, in containers run by Harbor",
         "Measured": "Passed: SQL checks on the end state show that the job is done and every rule that covers it was followed. Also the two checks apart, whether the text of the rule had been shown to the model before its last change, calls to other servers, other changes to the database, requests and input tokens.",
         "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
-        "Plan": "This card. The comparisons and what would count against groups are under [Analysis](#analysis).",
+        "Plan": "This card, committed before the first run at `6f0c208`. The comparisons and what would count against groups are under [Analysis](#analysis).",
         "Check": "None yet",
         "Raw data": "None yet"
       },
       "results": [
-        "Planned. No runs yet."
+        "The pilot is running."
       ],
       "limits": [
         "The rules are written for this run and cannot be guessed. Some are odder than a real team's.",
