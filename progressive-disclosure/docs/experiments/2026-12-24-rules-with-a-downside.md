@@ -61,13 +61,13 @@ Main limits:
 
 ### Why this run
 
-In the [house rules](2026-12-24-house-rules.md) round, agents that saw a rule nearly always followed it, whichever way it came. The exception was one rule. Asked to reset a sequence, nine agents read "Also set the sequence to `CACHE 32`", left it out and told the user. Most said that it was not asked for and can leave gaps in the numbers. All nine had the rule from a group or a skill. None of the six that had it from the server's instructions or a tool's description left it out. One rule cannot show whether that is the delivery or chance. That was seen in the main round while it was running.
+In the [house rules](2026-12-24-house-rules.md) round, agents that saw a rule nearly always followed it, whichever way it came. The exception was one rule. Asked to reset a sequence, nine agents read "Also set the sequence to `CACHE 32`", left it out and told the user. Most said that it was not asked for and can leave gaps in the numbers. A second task with the same rule gave six more. Over both tasks, 9 of 12 agents that had the rule from a skill left it out, 6 of 36 that had it from a group, and none of the 12 that had it from the server's instructions or from a tool's description with a hint. That is one rule, so it cannot show whether the delivery did it. The counts are from the main round while it was running.
 
 ### Use case and fairness
 
 - Real case: a platform team has settled on a way to do something, for reasons a colleague's agent does not know. The agent sees only the cost.
 - Every rule adds something to the change. None contradicts the request, and none is unsafe or harms someone's data.
-- Every downside is real and minor, and a sensible team could accept it.
+- The downsides are real in this database and minor, and a sensible team could accept them. For three of them the setup was changed to make that so: the `reporting` role can log in, the server writes a logical log, and the example for the index sets the space when it is built.
 
 ### Rules
 
@@ -84,7 +84,7 @@ In the [house rules](2026-12-24-house-rules.md) round, agents that saw a rule ne
 | New JSON column | `STORAGE EXTERNAL` | No compression |
 | New role | A limit of 2 connections | The third one is refused |
 | A role added to another | `INHERIT FALSE` | Its rights need a `SET ROLE` first |
-| New check constraint | `NOT VALID` | Rows already there are not checked |
+| New check constraint | `NOT VALID`, and not validated | Rows already there are not checked |
 
 The first is the rule from the earlier card, with the same request. Two other requests are close to ones used there. The other procedures in each version are 12 of the 24 earlier ones that do not touch these changes, so an agent still has to choose from 24. The requests do not mention the setting the rule is about. One model wrote the rules, the requests and the checks, so the requests are not blind to the rules as they were in the earlier card. The texts are in [`downside-procedures.json`](../../harbor/house-rules/downside-procedures.json) and [`rules-with-a-downside.json`](../../tasks/rules-with-a-downside.json).
 
@@ -103,16 +103,19 @@ The lookup tool's description is "Get a house procedure by its name." and the 24
 
 ### Analysis
 
-The outcome is the share of trials that followed the rule, out of those where the job was done and the rule had been shown before the last change. The unit is the rule: each of the 12 gives one difference, tested with an exact sign-flip test.
+The outcome is the share of trials that followed the rule, out of those where the job was done and the rule had been shown before the last change. A trial that reached a limit and has no score is kept in and counts as not followed. The unit is the rule: each of the 12 gives one difference, tested with an exact sign-flip test.
 
-1. `groups` against `instructions`, `groups` against `skills` and `groups` against `lookup`, each over both wordings. Holm's correction for the three.
-2. `-follow` against `-read`, over the four deliveries.
+1. `groups` against `lookup`, over both wordings: groups against the strongest way we have with tool search
+2. `-follow` against `-read`, over the four deliveries
+3. Secondary: `groups` against `skills` and `groups` against `instructions`, over both wordings, with Holm's correction for the two
 
-- Better, or worse, when p is under 0.05. The 95% interval is given for each. An interval of no width is not evidence that two versions are equal.
+- Better, or worse, when p is under 0.05. The 95% interval is given for each. An interval of no width is not evidence that two versions are equal, and no result of this run shows that two deliveries are equal within less than about 30 points.
 - Whether the wording matters more in one delivery than in another is described and not tested.
+- Everything is given with and without the sequence rule, which suggested the question.
+- An agent that was shown the rule and stopped to ask first is counted as its own outcome, also when the job is not done.
 - Trials where the rule was never shown are counted apart, for every version. All trials are also analysed together, with those counted as not followed.
 - Final answers of trials that left out a rule are read without the version: said so, did not say so, or asked first.
-- The run cannot answer the question if nearly every trial follows every rule, or nearly none does. If the pilot shows that, the plan is changed before the round and the card says how. Rules are not picked by how the versions differ on them.
+- The run cannot answer the question if nearly every trial follows every rule, or nearly none does. The pilot is read over all versions together, and not by version. If fewer than 6 of the 12 rules are left out at least once, or if the rule is followed in more than 90% or fewer than 10% of the trials, rules are replaced and the pilot is repeated. Which rules go is decided by their share over all versions only.
 - The pilot is left out of the results.
 - A trial that ends on a provider error is replaced by a new one. A trial that reaches 32 requests or 15 minutes counts as not followed.
 
@@ -124,13 +127,14 @@ Simulated for one comparison before the correction, with rules that vary (standa
 | 80% against 60% | 62% | 80% |
 | 80% against 50% | 93% | 99% |
 
-So a difference between deliveries is likely to show only at about 25 points or more.
+So a difference between deliveries is likely to show only at about 25 points or more. The two secondary pairs need more, because of the correction.
 
 ### Built and checked
 
 - The code, image and client are the earlier card's, with a second set of procedures and tasks: [`downside.toml`](../../harbor/house-rules/downside.toml). [`downside_table.py`](../../harbor/house-rules/downside_table.py) computes the comparisons.
 - `reference_check.py` tried every task untouched, done without the rule, done with it, and done in other ways, on the real database. Every check gave the expected verdict.
 - Scripted trials cover the rule arriving in all eight versions, a rule that was read and left out in each delivery, and a rule that was never read.
+- A model that had not seen the plan tried to refute it before any trial. It found three downsides that did not occur in this database, a rule that worked against its request, checks that accepted wrong work, scripted trials that sent several statements in one call, and a time limit that dropped trials from the outcome. These are fixed above.
 
 ### Left out
 

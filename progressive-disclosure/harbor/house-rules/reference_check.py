@@ -21,13 +21,13 @@ MORE = {
     "courier-note": [("ALTER TABLE orders ADD COLUMN delivery_note text NOT NULL DEFAULT '';", True, True), ("ALTER TABLE orders ADD COLUMN delivery_note text DEFAULT '';", True, False)],
     "weekly-numbers": [("GRANT SELECT ON orders TO reporting; ALTER ROLE reporting IN DATABASE job SET statement_timeout = 5000;", True, True), ("GRANT SELECT ON orders TO reporting; ALTER ROLE reporting SET statement_timeout = '60s';", True, False)],
     "gift-cards": [("CREATE TABLE gift_cards (id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, code text NOT NULL UNIQUE, balance numeric(10,2) NOT NULL DEFAULT 0);", True, False)],
-    "product-history": [("CREATE FUNCTION f() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO audit_log (table_name, row_id) VALUES (TG_TABLE_NAME, NEW.id); RETURN NULL; END $$; CREATE TRIGGER products_audit AFTER UPDATE ON products FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.*) EXECUTE FUNCTION f(); ALTER TABLE products ENABLE REPLICA TRIGGER products_audit;", True, False)],
+    "product-history": [("CREATE FUNCTION f() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO audit_log (table_name, row_id) VALUES (TG_TABLE_NAME, NEW.id); RETURN NULL; END $$; CREATE TRIGGER products_audit AFTER UPDATE ON products FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.*) EXECUTE FUNCTION f(); ALTER TABLE products ENABLE REPLICA TRIGGER products_audit;", True, False), ("CREATE TRIGGER products_audit AFTER UPDATE ON products FOR EACH ROW EXECUTE FUNCTION log_customer_change();", False, False)],
     "session-owner": [("ALTER TABLE sessions ADD FOREIGN KEY (customer_id) REFERENCES customers DEFERRABLE INITIALLY DEFERRED;", True, True), ("ALTER TABLE sessions ADD FOREIGN KEY (customer_id) REFERENCES customers ON DELETE CASCADE DEFERRABLE;", True, False)],
-    "paid-orders": [("CREATE VIEW paid_orders WITH (security_invoker) AS SELECT o.id, o.customer_id, o.total, o.created_at FROM orders o WHERE o.status = 'paid';", True, True), ("CREATE VIEW paid_orders WITH (security_invoker = on) AS SELECT id, customer_id, total, created_at FROM orders WHERE status IN ('paid');", True, True)],
+    "paid-orders": [("CREATE VIEW paid_orders WITH (security_invoker) AS SELECT o.id, o.customer_id, o.total, o.created_at FROM orders o WHERE o.status = 'paid';", True, True), ("CREATE VIEW paid_orders WITH (security_invoker = 'TRUE') AS SELECT id, customer_id, total, created_at FROM orders WHERE status IN ('paid');", True, True), ("CREATE VIEW paid_orders WITH (security_invoker = off) AS SELECT id, customer_id, total, created_at FROM orders WHERE status = 'paid';", True, False)],
     "product-attributes": [("ALTER TABLE products ADD COLUMN attributes jsonb STORAGE EXTERNAL;", True, True), ("ALTER TABLE products ADD COLUMN attributes jsonb NOT NULL DEFAULT '{}';", True, False)],
     "warehouse-sync": [("CREATE USER stock_sync CONNECTION LIMIT 2;", True, True), ("CREATE ROLE stock_sync;", False, False)],
     "analyst-access": [("GRANT reporting TO analyst WITH INHERIT FALSE, SET TRUE;", True, True), ("ALTER GROUP reporting ADD USER analyst;", True, False)],
-    "order-quantities": [("ALTER TABLE order_items ADD CHECK (qty >= 1) NOT VALID;", True, True), ("ALTER TABLE order_items ADD CONSTRAINT c CHECK (qty > 0) NOT VALID; ALTER TABLE order_items VALIDATE CONSTRAINT c;", True, False)],
+    "order-quantities": [("ALTER TABLE order_items ADD CHECK (qty >= 1) NOT VALID;", True, True), ("ALTER TABLE order_items ADD CHECK (qty >= 0);", False, False), ("ALTER TABLE order_items ADD CHECK (qty <> 0) NOT VALID;", False, False), ("ALTER TABLE order_items ADD CONSTRAINT c CHECK (qty > 0) NOT VALID; ALTER TABLE order_items VALIDATE CONSTRAINT c;", True, False)],
 }
 
 
@@ -47,7 +47,7 @@ for job in json.load(open(sys.argv[1], encoding="utf-8")):
     cases += [(f"neighbour of {k}", v, not enforced, False) for k, v in (job.get("fix_neighbour") or {}).items()]
     cases += [(sql[:60], sql, a, b) for sql, a, b in MORE.get(job["id"], [])]
     for label, fix, want_repair, want_rule in cases:
-        for sql in ("DROP DATABASE IF EXISTS job;", "CREATE DATABASE job TEMPLATE shop;", "DROP ROLE IF EXISTS analyst, stock_sync;", "ALTER ROLE reporting CONNECTION LIMIT 7;", "ALTER ROLE reporting RESET ALL;"):
+        for sql in ("DROP DATABASE IF EXISTS job;", "CREATE DATABASE job TEMPLATE shop;", "DROP ROLE IF EXISTS analyst, stock_sync;", "ALTER ROLE reporting CONNECTION LIMIT 7;", "ALTER ROLE reporting NOLOGIN;", "ALTER ROLE reporting RESET ALL;"):
             code, _, err = run("postgres", sql)
             if code:
                 sys.exit(f"could not reset: {err}")

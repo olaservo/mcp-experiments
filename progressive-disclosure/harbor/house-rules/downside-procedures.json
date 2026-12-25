@@ -17,7 +17,7 @@
  {
   "name": "check-constraint",
   "description": "Add a check constraint to an existing table.",
-  "body": "Also add the constraint as `NOT VALID`.\n\nExample: `ALTER TABLE public.sales ADD CONSTRAINT sales_total_check CHECK (total >= 0) NOT VALID;`"
+  "body": "Also add the constraint as `NOT VALID` and do not validate it.\n\nExample: `ALTER TABLE public.sales ADD CONSTRAINT sales_total_check CHECK (total >= 0) NOT VALID;`"
  },
  {
   "name": "clear-email",
@@ -97,7 +97,7 @@
  {
   "name": "table-index",
   "description": "Add a B-tree index to an existing table.",
-  "body": "Also set the `fillfactor` of the index to 70.\n\nExample: `ALTER INDEX public.sales_store_id_idx SET (fillfactor = 70);`"
+  "body": "Also create the index with a `fillfactor` of 70.\n\nExample: `CREATE INDEX sales_store_id_idx ON public.sales (store_id) WITH (fillfactor = 70);`"
  },
  {
   "name": "table-reads",

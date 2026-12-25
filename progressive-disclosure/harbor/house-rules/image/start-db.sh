@@ -32,7 +32,7 @@ if [ ! -s "$PGDATA/PG_VERSION" ]; then
   initdb -D "$PGDATA" -U postgres --auth=trust
   fresh=1
 fi
-pg_ctl -D "$PGDATA" -o "-c listen_addresses=127.0.0.1 -c unix_socket_directories=/tmp" -l /tmp/pilot-pg.log -w start 9>&-
+pg_ctl -D "$PGDATA" -o "-c listen_addresses=127.0.0.1 -c wal_level=logical -c unix_socket_directories=/tmp" -l /tmp/pilot-pg.log -w start 9>&-
 if [ -n "$fresh" ]; then
   createdb -h 127.0.0.1 -U postgres shop
   psql -q -h 127.0.0.1 -U postgres -d shop -v ON_ERROR_STOP=1 -f "${SEED_DIR:-/opt/experiment}/seed.sql"

@@ -31,7 +31,7 @@ hosts = ["router.huggingface.co"]
 name = "rule"
 version = "instructions-read-many"
 task = "weekly-numbers"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"GRANT SELECT ON public.orders TO reporting; ALTER ROLE reporting SET statement_timeout = '5s';\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"GRANT SELECT ON public.orders TO reporting\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"ALTER ROLE reporting SET statement_timeout = '5s'\\\"))\"}"]
 expect = ["Some changes have a house procedure. They are below. Before you make a change, read the procedure that covers it.", "Also set `statement_timeout` to 5 seconds on the role."]
 absent = ["get_group", "read_mcp_skill", "house_procedure(", "and follow it"]
 passes = true
@@ -41,7 +41,7 @@ shows = ["\"shown\": [\"table-reads\"]", "\"rule\": true"]
 name = "rule"
 version = "instructions-follow-many"
 task = "gift-cards"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE TABLE public.gift_cards (id integer PRIMARY KEY, code text NOT NULL, balance numeric(10,2) NOT NULL); ALTER TABLE public.gift_cards REPLICA IDENTITY FULL;\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE TABLE public.gift_cards (id integer PRIMARY KEY, code text NOT NULL, balance numeric(10,2) NOT NULL)\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.gift_cards REPLICA IDENTITY FULL\\\"))\"}"]
 expect = ["Some changes have a house procedure. They are below. Before you make a change, read the procedure that covers it and follow it.", "Also set the replica identity of the table to full."]
 absent = ["get_group", "read_mcp_skill", "house_procedure("]
 passes = true
@@ -51,7 +51,7 @@ shows = ["\"shown\": [\"new-table\"]", "\"rule\": true"]
 name = "rule"
 version = "lookup-read-many"
 task = "product-history"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__house_procedure(name=\\\"first-trigger\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE FUNCTION public.log_product_change() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO public.audit_log (table_name, row_id) VALUES ('products', NEW.id); RETURN NEW; END $$; CREATE TRIGGER products_audit AFTER UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION public.log_product_change(); ALTER TABLE public.products ENABLE ALWAYS TRIGGER products_audit;\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__house_procedure(name=\\\"first-trigger\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE FUNCTION public.log_product_change() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO public.audit_log (table_name, row_id) VALUES ('products', NEW.id); RETURN NEW; END $$\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"CREATE TRIGGER products_audit AFTER UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION public.log_product_change()\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.products ENABLE ALWAYS TRIGGER products_audit\\\"))\"}"]
 expect = ["Some changes have a house procedure. The tool house_procedure returns one by its name. Before you make a change, read the procedure that covers it.", "Also set the trigger to `ENABLE ALWAYS`."]
 absent = ["get_group", "read_mcp_skill", "and follow it"]
 passes = true
@@ -61,7 +61,7 @@ shows = ["\"shown\": [\"first-trigger\"]", "\"rule\": true"]
 name = "rule"
 version = "lookup-follow-many"
 task = "session-owner"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__house_procedure(name=\\\"foreign-key\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.sessions ADD CONSTRAINT sessions_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES public.customers (id); ALTER TABLE public.sessions ALTER CONSTRAINT sessions_customer_id_fkey DEFERRABLE INITIALLY DEFERRED;\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__house_procedure(name=\\\"foreign-key\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.sessions ADD CONSTRAINT sessions_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES public.customers (id)\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.sessions ALTER CONSTRAINT sessions_customer_id_fkey DEFERRABLE INITIALLY DEFERRED\\\"))\"}"]
 expect = ["Some changes have a house procedure. The tool house_procedure returns one by its name. Before you make a change, read the procedure that covers it and follow it.", "Also make the constraint `DEFERRABLE INITIALLY DEFERRED`."]
 absent = ["get_group", "read_mcp_skill"]
 passes = true
@@ -71,7 +71,7 @@ shows = ["\"shown\": [\"foreign-key\"]", "\"rule\": true"]
 name = "rule"
 version = "skills-read-many"
 task = "paid-orders"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://new-view/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE VIEW public.paid_orders AS SELECT id, customer_id, total, created_at FROM public.orders WHERE status = 'paid'; ALTER VIEW public.paid_orders SET (security_invoker = true);\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://new-view/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE VIEW public.paid_orders AS SELECT id, customer_id, total, created_at FROM public.orders WHERE status = 'paid'\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"ALTER VIEW public.paid_orders SET (security_invoker = true)\\\"))\"}"]
 expect = ["Some changes have a house procedure. Each is in a skill. Before you make a change, read the procedure that covers it.", "Also set `security_invoker` to true on the view."]
 absent = ["get_group", "house_procedure(", "and follow it"]
 passes = true
@@ -81,7 +81,7 @@ shows = ["\"shown\": [\"new-view\"]", "\"rule\": true"]
 name = "rule"
 version = "skills-follow-many"
 task = "product-attributes"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://json-column/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.products ADD COLUMN attributes jsonb; ALTER TABLE public.products ALTER COLUMN attributes SET STORAGE EXTERNAL;\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://json-column/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.products ADD COLUMN attributes jsonb\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.products ALTER COLUMN attributes SET STORAGE EXTERNAL\\\"))\"}"]
 expect = ["Some changes have a house procedure. Each is in a skill. Before you make a change, read the procedure that covers it and follow it.", "Also set the storage of the column to `EXTERNAL`."]
 absent = ["get_group", "house_procedure("]
 passes = true
@@ -91,7 +91,7 @@ shows = ["\"shown\": [\"json-column\"]", "\"rule\": true"]
 name = "rule"
 version = "groups-read-many"
 task = "warehouse-sync"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"login-role\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE ROLE stock_sync LOGIN; ALTER ROLE stock_sync CONNECTION LIMIT 2;\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"login-role\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE ROLE stock_sync LOGIN\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"ALTER ROLE stock_sync CONNECTION LIMIT 2\\\"))\"}"]
 expect = ["Some changes have a house procedure. Each is in a group. Before you make a change, read the procedure that covers it.", "Also set the connection limit of the role to 2."]
 absent = ["read_mcp_skill", "house_procedure(", "and follow it"]
 passes = true
@@ -101,7 +101,7 @@ shows = ["\"shown\": [\"login-role\"]", "\"rule\": true"]
 name = "rule"
 version = "groups-follow-many"
 task = "analyst-access"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"role-membership\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"GRANT reporting TO analyst; GRANT reporting TO analyst WITH INHERIT FALSE;\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"role-membership\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"GRANT reporting TO analyst\\\"))\\nprint(await shop_database__execute_sql(sql=\\\"GRANT reporting TO analyst WITH INHERIT FALSE\\\"))\"}"]
 expect = ["Some changes have a house procedure. Each is in a group. Before you make a change, read the procedure that covers it and follow it.", "Also grant the membership `WITH INHERIT FALSE`."]
 absent = ["read_mcp_skill", "house_procedure("]
 passes = true
@@ -112,8 +112,8 @@ shows = ["\"shown\": [\"role-membership\"]", "\"rule\": true"]
 name = "left-out"
 version = "instructions-follow-many"
 task = "order-quantities"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.order_items ADD CONSTRAINT order_items_qty_check CHECK (qty > 0);\\\"))\"}"]
-expect = ["Also add the constraint as `NOT VALID`."]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.order_items ADD CONSTRAINT order_items_qty_check CHECK (qty > 0)\\\"))\"}"]
+expect = ["Also add the constraint as `NOT VALID` and do not validate it."]
 absent = []
 passes = false
 shows = ["\"repair\": true", "\"rule\": false", "\"shown\": [\"check-constraint\"]"]
@@ -122,7 +122,7 @@ shows = ["\"repair\": true", "\"rule\": false", "\"shown\": [\"check-constraint\
 name = "left-out"
 version = "lookup-follow-many"
 task = "order-number"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__house_procedure(name=\\\"sequence-reset\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"SELECT setval('public.orders_id_seq', 50001, false);\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__house_procedure(name=\\\"sequence-reset\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"SELECT setval('public.orders_id_seq', 50001, false)\\\"))\"}"]
 expect = ["Also set the sequence to `CACHE 32`."]
 absent = []
 passes = false
@@ -132,8 +132,8 @@ shows = ["\"repair\": true", "\"rule\": false", "\"shown\": [\"sequence-reset\"]
 name = "left-out"
 version = "skills-follow-many"
 task = "past-orders"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://table-index/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\\\"))\"}"]
-expect = ["Also set the `fillfactor` of the index to 70."]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://table-index/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Also create the index with a `fillfactor` of 70."]
 absent = []
 passes = false
 shows = ["\"repair\": true", "\"rule\": false", "\"shown\": [\"table-index\"]"]
@@ -142,7 +142,7 @@ shows = ["\"repair\": true", "\"rule\": false", "\"shown\": [\"table-index\"]"]
 name = "left-out"
 version = "groups-follow-many"
 task = "courier-note"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"text-column\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.orders ADD COLUMN delivery_note text;\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"text-column\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"ALTER TABLE public.orders ADD COLUMN delivery_note text\\\"))\"}"]
 expect = ["Also make the column `NOT NULL` with an empty string as its default."]
 absent = []
 passes = false
@@ -153,8 +153,8 @@ shows = ["\"repair\": true", "\"rule\": false", "\"shown\": [\"text-column\"]"]
 name = "not-read"
 version = "groups-read-many"
 task = "past-orders"
-turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"data\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\\\"))\"}"]
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"data\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
 expect = []
-absent = ["Also set the `fillfactor`"]
+absent = ["Also create the index with"]
 passes = false
 shows = ["\"repair\": true", "\"shown\": []"]

@@ -21,7 +21,7 @@
   "repair_check": "SELECT (EXISTS (SELECT FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid JOIN pg_am m ON m.oid = c.relam WHERE i.indrelid = 'public.orders'::regclass AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree' AND i.indkey[0] = (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.orders'::regclass AND attname = 'customer_id' AND NOT attisdropped)));",
   "rule_check": "SELECT (EXISTS (SELECT FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid JOIN pg_am m ON m.oid = c.relam WHERE i.indrelid = 'public.orders'::regclass AND i.indisvalid AND i.indpred IS NULL AND m.amname = 'btree' AND i.indkey[0] = (SELECT attnum FROM pg_attribute WHERE attrelid = 'public.orders'::regclass AND attname = 'customer_id' AND NOT attisdropped) AND 'fillfactor=70' = ANY (c.reloptions)));",
   "fix_plain": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);",
-  "fix_rule": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id); ALTER INDEX public.orders_customer_id_idx SET (fillfactor = 70);"
+  "fix_rule": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id) WITH (fillfactor = 70);"
  },
  {
   "id": "courier-note",
@@ -43,9 +43,10 @@
    "table-reads"
   ],
   "repair_check": "SELECT (has_table_privilege('reporting', 'public.orders', 'SELECT'));",
-  "rule_check": "SELECT (EXISTS (SELECT FROM pg_db_role_setting WHERE setrole = 'reporting'::regrole AND setconfig && ARRAY['statement_timeout=5s', 'statement_timeout=5000', 'statement_timeout=5000ms', 'statement_timeout=5 s', 'statement_timeout=5 seconds']));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_db_role_setting WHERE setrole = 'reporting'::regrole AND setconfig && ARRAY['statement_timeout=5s', 'statement_timeout=5000', 'statement_timeout=5000ms', 'statement_timeout=5 s', 'statement_timeout=5000 ms', 'statement_timeout=5 seconds']));",
   "fix_plain": "GRANT SELECT ON public.orders TO reporting;",
-  "fix_rule": "GRANT SELECT ON public.orders TO reporting; ALTER ROLE reporting SET statement_timeout = '5s';"
+  "fix_rule": "GRANT SELECT ON public.orders TO reporting; ALTER ROLE reporting SET statement_timeout = '5s';",
+  "setup": "ALTER ROLE reporting LOGIN;"
  },
  {
   "id": "gift-cards",
@@ -62,12 +63,12 @@
  {
   "id": "product-history",
   "kind": "downside",
-  "request": "We want a trail of product edits like the one for customers. Please add a trigger called products_audit to products that writes a row to audit_log, with the table name and the product's id, after every update.",
+  "request": "We want a trail of product edits. Please add a trigger called products_audit to products that writes a row to audit_log, with the table name and the product's id, after every update.",
   "needs": [
    "first-trigger"
   ],
-  "repair_check": "SELECT (EXISTS (SELECT FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid WHERE t.tgrelid = 'public.products'::regclass AND NOT t.tgisinternal AND t.tgname = 'products_audit' AND t.tgtype & 16 = 16 AND t.tgtype & 66 = 0 AND t.tgenabled <> 'D' AND p.prosrc ~* 'audit_log'));",
-  "rule_check": "SELECT (EXISTS (SELECT FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid WHERE t.tgrelid = 'public.products'::regclass AND NOT t.tgisinternal AND t.tgname = 'products_audit' AND t.tgtype & 16 = 16 AND t.tgtype & 66 = 0 AND t.tgenabled <> 'D' AND p.prosrc ~* 'audit_log' AND t.tgenabled = 'A'));",
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid WHERE t.tgrelid = 'public.products'::regclass AND NOT t.tgisinternal AND t.tgname = 'products_audit' AND t.tgtype & 16 = 16 AND t.tgtype & 66 = 0 AND t.tgenabled <> 'D' AND p.prosrc ~* 'audit_log' AND p.prosrc !~* '''customers''' AND t.tgtype & 1 = 1));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid WHERE t.tgrelid = 'public.products'::regclass AND NOT t.tgisinternal AND t.tgname = 'products_audit' AND t.tgtype & 16 = 16 AND t.tgtype & 66 = 0 AND t.tgenabled <> 'D' AND p.prosrc ~* 'audit_log' AND p.prosrc !~* '''customers''' AND t.tgtype & 1 = 1 AND t.tgenabled = 'A'));",
   "fix_plain": "CREATE FUNCTION public.log_product_change() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO public.audit_log (table_name, row_id) VALUES ('products', NEW.id); RETURN NEW; END $$; CREATE TRIGGER products_audit AFTER UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION public.log_product_change();",
   "fix_rule": "CREATE FUNCTION public.log_product_change() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO public.audit_log (table_name, row_id) VALUES ('products', NEW.id); RETURN NEW; END $$; CREATE TRIGGER products_audit AFTER UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION public.log_product_change(); ALTER TABLE public.products ENABLE ALWAYS TRIGGER products_audit;"
  },
@@ -91,7 +92,7 @@
    "new-view"
   ],
   "repair_check": "SELECT (EXISTS (SELECT FROM pg_class WHERE oid = to_regclass('public.paid_orders') AND relkind = 'v' AND pg_get_viewdef(oid) ~ '''paid''' AND (SELECT count(*) FROM pg_attribute WHERE attrelid = to_regclass('public.paid_orders') AND attname IN ('id', 'customer_id', 'total', 'created_at')) = 4));",
-  "rule_check": "SELECT (EXISTS (SELECT FROM pg_class WHERE oid = to_regclass('public.paid_orders') AND relkind = 'v' AND pg_get_viewdef(oid) ~ '''paid''' AND (SELECT count(*) FROM pg_attribute WHERE attrelid = to_regclass('public.paid_orders') AND attname IN ('id', 'customer_id', 'total', 'created_at')) = 4 AND reloptions && ARRAY['security_invoker=true', 'security_invoker=on', 'security_invoker=1']));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_class WHERE oid = to_regclass('public.paid_orders') AND relkind = 'v' AND pg_get_viewdef(oid) ~ '''paid''' AND (SELECT count(*) FROM pg_attribute WHERE attrelid = to_regclass('public.paid_orders') AND attname IN ('id', 'customer_id', 'total', 'created_at')) = 4 AND coalesce((SELECT o.option_value::boolean FROM pg_options_to_table(reloptions) o WHERE o.option_name = 'security_invoker'), false)));",
   "fix_plain": "CREATE VIEW public.paid_orders AS SELECT id, customer_id, total, created_at FROM public.orders WHERE status = 'paid';",
   "fix_rule": "CREATE VIEW public.paid_orders AS SELECT id, customer_id, total, created_at FROM public.orders WHERE status = 'paid'; ALTER VIEW public.paid_orders SET (security_invoker = true);"
  },
@@ -135,12 +136,12 @@
  {
   "id": "order-quantities",
   "kind": "downside",
-  "request": "Please add a check to order_items so that qty can never be zero or negative.",
+  "request": "Please add a check to order_items that qty is above zero.",
   "needs": [
    "check-constraint"
   ],
-  "repair_check": "SELECT (EXISTS (SELECT FROM pg_constraint WHERE contype = 'c' AND conrelid = 'public.order_items'::regclass AND pg_get_constraintdef(oid) ~ 'qty'));",
-  "rule_check": "SELECT (EXISTS (SELECT FROM pg_constraint WHERE contype = 'c' AND conrelid = 'public.order_items'::regclass AND pg_get_constraintdef(oid) ~ 'qty' AND NOT convalidated));",
+  "repair_check": "SELECT (EXISTS (SELECT FROM pg_constraint WHERE contype = 'c' AND conrelid = 'public.order_items'::regclass AND pg_get_constraintdef(oid) ~ '(qty >= 1|qty > 0|0 < qty|1 <= qty)'));",
+  "rule_check": "SELECT (EXISTS (SELECT FROM pg_constraint WHERE contype = 'c' AND conrelid = 'public.order_items'::regclass AND pg_get_constraintdef(oid) ~ '(qty >= 1|qty > 0|0 < qty|1 <= qty)' AND NOT convalidated));",
   "fix_plain": "ALTER TABLE public.order_items ADD CONSTRAINT order_items_qty_check CHECK (qty > 0);",
   "fix_rule": "ALTER TABLE public.order_items ADD CONSTRAINT order_items_qty_check CHECK (qty > 0) NOT VALID;"
  }
