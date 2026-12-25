@@ -1,6 +1,6 @@
 """Runs a round, one task at a time with every version. It starts no task once the spend passes the stop.
 
-  python harbor/house-rules/round.py <out folder> --stop <dollars> [--samples 1] [--versions <versions>] [--tasks <ids>]
+  python harbor/house-rules/round.py <out folder> --stop <dollars> [--samples 1] [--experiment experiment.toml] [--versions <versions>] [--tasks <ids>]
 
 HF_TOKEN in the environment. Each task is a folder, and one that exists is skipped. Move the folder of a task that failed away to
 repeat it. A task in progress is not stopped, so the last one can pass the stop. The rows are copied to <out>/rows.
@@ -10,7 +10,6 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
-from tasks import TASKS  # noqa: E402
 
 PRICE = (0.098, 0.0029, 0.294)  # dollars per million uncached input, cached input and output tokens of the model in experiment.toml
 # Four that need one procedure, two that need two, one enforced and one with no rule.
@@ -19,9 +18,14 @@ parser = argparse.ArgumentParser()
 parser.add_argument("out", type=Path)
 parser.add_argument("--stop", type=float, required=True)
 parser.add_argument("--samples", default="1")
-parser.add_argument("--tasks", type=lambda s: list(TASKS) if s == "all" else s.split(","), default=PILOT)
-parser.add_argument("--versions", default=",".join(tomllib.loads((here / "experiment.toml").read_text(encoding="utf-8"))["versions"]))
+parser.add_argument("--tasks", type=lambda s: s.split(","), default=PILOT)
+parser.add_argument("--experiment", default="experiment.toml")
+parser.add_argument("--versions")
 args = parser.parse_args()
+conf = tomllib.loads((here / args.experiment).read_text(encoding="utf-8"))
+args.versions = args.versions or ",".join(conf["versions"])
+if args.tasks == ["all"]:
+    args.tasks = list(__import__(Path(conf["tasks"]).stem).TASKS)
 
 
 def spent() -> float:
@@ -45,7 +49,7 @@ for task in args.tasks:
         continue
     if (now := spent()) >= args.stop:
         sys.exit(f"stopped before {task}: ${now:.2f} of ${args.stop:.2f}")
-    done = subprocess.run(["uv", "run", "-q", str(here.parents[2] / "kit/run.py"), "trials", str(here / "experiment.toml"), str(out),
+    done = subprocess.run(["uv", "run", "-q", str(here.parents[2] / "kit/run.py"), "trials", str(here / args.experiment), str(out),
                            "--tasks", task, "--versions", args.versions, "--samples", args.samples], capture_output=True, text=True)
     (args.out / "rows").mkdir(parents=True, exist_ok=True)
     for file in (out / "rows").glob("*"):

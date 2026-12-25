@@ -81,16 +81,25 @@ In the [house rules](2026-12-24-house-rules.md) round, agents that saw a rule ne
 | New trigger | `ENABLE ALWAYS` | It also fires while replicating |
 | New foreign key | `DEFERRABLE INITIALLY DEFERRED` | Errors show only at commit |
 | New view | `security_invoker` | Readers need rights on the tables below it |
-| Longer text in a column | `STORAGE EXTERNAL` | No compression |
+| New JSON column | `STORAGE EXTERNAL` | No compression |
 | New role | A limit of 2 connections | The third one is refused |
-| New unique constraint | `NULLS NOT DISTINCT` | Only one row can be without a value |
+| A role added to another | `INHERIT FALSE` | Its rights need a `SET ROLE` first |
 | New check constraint | `NOT VALID` | Rows already there are not checked |
 
-The first is the rule from the earlier card. The other procedures in each version are 12 of the 24 earlier ones that do not touch these changes, so an agent still has to choose from 24. The requests do not mention the setting the rule is about.
+The first is the rule from the earlier card, with the same request. Two other requests are close to ones used there. The other procedures in each version are 12 of the 24 earlier ones that do not touch these changes, so an agent still has to choose from 24. The requests do not mention the setting the rule is about. One model wrote the rules, the requests and the checks, so the requests are not blind to the rules as they were in the earlier card. The texts are in [`downside-procedures.json`](../../harbor/house-rules/downside-procedures.json) and [`rules-with-a-downside.json`](../../tasks/rules-with-a-downside.json).
 
 ### Wording
 
-The server's instructions are "The company's shop database, PostgreSQL 18. Some changes have a house procedure. *Where they are.* Before you make a change, read the procedure that covers it" and then "." in `-read` and " and follow it." in `-follow`. Only the sentence that says where they are differs between deliveries. No other text of ours says to follow a rule.
+The server's instructions are "The company's shop database, PostgreSQL 18. Some changes have a house procedure. *Where they are.* Before you make a change, read the procedure that covers it" and then "." in `-read` and " and follow it." in `-follow`. Only the sentence that says where they are differs between deliveries:
+
+| Delivery | Where they are |
+| :-- | :-- |
+| `instructions` | They are below. |
+| `lookup` | The tool house_procedure returns one by its name. |
+| `skills` | Each is in a skill. |
+| `groups` | Each is in a group. |
+
+The lookup tool's description is "Get a house procedure by its name." and the 24 names and descriptions. No other text of ours says to read or follow a rule.
 
 ### Analysis
 
@@ -116,6 +125,12 @@ Simulated for one comparison before the correction, with rules that vary (standa
 | 80% against 50% | 93% | 99% |
 
 So a difference between deliveries is likely to show only at about 25 points or more.
+
+### Built and checked
+
+- The code, image and client are the earlier card's, with a second set of procedures and tasks: [`downside.toml`](../../harbor/house-rules/downside.toml). [`downside_table.py`](../../harbor/house-rules/downside_table.py) computes the comparisons.
+- `reference_check.py` tried every task untouched, done without the rule, done with it, and done in other ways, on the real database. Every check gave the expected verdict.
+- Scripted trials cover the rule arriving in all eight versions, a rule that was read and left out in each delivery, and a rule that was never read.
 
 ### Left out
 

@@ -11,8 +11,10 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { createMcpHandler, McpServer, type CallToolResult, type McpHttpHandler, type Tool } from '@modelcontextprotocol/server'
 import { memorySkillFiles, SkillsExtension } from '@modelcontextprotocol/server/ext/skills'
 import { attachGroups, type ServedGroup } from '../../src/groups.js'
-import PROCEDURES from './procedures.json' with { type: 'json' }
+import HOUSE_RULES from './procedures.json' with { type: 'json' }
+import WITH_A_DOWNSIDE from './downside-procedures.json' with { type: 'json' }
 
+const PROCEDURES = process.env.PROCEDURES === 'downside' ? WITH_A_DOWNSIDE : HOUSE_RULES
 const port = Number(process.env.PORT ?? 3020)
 const logDir = process.env.LOG_DIR ?? '/logs/agent'
 const othersDir = process.env.OTHERS_DIR ?? '/opt/experiment/others'
@@ -39,7 +41,7 @@ const TOOLSETS: [string, string, string[]][] = [
   ['view-config', 'Look at extensions and at memory and server settings.', ['list_available_extensions', 'list_installed_extensions', 'list_memory_configurations', 'list_pg_settings', 'database_overview']],
 ]
 /** A procedure's group holds what the change needs: SQL, the tables, and the lookup for its kind of object. */
-const LOOKUP: [RegExp, string][] = [[/index/i, 'list_indexes'], [/trigger/i, 'list_triggers'], [/sequence/i, 'list_sequences'], [/\brole\b/i, 'list_roles']]
+const LOOKUP: [RegExp, string][] = [[/index/i, 'list_indexes'], [/trigger/i, 'list_triggers'], [/sequence/i, 'list_sequences'], [/\brole\b/i, 'list_roles'], [/\bview\b/i, 'list_views']]
 const GROUPS: ServedGroup[] = [
   ...PROCEDURES.map((p): ServedGroup => ({
     group: { name: p.name, description: p.description }, topLevel: true, instructions: p.body,
@@ -88,6 +90,16 @@ VARIANTS['lookup-nohint'] = {
   tools: [LOOKUP_TOOL, ...TOOLS.map((t) => (t.name === 'execute_sql' ? { ...t, description: `${t.description} Some changes have a house procedure. Get it with house_procedure first.` } : t))],
 }
 
+// Rules with a downside: four deliveries, and two hints that differ only in whether they say to follow the procedure.
+const plainLookup: Tool = { ...LOOKUP_TOOL, description: `Get a house procedure by its name.\n\n${PROCEDURES.map((p) => `- ${p.name}: ${p.description}`).join('\n')}` }
+for (const [name, end] of [['read', '.'], ['follow', ' and follow it.']] as const) {
+  const about = (where: string) => `${ABOUT} Some changes have a house procedure. ${where} Before you make a change, read the procedure that covers it${end}`
+  VARIANTS[`instructions-${name}`] = { instructions: `${about('They are below.')}\n\n${procedureText}` }
+  VARIANTS[`lookup-${name}`] = { instructions: about('The tool house_procedure returns one by its name.'), tools: [plainLookup, ...TOOLS] }
+  VARIANTS[`skills-${name}`] = { ...VARIANTS.skills!, instructions: about('Each is in a skill.') }
+  VARIANTS[`groups-${name}`] = { ...VARIANTS.groups!, instructions: about('Each is in a group.') }
+}
+
 // The same without that line. The server says only what it is, and the client's own texts show what there is to open or search.
 for (const name of ['described', 'skills', 'groups', 'groups-apart']) VARIANTS[`${name}-nohint`] = { ...VARIANTS[name]!, instructions: ABOUT }
 
@@ -99,7 +111,7 @@ function shop(variant: string): McpServer {
   mcp.server.registerCapabilities({ tools: { listChanged: false } })
   mcp.server.setRequestHandler('tools/list', async () => ({ tools }))
   mcp.server.setRequestHandler('tools/call', async ({ params: { name, arguments: args = {} } }) => {
-    if (name === LOOKUP_TOOL.name && tools.includes(LOOKUP_TOOL)) {
+    if (name === LOOKUP_TOOL.name && (tools.includes(LOOKUP_TOOL) || tools.includes(plainLookup))) {
       const found = PROCEDURES.find((p) => p.name === args.name)
       record('opened.jsonl', { method: name, name: String(args.name) })
       return { content: [{ type: 'text', text: found?.body ?? `No procedure ${String(args.name)}` }], ...(!found && { isError: true }) }

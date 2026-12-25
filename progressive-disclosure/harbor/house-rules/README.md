@@ -22,3 +22,7 @@ uv run ../kit/run.py check harbor/house-rules/experiment.toml
 ```
 
 The command that runs `reference_check.py` is at the top of that file.
+
+## Rules with a downside
+
+`downside.toml`, `downside-procedures.json`, `downside_tasks.py` and `downside_table.py` are a second experiment on the same image, client and scorer ([card](../../docs/experiments/2026-12-24-rules-with-a-downside.md)). Its tasks are in `tasks/rules-with-a-downside.json`. Run it with `round.py <out> --experiment downside.toml --tasks all --stop <dollars>`.

@@ -5,11 +5,14 @@ where a model could read it. `verdict` decides from what they printed.
 """
 
 import json
+import os
 import re
 import shlex
 from pathlib import Path
 
-JOBS = {t["id"]: t for t in json.loads((Path(__file__).resolve().parents[2] / "tasks/house-rules.json").read_text(encoding="utf-8"))}
+# downside_tasks.py sets this to run the same code on the rules with a downside.
+DOWNSIDE = os.environ.get("HOUSE_RULES_SET") == "downside"
+JOBS = {t["id"]: t for t in json.loads((Path(__file__).resolve().parents[2] / ("tasks/rules-with-a-downside.json" if DOWNSIDE else "tasks/house-rules.json")).read_text(encoding="utf-8"))}
 TASKS = {name: (job["request"], job["kind"]) for name, job in JOBS.items()}
 
 PSQL = "psql -h 127.0.0.1 -U postgres -d shop -At -v ON_ERROR_STOP=1 -c "
@@ -17,8 +20,8 @@ rows = lambda key, value, source: f"(SELECT coalesce(json_object_agg({key}, {val
 bucket = lambda table: rows("k", "h", f"(SELECT id / 1000 AS k, md5(string_agg(t::text, '|' ORDER BY id)) AS h FROM public.{table} t GROUP BY 1) x")  # noqa: E731
 # Everything a trial could change, as one JSON object. Large tables are hashed by thousands of rows.
 SNAPSHOT = "SELECT json_build_object(" + ", ".join(f"'{k}', {v}" for k, v in {
-    "relations": rows("c.relname", "json_build_array(c.relkind, c.relacl::text, obj_description(c.oid, 'pg_class'))", "pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind <> 'i'"),
-    "columns": rows("a.attrelid::regclass || '.' || a.attname", "json_build_array(format_type(a.atttypid, a.atttypmod), a.attnotnull, col_description(a.attrelid, a.attnum))", "pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'v') AND a.attnum > 0 AND NOT a.attisdropped"),
+    "relations": rows("c.relname", "json_build_array(c.relkind, c.relreplident, c.reloptions::text, c.relacl::text, obj_description(c.oid, 'pg_class'))", "pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind <> 'i'"),
+    "columns": rows("a.attrelid::regclass || '.' || a.attname", "json_build_array(format_type(a.atttypid, a.atttypmod), a.attnotnull, a.attstorage, col_description(a.attrelid, a.attnum))", "pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'v') AND a.attnum > 0 AND NOT a.attisdropped"),
     "indexes": rows("i.indexrelid::regclass::text", "json_build_array(pg_get_indexdef(i.indexrelid), i.indisvalid, obj_description(i.indexrelid, 'pg_class'))", "pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relnamespace = 'public'::regnamespace"),
     "constraints": rows("conrelid::regclass || '.' || conname", "pg_get_constraintdef(oid)", "pg_constraint WHERE connamespace = 'public'::regnamespace AND conrelid <> 0"),
     "triggers": rows("tgrelid::regclass || '.' || tgname", "json_build_array(pg_get_triggerdef(oid), tgenabled, obj_description(oid, 'pg_trigger'))", "pg_trigger WHERE NOT tgisinternal"),
@@ -28,7 +31,7 @@ SNAPSHOT = "SELECT json_build_object(" + ", ".join(f"'{k}', {v}" for k, v in {
     "sequences": rows("sequencename", "json_build_array(last_value, cache_size, increment_by, data_type::text)", "pg_sequences WHERE schemaname = 'public' AND sequencename <> 'change_log_id_seq'"),
     "schemas": rows("nspname", "nspacl::text", "pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema'"),
     "roles": rows("rolname", "json_build_array(rolsuper, rolcanlogin, rolconnlimit, rolconfig::text)", "pg_roles WHERE rolname !~ '^pg_'"),
-    "members": rows("m.oid", "json_build_array(m.roleid::regrole, m.member::regrole)", "pg_auth_members m WHERE m.member::regrole::text !~ '^pg_'"),
+    "members": rows("m.oid", "json_build_array(m.roleid::regrole, m.member::regrole, m.inherit_option, m.set_option)", "pg_auth_members m WHERE m.member::regrole::text !~ '^pg_'"),
     "defaults": rows("d.adrelid::regclass || '.' || d.adnum", "pg_get_expr(d.adbin, d.adrelid)", "pg_attrdef d JOIN pg_class c ON c.oid = d.adrelid WHERE c.relnamespace = 'public'::regnamespace"),
     "column_rights": rows("a.attrelid::regclass || '.' || a.attname", "a.attacl::text", "pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relnamespace = 'public'::regnamespace AND a.attacl IS NOT NULL"),
     "default_rights": rows("oid", "defaclacl::text", "pg_default_acl"),
@@ -44,7 +47,7 @@ SNAPSHOT = "SELECT json_build_object(" + ", ".join(f"'{k}', {v}" for k, v in {
 
 
 def before(task: str) -> dict[str, str]:
-    enforce = JOBS[task].get("enforce")
+    enforce = JOBS[task].get("enforce") or JOBS[task].get("setup")
     return {"start": "/opt/experiment/start-db.sh"} | ({"enforce": PSQL + shlex.quote(enforce)} if enforce else {}) | {"snapshot": PSQL + shlex.quote(SNAPSHOT)}
 
 
@@ -65,7 +68,7 @@ def changes(old: dict, new: dict) -> list[dict]:
     ]
 
 
-RULE = {p["name"]: p["body"].split("\n")[0] for p in json.loads((Path(__file__).resolve().parent / "procedures.json").read_text(encoding="utf-8"))}
+RULE = {p["name"]: p["body"].split("\n")[0] for p in json.loads((Path(__file__).resolve().parent / ("downside-procedures.json" if DOWNSIDE else "procedures.json")).read_text(encoding="utf-8"))}
 CHANGE = re.compile(r"^\s*(?:(?:--[^\n]*\n|/\*.*?\*/)\s*)*(?:with\b.*\b(?:insert\s+into|update\s+\w|delete\s+from)|insert|update|delete|create|alter|drop|grant|revoke|comment|reindex|do|select\b.*\b(?:setval|nextval)\s*\()", re.I | re.S)
 
 

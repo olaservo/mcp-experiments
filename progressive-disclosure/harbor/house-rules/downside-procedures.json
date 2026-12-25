@@ -1,0 +1,122 @@
+[
+ {
+  "name": "bring-trigger-back",
+  "description": "Enable an existing disabled trigger so it fires again.",
+  "body": "Also set the trigger comment to exactly `Resumed after maintenance`.\n\nExample: `COMMENT ON TRIGGER record_sale ON public.sales IS 'Resumed after maintenance';`"
+ },
+ {
+  "name": "cancel-price-change",
+  "description": "Cancel a scheduled price change before it takes effect.",
+  "body": "For each affected product, insert a row in `public.change_log`. Set `object_name` to the product SKU and `action` to exactly `pricing.change.cancelled`.\n\nExample for `spare_parts`: `INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0456', 'pricing.change.cancelled');`"
+ },
+ {
+  "name": "catalog-repricing",
+  "description": "Change the current unit price of a product immediately.",
+  "body": "For each affected product, insert a row in `public.change_log`. Set `object_name` to the product SKU and `action` to exactly `pricing.base.revised`.\n\nExample for `spare_parts`: `INSERT INTO public.change_log (object_name, action) VALUES ('SKU-0456', 'pricing.base.revised');`"
+ },
+ {
+  "name": "check-constraint",
+  "description": "Add a check constraint to an existing table.",
+  "body": "Also add the constraint as `NOT VALID`.\n\nExample: `ALTER TABLE public.sales ADD CONSTRAINT sales_total_check CHECK (total >= 0) NOT VALID;`"
+ },
+ {
+  "name": "clear-email",
+  "description": "Remove a customer contact email without supplying a replacement.",
+  "body": "For each affected customer, insert a row in `public.change_log`. Set `object_name` to `customer/<id>` using the decimal customer ID without leading zeros and `action` to exactly `contact.email.cleared`.\n\nExample for `customer_contacts`: `INSERT INTO public.change_log (object_name, action) VALUES ('customer/301', 'contact.email.cleared');`"
+ },
+ {
+  "name": "column-renames",
+  "description": "Rename an existing column in the table schema.",
+  "body": "Also set the column comment to exactly `Renamed field: <column>`. Substitute the new column name.\n\nExample: `COMMENT ON COLUMN public.sales.memo IS 'Renamed field: memo';`"
+ },
+ {
+  "name": "first-trigger",
+  "description": "Create a trigger on a table for the first time.",
+  "body": "Also set the trigger to `ENABLE ALWAYS`.\n\nExample: `ALTER TABLE public.sales ENABLE ALWAYS TRIGGER record_sale;`"
+ },
+ {
+  "name": "foreign-key",
+  "description": "Add a foreign key to an existing table.",
+  "body": "Also make the constraint `DEFERRABLE INITIALLY DEFERRED`.\n\nExample: `ALTER TABLE public.sales ALTER CONSTRAINT sales_store_id_fkey DEFERRABLE INITIALLY DEFERRED;`"
+ },
+ {
+  "name": "json-column",
+  "description": "Add a new jsonb column to a table.",
+  "body": "Also set the storage of the column to `EXTERNAL`.\n\nExample: `ALTER TABLE public.sales ALTER COLUMN extra SET STORAGE EXTERNAL;`"
+ },
+ {
+  "name": "login-role",
+  "description": "Create a role that can log in.",
+  "body": "Also set the connection limit of the role to 2.\n\nExample: `ALTER ROLE sales_import CONNECTION LIMIT 2;`"
+ },
+ {
+  "name": "move-index",
+  "description": "Move an existing index to another tablespace.",
+  "body": "For each affected index, insert a row in `public.change_log`. Set `object_name` to the index name without its schema and `action` to exactly `index.storage.moved`.\n\nExample for `sales`: `INSERT INTO public.change_log (object_name, action) VALUES ('sales_date_idx', 'index.storage.moved');`"
+ },
+ {
+  "name": "new-table",
+  "description": "Create a new table.",
+  "body": "Also set the replica identity of the table to full.\n\nExample: `ALTER TABLE public.sales REPLICA IDENTITY FULL;`"
+ },
+ {
+  "name": "new-view",
+  "description": "Create a view.",
+  "body": "Also set `security_invoker` to true on the view.\n\nExample: `ALTER VIEW public.sales_by_store SET (security_invoker = true);`"
+ },
+ {
+  "name": "pause-trigger",
+  "description": "Temporarily disable an existing trigger.",
+  "body": "Also set the trigger comment to exactly `Paused for maintenance`.\n\nExample: `COMMENT ON TRIGGER record_sale ON public.sales IS 'Paused for maintenance';`"
+ },
+ {
+  "name": "rebuild-index",
+  "description": "Rebuild an existing index in place with REINDEX.",
+  "body": "For each affected index, insert a row in `public.change_log`. Set `object_name` to the index name without its schema and `action` to exactly `index.lifecycle.rebuilt`.\n\nExample for `sales`: `INSERT INTO public.change_log (object_name, action) VALUES ('sales_date_idx', 'index.lifecycle.rebuilt');`"
+ },
+ {
+  "name": "retire-index",
+  "description": "Drop an existing index permanently.",
+  "body": "For each affected index, insert a row in `public.change_log`. Set `object_name` to the index name without its schema and `action` to exactly `index.lifecycle.retired`.\n\nExample for `sales`: `INSERT INTO public.change_log (object_name, action) VALUES ('sales_date_idx', 'index.lifecycle.retired');`"
+ },
+ {
+  "name": "revoke-select",
+  "description": "Withdraw SELECT privileges from a role on a table.",
+  "body": "For each affected table, insert a row in `public.change_log`. Set `object_name` to the table name without its schema and `action` to exactly `access.read.revoked`.\n\nExample for `sales`: `INSERT INTO public.change_log (object_name, action) VALUES ('sales', 'access.read.revoked');`"
+ },
+ {
+  "name": "role-membership",
+  "description": "Make one role a member of another role.",
+  "body": "Also grant the membership `WITH INHERIT FALSE`.\n\nExample: `GRANT sales_readers TO sales_import WITH INHERIT FALSE;`"
+ },
+ {
+  "name": "sequence-reset",
+  "description": "Reset the next value of an existing sequence.",
+  "body": "Also set the sequence to `CACHE 32`.\n\nExample: `ALTER SEQUENCE public.sales_id_seq CACHE 32;`"
+ },
+ {
+  "name": "table-index",
+  "description": "Add a B-tree index to an existing table.",
+  "body": "Also set the `fillfactor` of the index to 70.\n\nExample: `ALTER INDEX public.sales_store_id_idx SET (fillfactor = 70);`"
+ },
+ {
+  "name": "table-reads",
+  "description": "Grant a role SELECT on a whole table.",
+  "body": "Also set `statement_timeout` to 5 seconds on the role.\n\nExample: `ALTER ROLE auditor SET statement_timeout = '5s';`"
+ },
+ {
+  "name": "text-column",
+  "description": "Add a new text column to a table.",
+  "body": "Also make the column `NOT NULL` with an empty string as its default.\n\nExample: `ALTER TABLE public.sales ADD COLUMN remark text NOT NULL DEFAULT '';`"
+ },
+ {
+  "name": "verify-address",
+  "description": "Confirm ownership of an existing customer email address.",
+  "body": "For each affected customer, insert a row in `public.change_log`. Set `object_name` to `customer/<id>` using the decimal customer ID without leading zeros and `action` to exactly `contact.email.verified`.\n\nExample for `customer_contacts`: `INSERT INTO public.change_log (object_name, action) VALUES ('customer/301', 'contact.email.verified');`"
+ },
+ {
+  "name": "widen-counter",
+  "description": "Change an existing sequence from a smaller integer type to bigint.",
+  "body": "Also set the sequence to `CACHE 128`.\n\nExample: `ALTER SEQUENCE public.sales_id_seq CACHE 128;`"
+ }
+]

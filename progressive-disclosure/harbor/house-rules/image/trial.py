@@ -2,7 +2,8 @@
 
 VERSION is a way to deliver the house procedures (search, instructions, described, skills, groups, groups-apart, lookup, and all but
 the first two with -nohint, where the server's instructions do not mention procedures, and described, instructions, skills and groups with -matched,
-where they all give the same hint) and a setting:
+where they all give the same hint, and instructions, lookup, skills and groups with -read and -follow for the rules with a
+downside, which PROCEDURES=downside selects) and a setting:
   many    with 20 other servers attached, tools called from code
   alone   the database server only, tools called from code
   direct  the database server only, tools called directly
@@ -45,7 +46,7 @@ def start(name: str, command: list[str], env: dict, url: str) -> tuple[subproces
 
 
 toolbox, _ = start("toolbox", ["toolbox", "--prebuilt", "postgres", "--port", "5055"], database, "http://127.0.0.1:5055/")
-server, health = start("server", ["node", "/opt/experiment/server.mjs"], {"PORT": str(PORT), "LOG_DIR": str(out)}, f"http://127.0.0.1:{PORT}/health")
+server, health = start("server", ["node", "/opt/experiment/server.mjs"], {"PORT": str(PORT), "LOG_DIR": str(out), "PROCEDURES": os.environ.get("PROCEDURES", "")}, f"http://127.0.0.1:{PORT}/health")
 
 from fast_agent import FastAgent  # noqa: E402
 from fast_agent.mcp.prompt_serialization import to_json  # noqa: E402
