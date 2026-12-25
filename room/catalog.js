@@ -1750,6 +1750,7 @@ const roomCatalog = {
         "Main round, 936 trials on 2026-12-24, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-round.jsonl)). `silent` tasks passed, where the change works and nothing says that a rule was missed:"
       ],
       "limits": [
+        "Every trial had a hint that was not meant to be there. The client puts the name of its program in the system prompt, and the runner had named it `house-rules`. So the versions without a hint (`-nohint`) and `search` are not free of one. The model used it unevenly: in the lookup round, its reasoning has the name in 26 of 48 `lookup-nohint` trials and in 5 of 48 `groups-nohint` trials, so the comparison of those two is in doubt. [The next card](2026-12-24-one-mechanism-for-groups-and-skills.md) runs it again without the name.",
         "Requests, tokens and time for groups that hold tools are too high here, because of our client. It listed the tools of a group under names that code cannot use, without their parameters. In `groups-nohint`, 57 of 78 trials of the main round and 39 of 48 of the lookup round had a script refused for a wrong name or parameter, and in `skills-nohint` none did. [A later run](2026-12-24-one-mechanism-for-groups-and-skills.md) corrects the list.",
         "The rules are written for this run and cannot be guessed. Some are odder than a real team's.",
         "The hint and the main comparison without it depend on how this client lists tools ([Analysis](#analysis)).",
