@@ -3,7 +3,8 @@
 VERSION is a way to deliver the house procedures (search, instructions, described, skills, groups, groups-apart, lookup, and all but
 the first two with -nohint, where the server's instructions do not mention procedures, and described, instructions, skills and groups with -matched,
 where they all give the same hint, and instructions, lookup, skills and groups with -read and -follow for the rules with a
-downside, which PROCEDURES=downside selects) and a setting:
+downside, which PROCEDURES=downside selects, and skills2 and group-skill, which are explained in ../../one-mechanism) and a setting.
+-drafted before the setting keeps each draft client's own text about the tools that a group or a skill brings:
   many    with 20 other servers attached, tools called from code
   alone   the database server only, tools called from code
   direct  the database server only, tools called directly
@@ -23,6 +24,8 @@ import urllib.request
 from pathlib import Path
 
 ARM, SETTING = os.environ["VERSION"].rsplit("-", 1)
+DRAFTED = ARM.endswith("-drafted")
+ARM = ARM.removesuffix("-drafted")
 PORT = 3020
 out = Path(os.environ.get("LOG_DIR", "/logs/agent"))
 question = (out / "question.txt").read_text(encoding="utf-8")
@@ -52,7 +55,9 @@ from fast_agent import FastAgent  # noqa: E402
 from fast_agent.mcp.prompt_serialization import to_json  # noqa: E402
 from fast_agent.types import RequestParams  # noqa: E402
 
-servers: dict[str, dict] = {"shop-database": {"url": f"http://127.0.0.1:{PORT}/shop/{ARM}/mcp", "groups": ARM.startswith("groups"), "skills": ARM.startswith("skills")}}
+servers: dict[str, dict] = {"shop-database": {"url": f"http://127.0.0.1:{PORT}/shop/{ARM}/mcp", "groups": ARM.startswith("group"), "skills": ARM.startswith("skills") or ARM == "group-skill"}}
+if DRAFTED:
+    servers["shop-database"]["announce_disclosed_tools"] = False
 if SETTING == "many":
     servers |= {name: {"url": f"http://127.0.0.1:{PORT}/others/{name}/mcp", "groups": False, "skills": False} for name in json.loads(health)["others"]}
 config = {

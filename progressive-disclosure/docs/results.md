@@ -47,6 +47,7 @@ Numbers were re-derived from the files in `results/` on 2026-11-23, and the late
 Cards written before any run. Each moves to the table above when its runs are finished.
 
 - [Open requests with a fault in the code](experiments/2026-12-24-open-requests-code-faults.md): when some faults are in a Worker's code and every fault can be repaired with the tools at hand, does an agent with groups repair the account, without breaking anything else, more often than one with tool search?
+- [One mechanism for groups and skills](experiments/2026-12-24-one-mechanism-for-groups-and-skills.md): when a skill brings its own tools, do agents find the rule and finish the change as often, and at the same cost, as with a group that holds the same text and tools?
 - [Rules an agent has doubts about](experiments/2026-12-24-rules-with-a-downside.md): when an agent reads a rule that nobody asked for and that has a visible downside, does it follow it as often from a group as from a skill, a lookup tool or the server's instructions? Does it matter whether the server says to follow it?
 - [House rules in other clients](experiments/2026-12-24-rules-in-other-clients.md): does the way a server delivers its rules change how often an agent follows them in Claude Code, Codex and OpenCode, as those clients ship?
 - [Many skills](experiments/2026-12-14-many-skills.md): as the number of available skills grows from 24 to 200, does an agent still load the right one and follow it, and does organising the skills into groups, or calling tools from code, change that?

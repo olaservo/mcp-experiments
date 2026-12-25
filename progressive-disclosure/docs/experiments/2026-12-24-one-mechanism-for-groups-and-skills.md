@@ -1,0 +1,110 @@
+---
+card_format: 1
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - extension/groups
+  - extension/skills
+  - harness/fast-agent
+  - mode/ptc
+  - model/deepseek-v4-1-flash
+date: 2026-12-24
+status: running
+question: Can one mechanism do the job of both groups and skills? When a skill brings its own tools, do agents find the rule and finish the change as often, and at the same cost, as with a group that holds the same text and tools?
+---
+
+# One mechanism for groups and skills, 2026-12-24
+
+[All experiments](../results.md) · [Terms](../terms.md) · Follows [house rules for a company database](2026-12-24-house-rules.md)
+
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["A colleague asks an agent for a routine change to the company database. Nothing tells the agent that the platform team has a house rule for it."]
+    setup --> groups["A group holds the rule and its tools"] --> measure["Was the rule in front of the model before its change, and was the change made?"]
+    setup --> skills2["A skill holds the rule and brings its tools"] --> measure
+    setup --> groupskill["A group holds the tools and points to a skill with the rule"] --> measure
+    setup --> skills["A skill holds the rule, tools listed as usual"] --> measure
+    class skills baseline
+```
+
+## Card
+
+| | |
+| :-- | :-- |
+| Topic | Tool discovery |
+| Context | The working group is weighing whether groups and skills stay two extensions or become one ([positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)). A prototype of [Skills revision 2](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/26) lets a skill bring its own tools. |
+| Question | Can one mechanism do the job of both groups and skills? When a skill brings its own tools, do agents find the rule and finish the change as often, and at the same cost, as with a group that holds the same text and tools? |
+| Compared | `groups-nohint`: a group for each of 24 rules with the tools it needs, and five toolsets without text. `skills2`: the same 29 entries as skills that bring the same tools. `group-skill`: the same groups, where the group says to follow a skill and the skill has the rule. `skills-nohint`: a skill for each rule, tools found by search. In these four the client lists the tools that a group or skill brings in the same words. `groups-nohint-drafted` and `skills2-drafted`: the first two with each draft client's own text. No version has a hint in the server's instructions. |
+| Catalog | MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database, and the published tool lists of 20 other servers. Tools are called from code. |
+| Tasks and samples | A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. The 16 tasks of the house-rules card where nothing tells the agent that it broke a rule. 6 samples in each of 6 versions: 576 trials. A pilot of one sample comes first, 96 trials. |
+| Models | DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low |
+| Harness | fast-agent 0.11.3 with our Groups client and the draft Skills revision 2 client merged, in containers run by Harbor |
+| Measured | The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run |
+| Versions | olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
+| Plan | This card. The comparisons are under [Analysis](#analysis). |
+| Check | None yet |
+| Raw data | None yet |
+
+Results:
+
+- Planned. No runs yet.
+
+Main limits:
+
+- One model, one client and one database. How a client shows groups and skills is its own choice, and this run holds for this client's choices.
+- The drafts also differ in approval, file digests, nesting and what a client without the extension sees. No trial measures those.
+- 24 short rules. The model sees every name and description from the start.
+
+## Details
+
+### Why this run
+
+In the house-rules card, groups with their tools and today's skills came close on passes, and the difference was not settled firmly. Groups there brought tools and skills did not, so two things differed. Skills revision 2 makes it possible to give both the same content.
+
+A second reason came out of the traces of that run. In `groups-nohint`, 57 of 78 trials had a script refused, because our Groups client listed the tools it brought under names that code cannot use, without parameters. In `skills-nohint` no trial did.
+
+### Use case and fairness
+
+The tasks, rules, database and checks are those of the house-rules card. The server's instructions say only what the server is. In the July 2026 specification a client can leave out the call that returns them, so a server cannot rely on a hint there.
+
+### What the model sees
+
+| | `groups-nohint` | `skills2` | `group-skill` | `skills-nohint` |
+| :-- | :-- | :-- | :-- | :-- |
+| Names and descriptions | 29, in the description of the code tool | 29, in a message after the request | 29, in the description of the code tool | 24, in a message after the request |
+| Opened with | `get_group` | `read_mcp_skill` | `get_group`, then `read_mcp_skill` | `read_mcp_skill` |
+| Text with the rule | The rule under the group's name | The rule in a notice about remote skills | "Follow the ... skill for the procedure." Then as in `skills2` | As in `skills2` |
+| Tools it brings | Listed as functions with parameters | The same list | The same list, from the group | None. All 29 can be searched from the start |
+
+- The place of the list, the notice and the client's descriptions of its two functions are as the clients ship them. A difference between `groups-nohint` and `skills2` can come from any of them.
+- `skills2` against `skills-nohint` differs in four things: tools arrive with the skill, they are not listed before, there are five more entries, and a toolset may have to be opened. So it is reported and not used to say which of them matters.
+
+### Changes to the clients
+
+The list of tools is ours, in both clients, because neither draft gives one that code can use. Our Groups client gave `shop-database__execute_sql` where code calls `shop_database__execute_sql(sql=...)`. The draft skills client says nothing about the tools a skill brought. Both now say "Callable from your next step." and give each function with its parameters and the first line of its description. The `-drafted` versions keep the earlier texts, to show how much that matters.
+
+### Server
+
+Our server serves both, and every version is the same program. `wire_check.py` reads its Skills revision 2 and the working group's Python prototype with the prototype's own client and compares them: the fields of a result, the tools left out of `tools/list`, a verified file, and the refusal of a client without revision 2. In `group-skill` the skills are left out of `skills/list`, so the model does not see every name twice.
+
+### Analysis
+
+The unit is the task. Each gives one difference, tested with an exact sign-flip test, with a 95% interval from resampling tasks.
+
+1. `skills2` against `groups-nohint`: does a skill with tools do the job of a group?
+2. `group-skill` against `groups-nohint`: does it cost anything to keep the rule in a skill of its own?
+
+- Same job: the whole interval lies within 0.10 either way for the rule reaching the model, and within 0.15 for passes. Better, or worse: p under 0.05 after Holm's correction for the two. Anything else is not settled.
+- The rule reaching the model is the main outcome. It is what a mechanism controls. In the house-rules card nearly every failure after that came from one rule, `CACHE 32`, that agents read and left out.
+- Cost is reported as requests and input tokens, tested in the same way, with no limit for calling two versions equal.
+- Reported beside these and not used for a verdict: `skills2` against `skills-nohint`, each version against its `-drafted` one, scripts refused, and everything again without the two tasks that need the `CACHE 32` rule.
+- Simulated: two versions that truly reach 97% come out as the same job in 86% of rounds, and 87% against 97% does in 10%.
+- The pilot is read to find faults in the setup. It is not in the results, and no version or task is dropped for its score.
+- A trial that ends on a provider error is replaced by a new one. A trial that reaches 32 requests or 15 minutes counts as failed.
+
+### Built and checked
+
+- A review of the first plan found that it would have measured how the client lists tools, that `skills2` against `skills` changes four things, and that passes hang on one rule. The list of tools, the `group-skill` version and the main outcome come from that review.
+- Scripted trials cover the rule and the tools arriving in every version, tools that cannot be called before their skill is read, a toolset opened without its rule, and a group opened without its skill.

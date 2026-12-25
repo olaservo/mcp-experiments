@@ -13,7 +13,7 @@
       ],
       "readme": "progressive-disclosure/README.md",
       "index": "progressive-disclosure/docs/results.md",
-      "experiments": 29
+      "experiments": 30
     },
     {
       "id": "tasks-and-events",
@@ -2035,6 +2035,84 @@
           "python harbor/house-rules/table.py table results/house-rules/2026-12-24-round.jsonl",
           "python harbor/house-rules/table.py table results/house-rules/2026-12-24-lookup-round.jsonl"
         ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-24-one-mechanism-for-groups-and-skills",
+      "path": "progressive-disclosure/docs/experiments/2026-12-24-one-mechanism-for-groups-and-skills.md",
+      "card_format": 1,
+      "status": "running",
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "One mechanism for groups and skills",
+      "date": "2026-12-24",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22",
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/26",
+        "https://github.com/chughtapan/fast-agent/issues/4"
+      ],
+      "question": "Can one mechanism do the job of both groups and skills? When a skill brings its own tools, do agents find the rule and finish the change as often, and at the same cost, as with a group that holds the same text and tools?",
+      "diagram": {
+        "setup": "A colleague asks an agent for a routine change to the company database. Nothing tells the agent that the platform team has a house rule for it.",
+        "paths": [
+          {
+            "id": "groups",
+            "condition": "A group holds the rule and its tools",
+            "measure": "Was the rule in front of the model before its change, and was the change made?"
+          },
+          {
+            "id": "skills2",
+            "condition": "A skill holds the rule and brings its tools",
+            "measure": "Was the rule in front of the model before its change, and was the change made?"
+          },
+          {
+            "id": "groupskill",
+            "condition": "A group holds the tools and points to a skill with the rule",
+            "measure": "Was the rule in front of the model before its change, and was the change made?"
+          },
+          {
+            "id": "skills",
+            "condition": "A skill holds the rule, tools listed as usual",
+            "measure": "Was the rule in front of the model before its change, and was the change made?",
+            "baseline": true
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "The working group is weighing whether groups and skills stay two extensions or become one ([positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)). A prototype of [Skills revision 2](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/26) lets a skill bring its own tools.",
+        "Question": "Can one mechanism do the job of both groups and skills? When a skill brings its own tools, do agents find the rule and finish the change as often, and at the same cost, as with a group that holds the same text and tools?",
+        "Compared": "`groups-nohint`: a group for each of 24 rules with the tools it needs, and five toolsets without text. `skills2`: the same 29 entries as skills that bring the same tools. `group-skill`: the same groups, where the group says to follow a skill and the skill has the rule. `skills-nohint`: a skill for each rule, tools found by search. In these four the client lists the tools that a group or skill brings in the same words. `groups-nohint-drafted` and `skills2-drafted`: the first two with each draft client's own text. No version has a hint in the server's instructions.",
+        "Catalog": "MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database, and the published tool lists of 20 other servers. Tools are called from code.",
+        "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. The 16 tasks of the house-rules card where nothing tells the agent that it broke a rule. 6 samples in each of 6 versions: 576 trials. A pilot of one sample comes first, 96 trials.",
+        "Models": "DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low",
+        "Harness": "fast-agent 0.11.3 with our Groups client and the draft Skills revision 2 client merged, in containers run by Harbor",
+        "Measured": "The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run",
+        "Versions": "olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis).",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "One model, one client and one database. How a client shows groups and skills is its own choice, and this run holds for this client's choices.",
+        "The drafts also differ in approval, file digests, nesting and what a client without the extension sees. No trial measures those.",
+        "24 short rules. The model sees every name and description from the start."
+      ],
+      "raw_data": [],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": []
       }
     },
     {

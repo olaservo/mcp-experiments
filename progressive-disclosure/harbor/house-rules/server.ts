@@ -7,10 +7,12 @@
 import http from 'node:http'
 import { appendFileSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import * as z from 'zod/v4'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { createMcpHandler, McpServer, type CallToolResult, type McpHttpHandler, type Tool } from '@modelcontextprotocol/server'
 import { memorySkillFiles, SkillsExtension } from '@modelcontextprotocol/server/ext/skills'
 import { attachGroups, type ServedGroup } from '../../src/groups.js'
+import { attachSkillsV2, clientHasRevision2 } from '../../src/skills-v2.js'
 import HOUSE_RULES from './procedures.json' with { type: 'json' }
 import WITH_A_DOWNSIDE from './downside-procedures.json' with { type: 'json' }
 
@@ -54,6 +56,17 @@ const RULES_ONLY: ServedGroup[] = PROCEDURES.map((p) => ({ group: { name: p.name
 const skills = await SkillsExtension.load(memorySkillFiles(Object.fromEntries(
   PROCEDURES.map((p) => [`${p.name}/SKILL.md`, `---\nname: ${p.name}\ndescription: ${p.description}\n---\n\n${p.body}\n`]))), { pageSize: Infinity })
 
+/** Skills revision 2: a skill for every group, with the group's text and tools. A toolset has no text, so its skill has no body. */
+const skillFile = (name: string, description: string, body = '') => [`${name}/SKILL.md`, `---\nname: ${name}\ndescription: ${description}\n---\n${body && `\n${body}\n`}`]
+const skillsWithTools = await SkillsExtension.load(memorySkillFiles(Object.fromEntries(
+  GROUPS.map(({ group, instructions }) => skillFile(group.name, group.description, instructions)))), { pageSize: Infinity })
+const SKILL_TOOLS = new Map(GROUPS.map(({ group, tools }) => [`skill://${group.name}/SKILL.md`, tools ?? []]))
+/** A group that lists a skill (the second option in progressive-disclosure-wg#22): the group has the tools, the skill has the rule. */
+const GROUPS_WITH_SKILLS: ServedGroup[] = GROUPS.map((served) => (served.instructions === undefined ? served : {
+  ...served, instructions: `Follow the ${served.group.name} skill for the procedure.`,
+  resources: [{ uri: `skill://${served.group.name}/SKILL.md`, name: served.group.name, mimeType: 'text/markdown', description: served.group.description }],
+}))
+
 /** The rules by tool search alone: a tool that returns one. Its parameter lists every name, so a listing of the tools shows them. */
 const LOOKUP_TOOL: Tool = {
   name: 'house_procedure',
@@ -63,7 +76,7 @@ const LOOKUP_TOOL: Tool = {
 }
 
 /** The same 24 procedures in the same words in every variant but `search`, and one line that says where they are. */
-const VARIANTS: Record<string, { instructions: string; tools?: Tool[]; skills?: boolean; groups?: ServedGroup[] }> = {
+const VARIANTS: Record<string, { instructions: string; tools?: Tool[]; skills?: boolean | 'with-tools' | 'unlisted'; groups?: ServedGroup[] }> = {
   search: { instructions: ABOUT },
   described: {
     instructions: `${ABOUT} Some changes have a house procedure. The procedures are in the description of execute_sql. Follow the one that covers your change.`,
@@ -103,13 +116,21 @@ for (const [name, end] of [['read', '.'], ['follow', ' and follow it.']] as cons
 // The same without that line. The server says only what it is, and the client's own texts show what there is to open or search.
 for (const name of ['described', 'skills', 'groups', 'groups-apart']) VARIANTS[`${name}-nohint`] = { ...VARIANTS[name]!, instructions: ABOUT }
 
+// One mechanism for both: the groups again as skills that bring their tools, and as groups that list a skill.
+VARIANTS['skills2'] = { instructions: ABOUT, skills: 'with-tools' }
+VARIANTS['group-skill'] = { instructions: ABOUT, tools: [], skills: 'unlisted', groups: GROUPS_WITH_SKILLS }
+
 function shop(variant: string): McpServer {
   const { instructions, tools = TOOLS, skills: withSkills, groups } = VARIANTS[variant]!
   const mcp = new McpServer({ name: 'shop-database', version: '1.0.0' }, { instructions })
-  if (withSkills) skills.attach(mcp)
+  if (withSkills === 'with-tools') attachSkillsV2(mcp, skillsWithTools, SKILL_TOOLS)
+  else if (withSkills) skills.attach(mcp)
+  // The skills are reached from their groups, so the model does not see every name twice.
+  if (withSkills === 'unlisted') mcp.server.setRequestHandler('skills/list', { params: z.looseObject({}).optional() }, async () => ({ skills: [], ttlMs: 3600000, cacheScope: 'public' as const }))
   if (groups) attachGroups(mcp, groups)
   mcp.server.registerCapabilities({ tools: { listChanged: false } })
-  mcp.server.setRequestHandler('tools/list', async () => ({ tools }))
+  const scoped = withSkills === 'with-tools' ? new Set([...SKILL_TOOLS.values()].flat().map((t) => t.name)) : new Set<string>()
+  mcp.server.setRequestHandler('tools/list', async (_request, ctx) => ({ tools: clientHasRevision2(ctx) ? tools.filter((t) => !scoped.has(t.name)) : tools }))
   mcp.server.setRequestHandler('tools/call', async ({ params: { name, arguments: args = {} } }) => {
     if (name === LOOKUP_TOOL.name && (tools.includes(LOOKUP_TOOL) || tools.includes(plainLookup))) {
       const found = PROCEDURES.find((p) => p.name === args.name)

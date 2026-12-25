@@ -25,6 +25,7 @@ args = parser.parse_args()
 conf = tomllib.loads((here / args.experiment).read_text(encoding="utf-8"))
 args.versions = args.versions or ",".join(conf["versions"])
 if args.tasks == ["all"]:
+    sys.path.insert(0, str((here / args.experiment).resolve().parent))
     args.tasks = list(__import__(Path(conf["tasks"]).stem).TASKS)
 
 
