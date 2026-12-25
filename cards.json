@@ -2043,7 +2043,7 @@
       "slug": "2026-12-24-one-mechanism-for-groups-and-skills",
       "path": "progressive-disclosure/docs/experiments/2026-12-24-one-mechanism-for-groups-and-skills.md",
       "card_format": 1,
-      "status": "running",
+      "status": "not-reviewed",
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -2098,19 +2098,26 @@
         "Harness": "fast-agent 0.11.3 with our Groups client and the draft Skills revision 2 client merged, in containers run by Harbor",
         "Measured": "The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run",
         "Versions": "olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
-        "Plan": "This card, committed at `f445ff7` before the pilot. The comparisons are under [Analysis](#analysis).",
-        "Check": "None yet",
-        "Raw data": "[Pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl)"
+        "Plan": "This card, committed at `f445ff7` before the pilot and at `91b171c` before the main round. The comparisons are under [Analysis](#analysis).",
+        "Check": "`python harbor/one-mechanism/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-24, and the figures reproduced.",
+        "Raw data": "[Main round](../../results/house-rules/2026-12-24-one-mechanism-round.jsonl), [pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl)",
+        "96 trials per version": "Rule reached the model and job done | Passed | Requests, mean | Input tokens, mean | Trials with a refused script | Seconds, median",
+        "`groups-nohint`": "96 | 89 | 6.2 | 30,967 | 0 | 10.4",
+        "`skills2`": "96 | 88 | 6.3 | 44,374 | 2 | 11.5",
+        "`group-skill`": "94 | 86 | 7.4 | 46,637 | 1 | 13.6",
+        "`skills-nohint`": "96 | 83 | 7.4 | 51,690 | 0 | 14.8",
+        "`groups-nohint-drafted`": "94 | 89 | 9.0 | 51,790 | 83 | 15.8",
+        "`skills2-drafted`": "96 | 86 | 7.9 | 56,059 | 1 | 14.5"
       },
-      "results": [
-        "Planned. No runs yet."
-      ],
+      "results": [],
       "limits": [
+        "The rule reached the model in 572 of 576 trials, so the main outcome was at its ceiling. The run shows no loss from using one mechanism on these tasks. It cannot show which one would hold up better on harder ones.",
         "One model, one client and one database. How a client shows groups and skills is its own choice, and this run holds for this client's choices.",
         "The drafts also differ in approval, file digests, nesting and what a client without the extension sees. No trial measures those.",
         "24 short rules. The model sees every name and description from the start."
       ],
       "raw_data": [
+        "progressive-disclosure/results/house-rules/2026-12-24-one-mechanism-round.jsonl",
         "progressive-disclosure/results/house-rules/2026-12-24-one-mechanism-pilot.jsonl"
       ],
       "check": {

@@ -9,7 +9,7 @@ tags:
   - mode/ptc
   - model/deepseek-v4-1-flash
 date: 2026-12-24
-status: running
+status: not-reviewed
 question: Can one mechanism do the job of both groups and skills? When a skill brings its own tools, do agents find the rule and finish the change as often, and at the same cost, as with a group that holds the same text and tools?
 ---
 
@@ -43,16 +43,31 @@ flowchart TD
 | Harness | fast-agent 0.11.3 with our Groups client and the draft Skills revision 2 client merged, in containers run by Harbor |
 | Measured | The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run |
 | Versions | olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
-| Plan | This card, committed at `f445ff7` before the pilot. The comparisons are under [Analysis](#analysis). |
-| Check | None yet |
-| Raw data | [Pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl) |
+| Plan | This card, committed at `f445ff7` before the pilot and at `91b171c` before the main round. The comparisons are under [Analysis](#analysis). |
+| Check | `python harbor/one-mechanism/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-24, and the figures reproduced. |
+| Raw data | [Main round](../../results/house-rules/2026-12-24-one-mechanism-round.jsonl), [pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl) |
 
 Results:
 
-- Planned. No runs yet.
+| 96 trials per version | Rule reached the model and job done | Passed | Requests, mean | Input tokens, mean | Trials with a refused script | Seconds, median |
+| :-- | --: | --: | --: | --: | --: | --: |
+| `groups-nohint` | 96 | 89 | 6.2 | 30,967 | 0 | 10.4 |
+| `skills2` | 96 | 88 | 6.3 | 44,374 | 2 | 11.5 |
+| `group-skill` | 94 | 86 | 7.4 | 46,637 | 1 | 13.6 |
+| `skills-nohint` | 96 | 83 | 7.4 | 51,690 | 0 | 14.8 |
+| `groups-nohint-drafted` | 94 | 89 | 9.0 | 51,790 | 83 | 15.8 |
+| `skills2-drafted` | 96 | 86 | 7.9 | 56,059 | 1 | 14.5 |
+
+- `skills2` against `groups-nohint`: the same job by the plan's rule. The rule reached the model in every trial of both, a difference of 0.00. Passes differ by -0.01 (95% interval -0.03 to 0.00).
+- `group-skill` against `groups-nohint`: the same job by the plan's rule. Reached: -0.02 (-0.05 to 0.00). Passes: -0.03 (-0.08 to 0.02).
+- Cost against `groups-nohint`: `skills2` used 13,407 more input tokens (10,373 to 16,615), more on 16 of 16 tasks, corrected p below 0.001. Its requests did not differ (+0.2, -0.2 to 0.5). `group-skill` used 15,671 more tokens (11,332 to 20,096) and 1.3 more requests (0.8 to 1.7), both with corrected p of 0.001 or less.
+- `skills2` against `skills-nohint`, not used for a verdict: 1.1 fewer requests and 7,316 fewer input tokens. Passes +0.05 (0.01 to 0.10, p 0.125).
+- 51 of the 55 failed trials had read the rule and left it out. 48 of the 51 are in the two tasks that need the `CACHE 32` rule. Without those two tasks both verdicts are the same.
+- In the four other failed trials the rule did not reach the model. In three, the model opened the toolset `data`, which has the tools and no rule, and not the group with the rule. In one it opened both and printed only the toolset.
 
 Main limits:
 
+- The rule reached the model in 572 of 576 trials, so the main outcome was at its ceiling. The run shows no loss from using one mechanism on these tasks. It cannot show which one would hold up better on harder ones.
 - One model, one client and one database. How a client shows groups and skills is its own choice, and this run holds for this client's choices.
 - The drafts also differ in approval, file digests, nesting and what a client without the extension sees. No trial measures those.
 - 24 short rules. The model sees every name and description from the start.
@@ -114,3 +129,17 @@ The unit is the task. Each gives one difference, tested with an exact sign-flip 
 96 trials, none with an error. Nothing in the plan, the versions or the tasks was changed after it. The rule reached the model in all 96, so the main outcome may be at its ceiling in the main round too, and then says only that no version is worse. In `groups-nohint-drafted` 13 of 16 trials had a script refused, and in the other versions none did.
 
 The client's list of skills is longer than its list of groups, by about 6,000 characters for the 29 entries, and it puts a notice of about 1,200 characters on every skill that is read. Input tokens for the versions with skills include both.
+
+### Main round
+
+576 trials, none with an error and none replaced. A sample of traces from every version was read against the scorer, and the four trials where the rule did not reach the model were read in full.
+
+Where the extra input tokens of `skills2` come from, against `groups-nohint`:
+
+- The first request is 1,342 tokens longer. The client's list of 29 skills gives each one an address and a server name, and its list of 29 groups does not. Sent with every request, that is about 8,500 of the 13,407.
+- The client's notice on every skill that is read, about 1,200 characters, stays in the conversation. That is about 2,600 tokens, at 4.2 characters a token.
+- The rest was not traced.
+
+Neither the list nor the notice is part of the Skills draft. Another client could show skills as briefly as groups.
+
+With each draft client's own text, agents worked around what was missing. In `groups-nohint-drafted`, 83 of 96 trials had a script refused, 105 scripts in all. In `skills2-drafted`, where nothing says that tools came with a skill, 94 of 96 trials opened something that the task did not need, most often the toolset `data`, against 41 in `skills2`.
