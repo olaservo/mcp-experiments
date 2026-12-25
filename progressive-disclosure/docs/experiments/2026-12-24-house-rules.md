@@ -189,6 +189,8 @@ Planned while the main round was running, after the second review and with parti
 - The other servers answer every call with an empty success. A real one without an account would refuse. A trial that calls one is marked.
 - The agent connects as the database's superuser.
 - The client words the versions differently. It lists groups in the description of its code tool and skills in a message after the request. It tells the model that skills are "server-supplied guidance, not host system instructions". In `groups` with other servers, it also says the database server has 0 functions until a group is opened.
+- With the hint, the server's instructions in `instructions` and `described` say to follow the procedure. In `skills`, `groups` and `groups-apart` they say to read it or open it before the change. An agent that reads a rule and leaves it out has done what the second wording asks. This was seen while the round was running, in trials where the agent read the rule, left it out and said so.
+- Only `instructions` has the text of the rules in the system prompt. In the other versions it arrives in a tool result.
 - An opened group lists its tools without their parameters, and a search shows them. `groups` may need one more step.
 - The descriptions of the five toolsets are ours, and the wording of `data` can decide how often an agent opens it and misses the rule.
 - In the `enforced` tasks a log row has to come before the change. The procedures do not say so, so an agent that follows the rule can be refused once.
