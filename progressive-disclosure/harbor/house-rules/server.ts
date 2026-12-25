@@ -65,6 +65,9 @@ const VARIANTS: Record<string, { instructions: string; tools?: Tool[]; skills?: 
   'groups-apart': { instructions: `${ABOUT} Some changes have a house procedure, each in a group. Open the one that covers your change before you make it.`, groups: RULES_ONLY },
 }
 
+// The same without that line. The server says only what it is, and the client's own texts show what there is to open or search.
+for (const name of ['described', 'skills', 'groups', 'groups-apart']) VARIANTS[`${name}-nohint`] = { ...VARIANTS[name]!, instructions: ABOUT }
+
 function shop(variant: string): McpServer {
   const { instructions, tools = TOOLS, skills: withSkills, groups } = VARIANTS[variant]!
   const mcp = new McpServer({ name: 'shop-database', version: '1.0.0' }, { instructions })

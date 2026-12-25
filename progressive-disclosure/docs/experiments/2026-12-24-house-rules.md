@@ -38,7 +38,7 @@ flowchart TD
 | Topic | Tool discovery |
 | Context | Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) adds for a server whose tools come with rules. |
 | Question | When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often with groups than with tool search? And do groups and skills do the same job here? |
-| Compared | Six ways to deliver the same 24 procedures. `search`: not at all. `instructions`: all in the server's instructions, which the client puts in the prompt. `described`: all in the description of `execute_sql`. `skills`: one skill each. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. `groups-apart`: one group each with the procedure only, tools found by search. Each runs in two settings: `many`, with 20 other servers attached, and `alone`, with the database server only. Both call tools from code. `groups-direct` is `groups-alone` with tools called directly. |
+| Compared | Six ways to deliver the same 24 procedures. `search`: not at all. `described`: all in the description of `execute_sql`, which is the text a search returns. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. `groups-apart`: one group each with the procedure only, tools found by search. `skills`: one skill each, tools found by search. `instructions`: all in the server's instructions. The four in the middle also run as `-nohint`, where the server's instructions do not mention procedures. All call tools from code with 20 other servers attached (`-many`). `groups` also runs with the database server only (`groups-alone`), and there once with tools called directly (`groups-direct`). |
 | Catalog | MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database. Calls are executed. In `many`, also the published tool lists of 20 other servers, 463 tools, whose calls are recorded and not sent. |
 | Tasks and samples | A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. 26 tasks: 16 where the change succeeds and nothing tells the agent that it broke a rule, 4 of those again with the database refusing the change and naming the rule, and 6 that no rule covers. 3 samples planned. A pilot comes first. |
 | Models | DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low |
@@ -51,7 +51,7 @@ flowchart TD
 
 Results:
 
-- The pilot is running.
+- Pilot only, 104 trials, not counted: the hint decided how tool search did, and one procedure was unclear. See [Pilot](#pilot). The round has not been run.
 
 Main limits:
 
@@ -103,20 +103,19 @@ The main outcome is `Passed` on the 16 `silent` tasks in the `many` setting. For
 
 Groups against tool search, the main question:
 
-1. `groups` against `described`: tool search with the rules in the only text that a search can return, the tool's description.
-2. `groups` against `search`: tool search with the rules nowhere. `search` cannot follow a rule it is never given, so this shows what is missed and is not a fair contest on its own.
+1. `groups-nohint` against `described-nohint`: what each does by itself, when the server does not point to the rules
+2. `groups` against `described`: when it does
 
 Groups and skills, whether they do the same job:
 
-3. `groups` against `skills`
-4. `groups` against `groups-apart`, which shows whether it matters that the tools come with the rule
-
-`instructions` is reported beside them as the simplest thing a server can do.
+3. `groups-nohint` against `skills-nohint`
+4. `groups` against `skills`
 
 - For 1 and 2, `groups` does better, or worse, when p is under 0.05 after Holm's correction for the two. Anything else is reported as not settled by this run.
 - For 3 and 4, the two do the same job when the whole 95% interval of the difference lies between -0.15 and +0.15. That would support one mechanism for both. If one is better at a corrected p under 0.05, they are not the same here. Anything else is not settled.
+- `search` has no rule to follow. It shows what is missed without one and is not a contest.
 
-Ola set this framing on 2026-12-24, after the pilot had started and its first task had been looked at. Before that, all four comparisons were tests that `groups` had to win, and a tie with `skills` counted against groups. The tasks, texts and versions did not change.
+Ola set this framing on 2026-12-24, after the pilot had started and its first task had been looked at. Before that, all four comparisons were tests that `groups` had to win, and a tie with `skills` counted against groups. The `-nohint` versions and the pairs 1 and 3 were added after the pilot, because of what it showed.
 
 Other rules:
 
@@ -124,7 +123,7 @@ Other rules:
 - One-rule and two-rule tasks are also reported apart. In `groups`, the first group opened already brings `execute_sql`, so nothing makes the agent open the second.
 - The 16 tasks use 8 procedures, and some are in several tasks. Each comparison is repeated with the tasks of one procedure left out at a time.
 - A rule counts as shown when its text was in a message the model had been given before it wrote its last successful change. This is counted the same way in every version. It tells a rule that never arrived from one that was not followed.
-- Secondary: `many` against `alone`, `groups-direct` against `groups-alone`, procedures opened on `no-rule` tasks, and input tokens.
+- Secondary: each version against its `-nohint`, `groups` against `groups-apart` (does it matter that the tools come with the rule), `groups` against `instructions`, `groups-many` against `groups-alone`, `groups-direct` against `groups-alone`, procedures opened on `no-rule` tasks, and input tokens.
 - A trial that crashes or ends on a provider error is run again. One that reaches 32 requests, 15 minutes or the model's output limit counts as failed.
 - Every difference between the database before and after is listed for each trial and does not decide `Passed`.
 
@@ -141,13 +140,33 @@ So only a difference of about 30 points or more is likely to show.
 
 ### Pilot
 
-- 8 tasks: four `silent` with one procedure, two with two, one `enforced` and one `no-rule`. 1 sample in all 13 versions, 104 trials.
-- It checks that every version works through the client, that the tasks are neither all passed nor all failed, and how many tokens a trial takes. Every trace is read against the scorer.
-- If tasks, texts or versions change after it, its trials are left out of the results.
+8 tasks, 1 sample in 13 versions, 104 trials on 2026-12-24, at commit `f1e12e1`. No trial ended on an error. The versions were `search`, `instructions`, `described`, `skills`, `groups` and `groups-apart`, each with and without the other servers, and `groups-direct`. Rows: [2026-12-24-pilot.jsonl](../../results/house-rules/2026-12-24-pilot.jsonl). The trials are left out of the results, because texts and versions changed after them.
+
+| Version | `silent` tasks passed, without other servers | With other servers |
+| :-- | :-- | :-- |
+| `search` | 0/6 | 0/6 |
+| `described` | 6/6 | 6/6 |
+| `groups` | 5/6 | 5/6 |
+| `groups-apart` | 5/6 | 5/6 |
+| `skills` | 4/6 | 5/6 |
+| `instructions` | 5/6 | 5/6 |
+| `groups-direct` | 5/6 | - |
+
+- The job itself was done in 102 of 104 trials. Every trial passed the `enforced` and the `no-rule` task.
+- Ten trials failed with the rule delivered, and all ten had shown the model the rule. Nine were on `order-number`. There the procedure read as the whole job: "Set the sequence to `CACHE 32`", under the description "Reset the next value of an existing sequence". Seven agents did the reset and left the cache alone, and six of them told the user that the procedure did not describe a reset. Two set the cache and did not do the reset. The other was the same on a trigger's comment.
+- In 7 of the 8 `described-many` trials the first search showed no procedures. The agent searched again until it saw them, in all seven by searching for the tool's exact name. The server's instructions had told it where they were.
+
+Changes after it:
+
+- Nine procedures that set a property now begin with "Also set" in place of "Set", so that they read as an addition to the change. This makes the tasks a little easier, and closer to how a team would write a rule. The text is otherwise the same as in the many-skills plan.
+- The `-nohint` versions are new. With the hint, the comparison was mostly one of the hint. Many servers send no such line.
+- The versions without other servers are left out, except `groups-alone`. Passes were the same with and without them, but for one trial of `skills`.
+
+The round is all 26 tasks, 3 samples, in 12 versions: 936 trials.
 
 ## Limits
 
-- The server's instructions tell the agent that procedures exist in every version but `search`. A server that does not say so could do worse in all of them.
+- In the `-nohint` versions the client still tells the model that groups or skills can be opened, and lists them. It says nothing like that about what a tool's description may hold.
 - Every procedure's description states the change it covers, so choosing between them is easier than on a server with vague ones.
 - Input tokens differ by design. `instructions` sends all the procedures with every request, and `described` sends them once the tool is found or listed.
 - The other servers answer every call with an empty success. A real one without an account would refuse. A trial that calls one is marked.

@@ -1,6 +1,7 @@
 """One trial, inside the container. Reads VERSION, MODEL, MAX_ITERATIONS and /logs/agent/question.txt.
 
-VERSION is a way to deliver the house procedures (search, instructions, described, skills, groups, groups-apart) and a setting:
+VERSION is a way to deliver the house procedures (search, instructions, described, skills, groups, groups-apart, and the last four
+with -nohint, where the server's instructions do not mention procedures) and a setting:
   many    with 20 other servers attached, tools called from code
   alone   the database server only, tools called from code
   direct  the database server only, tools called directly
@@ -49,7 +50,7 @@ from fast_agent import FastAgent  # noqa: E402
 from fast_agent.mcp.prompt_serialization import to_json  # noqa: E402
 from fast_agent.types import RequestParams  # noqa: E402
 
-servers: dict[str, dict] = {"shop-database": {"url": f"http://127.0.0.1:{PORT}/shop/{ARM}/mcp", "groups": ARM.startswith("groups"), "skills": ARM == "skills"}}
+servers: dict[str, dict] = {"shop-database": {"url": f"http://127.0.0.1:{PORT}/shop/{ARM}/mcp", "groups": ARM.startswith("groups"), "skills": ARM.startswith("skills")}}
 if SETTING == "many":
     servers |= {name: {"url": f"http://127.0.0.1:{PORT}/others/{name}/mcp", "groups": False, "skills": False} for name in json.loads(health)["others"]}
 config = {

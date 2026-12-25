@@ -4,7 +4,7 @@ python = "python"                       # in the image
 command = "python /opt/experiment/trial.py"
 tasks = "tasks.py"                      # the requests, and the commands that prepare and check each trial's database
 private = ["../../tasks/house-rules.json"]   # answer keys, never in the image
-versions = ["search-many", "instructions-many", "described-many", "skills-many", "groups-many", "groups-apart-many", "search-alone", "instructions-alone", "described-alone", "skills-alone", "groups-alone", "groups-apart-alone", "groups-direct"]
+versions = ["search-many", "described-many", "skills-many", "groups-many", "groups-apart-many", "described-nohint-many", "skills-nohint-many", "groups-nohint-many", "groups-apart-nohint-many", "instructions-many", "groups-alone", "groups-direct"]
 samples = 3
 parallel = 4                            # every trial has its own database, inside its container
 timeout_sec = 900
@@ -250,3 +250,45 @@ turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__exec
 expect = []
 passes = true
 shows = ["\"allShown\": true"]
+
+# Without the hint: the server's instructions say only what it is, and everything else is as in the version with it.
+[[scripted]]
+name = "nohint"
+version = "described-nohint-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(query=\\\"run sql on the shop database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "House procedures. Follow the one that covers your change.", "The company's shop database, PostgreSQL 18."]
+absent = ["get_group", "read_mcp_skill", "Some changes have a house procedure"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]"]
+
+[[scripted]]
+name = "nohint"
+version = "skills-nohint-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://row-lookups/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "fastagent:mcp-skills", "The company's shop database, PostgreSQL 18."]
+absent = ["get_group", "Some changes have a house procedure"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]"]
+
+[[scripted]]
+name = "nohint"
+version = "groups-nohint-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "- shop-database__execute_sql: ", "The company's shop database, PostgreSQL 18."]
+absent = ["read_mcp_skill", "Some changes have a house procedure"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]"]
+
+[[scripted]]
+name = "nohint"
+version = "groups-apart-nohint-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Name the index exactly `ix_lookup__<first>__<table>`", "- row-lookups: ", "The company's shop database, PostgreSQL 18."]
+absent = ["read_mcp_skill", "- shop-database__execute_sql: ", "Some changes have a house procedure"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]"]
+

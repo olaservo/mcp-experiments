@@ -1721,7 +1721,7 @@ const roomCatalog = {
         "Topic": "Tool discovery",
         "Context": "Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) adds for a server whose tools come with rules.",
         "Question": "When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often with groups than with tool search? And do groups and skills do the same job here?",
-        "Compared": "Six ways to deliver the same 24 procedures. `search`: not at all. `instructions`: all in the server's instructions, which the client puts in the prompt. `described`: all in the description of `execute_sql`. `skills`: one skill each. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. `groups-apart`: one group each with the procedure only, tools found by search. Each runs in two settings: `many`, with 20 other servers attached, and `alone`, with the database server only. Both call tools from code. `groups-direct` is `groups-alone` with tools called directly.",
+        "Compared": "Six ways to deliver the same 24 procedures. `search`: not at all. `described`: all in the description of `execute_sql`, which is the text a search returns. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. `groups-apart`: one group each with the procedure only, tools found by search. `skills`: one skill each, tools found by search. `instructions`: all in the server's instructions. The four in the middle also run as `-nohint`, where the server's instructions do not mention procedures. All call tools from code with 20 other servers attached (`-many`). `groups` also runs with the database server only (`groups-alone`), and there once with tools called directly (`groups-direct`).",
         "Catalog": "MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database. Calls are executed. In `many`, also the published tool lists of 20 other servers, 463 tools, whose calls are recorded and not sent.",
         "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. 26 tasks: 16 where the change succeeds and nothing tells the agent that it broke a rule, 4 of those again with the database refusing the change and naming the rule, and 6 that no rule covers. 3 samples planned. A pilot comes first.",
         "Models": "DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low",
@@ -1733,7 +1733,7 @@ const roomCatalog = {
         "Raw data": "None yet"
       },
       "results": [
-        "The pilot is running."
+        "Pilot only, 104 trials, not counted: the hint decided how tool search did, and one procedure was unclear. See [Pilot](#pilot). The round has not been run."
       ],
       "limits": [
         "The rules are written for this run and cannot be guessed. Some are odder than a real team's.",

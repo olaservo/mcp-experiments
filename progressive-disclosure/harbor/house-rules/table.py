@@ -13,9 +13,10 @@ from pathlib import Path
 
 JOBS = {t["id"]: t for t in json.loads((Path(__file__).resolve().parents[2] / "tasks/house-rules.json").read_text(encoding="utf-8"))}
 # The comparisons the card names, first against second, on the tasks where nothing tells the agent about the rule.
-SEARCH = [("groups-many", "described-many"), ("groups-many", "search-many")]
-SKILLS = [("groups-many", "skills-many"), ("groups-many", "groups-apart-many")]
-OTHER = [("groups-many", "instructions-many"), ("groups-many", "groups-alone"), ("skills-many", "skills-alone"), ("described-many", "described-alone"), ("groups-direct", "groups-alone")]
+SEARCH = [("groups-nohint-many", "described-nohint-many"), ("groups-many", "described-many")]
+SKILLS = [("groups-nohint-many", "skills-nohint-many"), ("groups-many", "skills-many")]
+OTHER = [("groups-nohint-many", "groups-apart-nohint-many"), ("groups-many", "groups-apart-many"), ("described-many", "described-nohint-many"), ("groups-many", "groups-nohint-many"), ("skills-many", "skills-nohint-many"),
+         ("groups-many", "search-many"), ("groups-many", "instructions-many"), ("groups-many", "groups-alone"), ("groups-direct", "groups-alone")]
 KEEP = ("ended", "repair", "rule", "opened", "shown", "allShown", "refused", "sqlCalls", "sqlErrors", "otherServers", "changes")
 
 
