@@ -3055,7 +3055,7 @@
         "Question": "On a job that takes several related tools in order and does not name them all, does an agent finish more often when a large server's tools come in groups than when it finds them one at a time with tool search, and does a plain list of the groups do as much?",
         "Compared": "`search`: the API's BM25 tool search over every tool. `groups`: the server's 271 groups with their descriptions in the system prompt, and `open_group`, which loads all tools of a group. No search. `both`: the groups and `open_group`, and the tool search over every tool. `list`: the tool search, with the same names and descriptions in the system prompt as plain text and nothing to open.",
         "Catalog": "All 3,036 tools of Cloudflare's API MCP server, served over MCP by this repo's server, as a flat list and as the [rewritten groups build](../terms.md#server-variants). Calls go to a stand-in that keeps the account's state, checks arguments against each tool's schema, and refuses an ID that is not in the account.",
-        "Tasks and samples": "Someone who runs a site or service on a large cloud account asks an agent for a job that takes several related tools. 21 jobs of three to six scored steps, 11 inside one product and 10 across two or three. A pilot of 23 jobs with 1 sample in each of 4 versions, 92 trials, then a round of 5 samples, 420 trials. The pilot's trials are not counted in the round.",
+        "Tasks and samples": "Someone who runs a site or service on a large cloud account asks an agent for a job that takes several related tools. 22 jobs of three to six scored steps, 12 inside one product and 10 across two or three. A pilot of 23 jobs with 1 sample in each of 4 versions, 92 trials, then a round of 5 samples, 440 trials. The pilot's trials are not counted in the round.",
         "Models": "Claude Haiku 5.5 on the Messages API, effort low. A second model is not decided.",
         "Harness": "A script of ours on the Messages API, in containers run by Harbor 0.30.0",
         "Measured": "Job done: every part of the end state and of the answer that the key names is there, and nothing else was changed or made. Also the steps done, tools loaded, calls refused, requests, input and output tokens, and time",
@@ -3070,7 +3070,7 @@
       "limits": [
         "The account is a stand-in. Its replies follow each tool's method, path and schema, and a real account differs in limits, delays and error texts.",
         "One server, one model and one client loop of ours. The groups and their descriptions were written by this project for this server.",
-        "21 jobs can show a large difference and not a small one. In a simulation with 5 samples, `search` finishing 80% of its trials, about its rate in the pilot, and the same gain on every job, a true gap of 0.19 was found in 76% of rounds, one of 0.15 in 47% and one of 0.1 in 17%. With no gap, 79% of rounds came out within the margin and nearly all others not settled."
+        "22 jobs can show a large difference and not a small one. In a simulation with 5 samples, `search` finishing 75% of its trials, about its rate in the pilot, and the same gain on every job, a true gap of 0.2 was found in 80% of rounds, one of 0.15 in 47% and one of 0.1 in 17%. With no gap, 75% of rounds came out within the margin and nearly all others not settled."
       ],
       "raw_data": [],
       "check": {

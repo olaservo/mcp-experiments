@@ -19,6 +19,8 @@ export interface Effect {
   on: string; where?: Json; whileExists?: string; error?: string
   /** The times, in ms, that the body's `timeframe` must overlap. */
   during?: [number, number]
+  /** Counts for these times, in ms. Another `timeframe` gets counts in proportion, over the week that is kept. */
+  counted?: [number, number]
   returns?: unknown; sets?: Record<string, unknown>; removes?: string[]
   /** Fields a created document gets: in the reply as well, or only when it is read afterwards. */
   adds?: Json; later?: Json
@@ -90,10 +92,11 @@ export class StandIn {
       if (!tool) throw new Refused(404, `Tool ${name} not found`)
       this.checkSchema(tool, args)
       entry.path = this.keyed(this.concrete(tool, args), args)
-      // A dry run answers as the call would and keeps nothing.
+      // A dry run is checked as the call would be, keeps nothing and has no result.
       const before = args.query?.dry_run === true ? structuredClone([...this.docs]) : undefined
-      const result = hideSecrets(structuredClone(this.answer(tool, entry.path, args) ?? null))
+      let result = hideSecrets(structuredClone(this.answer(tool, entry.path, args) ?? null), tool.method === 'GET')
       if (before) {
+        result = null
         this.docs.clear()
         for (const [path, doc] of before) this.docs.set(path, doc)
       }
@@ -118,18 +121,21 @@ export class StandIn {
     checkArguments(tool, args)
     // Several schemas have a oneOf whose branches overlap, so that valid arguments fit two. The API takes them.
     const validate = this.ajv.compile(JSON.parse(JSON.stringify(tool.inputSchema).replaceAll('"oneOf":', '"anyOf":')))
-    if (validate(args)) return
+    // The API takes a ruleset without its ID, which is in the path, though the schema asks for it.
+    if (validate(/^rulesets_(entrypoint_)?update$/.test(tool.name) && isObject(args.body) ? { ...args, body: { id: 'in the path', ...args.body } } : args)) return
     const problems = [...new Set((validate.errors ?? []).filter((e) => !['anyOf', 'oneOf', 'if'].includes(e.keyword)).map((e) => `${e.instancePath.slice(1).replaceAll('/', '.') || 'arguments'} ${e.message}${e.params?.allowedValues ? `: ${e.params.allowedValues.join(', ')}` : ''}${e.params?.additionalProperty ? `: ${e.params.additionalProperty}` : ''}`))]
     throw new Refused(400, `Invalid request: ${problems.slice(0, 6).join('; ') || 'the arguments do not fit the schema'}`)
   }
 
   /** The path with its parameters filled in, once everything it names is known to exist. */
   private concrete(tool: Tool, args: Json): string {
-    const given = (args.path ?? {}) as Json
+    const given = { ...args.path } as Json
     const template = segments(tool.path)
+    const words = (tool.inputSchema.properties?.path as Json | undefined)?.properties ?? {}
+    // Some tools take a database's name for its ID.
+    if (/database name/i.test(JSON.stringify(words.database_id ?? ''))) given.database_id = this.children(`/accounts/${ACCOUNT}/d1/database`).find((one) => one.name === given.database_id)?.uuid ?? given.database_id
     const whole = this.canonical(`/${template.map((segment) => { const param = PARAM.exec(segment)?.[1]; return param ? given[param] : segment }).join('/')}`)
     if (this.effectFor(tool.method, whole, args, true)) return whole
-    const words = (tool.inputSchema.properties?.path as Json | undefined)?.properties ?? {}
     let path = ''
     template.forEach((segment, at) => {
       const param = PARAM.exec(segment)?.[1]
@@ -404,6 +410,7 @@ export class StandIn {
       for (const at of effect.removes ?? []) this.remove(at)
       for (const [at, part] of Object.entries(effect.merges ?? {})) this.put(at, merge(this.docs.get(at), part))
       if (effect.pick) return this.picked(effect, args)
+      if (effect.counted) return counts(effect.returns, share(effect.counted, body.timeframe))
       if (effect.returns !== undefined) return effect.returns
     }
     const special = this.special(method, path, args)
@@ -428,8 +435,11 @@ export class StandIn {
       if (wrap) return { [wrap]: this.filtered(this.children(path), args.query), next: null }
       if (doc !== undefined) return Array.isArray(doc) ? this.filtered(doc, args.query) : doc
       if (item) return this.filtered(this.children(path), args.query)
-      if (PARAM.test(template.at(-1)!)) throw new Refused(404, `${path.split('/').at(-1)} not found`)
-      return null
+      if (PARAM.test(template.at(-1)!) || path.endsWith('/entrypoint')) throw new Refused(404, `${path.split('/').at(-1)} not found`)
+      if (path.endsWith('/workers/scripts-search')) return [...this.docs].filter(([known, one]) => /\/workers\/workers\/[^/]+$/.test(known) && one.name.includes(args.query?.name ?? '')).map(([, one]) => ({ id: one.id, script_name: one.name }))
+      const below = this.children(path)
+      if (below.length || /_list$/.test(tool.name)) return this.filtered(below, args.query)
+      throw new Refused(501, 'This action is not available on this account', true)
     }
     if (method === 'POST') {
       if (within) {
@@ -549,11 +559,24 @@ function merge(old: any, part: any): any {
   return out
 }
 
-/** A secret's value or a password can be set and not read. */
-function hideSecrets(value: any): any {
-  if (Array.isArray(value)) return value.map(hideSecrets)
+/** A secret's value or a database's password can be set and not read, and a signing key is shown when it is made. */
+function hideSecrets(value: any, read: boolean, field = ''): any {
+  if (Array.isArray(value)) return value.map((one) => hideSecrets(one, read))
   if (!isObject(value)) return value
-  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'password' && !(key === 'text' && value.type === 'secret_text')).map(([key, one]) => [key, hideSecrets(one)]))
+  return Object.fromEntries(Object.entries(value).filter(([key]) => !(key === 'password' && field === 'origin') && !(key === 'text' && value.type === 'secret_text') && !(read && (key === 'pem' || key === 'jwk'))).map(([key, one]) => [key, hideSecrets(one, read, key)]))
+}
+
+/** The part of the day's counts that a timeframe gets: 1 for the day itself, give or take two hours at each end. */
+function share([start, end]: [number, number], { from = start, to = end }: { from?: number; to?: number } = {}): number {
+  const slack = 2 * 3_600_000
+  if (Math.abs(from - start) <= slack && Math.abs(to - end) <= slack) return 1
+  return Math.max(0, Math.min(to, end) - Math.max(from, end - 7 * (end - start))) / (end - start)
+}
+
+function counts(value: any, part: number): any {
+  if (Array.isArray(value)) return value.map((one) => counts(one, part)).filter((one) => !(isObject(one) && (one.count === 0 || one.value === 0)))
+  if (typeof value === 'number') return Math.round(value * part)
+  return isObject(value) ? Object.fromEntries(Object.entries(value).map(([key, one]) => [key, counts(one, part)])) : value
 }
 
 /** Text sent as it is, or as a file with content. */

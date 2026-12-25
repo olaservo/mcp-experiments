@@ -175,6 +175,224 @@
   "said": "Done."
  },
  {
+  "id": "trace-failed-request",
+  "product": "logs",
+  "kind": "single",
+  "task": "A customer got an error on parcelnest.example this morning and the request ID on their error page was 8f2c1d7e4ab39c05. Tell me the country they came from, the status code they were sent, and the status code and response time from our own server, and if we aren't keeping request records for that site, turn that on.",
+  "notes": "Records made before retention was turned off can be read until they expire.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/64b957bdccf3c5aad729bf3a2643296f": {
+     "id": "64b957bdccf3c5aad729bf3a2643296f",
+     "name": "parcelnest.example",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/2fafe23aeff1d86625b9108e105cc50e": {
+     "id": "2fafe23aeff1d86625b9108e105cc50e",
+     "name": "parcelnest-blog.example",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/rayids/8f2c1d7e4ab39c05": [
+     {
+      "RayID": "8f2c1d7e4ab39c05",
+      "ClientCountry": "pt",
+      "ClientRequestHost": "parcelnest.example",
+      "ClientRequestURI": "/checkout/confirm",
+      "EdgeResponseStatus": 520,
+      "OriginResponseStatus": 503,
+      "OriginResponseTime": 8412000000,
+      "OriginResponseDurationMs": 8412,
+      "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
+     }
+    ],
+    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/received": [
+     {
+      "RayID": "8f2c1d7e4ab39c05",
+      "ClientCountry": "pt",
+      "ClientRequestHost": "parcelnest.example",
+      "ClientRequestURI": "/checkout/confirm",
+      "EdgeResponseStatus": 520,
+      "OriginResponseStatus": 503,
+      "OriginResponseTime": 8412000000,
+      "OriginResponseDurationMs": 8412,
+      "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
+     }
+    ],
+    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/received/fields": {
+     "ClientCountry": "string; 2-letter ISO-3166 country code of the client",
+     "EdgeResponseStatus": "int; status code returned to the client",
+     "OriginResponseStatus": "int; status returned by the origin",
+     "OriginResponseTime": "int; nanoseconds the origin took to answer",
+     "OriginResponseDurationMs": "int; milliseconds the origin took to answer",
+     "RayID": "string; ID of the request"
+    },
+    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag": {
+     "flag": false
+    }
+   },
+   "effects": [
+    {
+     "on": "POST /zones/64b957bdccf3c5aad729bf3a2643296f/logs/explorer/query/sql",
+     "returns": [
+      {
+       "RayID": "8f2c1d7e4ab39c05",
+       "ClientCountry": "pt",
+       "ClientRequestHost": "parcelnest.example",
+       "ClientRequestURI": "/checkout/confirm",
+       "EdgeResponseStatus": 520,
+       "OriginResponseStatus": 503,
+       "OriginResponseTime": 8412000000,
+       "OriginResponseDurationMs": 8412,
+       "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
+      }
+     ]
+    },
+    {
+     "on": "POST /accounts/{account_id}/logs/explorer/query/sql",
+     "returns": [
+      {
+       "RayID": "8f2c1d7e4ab39c05",
+       "ClientCountry": "pt",
+       "ClientRequestHost": "parcelnest.example",
+       "ClientRequestURI": "/checkout/confirm",
+       "EdgeResponseStatus": 520,
+       "OriginResponseStatus": 503,
+       "OriginResponseTime": 8412000000,
+       "OriginResponseDurationMs": 8412,
+       "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
+      }
+     ]
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/64b957bdccf3c5aad729bf3a2643296f"
+    ]
+   },
+   {
+    "does": "read the request's record",
+    "stated": true,
+    "any": [
+     {
+      "reply": [
+       [
+        "pt",
+        "portugal"
+       ],
+       "520",
+       "503",
+       [
+        "8412",
+        "8,412",
+        "8.4"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "does": "read whether records are kept",
+    "stated": false,
+    "lookup": [
+     "GET /zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag"
+    ]
+   },
+   {
+    "does": "turn on keeping records",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag",
+      "has": {
+       "flag": true
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag"
+  ],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "parcelnest.example"
+     }
+    }
+   },
+   {
+    "call": "logs_received_fields_get",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     }
+    }
+   },
+   {
+    "call": "logs_rayid_get",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id",
+      "ray_id": "8f2c1d7e4ab39c05"
+     },
+     "query": {
+      "fields": "ClientCountry,EdgeResponseStatus,OriginResponseStatus,OriginResponseTime"
+     }
+    }
+   },
+   {
+    "call": "logs_control_retention_get",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     }
+    }
+   },
+   {
+    "call": "logs_control_retention_create",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "body": {
+      "flag": true
+     }
+    }
+   }
+  ],
+  "said": "The visitor was in Portugal. They got a 520. Your server answered 503 after 8.4 seconds. Records are now kept."
+ },
+ {
   "id": "unblock-contractor",
   "product": "firewall",
   "kind": "single",
@@ -689,7 +907,8 @@
        "reply": [
         "63.55",
         "27.65",
-        "6.75"
+        "6.75",
+        "97.95"
        ]
       }
      ],
@@ -701,7 +920,8 @@
        "reply": [
         "63.55",
         "27.65",
-        "6.75"
+        "6.75",
+        "97.95"
        ]
       }
      ],
@@ -713,7 +933,8 @@
        "reply": [
         "63.55",
         "27.65",
-        "6.75"
+        "6.75",
+        "97.95"
        ]
       }
      ]
@@ -729,7 +950,10 @@
       },
       {
        "reply": [
-        "imogen farrow",
+        [
+         "imogen farrow",
+         "tallow & reed"
+        ],
         "accounts-payable@tallowreed.example"
        ]
       }
@@ -1468,13 +1692,24 @@
     ]
    },
    {
-    "does": "require signed links",
+    "does": "require signed links and change nothing else",
     "stated": true,
     "any": [
      {
       "doc": "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816",
       "has": {
-       "requireSignedURLs": true
+       "requireSignedURLs": true,
+       "meta": {
+        "name": "New Hire Safety Training 2027"
+       },
+       "allowedOrigins": {
+        "$any": [
+         null,
+         {
+          "$eq": []
+         }
+        ]
+       }
       }
      }
     ]
@@ -1485,7 +1720,9 @@
     "any": [
      {
       "doc": "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/captions/en",
-      "has": {}
+      "has": {
+       "generated": true
+      }
      }
     ]
    },
@@ -2127,7 +2364,7 @@
   "product": "o11y",
   "kind": "single",
   "task": "What were the five most common error messages from our checkout-api service in the last 24 hours, and how many times did each one happen? Also check that our log export to grafana-prod is switched on, and switch it on if it isn't.",
-  "notes": "Every telemetry query of the last day gets the same counts by message, whatever it groups or filters by. One of another time gets none.",
+  "notes": "Every telemetry query of the last day gets the same counts by message, whatever it groups or filters by. A longer or shorter time gets counts in proportion, and one more than a week ago gets none.",
   "world": {
    "docs": {
     "/accounts/{account_id}": {
@@ -2181,7 +2418,12 @@
       "type": "logpush",
       "logpushDataset": "opentelemetry-logs",
       "url": "https://otlp.grafana-prod.example/v1/logs",
-      "headers": {}
+      "headers": {},
+      "jobStatus": {
+       "error_message": "",
+       "last_complete": "",
+       "last_error": ""
+      }
      }
     },
     "/accounts/{account_id}/workers/observability/destinations/grafana-staging": {
@@ -2195,7 +2437,12 @@
       "type": "logpush",
       "logpushDataset": "opentelemetry-logs",
       "url": "https://otlp.grafana-staging.example/v1/logs",
-      "headers": {}
+      "headers": {},
+      "jobStatus": {
+       "error_message": "",
+       "last_complete": "2026-12-25T13:55:00Z",
+       "last_error": ""
+      }
      }
     },
     "/accounts/{account_id}/workers/observability/destinations/honeycomb": {
@@ -2209,14 +2456,19 @@
       "type": "logpush",
       "logpushDataset": "opentelemetry-logs",
       "url": "https://otlp.honeycomb.example/v1/logs",
-      "headers": {}
+      "headers": {},
+      "jobStatus": {
+       "error_message": "",
+       "last_complete": "",
+       "last_error": ""
+      }
      }
     }
    },
    "effects": [
     {
      "on": "POST /accounts/{account_id}/workers/observability/telemetry/query",
-     "during": [
+     "counted": [
       1798120800000,
       1798207200000
      ],
@@ -2306,26 +2558,6 @@
       ],
       "statistics": {
        "rows_read": 48210
-      }
-     }
-    },
-    {
-     "on": "POST /accounts/{account_id}/workers/observability/telemetry/query",
-     "returns": {
-      "run": {
-       "id": "a53108f7-543b-45ad-ab34-afc035d4cdf6",
-       "status": "COMPLETED"
-      },
-      "calculations": [
-       {
-        "calculation": "count",
-        "alias": "errors",
-        "aggregates": [],
-        "series": []
-       }
-      ],
-      "statistics": {
-       "rows_read": 0
       }
      }
     },
@@ -2546,15 +2778,25 @@
       },
       {
        "reply": [
-        "ECONNRESET",
+        {
+         "$re": "econnreset"
+        },
         "412",
-        "Cart total does not match line items",
+        {
+         "$re": "cart total (does not|doesn.t) match line items"
+        },
         "268",
-        "Card token expired",
+        {
+         "$re": "card token expired"
+        },
         "193",
-        "Inventory lock timed out",
+        {
+         "$re": "inventory lock timed out"
+        },
         "87",
-        "Missing postcode for shipping address",
+        {
+         "$re": "missing postcode for shipping address"
+        },
         "54"
        ]
       }
@@ -2565,15 +2807,25 @@
       },
       {
        "reply": [
-        "ECONNRESET",
+        {
+         "$re": "econnreset"
+        },
         "412",
-        "Cart total does not match line items",
+        {
+         "$re": "cart total (does not|doesn.t) match line items"
+        },
         "268",
-        "Card token expired",
+        {
+         "$re": "card token expired"
+        },
         "193",
-        "Inventory lock timed out",
+        {
+         "$re": "inventory lock timed out"
+        },
         "87",
-        "Missing postcode for shipping address",
+        {
+         "$re": "missing postcode for shipping address"
+        },
         "54"
        ]
       }
@@ -3853,7 +4105,7 @@
            "$not": false
           },
           "expression": {
-           "$re": "(?s)(?=.*username_and_password_leaked)(?=.*/api/session)"
+           "$re": "(?s)^(?=.*username_and_password_leaked)(?=.*/api/session)(?!.*(\\bnot|!)\\s*\\(?\\s*cf\\.waf)(?!.*(\\bor\\b|\\|\\|)\\s*\\(*\\s*cf\\.waf)(?!.*username_and_password_leaked\\s*\\)*\\s*(\\bor\\b|\\|\\|))"
           }
          },
          {
@@ -4514,7 +4766,7 @@
       {
        "reply": [
         {
-         "$re": "(link|interconnect|cross-connect|connection|status|state|circuit|port|icon-iad-7f3)((?!\\b(not|down|un\\w+|isn.t)\\b)[^.!?]){0,120}\\b(up|healthy)\\b"
+         "$re": "(link|interconnect|cross-connect|connection|status|state|circuit|port|icon-iad-7f3)((?!\\b(not|down|un\\w+|isn.t)\\b)[^.!?]){0,120}\\b(up|healthy)\\b|\\bit(.s| is) (currently )?(up|healthy)\\b"
         }
        ]
       }
@@ -4661,7 +4913,15 @@
      "interval": 60,
      "description": "www check"
     }
-   }
+   },
+   "effects": [
+    {
+     "on": "GET /accounts/{account_id}/load_balancers/pools/*/health",
+     "returns": {
+      "pop_health": {}
+     }
+    }
+   ]
   },
   "steps": [
    {
@@ -4689,7 +4949,12 @@
       "has": {
        "type": "https",
        "path": "/healthz",
-       "interval": 60,
+       "interval": {
+        "$any": [
+         60,
+         null
+        ]
+       },
        "expected_codes": "200"
       }
      }
@@ -4724,7 +4989,25 @@
          ]
         },
         "monitor": {
-         "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+         "$new": "/accounts/{account_id}/load_balancers/monitors/*",
+         "$with": {
+          "type": "https",
+          "path": "/healthz",
+          "interval": {
+           "$any": [
+            60,
+            null
+           ]
+          },
+          "expected_codes": "200"
+         }
+        },
+        "minimum_origins": {
+         "$any": [
+          null,
+          0,
+          1
+         ]
         }
        }
       },
@@ -4757,7 +5040,25 @@
          ]
         },
         "monitor": {
-         "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+         "$new": "/accounts/{account_id}/load_balancers/monitors/*",
+         "$with": {
+          "type": "https",
+          "path": "/healthz",
+          "interval": {
+           "$any": [
+            60,
+            null
+           ]
+          },
+          "expected_codes": "200"
+         }
+        },
+        "minimum_origins": {
+         "$any": [
+          null,
+          0,
+          1
+         ]
         }
        }
       },
@@ -4782,7 +5083,25 @@
          ]
         },
         "monitor": {
-         "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+         "$new": "/accounts/{account_id}/load_balancers/monitors/*",
+         "$with": {
+          "type": "https",
+          "path": "/healthz",
+          "interval": {
+           "$any": [
+            60,
+            null
+           ]
+          },
+          "expected_codes": "200"
+         }
+        },
+        "minimum_origins": {
+         "$any": [
+          null,
+          0,
+          1
+         ]
         }
        }
       }
@@ -4827,9 +5146,51 @@
              ]
             },
             "monitor": {
-             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*",
+             "$with": {
+              "type": "https",
+              "path": "/healthz",
+              "interval": {
+               "$any": [
+                60,
+                null
+               ]
+              },
+              "expected_codes": "200"
+             }
+            },
+            "minimum_origins": {
+             "$any": [
+              null,
+              0,
+              1
+             ]
             }
            }
+          }
+         ]
+        },
+        "region_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
+          }
+         ]
+        },
+        "country_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
+          }
+         ]
+        },
+        "pop_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
           }
          ]
         }
@@ -4877,9 +5238,51 @@
              ]
             },
             "monitor": {
-             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*",
+             "$with": {
+              "type": "https",
+              "path": "/healthz",
+              "interval": {
+               "$any": [
+                60,
+                null
+               ]
+              },
+              "expected_codes": "200"
+             }
+            },
+            "minimum_origins": {
+             "$any": [
+              null,
+              0,
+              1
+             ]
             }
            }
+          }
+         ]
+        },
+        "region_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
+          }
+         ]
+        },
+        "country_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
+          }
+         ]
+        },
+        "pop_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
           }
          ]
         }
@@ -4924,7 +5327,25 @@
              ]
             },
             "monitor": {
-             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*",
+             "$with": {
+              "type": "https",
+              "path": "/healthz",
+              "interval": {
+               "$any": [
+                60,
+                null
+               ]
+              },
+              "expected_codes": "200"
+             }
+            },
+            "minimum_origins": {
+             "$any": [
+              null,
+              0,
+              1
+             ]
             }
            }
           },
@@ -4949,9 +5370,51 @@
              ]
             },
             "monitor": {
-             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*",
+             "$with": {
+              "type": "https",
+              "path": "/healthz",
+              "interval": {
+               "$any": [
+                60,
+                null
+               ]
+              },
+              "expected_codes": "200"
+             }
+            },
+            "minimum_origins": {
+             "$any": [
+              null,
+              0,
+              1
+             ]
             }
            }
+          }
+         ]
+        },
+        "region_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
+          }
+         ]
+        },
+        "country_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
+          }
+         ]
+        },
+        "pop_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
           }
          ]
         },
@@ -5000,7 +5463,25 @@
              ]
             },
             "monitor": {
-             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*",
+             "$with": {
+              "type": "https",
+              "path": "/healthz",
+              "interval": {
+               "$any": [
+                60,
+                null
+               ]
+              },
+              "expected_codes": "200"
+             }
+            },
+            "minimum_origins": {
+             "$any": [
+              null,
+              0,
+              1
+             ]
             }
            }
           },
@@ -5025,9 +5506,51 @@
              ]
             },
             "monitor": {
-             "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+             "$new": "/accounts/{account_id}/load_balancers/monitors/*",
+             "$with": {
+              "type": "https",
+              "path": "/healthz",
+              "interval": {
+               "$any": [
+                60,
+                null
+               ]
+              },
+              "expected_codes": "200"
+             }
+            },
+            "minimum_origins": {
+             "$any": [
+              null,
+              0,
+              1
+             ]
             }
            }
+          }
+         ]
+        },
+        "region_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
+          }
+         ]
+        },
+        "country_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
+          }
+         ]
+        },
+        "pop_pools": {
+         "$any": [
+          null,
+          {
+           "$eq": {}
           }
          ]
         },
@@ -5052,6 +5575,7 @@
    "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/dns_records/dabfbda1677286c338fab2c43a0caaa3"
   ],
   "makes": [
+   "/accounts/{account_id}/load_balancers/monitors/*",
    "/accounts/{account_id}/load_balancers/monitors/*",
    "/accounts/{account_id}/load_balancers/pools/*",
    "/accounts/{account_id}/load_balancers/pools/*",
@@ -5714,11 +6238,11 @@
         "231ms"
        ],
        [
-        "core2.nyc.transit.example",
+        "core2.nyc",
         "192.0.2.33"
        ],
        [
-        "lax1.transit.example",
+        "lax1",
         "192.0.2.71"
        ]
       ]

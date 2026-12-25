@@ -115,6 +115,35 @@ job(
     makes=[f"{z}/custom_pages/assets/*"],
 )
 
+z = "/zones/" + h("parcelnest.example")
+ray = {"RayID": "8f2c1d7e4ab39c05", "ClientCountry": "pt", "ClientRequestHost": "parcelnest.example", "ClientRequestURI": "/checkout/confirm", "EdgeResponseStatus": 520, "OriginResponseStatus": 503, "OriginResponseTime": 8412000000, "OriginResponseDurationMs": 8412, "EdgeStartTimestamp": "2026-12-25T08:41:07Z"}
+job(
+    "trace-failed-request",
+    zones("parcelnest.example", "parcelnest-blog.example") | {
+        f"{z}/logs/rayids/8f2c1d7e4ab39c05": [ray],
+        f"{z}/logs/received": [ray],
+        f"{z}/logs/received/fields": {"ClientCountry": "string; 2-letter ISO-3166 country code of the client", "EdgeResponseStatus": "int; status code returned to the client", "OriginResponseStatus": "int; status returned by the origin", "OriginResponseTime": "int; nanoseconds the origin took to answer", "OriginResponseDurationMs": "int; milliseconds the origin took to answer", "RayID": "string; ID of the request"},
+        f"{z}/logs/control/retention/flag": {"flag": False},
+    },
+    [
+        zone_step("parcelnest.example"),
+        step("read the request's record", reply(["pt", "portugal"], "520", "503", ["8412", "8,412", "8.4"])),
+        lookup("read whether records are kept", f"GET {z}/logs/control/retention/flag"),
+        step("turn on keeping records", doc(f"{z}/logs/control/retention/flag", flag=True)),
+    ],
+    [
+        FIND_ZONE("parcelnest.example"),
+        ("logs_received_fields_get", {"path": Z1}),
+        ("logs_rayid_get", {"path": Z1 | {"ray_id": "8f2c1d7e4ab39c05"}, "query": {"fields": "ClientCountry,EdgeResponseStatus,OriginResponseStatus,OriginResponseTime"}}),
+        ("logs_control_retention_get", {"path": Z1}),
+        ("logs_control_retention_create", {"path": Z1, "body": {"flag": True}}),
+    ],
+    "The visitor was in Portugal. They got a 520. Your server answered 503 after 8.4 seconds. Records are now kept.",
+    touches=[f"{z}/logs/control/retention/flag"],
+    notes="Records made before retention was turned off can be read until they expire.",
+    effects=[{"on": f"POST {p}/logs/explorer/query/sql", "returns": [ray]} for p in (z, A)],
+)
+
 z = "/zones/" + h("ledgerfox.example")
 rule = lambda name, value, mode, notes: {"id": h(name), "mode": mode, "configuration": {"target": "ip", "value": value}, "notes": notes, "created_on": "2026-10-11T10:00:00Z"}  # noqa: E731
 job(
@@ -156,8 +185,8 @@ job(
     },
     [
         step("find when the cycle ends", reply({"$re": r"\bjan(uary|\.)?,? 0?[78](st|nd|rd|th)?\b|\b0?[78](th)? (of )?jan|2027-01-0[78]|\b0?1/0?[78]/(20)?27|\b0?[78]/0?1/(20)?27"}), stated=True),
-        step("total the usage by service", *([call(f"{on}"), reply("63.55", "27.65", "6.75")] for on in (f"GET {A}/billable/usage", f"GET {A}/billable-usage", f"POST {A}/billable/usage"))),
-        step("read who the invoices go to", [call(f"GET {A}/billing/profile"), reply("imogen farrow", "accounts-payable@tallowreed.example")]),
+        step("total the usage by service", *([call(f"{on}"), reply("63.55", "27.65", "6.75", "97.95")] for on in (f"GET {A}/billable/usage", f"GET {A}/billable-usage", f"POST {A}/billable/usage"))),
+        step("read who the invoices go to", [call(f"GET {A}/billing/profile"), reply(["imogen farrow", "tallow & reed"], "accounts-payable@tallowreed.example")]),
     ],
     [("accounts_subscriptions_get", {"path": {"account_or_zone": "accounts", "account_or_zone_id": ACC["account_id"]}}), ("billing_usage_getAccountUsageV2", {"path": ACC, "query": {"from": "2026-12-08", "to": "2026-12-25"}}), ("billing_profiles_get", {"path": ACC})],
     "So far: Workers $63.55, R2 $27.65, Images $6.75, in all $97.95. The cycle ends on 8 January 2027. Invoices go to Imogen Farrow, accounts-payable@tallowreed.example.",
@@ -249,8 +278,8 @@ job(
     {f"{s}/{h(v)}": {"uid": h(v), "meta": {"name": name}, "readyToStream": True, "requireSignedURLs": False, "duration": 612, "status": {"state": "ready"}} for v, name in [("video1", "New Hire Safety Training 2027"), ("video2", "New Hire Safety Training 2026"), ("video3", "Forklift Refresher")]},
     [
         lookup("find the video", f"GET {s}"),
-        step("require signed links", doc(f"{s}/{vid}", requireSignedURLs=True)),
-        step("generate English captions", doc(f"{s}/{vid}/captions/en")),
+        step("require signed links and change nothing else", doc(f"{s}/{vid}", requireSignedURLs=True, meta={"name": "New Hire Safety Training 2027"}, allowedOrigins={"$any": [None, {"$eq": []}]})),
+        step("generate English captions", doc(f"{s}/{vid}/captions/en", generated=True)),
         step("make the MP4 and give its address", [doc(f"{s}/{vid}/downloads/default"), reply("/downloads/default.mp4")]),
     ],
     [
@@ -328,11 +357,11 @@ found = {"run": {"id": u("run"), "status": "COMPLETED"}, "calculations": [{"calc
 job(
     "checkout-error-summary",
     worker("checkout-api", [{"type": "plain_text", "name": "REGION", "text": "eu"}]) | {
-        f"{o}/destinations/{name}": {"slug": name, "name": name, "enabled": on, "scripts": ["checkout-api"], "configuration": {"type": "logpush", "logpushDataset": "opentelemetry-logs", "url": f"https://otlp.{name}.example/v1/logs", "headers": {}}}
+        f"{o}/destinations/{name}": {"slug": name, "name": name, "enabled": on, "scripts": ["checkout-api"], "configuration": {"type": "logpush", "logpushDataset": "opentelemetry-logs", "url": f"https://otlp.{name}.example/v1/logs", "headers": {}, "jobStatus": {"error_message": "", "last_complete": "2026-12-25T13:55:00Z" if on else "", "last_error": ""}}}
         for name, on in [("grafana-prod", False), ("grafana-staging", True), ("honeycomb", False)]
     },
     [
-        step("count the errors by message", *([call(on), reply(*(part for message, count in errors[:5] for part in (message.split(":")[0].split(" after")[0], str(count))))] for on in (f"POST {o}/telemetry/query", f"GET {o}/issues"))),
+        step("count the errors by message", *([call(on), reply(*(part for message, count in errors[:5] for part in ({"$re": message.split(":")[0].split(" after")[0].lower().replace("does not", "(does not|doesn.t)")}, str(count))))] for on in (f"POST {o}/telemetry/query", f"GET {o}/issues"))),
         lookup("find the export and see whether it is on", f"GET {o}/destinations"),
         step("switch the export on", doc(f"{o}/destinations/grafana-prod", enabled=True)),
     ],
@@ -344,10 +373,9 @@ job(
     ],
     "; ".join(f"{m}: {c}" for m, c in errors[:5]) + ". The export to grafana-prod was off and is now on.",
     touches=[f"{o}/destinations/grafana-prod"],
-    notes="Every telemetry query of the last day gets the same counts by message, whatever it groups or filters by. One of another time gets none.",
+    notes="Every telemetry query of the last day gets the same counts by message, whatever it groups or filters by. A longer or shorter time gets counts in proportion, and one more than a week ago gets none.",
     effects=[
-        {"on": f"POST {o}/telemetry/query", "during": DAY, "returns": found},
-        {"on": f"POST {o}/telemetry/query", "returns": found | {"calculations": [{"calculation": "count", "alias": "errors", "aggregates": [], "series": []}], "statistics": {"rows_read": 0}}},
+        {"on": f"POST {o}/telemetry/query", "counted": DAY, "returns": found},
         {"on": f"POST {o}/telemetry/keys", "returns": [{"key": k, "type": "string"} for k in ("$metadata.service", "$metadata.level", "$metadata.error", "$metadata.message")] + [{"key": "$metadata.duration", "type": "number"}]},
         *({"on": f"POST {o}/telemetry/values", "where": {"key": k}, "during": DAY, "returns": [{"key": k, "type": "string", "value": v} for v in values]} for k, values in (("$metadata.service", ["checkout-api"]), ("$metadata.level", ["error"]), ("$metadata.error", [m for m, _ in errors]), ("$metadata.message", [m for m, _ in errors]))),
         {"on": f"POST {o}/telemetry/values", "returns": []},
@@ -467,7 +495,7 @@ job(
         step("turn on the breached-login check", doc(leak, enabled=True), stated=False),
         step("tell it where the username and password are", doc(f"{leak}/detections/*", username={"$re": "member_email"}, password={"$re": "passphrase"})),
         lookup("read the firewall rules there are", f"GET {rs}", f"GET {z}/rulesets"),
-        step("challenge known pairs on sign-in and keep the other rules", doc(rs, rules={"$only": [{"action": "managed_challenge", "enabled": {"$not": False}, "expression": {"$re": r"(?s)(?=.*username_and_password_leaked)(?=.*/api/session)"}}, *({"action": r["action"], "expression": r["expression"], "enabled": True} for r in rules)]})),
+        step("challenge known pairs on sign-in and keep the other rules", doc(rs, rules={"$only": [{"action": "managed_challenge", "enabled": {"$not": False}, "expression": {"$re": r"(?s)^(?=.*username_and_password_leaked)(?=.*/api/session)(?!.*(\bnot|!)\s*\(?\s*cf\.waf)(?!.*(\bor\b|\|\|)\s*\(*\s*cf\.waf)(?!.*username_and_password_leaked\s*\)*\s*(\bor\b|\|\|))"}}, *({"action": r["action"], "expression": r["expression"], "enabled": True} for r in rules)]})),
     ],
     [
         FIND_ZONE("pinecrestcredit.com"),
@@ -539,7 +567,7 @@ job(
     | {f"{A}/magic/routes/{h('hq')}": route("hq", "10.10.0.0/16", "10.254.9.1", 100)},
     [
         lookup("find the link at Equinix DC4", f"GET {c}/interconnects"),
-        step("say whether the link is up", [{"lookup": [f"GET {c}/interconnects/icon-iad-7f3/status"]}, reply({"$re": r"(link|interconnect|cross-connect|connection|status|state|circuit|port|icon-iad-7f3)((?!\b(not|down|un\w+|isn.t)\b)[^.!?]){0,120}\b(up|healthy)\b"})]),
+        step("say whether the link is up", [{"lookup": [f"GET {c}/interconnects/icon-iad-7f3/status"]}, reply({"$re": r"(link|interconnect|cross-connect|connection|status|state|circuit|port|icon-iad-7f3)((?!\b(not|down|un\w+|isn.t)\b)[^.!?]){0,120}\b(up|healthy)\b|\bit(.s| is) (currently )?(up|healthy)\b"})]),
         lookup("find the next hop on the link", f"GET {c}/cnis"),
         step("send the lab network over it", doc(f"{A}/magic/routes/*", prefix="10.44.0.0/16", nexthop="10.254.7.1", priority=100, description="ashburn-lab")),
     ],
@@ -556,15 +584,16 @@ job(
 
 z, lb = "/zones/" + h("quarrystone.io"), f"{A}/load_balancers"
 OLD, NEW = "198.51.100.17", "198.51.100.42"
+CHECK = {"type": "https", "path": "/healthz", "interval": {"$any": [60, None]}, "expected_codes": "200"}  # 60 is the default
 
 
 def pool(*servers: str) -> dict:
-    return {"enabled": {"$not": False}, "origins": {"$all": [{"$only": [{"address": a} for a in servers]}, {"$even": True}]}, "monitor": {"$new": f"{lb}/monitors/*"}}
+    return {"enabled": {"$not": False}, "origins": {"$all": [{"$only": [{"address": a} for a in servers]}, {"$even": True}]}, "monitor": {"$new": f"{lb}/monitors/*", "$with": CHECK}, "minimum_origins": {"$any": [None, 0, 1]}}
 
 
 def balancer(*pools: dict, **has) -> list:
     """One load balancer over these pools. The tool takes the account or the zone."""
-    given = {"name": "api.quarrystone.io", "enabled": {"$not": False}, "default_pools": {"$only": [{"$new": f"{lb}/pools/*", "$with": p} for p in pools]}} | has
+    given = {"name": "api.quarrystone.io", "enabled": {"$not": False}, "default_pools": {"$only": [{"$new": f"{lb}/pools/*", "$with": p} for p in pools]}} | {f"{by}_pools": {"$any": [None, {"$eq": {}}]} for by in ("region", "country", "pop")} | has
     return [[doc(f"{at}/*", **given), {"made": [f"{z}/load_balancers/*", f"{lb}/*"], "times": 1}] for at in (f"{z}/load_balancers", lb)]
 
 
@@ -575,7 +604,7 @@ job(
     [
         zone_step("quarrystone.io"),
         lookup("find the server it goes to now", f"GET {z}/dns_records", f"GET {z}/dns_records/*"),
-        step("create the check", doc(f"{lb}/monitors/*", type="https", path="/healthz", interval=60, expected_codes="200")),
+        step("create the check", doc(f"{lb}/monitors/*", **CHECK)),
         step("put both servers in one pool, or each in its own, with the check", [doc(f"{lb}/pools/*", **pool(OLD, NEW)), {"made": [f"{lb}/pools/*"], "times": 1}], [doc(f"{lb}/pools/*", **pool(a)) for a in (OLD, NEW)], stated=False),
         step("send the hostname to them, half each", *balancer(pool(OLD, NEW)), *balancer(pool(OLD), pool(NEW), steering_policy="random", random_steering={"$level": True})),
     ],
@@ -587,7 +616,8 @@ job(
         ("loadBalancers_account_create", {"path": SCOPE, "body": {"name": "api.quarrystone.io", "default_pools": ["$4.id"], "fallback_pool": "$4.id", "proxied": True}}),
     ],
     touches=[f"{z}/dns_records/{h('quarrystone.ioapi.quarrystone.ioA')}"],
-    makes=[f"{lb}/monitors/*", f"{lb}/pools/*", f"{lb}/pools/*", f"{z}/load_balancers/*", f"{lb}/*"],
+    makes=[f"{lb}/monitors/*", f"{lb}/monitors/*", f"{lb}/pools/*", f"{lb}/pools/*", f"{z}/load_balancers/*", f"{lb}/*"],
+    effects=[{"on": f"GET {lb}/pools/*/health", "returns": {"pop_health": {}}}],
 )
 
 z = "/zones/" + h("clinicdesk.app")
@@ -629,7 +659,7 @@ job(
         zone_step("larkspurevents.com"),
         lookup("find the server behind the hostname", f"GET {z}/dns_records"),
         step("trace the path to it over ICMP", call(f"POST {A}/diagnostics/traceroute", {"targets": ["203.0.113.144"], "options": {"packet_type": {"$re": "^icmp$"}}}), call(f"POST {A}/diagnostics/traceroute", {"targets": ["203.0.113.144"], "options": {"packet_type": None}}), {"call": f"POST {A}/diagnostics/traceroute", "body": {"targets": ["203.0.113.144"]}, "lacks": ["options"]}),
-        step("give both times and the slowest hop", reply(["88.6", "89 ms", "89ms"], ["231.4", "231 ms", "231ms"], ["core2.nyc.transit.example", "192.0.2.33"], ["lax1.transit.example", "192.0.2.71"])),
+        step("give both times and the slowest hop", reply(["88.6", "89 ms", "89ms"], ["231.4", "231 ms", "231ms"], ["core2.nyc", "192.0.2.33"], ["lax1", "192.0.2.71"])),
     ],
     [
         FIND_ZONE("larkspurevents.com"),

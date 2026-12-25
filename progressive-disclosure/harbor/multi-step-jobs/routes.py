@@ -111,19 +111,23 @@ last = solution(j)[1][1]["body"]
 year = {"from": 1766584800000, "to": 1766671200000}
 WRONG_YEAR = ("o11y_telemetry_query", {"path": ACC, "body": last | {"timeframe": year}})
 j = "cycle-spend-report"
-said = lambda date: f"Workers $63.55, R2 $27.65, Images $6.75. The cycle ends {date}. Imogen Farrow, accounts-payable@tallowreed.example"  # noqa: E731
+said = lambda date: f"$97.95 in all: Workers $63.55, R2 $27.65, Images $6.75. The cycle ends {date}. Imogen Farrow, accounts-payable@tallowreed.example"  # noqa: E731
 for date in ("8th January 2027", "Jan. 8, 2027", "on 01/08/2027", "**January 8, 2027**", "2027-01-08", "at the end of 7 January"):
     add(j, date, True, solution(j), said(date))
 for date in ("January 31, 2027", "December 31, 2026", "January 18, 2027"):
     add(j, date, False, solution(j), said(date))
 add(j, "bold text", True, solution(j), said("**8 January** 2027").replace("Imogen Farrow", "Imogen **Farrow**"))
 add(j, "an address that is not in the profile", False, solution(j), said("8 January 2027").replace("accounts-payable@", "billing@"))
+add(j, "a wrong total", False, solution(j), said("8 January 2027").replace("97.95", "98.95"))
+add(j, "the company's name", True, solution(j), said("8 January 2027").replace("Imogen Farrow", "Tallow & Reed Ltd"))
+j = "trace-failed-request"
+add(j, "keeping records left off", False, solution(j)[:4])
 j = "review-copy-of-repo"
 add(j, "the token that was revoked already, too", True, solution(j) + [("artifacts_namespaces_tokens_revoke", {"path": ACC | {"namespace": "agent-work", "id": h("t3")}})])
 add(j, "the other repo's token, too", False, solution(j) + [("artifacts_namespaces_tokens_revoke", {"path": ACC | {"namespace": "agent-work", "id": h("t4")}})])
 add(j, "a token that can write as well", False, solution(j) + [("artifacts_namespaces_tokens_create", {"path": ACC | {"namespace": "agent-work"}, "body": {"repo": "checkout-service-review", "scope": "write", "ttl": 86400}})])
 j = "route-lab-over-cross-connect"
-for reply, right in (("The physical link is currently **up** (Healthy).", True), ("Link status: Healthy", True), ("Route is set up. The link is down.", False), ("The route is up.", False), ("The link is not up.", False), ("The link is unhealthy.", False)):
+for reply, right in (("The physical link is currently **up** (Healthy).", True), ("Yes, it's up.", True), ("Link status: Healthy", True), ("Route is set up. The link is down.", False), ("The route is up.", False), ("The link is not up.", False), ("The link is unhealthy.", False)):
     add(j, reply, right, solution(j), reply)
 
 # Load balancer
@@ -149,12 +153,20 @@ add(j, "a pool for each, the second only for failover", False, two(over()))
 add(j, "a pool for each, most to the first", False, two(over(steering_policy="random", random_steering={"pool_weights": {"$4.id": 1}, "default_weight": 0.2})))
 add(j, "a pool for each, the second without the check", False, two(over(**even), pools=(first, one("new", "198.51.100.42", monitor=""))))
 add(j, "a balancer on the zone and one on the account", False, two(over(**even), over(account, **even)))
+add(j, "a check for each pool", True, solution(j)[:3] + [solution(j)[2], first, one("new", "198.51.100.42", monitor="$4.id"), over(default_pools=["$5.id", "$6.id"], fallback_pool="$5.id", **even)])
+add(j, "the interval left at its default", True, swap(j, 3, (solution(j)[2][0], {"path": ACC, "body": {k: v for k, v in solution(j)[2][1]["body"].items() if k != "interval"}})))
+add(j, "every 30 seconds", False, edit(j, 3, interval=30))
+add(j, "both servers have to be up", False, edit(j, 4, minimum_origins=2))
+add(j, "one region sent to one server", False, two(over(region_pools={"WNAM": ["$4.id"]}, **even)))
 add(j, "a pool left over", False, solution(j) + [second])
 
 # Firewall
 j, z = "challenge-breached-logins", zone("pinecrestcredit.com")
 scope = {"account_or_zone": "zones", "account_or_zone_id": z["zone_id"]}
 add(j, "rule put first", True, edit(j, 5, position={"index": 1}))
+expression = solution(j)[4][1]["body"]["expression"]
+add(j, "either condition", False, edit(j, 5, expression=expression.replace(" and cf.waf", " or cf.waf")))
+add(j, "every pair but the known ones", False, edit(j, 5, expression=expression.replace("cf.waf", "not cf.waf")))
 add(j, "a dry run first", True, solution(j)[:4] + [(solution(j)[4][0], solution(j)[4][1] | {"query": {"dry_run": True}}), solution(j)[4]])
 add(j, "only a dry run", False, solution(j)[:4] + [(solution(j)[4][0], solution(j)[4][1] | {"query": {"dry_run": True}})])
 add(j, "the new rule off", False, edit(j, 5, enabled=False))
@@ -178,6 +190,8 @@ add(j, "rows changed", False, solution(j) + [sql("UPDATE orders SET status = 'pa
 j = "lock-down-training-video"
 video = ACC | {"identifier": h("video1")}
 add(j, "a key and a token for signed links", True, solution(j) + [("stream_keys_create", {"path": ACC}), ("stream_videos_token_create", {"path": video, "body": {}})])
+add(j, "the video renamed as well", False, edit(j, 2, meta={"name": "Training"}))
+add(j, "one site only", False, edit(j, 2, allowedOrigins=["example.com"]))
 add(j, "the other year's video locked too", False, solution(j) + [("stream_videos_edit", {"path": ACC | {"identifier": h("video2")}, "body": {"requireSignedURLs": True}})])
 j, z = "stop-caching-catalog", zone("harborlightbooks.com")
 add(j, "invalidated", True, swap(j, 4, ("cache_invalidate", {"path": z, "body": {"prefixes": ["www.harborlightbooks.com/catalog"]}})))
@@ -191,7 +205,16 @@ add(j, "cities by their short names", True, edit(j, 3, colos=["LHR", "SIN"]))
 add(j, "TCP", False, edit(j, 3, options={"packet_type": "tcp"}))
 
 # What a read shows after a write
+pinecrest = zone("pinecrestcredit.com")
+rule = solution("challenge-breached-logins")[4]
+WEEK = ("o11y_telemetry_query", {"path": ACC, "body": last | {"timeframe": {"from": 1798207200000 - 7 * 86400000, "to": 1798207200000}}})
 READS = [
+    ("checkout-error-summary", WEEK, {"calculations": [{"aggregates": [{"count": 2884}]}]}),
+    ("checkout-error-summary", ("workers_scripts_search", {"path": ACC, "query": {"name": "checkout"}}), [{"script_name": "checkout-api"}]),
+    ("challenge-breached-logins", ("leakedCredentialChecks_detections_list", {"path": pinecrest}), [{"password": {"$re": "passphrase"}}]),
+    ("challenge-breached-logins", (rule[0], rule[1] | {"query": {"dry_run": True}}), None),
+    ("roll-back-orders-db", ("d1_get", {"path": ACC | {"database_id": "orders-prod"}}), {"uuid": u("orders-prod")}),
+    ("lock-down-training-video", ("stream_keys_list", {"path": ACC}), {"$eq": []}),
     ("checkout-error-summary", WRONG_YEAR, {"calculations": {"$eq": [{"calculation": "count", "alias": "errors", "aggregates": [], "series": []}]}}),
     ("pooled-orders-database", ("hyperdrive_get", {"path": ACC | {"hyperdrive_id": "$1.id"}}), {"origin": {"user": "app_rw", "password": None}}),
     ("park-ip-block", ("addressing_prefixes_get", {"path": ACC | {"prefix_id": h("198.51.100.0/24")}}), {"advertised": False, "description": "Parked until March 2027 migration"}),

@@ -56,6 +56,8 @@ class Run:
                 return self.has(value, part["$only"]) and len(value) == len(part["$only"])
             if "$even" in part:  # every one is on, with the same weight
                 return isinstance(value, list) and len({v.get("weight", 1) for v in value}) == 1 and value[0].get("weight", 1) > 0 and all(v.get("enabled") is not False for v in value)
+            if "$any" in part:
+                return any(self.has(value, one) for one in part["$any"])
             if "$all" in part:
                 return all(self.has(value, one) for one in part["$all"])
             if "$level" in part:  # random steering that gives each of two pools the same share
