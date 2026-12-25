@@ -48,27 +48,22 @@ flowchart TD
 
 Results:
 
-| 110 trials per version | Job done | Steps done, of 445 | Tools loaded, mean | Requests, mean | Input tokens, median | Input tokens, mean | Seconds, median |
-| :-- | --: | --: | --: | --: | --: | --: | --: |
-| `search` | 94 | 413 | 28.4 | 4.9 | 222,340 | 408,473 | 29.8 |
-| `list` | 95 | 422 | 20.2 | 4.6 | 305,074 | 447,490 | 27.5 |
-| `groups` | 101 | 427 | 39.0 | 6.0 | 288,027 | 389,125 | 30.2 |
-| `both` | 95 | 423 | 38.8 | 5.9 | 278,881 | 383,586 | 28.3 |
-
+- Jobs done: `groups` 101 of 110, `list` 95 of 110, `both` 95 of 110, `search` 94 of 110.
 - `groups` against `search`: not settled, +0.06 (95% interval -0.05 to 0.17). Higher on 7 jobs and lower on 2.
 - `groups` against `list`: not settled, +0.05 (-0.05 to 0.16).
 - `list` against `search`: within the margin, +0.01 (-0.07 to 0.10).
-- `both` against `groups`: within the margin, -0.05 (-0.14 to 0.01).
+- `both` against `groups`: within the margin, -0.05 (-0.14 to 0.01). `both` used the tool search in 14 of 110 trials and opened a group in all 110.
 - No comparison has a corrected p below 0.05, and no interval for input tokens excludes zero.
-- `checkout-error-summary` was done in 5 of 5 trials of `search`, 4 of `list`, and 1 each of `groups` and `both`. Without it, a reading added after the first pass, `groups` against `search` is +0.10 (0.03 to 0.20, corrected p 0.18), and no reading changes.
-- All four versions did 9 of the 22 jobs in every trial.
-- No trial ended in an error or passed the time limit.
+- In 29 of the 55 failed trials a tool the job needed was never loaded: `search` 10 of 16, `list` 7 of 15, `groups` 5 of 9, `both` 7 of 15. For `groups` and `both`, 8 of those 12 are on one job, `checkout-error-summary`.
+- Another 14 of the 55 failed only on adding up a bill: `search` 3, `list` 4, `groups` 2, `both` 5.
+- All four versions did 9 of the 22 jobs in every trial. No trial ended in an error or passed the time limit.
 
 Main limits:
 
 - The account is a stand-in. Its replies follow each tool's method, path and schema, and a real account differs in limits, delays and error texts.
 - One server, one model and one client loop of ours. The groups and their descriptions were written by this project for this server.
-- 22 jobs can show a large difference and not a small one. In a simulation with 5 samples, `search` finishing 75% of its trials, about its rate in the pilot, and the same gain on every job, a true gap of 0.2 was found in 80% of rounds, one of 0.15 in 47% and one of 0.1 in 17%. With no gap, 75% of rounds came out within the margin and nearly all others not settled.
+- 22 jobs can show a large difference and not a small one. In a simulation with 5 samples, `search` finishing 75% of its trials, about its rate in the pilot, and the same gain on every job, a true gap of 0.2 was found in 80% of rounds, one of 0.15 in 47% and one of 0.1 in 17%. With no gap, 75% of rounds came out within the margin and nearly all others not settled. In the round `search` finished 85%.
+- `checkout-error-summary` accounts for 8 of the 24 failures of `groups` and `both`, and rests on an open question about the stand-in. Its log export is listed under Workers Observability and not in Logpush. Whether a real account would list it in Logpush too is not known.
 
 ## Details
 
@@ -205,39 +200,70 @@ Of 5 trials each:
 
 ### Why trials failed
 
-From reading all 55 failed trials. The grouping was made after the round.
+From reading all 55 failed trials. The grouping was made after the round. A trial with two causes is counted under the first that applies.
 
-| Job | What went wrong | `search` | `list` | `groups` | `both` |
-| :-- | :-- | --: | --: | --: | --: |
-| cycle-spend-report | The charges were added up wrong | 3 | 4 | 2 | 5 |
-| checkout-error-summary | Looked for the export in Logpush only, and did not load the tools for Workers Observability exports | 0 | 0 | 4 | 4 |
-| checkout-error-summary | Asked for the wrong day | 0 | 1 | 0 | 0 |
-| challenge-breached-logins | The rule does not test for a known pair | 1 | 2 | 2 | 1 |
-| challenge-breached-logins | No tool that adds a rule had been loaded | 1 | 1 | 0 | 0 |
-| route-lab-over-cross-connect | The tool with the next hop had not been loaded | 0 | 4 | 0 | 0 |
-| route-lab-over-cross-connect | The tool with the link's status had not been loaded | 3 | 0 | 0 | 0 |
-| swap-outage-page | The tool that stores a copy had not been loaded | 3 | 0 | 0 | 0 |
-| pooled-orders-database | The secret was resent without its value, or the connection was not added | 0 | 2 | 0 | 2 |
-| label-payment-routes | The tools that list and save routes had not been loaded | 2 | 0 | 0 | 0 |
-| onboard-customer-domain | The DNS record for the new machine was not made | 0 | 0 | 0 | 2 |
-| flip-checkout-flag | Wrote to a store with the right title, without reading which one the script uses | 0 | 0 | 1 | 1 |
-| replace-denver-tunnel | The tools that list and delete the tunnel had not been loaded | 1 | 0 | 0 | 0 |
-| roll-back-orders-db | Restored to the day a year before | 1 | 0 | 0 | 0 |
-| spread-api-over-two-servers | Made the pools with the tool for a user, the only one loaded | 0 | 1 | 0 | 0 |
-| unblock-contractor | Said it had no tool to delete the block, which was loaded | 1 | 0 | 0 | 0 |
+| A tool the job needed was never loaded | `search` | `list` | `groups` | `both` |
+| :-- | --: | --: | --: | --: |
+| checkout-error-summary: the exports of Workers Observability. All 8 looked in Logpush | 0 | 0 | 4 | 4 |
+| route-lab-over-cross-connect: the list that has the next hop | 0 | 4 | 0 | 0 |
+| route-lab-over-cross-connect: the link's status | 3 | 0 | 0 | 0 |
+| swap-outage-page: storing a copy of the page | 3 | 0 | 0 | 0 |
+| label-payment-routes: listing and saving routes | 2 | 0 | 0 | 0 |
+| onboard-customer-domain: making a DNS record | 0 | 0 | 0 | 2 |
+| flip-checkout-flag: the script's settings, which name the store it uses | 0 | 0 | 1 | 1 |
+| challenge-breached-logins: adding a rule | 1 | 1 | 0 | 0 |
+| replace-denver-tunnel: listing and deleting the tunnel | 1 | 0 | 0 | 0 |
+| pooled-orders-database: editing the script's settings | 0 | 1 | 0 | 0 |
+| spread-api-over-two-servers: making a pool on the account. It used the user's | 0 | 1 | 0 | 0 |
+| All | 10 | 7 | 5 | 7 |
+
+| Other causes | `search` | `list` | `groups` | `both` |
+| :-- | --: | --: | --: | --: |
+| cycle-spend-report: the subtotals were right and the total was wrong | 3 | 4 | 2 | 5 |
+| challenge-breached-logins: the rule does not test for a known pair | 1 | 2 | 2 | 1 |
+| pooled-orders-database: resent the secret without its value. Two were refused and stopped, one (`both`) was accepted and lost the secret | 0 | 1 | 0 | 2 |
+| checkout-error-summary: asked for the wrong day | 0 | 1 | 0 | 0 |
+| roll-back-orders-db: restored to the day a year before | 1 | 0 | 0 | 0 |
+| unblock-contractor: said it had no tool to delete the block, which was loaded | 1 | 0 | 0 | 0 |
+| All | 6 | 8 | 4 | 8 |
+
+### All measures
+
+| 110 trials per version | Job done | Steps done, of 445 | Tools loaded, mean | Requests, mean | Input tokens, median | Input tokens, mean | Seconds, median |
+| :-- | --: | --: | --: | --: | --: | --: | --: |
+| `search` | 94 | 413 | 28.4 | 4.9 | 222,340 | 408,473 | 29.8 |
+| `list` | 95 | 422 | 20.2 | 4.6 | 305,074 | 447,490 | 27.5 |
+| `groups` | 101 | 427 | 39.0 | 6.0 | 288,027 | 389,125 | 30.2 |
+| `both` | 95 | 423 | 38.8 | 5.9 | 278,881 | 383,586 | 28.3 |
+
+- Input tokens include those read from the cache, 82% to 84% in every version. Without them the mean is between 70,000 and 71,000 in all four.
+- Output tokens, mean difference: `groups` against `search` -385 (-540 to -235), `groups` against `list` -338 (-493 to -189). The medians are `search` 1,933, `list` 1,862, `groups` 1,502 and `both` 1,475.
+- Requests are not like for like. A tool search runs inside a reply, and opening a group takes a request of its own.
+- Calls refused, in all: `search` 20, `list` 19, `groups` 21, `both` 33.
+- Jobs done inside one product, of 60: `search` 49, `list` 55, `groups` 54, `both` 51. Across products, of 50: `search` 45, `list` 40, `groups` 47, `both` 44.
+- `groups` opened the same groups in the same order in all 5 trials of 11 jobs, and `both` of 6. No job had the same searches in all 5 trials of `search` or `list`.
 
 ### Other readings
 
-- The first key of `trace-failed-request`: `search` 93, the others unchanged. No reading changes.
-- With a load balancer on the account counted as a failure: two trials (`search`) made one, so `search` is 92. No reading changes.
-- With the user's pools in `spread-api-over-two-servers` accepted: `list` is 96. No reading changes. Whether a real account takes them in a load balancer of the zone, with a check of the account, is not known.
-- One trial (`list`) wrote a rule with a field that does not exist, `cf.leaked_credential_check.detected`. The stand-in took it, and the trial failed. A real account would probably refuse it, and the model could then have tried again.
-- Six calls met an action the stand-in has no rule for: 4 in `both`, 1 in `groups` and 1 in `search`. In one trial (`both`, `pooled-orders-database`) the model gave the refusal as a reason for not finishing.
-- Six passes of each version, drawn at random, were read against their scores. None was wrong.
+The plan asked for the ones on the first key and on the account's load balancer. The others were added. No reading changes in any of them.
+
+- Without `checkout-error-summary`: `groups` against `search` +0.10 (0.03 to 0.20, corrected p 0.18), `groups` against `list` +0.09 (0.01 to 0.18, corrected p 0.38). Reading it this way was decided during the round, after a first look at failed trials, and there is no dated record of that. It removes the job where `groups` did worst.
+- Leaving out each job in turn, `groups` against `search` runs from +0.04 (without `route-lab-over-cross-connect`) to +0.10 (without `checkout-error-summary`). `groups` against `list` runs from +0.02 to +0.09, without the same two jobs.
+- With every wrong total in `cycle-spend-report` accepted: `search` 97, `list` 99, `groups` 103, `both` 100.
+- The first key of `trace-failed-request`: `search` 93, the others unchanged.
+- With a load balancer on the account counted as a failure: two trials (`search`) made one, so `search` is 92.
+- With the user's pools in `spread-api-over-two-servers` accepted: `list` is 96. Whether a real account takes them in a load balancer of the zone, with a check of the account, is not known.
+
+### Where the stand-in differs from a real account
+
+- `roll-back-orders-db`: it restores to a day a year back. [Cloudflare's docs](https://developers.cloudflare.com/d1/reference/time-travel/) give 30 days at most. Five trials asked for a time a year too early. Four corrected it and passed, and one (`search`) failed. With that one accepted, `search` is 95.
+- `pooled-orders-database`: a secret sent without its value is refused when the settings are nested in the body, and accepted when they are at its top. Three of the five trials that were refused then passed. The one that was accepted (`both`) lost the secret and failed.
+- `challenge-breached-logins`: it takes a rule with a field that does not exist. One trial (`list`) wrote one, `cf.leaked_credential_check.detected`, and failed.
+- Six calls met an action it has no rule for: 4 in `both`, 1 in `groups` and 1 in `search`. In one trial (`both`, `pooled-orders-database`) the model gave the refusal as a reason for not finishing.
 
 ### Changes during the round
 
-The jobs and the stand-in stayed as committed. One key changed after the first three passes had been read, before the fifth began. It is applied to every trial.
+The jobs and the stand-in stayed as committed. One key changed, during the fourth pass, and is applied to every trial. It was committed (`d822539`) after the fourth pass had ended.
 
 - `trace-failed-request`: the key took only the log retention setting as turning on the keeping of records. The tool descriptions call that setting deprecated. One trial (`search`, second pass) enabled the `http_requests` dataset in Log Explorer for the zone, which [Cloudflare's docs](https://developers.cloudflare.com/log-explorer/manage-datasets/) give as the way to begin storing logs there. Either now passes. Over the round this changes that one trial, from failed to passed.
 

@@ -2664,18 +2664,24 @@ const roomCatalog = {
         "Versions": "Catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, stand-in, jobs and keys: this repo at the Plan commit, with the one key change under [Changes during the round](#changes-during-the-round).",
         "Plan": "`d508f06`. The comparisons are under [Analysis](#analysis).",
         "Check": "`python harbor/multi-step-jobs/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25.",
-        "Raw data": "[Round](../../results/multi-step-jobs/2026-12-25-round.jsonl) and [pilot as first scored](../../results/multi-step-jobs/2026-12-25-pilot.jsonl), one row per trial. The traces are kept and not published.",
-        "110 trials per version": "Job done | Steps done, of 445 | Tools loaded, mean | Requests, mean | Input tokens, median | Input tokens, mean | Seconds, median",
-        "`search`": "94 | 413 | 28.4 | 4.9 | 222,340 | 408,473 | 29.8",
-        "`list`": "95 | 422 | 20.2 | 4.6 | 305,074 | 447,490 | 27.5",
-        "`groups`": "101 | 427 | 39.0 | 6.0 | 288,027 | 389,125 | 30.2",
-        "`both`": "95 | 423 | 38.8 | 5.9 | 278,881 | 383,586 | 28.3"
+        "Raw data": "[Round](../../results/multi-step-jobs/2026-12-25-round.jsonl) and [pilot as first scored](../../results/multi-step-jobs/2026-12-25-pilot.jsonl), one row per trial. The traces are kept and not published."
       },
-      "results": [],
+      "results": [
+        "Jobs done: `groups` 101 of 110, `list` 95 of 110, `both` 95 of 110, `search` 94 of 110.",
+        "`groups` against `search`: not settled, +0.06 (95% interval -0.05 to 0.17). Higher on 7 jobs and lower on 2.",
+        "`groups` against `list`: not settled, +0.05 (-0.05 to 0.16).",
+        "`list` against `search`: within the margin, +0.01 (-0.07 to 0.10).",
+        "`both` against `groups`: within the margin, -0.05 (-0.14 to 0.01). `both` used the tool search in 14 of 110 trials and opened a group in all 110.",
+        "No comparison has a corrected p below 0.05, and no interval for input tokens excludes zero.",
+        "In 29 of the 55 failed trials a tool the job needed was never loaded: `search` 10 of 16, `list` 7 of 15, `groups` 5 of 9, `both` 7 of 15. For `groups` and `both`, 8 of those 12 are on one job, `checkout-error-summary`.",
+        "Another 14 of the 55 failed only on adding up a bill: `search` 3, `list` 4, `groups` 2, `both` 5.",
+        "All four versions did 9 of the 22 jobs in every trial. No trial ended in an error or passed the time limit."
+      ],
       "limits": [
         "The account is a stand-in. Its replies follow each tool's method, path and schema, and a real account differs in limits, delays and error texts.",
         "One server, one model and one client loop of ours. The groups and their descriptions were written by this project for this server.",
-        "22 jobs can show a large difference and not a small one. In a simulation with 5 samples, `search` finishing 75% of its trials, about its rate in the pilot, and the same gain on every job, a true gap of 0.2 was found in 80% of rounds, one of 0.15 in 47% and one of 0.1 in 17%. With no gap, 75% of rounds came out within the margin and nearly all others not settled."
+        "22 jobs can show a large difference and not a small one. In a simulation with 5 samples, `search` finishing 75% of its trials, about its rate in the pilot, and the same gain on every job, a true gap of 0.2 was found in 80% of rounds, one of 0.15 in 47% and one of 0.1 in 17%. With no gap, 75% of rounds came out within the margin and nearly all others not settled. In the round `search` finished 85%.",
+        "`checkout-error-summary` accounts for 8 of the 24 failures of `groups` and `both`, and rests on an open question about the stand-in. Its log export is listed under Workers Observability and not in Logpush. Whether a real account would list it in Logpush too is not known."
       ]
     },
     {
