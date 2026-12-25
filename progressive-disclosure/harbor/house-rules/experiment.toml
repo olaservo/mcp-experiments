@@ -298,7 +298,7 @@ name = "nohint"
 version = "lookup-nohint-many"
 task = "buyer-history"
 turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(server=\\\"shop-database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__house_procedure(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
-expect = ["async def shop_database__house_procedure(", "'row-lookups'", "Name the index exactly `ix_lookup__<first>__<table>`", "The company's shop database, PostgreSQL 18."]
+expect = ["async def shop_database__house_procedure(", "house_procedure(*, name: Literal[", "Name the index exactly `ix_lookup__<first>__<table>`", "The company's shop database, PostgreSQL 18."]
 absent = ["get_group", "read_mcp_skill", "Some changes have a house procedure, each"]
 passes = true
 shows = ["\"shown\": [\"row-lookups\"]", "\"opened\": [\"row-lookups\"]"]
@@ -309,7 +309,7 @@ name = "listed"
 version = "lookup-nohint-many"
 task = "buyer-history"
 turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(server=\\\"shop-database\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id)\\\"))\"}"]
-expect = ["'row-lookups'"]
+expect = ["house_procedure(*, name: Literal["]
 absent = ["Name the index exactly"]
 passes = false
 shows = ["\"shown\": []"]
