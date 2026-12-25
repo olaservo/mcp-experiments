@@ -2017,7 +2017,7 @@
         "Main round, 936 trials on 2026-12-24, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-round.jsonl)). `silent` tasks passed, where the change works and nothing says that a rule was missed:"
       ],
       "limits": [
-        "Every trial had a hint that was not meant to be there. The client puts the name of its program in the system prompt, and the runner had named it `house-rules`. So the versions without a hint (`-nohint`) and `search` are not free of one. The model used it unevenly: in the lookup round, its reasoning has the name in 26 of 48 `lookup-nohint` trials and in 5 of 48 `groups-nohint` trials, so the comparison of those two is in doubt. In [the next card](2026-12-24-one-mechanism-for-groups-and-skills.md), without the name and with 6 samples of the same tasks, the rule reached the model with the job done in 74 of 96 `lookup-nohint` trials and 93 of 96 `groups-nohint` trials.",
+        "Every trial had a hint that was not meant to be there. The client puts the name of its program in the system prompt, and the runner had named it `house-rules`. So the versions without a hint (`-nohint`) and `search` are not free of one. The model used it unevenly: in the lookup round, its reasoning has the name in 26 of 48 `lookup-nohint` trials and in 5 of 48 `groups-nohint` trials, so the comparison of those two is in doubt. In [the next card](2026-12-24-one-mechanism-for-groups-and-skills.md), without the name, with 6 samples of the same tasks and a later build of the client, the rule reached the model with the job done in 74 of 96 `lookup-nohint` trials and 93 of 96 `groups-nohint` trials.",
         "Requests, tokens and time for groups that hold tools are too high here, because of our client. It listed the tools of a group under names that code cannot use, without their parameters. In `groups-nohint`, 57 of 78 trials of the main round and 39 of 48 of the lookup round had a script refused for a wrong name or parameter, and in `skills-nohint` none did. [A later run](2026-12-24-one-mechanism-for-groups-and-skills.md) corrects the list.",
         "The rules are written for this run and cannot be guessed. Some are odder than a real team's.",
         "The hint and the main comparison without it depend on how this client lists tools ([Analysis](#analysis)).",
@@ -2062,7 +2062,7 @@
       ],
       "question": "Can one mechanism do the job of both groups and skills? When a skill brings its own tools, do agents find the rule and finish the change as often, and at the same cost, as with a group that holds the same text and tools?",
       "diagram": {
-        "setup": "A colleague asks an agent for a routine change to the company database. Nothing tells the agent that the platform team has a house rule for it.",
+        "setup": "A colleague asks an agent for a routine change to the company database. The user does not say that the platform team has a house rule for it.",
         "paths": [
           {
             "id": "groups",
@@ -2104,7 +2104,7 @@
         "Harness": "fast-agent 0.11.3 with our Groups client and the draft Skills revision 2 client merged, in containers run by Harbor",
         "Measured": "The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run",
         "Versions": "olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
-        "Plan": "This card, committed at `f445ff7` before the pilot at `91b171c` before the first round, and at `a70ac49` before the second. The comparisons are under [Analysis](#analysis).",
+        "Plan": "This card, committed at `f445ff7` before the pilot, at `91b171c` before the first round, and at `a70ac49` before the second. The comparisons are under [Analysis](#analysis).",
         "Check": "`python harbor/one-mechanism/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25, and the figures reproduced.",
         "Raw data": "[Second round](../../results/house-rules/2026-12-25-one-mechanism-second-round.jsonl), [first round](../../results/house-rules/2026-12-24-one-mechanism-round.jsonl), [pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl)",
         "96 trials per version": "Rule reached the model and job done | Passed | Requests, mean | Input tokens, mean | Trials with a refused script | Seconds, median",
@@ -2119,10 +2119,10 @@
       "results": [],
       "limits": [
         "Outside `lookup-nohint` the rule reached the model in 565 of 576 trials with the job done, so the main outcome is near its ceiling. The run shows no loss in outcome from using one mechanism on these tasks. It cannot show which one would hold up better on harder ones.",
-        "`lookup-nohint` depends on what a client's listing shows. In a client that shows full descriptions the pointer would be seen, and no trial tests that.",
+        "`lookup-nohint` differs from groups and skills in more than the extension. Groups and skills put every name with its description in front of the model at the start, and here the agent has to search and then sees bare names. Descriptions in the listing, other names for the rules or another name for the tool could change its result, and no trial tests that.",
         "One model, one client and one database. How a client shows groups and skills is its own choice, and this run holds for this client's choices.",
         "The drafts also differ in approval, file digests, nesting and what a client without the extension sees. No trial measures those.",
-        "24 short rules. The model sees every name and description from the start."
+        "24 short rules. Except in `lookup-nohint`, the model sees every name and description from the start."
       ],
       "raw_data": [
         "progressive-disclosure/results/house-rules/2026-12-25-one-mechanism-second-round.jsonl",

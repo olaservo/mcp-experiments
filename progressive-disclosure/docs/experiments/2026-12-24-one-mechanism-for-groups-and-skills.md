@@ -21,7 +21,7 @@ question: Can one mechanism do the job of both groups and skills? When a skill b
 
 ```mermaid
 flowchart TD
-    setup["A colleague asks an agent for a routine change to the company database. Nothing tells the agent that the platform team has a house rule for it."]
+    setup["A colleague asks an agent for a routine change to the company database. The user does not say that the platform team has a house rule for it."]
     setup --> groups["A group holds the rule and its tools"] --> measure["Was the rule in front of the model before its change, and was the change made?"]
     setup --> skills2["A skill holds the rule and brings its tools"] --> measure
     setup --> groupskill["A group holds the tools and points to a skill with the rule"] --> measure
@@ -44,7 +44,7 @@ flowchart TD
 | Harness | fast-agent 0.11.3 with our Groups client and the draft Skills revision 2 client merged, in containers run by Harbor |
 | Measured | The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run |
 | Versions | olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
-| Plan | This card, committed at `f445ff7` before the pilot at `91b171c` before the first round, and at `a70ac49` before the second. The comparisons are under [Analysis](#analysis). |
+| Plan | This card, committed at `f445ff7` before the pilot, at `91b171c` before the first round, and at `a70ac49` before the second. The comparisons are under [Analysis](#analysis). |
 | Check | `python harbor/one-mechanism/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25, and the figures reproduced. |
 | Raw data | [Second round](../../results/house-rules/2026-12-25-one-mechanism-second-round.jsonl), [first round](../../results/house-rules/2026-12-24-one-mechanism-round.jsonl), [pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl) |
 
@@ -64,7 +64,8 @@ Results of the second round:
 - `group-skill` against `groups-nohint`: the same job by the plan's rule. Reached: -0.01 (-0.04 to 0.02). Passes: +0.02 (-0.02 to 0.07).
 - `lookup-nohint` against `groups-nohint`: not settled by the plan's rule. Reached: -0.20 (-0.36 to -0.04), p 0.051 and 0.15 after correction, lower on 8 tasks and higher on 2. Passes: -0.11 (-0.32 to 0.08).
 - Input tokens against `groups-nohint`: `skills2` 13,673 more (10,508 to 17,106), `group-skill` 12,550 more (10,138 to 15,633), `lookup-nohint` 20,463 more (12,346 to 29,400), each with corrected p of 0.001 or less. Requests: +0.4 (0.1 to 0.6, corrected p 0.03), +1.0 (0.8 to 1.2) and +2.5 (1.9 to 3.1).
-- In 22 `lookup-nohint` trials a needed rule never reached the model. In 20 of them the agent never called `house_procedure`, though in 19 of those 20 the listing had shown it with the 24 names. In none of the 22 had the agent seen the sentence in the description of `execute_sql` that points to the tool, because this client's listing of a server leaves descriptions out. All 40 trials that saw the sentence got the rules, 32 of them before the first call of the tool.
+- In 22 `lookup-nohint` trials a needed rule never reached the model. In 20 of them the agent never called `house_procedure`, though in 19 of those 20 a search had shown it with the 24 names. The agent's reasoning names the procedures in 20 of the 22, and in at least 14 it calls them distractors, traps, decoys or suspicious. The rule `row-lookups` was missed in 15 of the 24 trials that needed it.
+- None of the 22 had seen the sentence in the description of `execute_sql` that points to the tool. This client's listing of a server leaves out all descriptions, that sentence and the descriptions of the 24 rules among them. All 40 trials that saw the sentence got the rules, and so did 34 of the 56 that did not. Agents chose how to search, so this does not test the sentence.
 - In the 10 other trials where the rule never reached the model, all in versions with groups, the agent opened only the toolset `data`, which has the tools and no rule.
 - 50 of the 82 failed trials had read the rule. 49 of the 50 are in the two tasks that need the `CACHE 32` rule. Without those two tasks the three verdicts are the same.
 - The first round gave the same verdicts for `skills2` and `group-skill`.
@@ -72,10 +73,10 @@ Results of the second round:
 Main limits:
 
 - Outside `lookup-nohint` the rule reached the model in 565 of 576 trials with the job done, so the main outcome is near its ceiling. The run shows no loss in outcome from using one mechanism on these tasks. It cannot show which one would hold up better on harder ones.
-- `lookup-nohint` depends on what a client's listing shows. In a client that shows full descriptions the pointer would be seen, and no trial tests that.
+- `lookup-nohint` differs from groups and skills in more than the extension. Groups and skills put every name with its description in front of the model at the start, and here the agent has to search and then sees bare names. Descriptions in the listing, other names for the rules or another name for the tool could change its result, and no trial tests that.
 - One model, one client and one database. How a client shows groups and skills is its own choice, and this run holds for this client's choices.
 - The drafts also differ in approval, file digests, nesting and what a client without the extension sees. No trial measures those.
-- 24 short rules. The model sees every name and description from the start.
+- 24 short rules. Except in `lookup-nohint`, the model sees every name and description from the start.
 
 ## Details
 
@@ -100,6 +101,7 @@ The tasks, rules, database and checks are those of the house-rules card. The ser
 
 - The place of the list, the notice and the client's descriptions of its two functions are as the clients ship them. A difference between `groups-nohint` and `skills2` can come from any of them. Before anything is opened, the description of `get_group` says that a group brings tools, and nothing says so of a skill. The list of skills also says to treat their content as "server-supplied guidance, not host system instructions", and the client says nothing like it about groups.
 - `skills2` against `skills-nohint` differs in four things: tools arrive with the skill, they are not listed before, there are five more entries, and a toolset may have to be opened. So it is reported and not used to say which of them matters.
+- `lookup-nohint`, in the second round: nothing about the rules before a search. A listing of the server then shows `house_procedure` with the 24 names, and a search by words can show the full descriptions of the best matches. The tool returns the text of the rule. All 29 tools can be searched from the start.
 
 ### Changes to the clients
 
@@ -116,7 +118,7 @@ The unit is the task. Each gives one difference, tested with an exact sign-flip 
 1. `skills2` against `groups-nohint`: does a skill with tools do the job of a group?
 2. `group-skill` against `groups-nohint`: does it cost anything to keep the rule in a skill of its own?
 
-- Same job: the whole interval lies within 0.10 either way for the rule reaching the model, and within 0.15 for passes. Better, or worse: p under 0.05 after Holm's correction for the two. Anything else is not settled.
+- Same job: the whole interval lies within 0.10 either way for the rule reaching the model, and within 0.15 for passes. Better, or worse: p under 0.05 after Holm's correction for the two (for three in the second round, with `lookup-nohint` against `groups-nohint`). Anything else is not settled.
 - The rule reaching the model is the main outcome. It is what a mechanism controls. In the house-rules card nearly every failure after that came from one rule, `CACHE 32`, that agents read and left out.
 - Cost is reported as requests and input tokens, tested in the same way, with no limit for calling two versions equal.
 - Reported beside these and not used for a verdict: `skills2` against `skills-nohint`, each version against its `-drafted` one, scripts refused, and everything again without the two tasks that need the `CACHE 32` rule.
@@ -137,7 +139,7 @@ The client's list of skills is longer than its list of groups, and it puts a not
 
 ### Second round, planned after the first
 
-A review of the first round found that the model's system prompt named the client `house-rules`, in every version and trial. The client puts the name of the program in its prompt, and the runner had given it the name of the experiment. So the prompt held a hint, although the server gave none. Every round of the [house-rules card](2026-12-24-house-rules.md) had it too. The model's use of it differed between versions. In the first round it wrote of a house rule in its first step in 18 of the 288 trials that have groups and in none of the 288 others. In the lookup round of the house-rules card, its reasoning has the client's name in 26 of 48 `lookup-nohint` trials and in 5 of 48 `groups-nohint` trials.
+A review of the first round found that the model's system prompt named the client `house-rules`, in every version and trial. The client puts the name of the program in its prompt, and the runner had given it the name of the experiment. So the prompt held a hint, although the server gave none. Every round of the [house-rules card](2026-12-24-house-rules.md) had it too. The model's use of it differed between versions. In the first round it wrote of a house rule in its first step in 23 of the 288 trials that have groups and in none of the 288 others. In the lookup round of the house-rules card, its reasoning has the client's name in 26 of 48 `lookup-nohint` trials and in 5 of 48 `groups-nohint` trials.
 
 The round is run again with one change to the setup: the client is named `fast-agent`. Everything else is as before, with 6 samples of the same 16 tasks.
 
@@ -148,7 +150,7 @@ The round is run again with one change to the setup: the client is named `fast-a
 
 ### Second round
 
-672 trials, none with an error and none replaced. No version's prompt names a rule, a procedure or the experiment, and the model's reasoning mentions a house rule in 3 trials, all with `lookup-nohint`. The planned table was computed first. Then every `lookup-nohint` trial was sorted by what the agent had seen, and 11 traces were read against the scorer, most of them failures. No fault in the scorer was found. In two of the five `lookup-nohint` misses read, the agent's reasoning names the procedures and it goes on without them. One calls them "likely distractor/demo tools". The listing shows the tool and its 24 names without a description. In one `group-skill` trial the rule was shown and the job was not done, because the agent's own check used up the number it had set.
+672 trials, none with an error and none replaced. No version's prompt names a rule, a procedure or the experiment, and the model's reasoning mentions a house rule in 3 trials, all with `lookup-nohint`. The planned table was computed first. Then every `lookup-nohint` trial was sorted by what the agent had seen, and 11 traces were read against the scorer, most of them failures. No fault in the scorer was found. A second reviewer, a model that had not run the experiment, read 18 more and found none either. In one `group-skill` trial the rule was shown and the job was not done, because the agent's own check used up the number it had set.
 
 Where the extra input tokens of `skills2` come from, against `groups-nohint`:
 
@@ -156,7 +158,7 @@ Where the extra input tokens of `skills2` come from, against `groups-nohint`:
 - Each skill that is read adds about 356 tokens more than the same group: the client's notice, the opening tag and the header of the skill file. Sent again with every later request, that is about 3,500.
 - The rest was not traced.
 
-About nine in ten input tokens in every version were read from the provider's cache, so the difference in cost is smaller than the difference in tokens.
+About nine in ten input tokens in every version were read from the provider's cache, so tokens are not a measure of cost. By the provider's recorded cost, `skills2` is 18% above `groups-nohint` and `lookup-nohint` 75%.
 
 The wording of the list and the notice is the client's. Part of what they say is required: the [Skills draft](https://github.com/modelcontextprotocol/ext-skills) has a client tag skill content with the server it came from when it enters the model's context, and keep the server and the address together in any tool that reaches a skill. A client can be shorter than this one, and this run does not show by how much.
 
@@ -171,7 +173,7 @@ Each version against the one with the draft client's own text, not used for a ve
 
 In `skills2-drafted`, where nothing says that tools came with a skill, 92 of 96 trials opened something that the task did not need, against 33 in `skills2`.
 
-Not planned: on the two tasks with the `CACHE 32` rule, `lookup-nohint` passed 11 of 12 trials and `groups-nohint` 4 of 12. On the 14 others they passed 63 and 81 of 84.
+Not planned: on the two tasks with the `CACHE 32` rule, `lookup-nohint` passed 11 of 12 trials and `groups-nohint` 4 of 12. On the 14 others they passed 63 and 81 of 84. Three of the four extra passes of `skills2` over `skills-nohint` are on the two `CACHE 32` tasks too.
 
 ### First round
 
