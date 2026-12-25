@@ -1665,7 +1665,7 @@ const roomCatalog = {
       "project": "progressive-disclosure",
       "slug": "2026-12-24-house-rules",
       "path": "progressive-disclosure/docs/experiments/2026-12-24-house-rules.md",
-      "status": "running",
+      "status": "not-reviewed",
       "tags": [
         "topic/tool-discovery",
         "extension/groups",

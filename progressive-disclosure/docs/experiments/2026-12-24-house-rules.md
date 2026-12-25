@@ -9,7 +9,7 @@ tags:
   - mode/ptc
   - model/deepseek-v4-1-flash
 date: 2026-12-24
-status: running
+status: not-reviewed
 question: When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often with groups than with tool search? And do groups and skills do the same job here?
 ---
 
@@ -64,13 +64,16 @@ Results:
 | `search`, no rules given | | 0/48 |
 
 - With the database server alone and the hint, `groups` passed 48/48 called from code and 47/48 called directly.
-- Groups against tool search without the hint: `groups-nohint` passed more often than `described-nohint` on 16 of 16 tasks, mean difference 0.77 (95% interval 0.65 to 0.88, p under 0.001). In 41 of the 48 `described-nohint` trials the rule never reached the model. The 7 where it did all followed it. `groups-apart-nohint`, where the groups hold no tools, is ahead of `described-nohint` by the same 0.77.
-- Groups against a lookup tool, without the hint, added round of 96 trials ([rows](../../results/house-rules/2026-12-24-lookup-round.jsonl)): `groups-nohint` 43/48, `lookup-nohint` 44/48, mean difference -0.02 (interval -0.15 to 0.10, p 1). By the rule set before, tool search does as well when the server offers a tool that names the rules. Mean input tokens were 47,376 and 62,805.
-- Groups against tool search with the hint: no trial differs, 48/48 each. `groups` against `instructions` is the same. By the rule set before, tool search and the server's instructions do as well here.
-- Groups against skills: without the hint 0.04 (interval -0.04 to 0.146), inside the 0.15 set as the same job, by 0.004. With the hint 0.06 (interval 0 to 0.167), not settled.
+- Groups against tool search without the hint: `groups-nohint` passed more often than `described-nohint` on 16 of 16 tasks, mean difference 0.77 (95% interval 0.65 to 0.88, p under 0.001). In 41 of the 48 `described-nohint` trials the rule never reached the model. The 7 where it did all followed it. `groups-apart-nohint`, where the groups hold no tools, is ahead of `described-nohint` by the same 0.77. This client's listing of a server's functions leaves out descriptions, which is where `described-nohint` has its rules, so the result is about that place for the rules and not about tool search in general.
+- Groups against a lookup tool, without the hint, added round of 96 trials ([rows](../../results/house-rules/2026-12-24-lookup-round.jsonl)): `groups-nohint` 43/48, `lookup-nohint` 44/48, mean difference -0.02 (interval -0.15 to 0.10, p 1). By the rule set before that round, tool search does as well when the server offers a tool that names the rules. The server's instructions have no hint here, but in `lookup-nohint` the description of `execute_sql` points to the tool, and `groups-nohint` has no such text. Mean input tokens were 47,376 and 62,805, mean requests 8.5 and 9.7, median seconds 15.5 and 19.
+- Groups against tool search with the hint: no trial differs, 48/48 each. `groups` against `instructions` is the same. By the rule in the analysis, which was put back during the round, tool search and the server's instructions do as well here. Every trial passed, so this says that each delivers a rule the server points to, and is not evidence that they are equal.
+- Groups against skills: without the hint 0.04 (interval -0.04 to 0.146), inside the 0.15 set as the same job, by 0.004. This is not robust: drawing trials as well as tasks again gives an upper end of 0.167. The difference comes from the two tasks with the `CACHE 32` rule, below. With the hint 0.06 (interval 0 to 0.167), not settled.
+- Groups with their tools against groups without them, with the hint: `groups` used 7,838 more input tokens per trial than `groups-apart` (p 0.002) and 0.8 more requests (p 0.01), for 48 and 47 passes. Without the hint neither difference is clear (p 0.56 and 0.30). These tests were not planned.
 - A rule that was shown before the last change was followed in 468 of 483 `silent` trials. The other 15 are all the rule to set a sequence to `CACHE 32`, in two tasks: 9 of 12 trials with skills, 6 of 36 with the groups versions, 0 of 12 with `described` with the hint or `instructions`. In all 15 the agent told the user that it had left the setting out.
 - `enforced` tasks, where the database refuses the change and names the rule: 144/144, also in `search`.
-- `no-rule` tasks: 201/216. All 15 failures are `connection-cap`, in 10 of the 12 versions. The request asks for a limit of 12 and the seeded role already has a limit of 7, and the agent stopped to ask.
+- `no-rule` tasks: 201/216. All 15 failures are `connection-cap`, in 10 of the 12 versions. The request asks for a limit of 12 and the seeded role already has a limit of 7, and the agent stopped. In 14 it pointed to the existing limit, and in one, with the rules in the server's instructions, it refused because no procedure covers connection limits.
+- One `no-rule` pass made a change nobody asked for. Asked to rename a customer, an agent with `groups` opened the procedure for bringing back a trigger, switched on an audit trigger that had been switched off, and told the user. Another, with `skills-nohint`, wrote a log row with an action name it made up. The score does not count either.
+- On the six `no-rule` tasks, 18 trials per version, agents opened a procedure in 5 trials with `groups-apart`, 4 with `groups`, 3 with `skills`, 2 with `skills-nohint` and `groups-alone`, 1 with `groups-nohint`, and none in the others.
 
 Main limits:
 
@@ -134,7 +137,7 @@ Groups and skills, whether they do the same job:
 - For 1 and 2, `groups` does better, or worse, when p is under 0.05 after Holm's correction for the two. Tool search does as well when the 95% interval of the difference ends below +0.15, and then a server can have its say without the extension. Anything else is reported as not settled by this run.
 - For 3 and 4, the two do the same job when the whole 95% interval of the difference lies between -0.15 and +0.15. That would support one mechanism for both. If one is better at a corrected p under 0.05, they are not the same here. Anything else is not settled.
 - `groups` against `instructions` is reported beside these, by the same rule but without the correction. Each round has its own file of rows, and no comparison pools trials of two rounds. A server can send instructions today without any extension.
-- `groups-apart-nohint` against `described-nohint` shows how much of 1 comes from the list of names alone, without the tools being held back until a group is opened.
+- `groups-apart-nohint` against `described-nohint` shows how much of 1 comes from an up-front list with a way to fetch each rule, without the tools being held back until a group is opened. The client also adds its group function and its advice to pick a group by its description.
 - A result on 1 is about fast-agent's search and this place for the rules. It does not show that groups beat tool search in general.
 - Equivalence is likely to show only when both versions pass nearly everything. That says both deliver an easy rule, and no more.
 - `groups-nohint` against `lookup-nohint`, from the [added round](#added-round-a-lookup-tool), is the test of groups against the strongest server we could make with tool search alone.
@@ -210,19 +213,37 @@ The group's [problem statement](https://github.com/modelcontextprotocol/progress
 | `groups-many` | 9,569 | 41,327 | 8.2 | 14 | 0/48 |
 | `groups-nohint-many` | 9,443 | 46,669 | 8.4 | 16 | 1/48 |
 | `groups-apart-many` | 9,038 | 33,489 | 7.4 | 13 | 0/48 |
-| `groups-apart-nohint-many` | 8,927 | 43,856 | 7.9 | 15 | 3/48 |
+| `groups-apart-nohint-many` | 8,927 | 43,856 | 7.9 | 15 | 2/48 |
 | `skills-many` | 13,489 | 49,725 | 7.6 | 16 | 0/48 |
 | `skills-nohint-many` | 13,378 | 54,650 | 8.0 | 16 | 0/48 |
 | `described-many` | 6,795 | 54,899 | 8.0 | 15 | 0/48 |
 | `described-nohint-many` | 6,664 | 42,638 | 7.4 | 18 | 41/48 |
 | `instructions-many` | 14,053 | 40,178 | 6.6 | 12 | 0/48 |
 | `search-many` | 6,664 | 37,156 | 7.2 | 15 | no rules |
+| `groups-nohint-many`, lookup round | | 47,376 | 8.5 | 15.5 | 2/48 |
+| `lookup-nohint-many`, lookup round | | 62,805 | 9.7 | 19 | 3/48 |
+
+Six trials ran at a time on a shared machine, so small gaps in seconds are noise. Most input tokens are read from the provider's cache, so they are not a measure of cost. In `groups-apart-nohint-many` the scorer counts a third trial as never shown, because the agent read the rule and then declined to make the change.
+
+### The other planned checks
+
+Main round. None changes a verdict's direction.
+
+| Check | `groups-nohint` against `described-nohint` | `groups-nohint` against `skills-nohint` | `groups` against `skills` |
+| :-- | :-- | :-- | :-- |
+| All 16 tasks | 0.77 | 0.04 | 0.06 |
+| Range with one procedure's tasks left out | 0.72 to 0.81 | -0.02 to 0.08 | 0.00 to 0.08 |
+| Tasks used in the pilot | 0.78 | 0.06 | 0.11 |
+| Tasks not used in the pilot | 0.77 | 0.03 | 0.03 |
+
+With one rule and with two, `groups-nohint` passed 27/30 and 17/18, `skills-nohint` 27/30 and 15/18, `groups-apart-nohint` 27/30 and 17/18, and `described-nohint` 5/30 and 2/18.
 
 ### Related work in the group
 
 Read on 2026-12-24, after the main round had ended.
 
-- [A study of a server with 521 tools](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) by @abcreativ, in the comments of 2026-11-16, on Haiku 5.5 and Opus 5.5: a list of capabilities given up front helped, and grouping the same wording was not found to add to it. Here, `groups` and `groups-apart`, which share the list and differ in whether the tools come with the rule, do not differ either.
+- [A study of a server with 521 tools](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) by @abcreativ, in the comments of 2026-11-16, on Haiku 5.5 and Opus 5.5: a list of capabilities given up front helped, and grouping the same wording was not found to add to it. The two were equivalent for Opus and not settled for Haiku. A one-line reminder with no list helped too. This run has no version with a flat list, so it does not test the same thing.
+- [@frontegg-david](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19), in a comment of 2026-11-25, proposes a comparison close to this one: the same tools and the same rule, with groups and with tool search.
 - [The draft](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) at `dbbb549c` is the version our client and server follow. It has had no commit since 2026-11-17.
 - [Skills revision 2](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/26), a prototype opened on 2026-12-22, lets a skill bring its own tools and resources. It is close to the third option in the [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22), one mechanism for both. That document leans to the second, where a group lists a skill. Neither is a version in this run: `skills` here has its tools apart, and `groups` has the rule in its own instructions.
 
