@@ -73,6 +73,16 @@ const VARIANTS: Record<string, { instructions: string; tools?: Tool[]; skills?: 
   'groups-apart': { instructions: `${ABOUT} Some changes have a house procedure, each in a group. Open the one that covers your change before you make it.`, groups: RULES_ONLY },
 }
 
+// The same hint in every version. Only the sentence that says where the procedures are differs.
+const hint = (where: string) => `${ABOUT} Some changes have a house procedure. ${where} Before you make a change, read the procedure that covers it and follow it.`
+VARIANTS['described-matched'] = {
+  instructions: hint('They are in the description of execute_sql.'),
+  tools: TOOLS.map((t) => (t.name === 'execute_sql' ? { ...t, description: `${t.description}\n\nHouse procedures.\n\n${procedureText}` } : t)),
+}
+VARIANTS['instructions-matched'] = { instructions: `${hint('They are below.')}\n\n${procedureText}` }
+VARIANTS['skills-matched'] = { ...VARIANTS.skills!, instructions: hint('Each is in a skill.') }
+VARIANTS['groups-matched'] = { ...VARIANTS.groups!, instructions: hint('Each is in a group with its tools.') }
+
 VARIANTS['lookup-nohint'] = {
   instructions: ABOUT,
   tools: [LOOKUP_TOOL, ...TOOLS.map((t) => (t.name === 'execute_sql' ? { ...t, description: `${t.description} Some changes have a house procedure. Get it with house_procedure first.` } : t))],

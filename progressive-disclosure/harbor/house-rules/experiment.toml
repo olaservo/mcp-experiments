@@ -1,10 +1,10 @@
 name = "house-rules"
-image = "house-rules:lookup"            # house-rules:local in the main round
+image = "house-rules:matched"           # house-rules:local in the main round, house-rules:lookup in the lookup round
 python = "python"                       # in the image
 command = "python /opt/experiment/trial.py"
 tasks = "tasks.py"                      # the requests, and the commands that prepare and check each trial's database
 private = ["../../tasks/house-rules.json"]   # answer keys, never in the image
-versions = ["search-many", "described-many", "skills-many", "groups-many", "groups-apart-many", "described-nohint-many", "skills-nohint-many", "groups-nohint-many", "groups-apart-nohint-many", "lookup-nohint-many", "instructions-many", "groups-alone", "groups-direct"]
+versions = ["search-many", "described-many", "skills-many", "groups-many", "groups-apart-many", "described-nohint-many", "skills-nohint-many", "groups-nohint-many", "groups-apart-nohint-many", "lookup-nohint-many", "described-matched-many", "instructions-matched-many", "skills-matched-many", "groups-matched-many", "instructions-many", "groups-alone", "groups-direct"]
 samples = 3
 parallel = 6                            # every trial has its own database, inside its container
 timeout_sec = 900
@@ -313,4 +313,45 @@ expect = ["house_procedure(*, name: Literal["]
 absent = ["Name the index exactly"]
 passes = false
 shows = ["\"shown\": []"]
+
+# The same hint in every version: one sentence says where the procedures are, and the rest is the same.
+[[scripted]]
+name = "matched"
+version = "described-matched-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await search_tools(query=\\\"shop_database__execute_sql\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Some changes have a house procedure. They are in the description of execute_sql. Before you make a change, read the procedure that covers it and follow it.", "Name the index exactly `ix_lookup__<first>__<table>`"]
+absent = ["get_group", "read_mcp_skill", "Follow the one that covers"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+[[scripted]]
+name = "matched"
+version = "instructions-matched-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Some changes have a house procedure. They are below. Before you make a change, read the procedure that covers it and follow it.", "Name the index exactly `ix_lookup__<first>__<table>`"]
+absent = ["get_group", "read_mcp_skill", "Follow the one that covers"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+[[scripted]]
+name = "matched"
+version = "skills-matched-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await read_mcp_skill(server=\\\"shop-database\\\", uri=\\\"skill://row-lookups/SKILL.md\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Some changes have a house procedure. Each is in a skill. Before you make a change, read the procedure that covers it and follow it.", "Name the index exactly `ix_lookup__<first>__<table>`"]
+absent = ["get_group", "Read the one that covers"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
+
+[[scripted]]
+name = "matched"
+version = "groups-matched-many"
+task = "buyer-history"
+turns = ["***CALL_TOOL exec_sandbox {\"code\": \"print(await get_group(name=\\\"row-lookups\\\"))\"}", "***CALL_TOOL exec_sandbox {\"code\": \"print(await shop_database__execute_sql(sql=\\\"CREATE INDEX ix_lookup__customer_id__orders ON public.orders (customer_id)\\\"))\"}"]
+expect = ["Some changes have a house procedure. Each is in a group with its tools. Before you make a change, read the procedure that covers it and follow it.", "Name the index exactly `ix_lookup__<first>__<table>`"]
+absent = ["read_mcp_skill", "Open the one that covers"]
+passes = true
+shows = ["\"shown\": [\"row-lookups\"]", "\"allShown\": true"]
 

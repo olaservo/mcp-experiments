@@ -181,6 +181,25 @@ Planned while the main round was running, after the second review and with parti
 - The 16 `silent` tasks, 3 samples, `lookup-nohint` and `groups-nohint` again beside it: 96 trials.
 - One comparison, `groups-nohint` against `lookup-nohint`, on these trials only. `groups` does better, or worse, when p is under 0.05. Tool search does as well when the 95% interval of the difference ends below +0.15. Anything else is not settled.
 
+### Added round: the same hint in every version
+
+Planned while the main round was running, with 432 of its trials finished and their passes known. Ola approved it on 2026-12-24.
+
+In the main round the hint says "follow" in `described` and `instructions`, "read" in `skills` and "open" in `groups`. On `order-number`, nine agents in `groups` and `skills` versions read the rule, left it out and said so, and none did in `described` or `instructions`. The wording may be the reason. So the versions run again with one hint: "Some changes have a house procedure. *Where they are.* Before you make a change, read the procedure that covers it and follow it."
+
+| Version | Where they are |
+| :-- | :-- |
+| `described-matched` | They are in the description of execute_sql. |
+| `instructions-matched` | They are below. |
+| `skills-matched` | Each is in a skill. |
+| `groups-matched` | Each is in a group with its tools. |
+
+- In `described-matched` the heading above the procedures in the tool's description no longer says to follow them either. The client's own words about skills and groups stay as it ships them.
+- The 16 `silent` tasks, 3 samples: 192 trials, with other servers attached. They run after the lookup round.
+- These trials take the place of the main round's for `groups` against `described`, `groups` against `instructions` and `groups` against `skills`. The main round's figures for these are still given, marked with the difference in wording.
+- `groups` against `described` and against `instructions`: better, or worse, when p is under 0.05 after Holm's correction for the two. The other does as well when the 95% interval of the difference ends below +0.15. `groups` against `skills`: the same job when the whole interval lies between -0.15 and +0.15, and not the same when p is under 0.05. Anything else is not settled.
+- For each version, failed trials are split into those where the rule was never shown and those where it was shown and not followed. For the second kind the final answers are read, and the card says how many told the user that a rule was left out.
+
 ## Limits
 
 - In the `-nohint` versions the client still tells the model that groups or skills can be opened, and lists them. It says nothing like that about what a tool's description may hold.

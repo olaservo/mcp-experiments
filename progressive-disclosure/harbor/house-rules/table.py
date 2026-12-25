@@ -15,6 +15,9 @@ JOBS = {t["id"]: t for t in json.loads((Path(__file__).resolve().parents[2] / "t
 # The comparisons the card names, first against second, on the tasks where nothing tells the agent about the rule.
 SEARCH = [("groups-nohint-many", "described-nohint-many"), ("groups-many", "described-many")]
 SKILLS = [("groups-nohint-many", "skills-nohint-many"), ("groups-many", "skills-many")]
+# The round with the same hint in every version.
+MATCHED = [("groups-matched-many", "described-matched-many"), ("groups-matched-many", "instructions-matched-many")]
+MATCHED_SKILLS = [("groups-matched-many", "skills-matched-many")]
 OTHER = [("groups-nohint-many", "lookup-nohint-many"), ("groups-many", "instructions-many"), ("groups-apart-nohint-many", "described-nohint-many"), ("groups-nohint-many", "groups-apart-nohint-many"), ("groups-many", "groups-apart-many"), ("described-many", "described-nohint-many"), ("groups-many", "groups-nohint-many"), ("skills-many", "skills-nohint-many"),
          ("groups-many", "search-many"), ("groups-many", "groups-alone"), ("groups-direct", "groups-alone")]
 # The silent tasks that were in the pilot, before the wording and versions were changed.
@@ -92,7 +95,7 @@ def table(source: Path) -> None:
         print()
         line("First against second, silent rules", "Tasks", "First better", "Second better", "Mean difference in passes", "95% interval", "p", "p, corrected (Holm)", "Range with one procedure's tasks left out", "Pilot tasks", "Unseen tasks")
         line(*[":--"] * 11)
-        for named in (SEARCH, SKILLS, OTHER):
+        for named in (SEARCH, SKILLS, MATCHED, MATCHED_SKILLS, OTHER):
             found = [(a, b, d) for a, b in named if (d := compare(cell, model, a, b))]
             order, corrected, worst = sorted(range(len(found)), key=lambda i: sign_flip(found[i][2])), {}, 0.0
             for rank, i in enumerate(order):

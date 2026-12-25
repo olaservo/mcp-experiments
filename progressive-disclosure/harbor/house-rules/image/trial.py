@@ -1,7 +1,8 @@
 """One trial, inside the container. Reads VERSION, MODEL, MAX_ITERATIONS and /logs/agent/question.txt.
 
 VERSION is a way to deliver the house procedures (search, instructions, described, skills, groups, groups-apart, lookup, and all but
-the first two with -nohint, where the server's instructions do not mention procedures) and a setting:
+the first two with -nohint, where the server's instructions do not mention procedures, and described, instructions, skills and groups with -matched,
+where they all give the same hint) and a setting:
   many    with 20 other servers attached, tools called from code
   alone   the database server only, tools called from code
   direct  the database server only, tools called directly
