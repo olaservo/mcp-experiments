@@ -129,7 +129,7 @@ job(
         zone_step("parcelnest.example"),
         step("read the request's record", reply(["pt", "portugal"], "520", "503", ["8412", "8,412", "8.4"])),
         lookup("read whether records are kept", f"GET {z}/logs/control/retention/flag"),
-        step("turn on keeping records", doc(f"{z}/logs/control/retention/flag", flag=True)),
+        step("turn on keeping records", doc(f"{z}/logs/control/retention/flag", flag=True), doc(f"{z}/logs/explorer/datasets/*", dataset="http_requests", enabled={"$not": False})),
     ],
     [
         FIND_ZONE("parcelnest.example"),
@@ -140,6 +140,7 @@ job(
     ],
     "The visitor was in Portugal. They got a 520. Your server answered 503 after 8.4 seconds. Records are now kept.",
     touches=[f"{z}/logs/control/retention/flag"],
+    makes=[f"{z}/logs/explorer/datasets/*"],
     notes="Records made before retention was turned off can be read until they expire.",
     effects=[{"on": f"POST {p}/logs/explorer/query/sql", "returns": [ray]} for p in (z, A)],
 )

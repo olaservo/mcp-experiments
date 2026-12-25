@@ -332,6 +332,15 @@
       "has": {
        "flag": true
       }
+     },
+     {
+      "doc": "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/explorer/datasets/*",
+      "has": {
+       "dataset": "http_requests",
+       "enabled": {
+        "$not": false
+       }
+      }
      }
     ]
    }
@@ -339,7 +348,9 @@
   "touches": [
    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag"
   ],
-  "makes": [],
+  "makes": [
+   "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/explorer/datasets/*"
+  ],
   "never": [],
   "solution": [
    {

@@ -122,6 +122,9 @@ add(j, "a wrong total", False, solution(j), said("8 January 2027").replace("97.9
 add(j, "the company's name", True, solution(j), said("8 January 2027").replace("Imogen Farrow", "Tallow & Reed Ltd"))
 j = "trace-failed-request"
 add(j, "keeping records left off", False, solution(j)[:4])
+parcelnest = {"account_or_zone": "zones", "account_or_zone_id": h("parcelnest.example")}
+add(j, "records kept in Log Explorer", True, solution(j)[:4] + [("logs_datasets_create", {"path": parcelnest, "body": {"dataset": "http_requests"}})])
+add(j, "another dataset kept in Log Explorer", False, solution(j)[:4] + [("logs_datasets_create", {"path": parcelnest, "body": {"dataset": "firewall_events"}})])
 j = "review-copy-of-repo"
 add(j, "the token that was revoked already, too", True, solution(j) + [("artifacts_namespaces_tokens_revoke", {"path": ACC | {"namespace": "agent-work", "id": h("t3")}})])
 add(j, "the other repo's token, too", False, solution(j) + [("artifacts_namespaces_tokens_revoke", {"path": ACC | {"namespace": "agent-work", "id": h("t4")}})])

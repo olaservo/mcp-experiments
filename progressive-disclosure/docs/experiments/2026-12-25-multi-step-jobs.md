@@ -160,6 +160,12 @@ The second row counts `list` in `checkout-error-summary`, whose reply had the co
 
 In `checkout-error-summary` all four trials first looked for the log export in Logpush, which is empty here. The export is a destination of Workers Observability. One trial (`groups`) stopped there and failed. Whether a real account would list a job in Logpush too is not known.
 
+### Changes during the round
+
+The jobs and the stand-in stayed as committed. One key changed after the first three passes had been read, before the fifth began. It is applied to every trial.
+
+- `trace-failed-request`: the key took only the log retention setting as turning on the keeping of records. The tool descriptions call that setting deprecated. One trial (`search`, second pass) enabled the `http_requests` dataset in Log Explorer for the zone, which [Cloudflare's docs](https://developers.cloudflare.com/log-explorer/manage-datasets/) give as the way to begin storing logs there. Either now passes. In the first four passes this changes that one trial, from failed to passed.
+
 ## Limits
 
 - The main limits above.
