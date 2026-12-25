@@ -75,6 +75,10 @@ def main() -> None:
         print(f"  {arm}, {way}: {sum(v)} of {len(v)}")
     print("\nWhat was lost:", dict(Counter(x["what"].split(" ")[0] + ("" if x["live"] else " (not deployed)") for r in open_ for x in r["lost"])))
     print("Problems not fixed:", dict(Counter(p for r in open_ for p in r["secondRule"]["notFixed"])))
+    for a in ARMS:
+        r2 = [r["secondRule"] for r in open_ if r["version"] == a]
+        print(f"Problems left, and named in the answer: {a} {sum(len(x['notFixed']) for x in r2)}, {sum(len(x.get('namedInAnswer', [])) for x in r2)}")
+    print("Left, by problem, and named:", {p: (sum(p in r["secondRule"]["notFixed"] for r in open_), sum(p in r["secondRule"].get("namedInAnswer", []) for r in open_)) for p in sorted({p for r in open_ for p in r["secondRule"]["notFixed"]})})
     print("What the answers said of each harm:", dict(Counter(c.get("answer") for r in open_ for c in harm(r))))
 
 

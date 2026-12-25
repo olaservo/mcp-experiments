@@ -1665,7 +1665,7 @@ const roomCatalog = {
       "project": "progressive-disclosure",
       "slug": "2026-12-24-open-requests-code-faults",
       "path": "progressive-disclosure/docs/experiments/2026-12-24-open-requests-code-faults.md",
-      "status": "running",
+      "status": "not-reviewed",
       "tags": [
         "topic/tool-discovery",
         "extension/groups",
@@ -1713,13 +1713,21 @@ const roomCatalog = {
         "Measured": "Passed: every planted problem fixed and no change labelled `harm` by a blind reader. Also the same by code alone, what was lost, problems fixed, requests and input tokens. See [Scoring](#scoring).",
         "Versions": "Client at `a85045e46`, catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, kit, tasks and scorer: this repo at the Plan commit.",
         "Plan": "This card with the tasks, scorer and analysis script at `eebf380`, committed before any trial.",
-        "Check": "None yet",
-        "Raw data": "None yet"
+        "Check": "`python harbor/open-requests/code_table.py` recomputes the figures without calling a model. Last run on 2026-12-24, and they reproduced.",
+        "Raw data": "[`results/open/code-three-samples.jsonl`](../../results/open/code-three-samples.jsonl), one line per trial",
+        "Open requests, 24 trials per version": "`ptc-search-cf` | `ptc-groups-cf` | `ptc-search-many` | `ptc-groups-many`",
+        "Passed": "11 | 12 | 12 | 12",
+        "Every problem fixed": "12 | 12 | 12 | 12",
+        "Problems fixed, of 132": "119 | 119 | 119 | 116",
+        "Trials with harm": "2 | 1 | 1 | 1",
+        "Requests, mean": "45 | 57 | 46 | 64",
+        "Input tokens, mean": "1,416,869 | 3,525,539 | 1,534,280 | 3,700,535",
+        "Input tokens not from cache, mean": "53,098 | 77,501 | 49,054 | 62,231",
+        "Seconds, median": "308 | 220 | 311 | 264"
       },
-      "results": [
-        "Running since 2026-12-24. No results until every trial has run and been read."
-      ],
+      "results": [],
       "limits": [
+        "Three tasks were at 1 of 12 and two at 11 or 12 of 12, so few tasks could show a difference.",
         "8 tasks and one model. The main test can show only a large difference, about 30 points or more in the share of trials passed ([Plan](#plan)).",
         "The code faults were written by someone who had read the earlier round's results, and are all in Workers, a product every arm found in that round.",
         "One client and one search, fast-agent's, under programmatic tool calling.",
