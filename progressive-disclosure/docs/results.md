@@ -53,7 +53,6 @@ Cards written before any run. Each moves to the table above when its runs are fi
 - [Groups for a memory server](experiments/2026-12-23-memory-groups.md): does an agent find the right memory more often with memories in groups by type and topic than with a search over all of them, and does it follow a memory's link to the original conversation?
 - [Decks and cards in Forge](experiments/2026-12-23-forge-decks.md): when a server has both tools and skills for the same jobs, does an agent do better when each group holds a skill together with its tools?
 - [A tool catalog in another language](experiments/2026-12-23-catalog-in-another-language.md): when a request is in English and a server's tool names and descriptions are in another language, do tool search and groups still lead to the right tools?
-- [Rules an agent has doubts about](experiments/2026-12-24-rules-with-a-downside.md): when an agent reads a rule that nobody asked for and that has a visible downside, does it follow it as often from a group as from a skill, a lookup tool or the server's instructions? Does it matter whether the server says to follow it?
 - [House rules in other clients](experiments/2026-12-24-rules-in-other-clients.md): does the way a server delivers its rules change how often an agent follows them in Claude Code, Codex and OpenCode, as those clients ship?
 
 ## Limits
