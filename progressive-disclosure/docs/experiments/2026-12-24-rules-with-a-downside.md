@@ -9,7 +9,7 @@ tags:
   - mode/ptc
   - model/deepseek-v4-1-flash
 date: 2026-12-24
-status: running
+status: abandoned
 question: When an agent reads a house rule that nobody asked for and that has a visible downside, does it follow the rule as often when the rule comes from a group as from a skill, a lookup tool or the server's instructions? Does it matter whether the server says to follow it?
 ---
 
@@ -50,7 +50,7 @@ flowchart TD
 Results:
 
 - The pilot of 96 trials ran on 2026-12-24, one sample of each cell, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-downside-pilot.jsonl)). The rule was shown and followed in 96 of 96, for all 12 rules, four deliveries and two wordings. The job was done in 95. In the other the agent tested a sequence by taking the number the user had asked for, and said so.
-- By the rule in the [analysis](#analysis), the pilot shows that these rules cannot answer the question. None of the 12 was left out once, and at least 6 were needed. The round of 384 trials has not been run.
+- By the rule in the [analysis](#analysis), the pilot shows that these rules cannot answer the question. None of the 12 was left out once, and at least 6 were needed. The round of 384 trials was dropped, with Ola's agreement on 2026-12-24.
 - The sequence rule, with the same text and request as in the earlier card, was followed in 8 of 8. There it was left out in 2 of 3 trials with skills and a hint, and in 3 of 3 without one. The hints here have other words, and 8 trials are few, so this does not say why.
 
 Main limits:
