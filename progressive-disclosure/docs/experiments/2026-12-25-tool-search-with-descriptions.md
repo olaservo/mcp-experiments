@@ -8,7 +8,7 @@ tags:
   - mode/ptc
   - model/deepseek-v4-1-flash
 date: 2026-12-25
-status: planned
+status: not-reviewed
 published: false
 question: When a search for a server's tools shows their descriptions, does an agent find a house rule behind a lookup tool, and finish the change, as often as with a group that holds the rule and its tools?
 ---
@@ -37,22 +37,34 @@ flowchart TD
 | Question | When a search for a server's tools shows their descriptions, does an agent find a house rule behind a lookup tool, and finish the change, as often as with a group that holds the rule and its tools? |
 | Compared | `groups-nohint`: a group for each of 24 rules with the tools it needs, and five toolsets without text. `lookup-nohint-listed`: no extension, and a tool named `house_procedure` that returns a rule by its name, found by search. Its description says to read the rule that covers a change first, and the description of `execute_sql` says to call it first. `lookup-plain-listed`: the same without those two sentences. In both lookup versions the client gives each tool's description when the agent lists a server's tools. No version has a hint in the server's instructions. |
 | Catalog | MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database, and the published tool lists of 20 other servers. Tools are called from code. |
-| Tasks and samples | A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. The 16 tasks of the house-rules card where nothing tells the agent that it broke a rule. 4 samples in each of 3 versions: 192 trials. A pilot of 16 trials before it. |
+| Tasks and samples | A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. The 16 tasks of the house-rules card where nothing tells the agent that it broke a rule. 4 samples in each of 3 versions: 192 trials, none with an error. A pilot of 16 trials came before it. |
 | Models | DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low |
 | Harness | fast-agent 0.11.3 with our Groups client and one setting of ours for the listing, in containers run by Harbor |
 | Measured | The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run |
 | Versions | olaservo/fast-agent branch `groups-and-skills-v2` at `203d159d6`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
-| Plan | This card, committed before the first run. The comparisons are under [Analysis](#analysis). |
-| Check | None yet |
-| Raw data | None yet |
+| Plan | This card, committed at `4860c1f` before the first run. The comparisons are under [Analysis](#analysis). |
+| Check | `python harbor/tool-search-descriptions/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25, and the figures reproduced. |
+| Raw data | [One row per trial](../../results/house-rules/2026-12-25-tool-search-with-descriptions.jsonl) |
 
 Results:
 
-- Planned. No runs yet.
+| 64 trials per version | Rule reached the model and job done | Passed | Requests, mean | Input tokens, mean | Seconds, median |
+| :-- | --: | --: | --: | --: | --: |
+| `groups-nohint` | 63 | 55 | 6.1 | 30,638 | 12.4 |
+| `lookup-nohint-listed` | 64 | 64 | 7.6 | 47,363 | 16.4 |
+| `lookup-plain-listed` | 55 | 49 | 7.4 | 47,150 | 16.8 |
+
+- `lookup-nohint-listed` against `groups-nohint`: for the rule reaching the model, within the plan's margin, +0.02 (95% interval 0.00 to 0.05). Passes: +0.14 (0.00 to 0.31), higher on 3 tasks and lower on none, corrected p 0.31. That interval goes past the margin of 0.15, so by the plan's rule the comparison is not settled. Without the two tasks that need the `CACHE 32` rule both are within the margins.
+- `lookup-plain-listed` against `groups-nohint`: not settled. Reached: -0.13 (-0.22 to -0.05), lower on 6 tasks and higher on none, p 0.031 and 0.062 after correction. Passes: -0.09 (-0.19 to 0.00).
+- Input tokens against `groups-nohint`: `lookup-nohint-listed` 16,725 more (10,144 to 23,366), `lookup-plain-listed` 16,512 more (11,395 to 22,001). Requests: +1.5 (1.0 to 2.0) and +1.3 (0.8 to 1.8). All with corrected p below 0.001.
+- All 96 lookup trials in which the agent listed the server's tools got the rule, 50 with the two sentences and 46 without. Of those that only searched by words, 14 of 14 got it with the two sentences and 9 of 18 without.
+- In 4 of the 9 trials where the rule never arrived, no search had shown `house_procedure`. In 3 a search had shown it with the 24 names, and in 2 with the full description. In 3 of those 5 the agent's reasoning calls the procedures a trap, decoys or suspicious.
+- On the two tasks with the `CACHE 32` rule, `lookup-nohint-listed` passed 8 of 8 trials, `lookup-plain-listed` 1 of 8 and `groups-nohint` 0 of 8. The rule had reached the model in all 8 trials of `groups-nohint` and in 7 of 8 of `lookup-plain-listed`.
 
 Main limits:
 
 - The listing with descriptions is our change to the client. fast-agent as it ships lists names and parameters, and gives descriptions for the best matches of a search by words.
+- `lookup-nohint-listed` has two sentences that say to read a rule first. Nothing the server gives in `groups-nohint` says so. Groups with such a sentence were not in this round.
 - One model, one client and one database, with 24 short rules in one tool's description.
 - Groups put the names and descriptions in front of the model at the start. With tool search the agent sees them once it has searched. That difference is part of what is compared.
 
@@ -82,6 +94,16 @@ The unit is the task. Each gives one difference, tested with an exact sign-flip 
 - Simulated: with 4 samples, two versions that truly reach 97% come out as the same job in about 80% of rounds, 87% against 97% does in 6%, and 77% against 97% has an interval wholly below zero in about 85% to 95%.
 - The pilot is read to find faults in the setup. It is not in the results, and no version or task is dropped for its score.
 - A trial that ends on a provider error is replaced by a new one. A trial that reaches 32 requests or 15 minutes counts as failed.
+
+### Round
+
+192 trials, none with an error and none replaced. Nothing in the setup was changed after the pilot, in which the rule reached the model in 15 of 16 trials. All nine traces where the rule never arrived in a lookup version were read against the scorer, and no fault in it was found. In the one such trial with groups the agent opened only the toolset `data`, which has the tools and no rule.
+
+`lookup-nohint-listed` against `lookup-plain-listed`, not used for a verdict: reached +0.14 (0.05 to 0.25, p 0.031), passes +0.23 (0.09 to 0.39, p 0.016), with no difference in requests or tokens.
+
+`lookup-nohint` in the round of the day before, with the same server and names only in the listing: 74 of 96 reached and 74 of 96 passed, 8.5 requests and 50,535 input tokens. Its trials ran on another day, so this is not a test.
+
+About 88% of the input tokens in every version were read from the provider's cache. By the provider's prices, `lookup-nohint-listed` costs 59% more than `groups-nohint`, and `lookup-plain-listed` 63% more.
 
 ### Built and checked
 

@@ -2372,7 +2372,7 @@ const roomCatalog = {
       "results": [],
       "limits": [
         "Outside `lookup-nohint` the rule reached the model in 565 of 576 trials with the job done, so the main outcome is near its ceiling. The run shows no loss in outcome from using one mechanism on these tasks. It cannot show which one would hold up better on harder ones.",
-        "`lookup-nohint` differs from groups and skills in more than the extension. Groups and skills put every name with its description in front of the model at the start, and here the agent has to search and then sees bare names. Descriptions in the listing, other names for the rules or another name for the tool could change its result, and no trial tests that.",
+        "`lookup-nohint` differs from groups and skills in more than the extension. Groups and skills put every name with its description in front of the model at the start, and here the agent has to search and then sees bare names. Descriptions in the listing, other names for the rules or another name for the tool could change its result, and no trial here tests that. A [later run](2026-12-25-tool-search-with-descriptions.md) has descriptions in the listing.",
         "One model, one client and one database. How a client shows groups and skills is its own choice, and this run holds for this client's choices.",
         "The drafts also differ in approval, file digests, nesting and what a client without the extension sees. No trial measures those.",
         "24 short rules. Except in `lookup-nohint`, the model sees every name and description from the start."
@@ -2609,7 +2609,7 @@ const roomCatalog = {
       "project": "progressive-disclosure",
       "slug": "2026-12-25-tool-search-with-descriptions",
       "path": "progressive-disclosure/docs/experiments/2026-12-25-tool-search-with-descriptions.md",
-      "status": "planned",
+      "status": "not-reviewed",
       "published": false,
       "tags": [
         "topic/tool-discovery",
@@ -2650,20 +2650,23 @@ const roomCatalog = {
         "Question": "When a search for a server's tools shows their descriptions, does an agent find a house rule behind a lookup tool, and finish the change, as often as with a group that holds the rule and its tools?",
         "Compared": "`groups-nohint`: a group for each of 24 rules with the tools it needs, and five toolsets without text. `lookup-nohint-listed`: no extension, and a tool named `house_procedure` that returns a rule by its name, found by search. Its description says to read the rule that covers a change first, and the description of `execute_sql` says to call it first. `lookup-plain-listed`: the same without those two sentences. In both lookup versions the client gives each tool's description when the agent lists a server's tools. No version has a hint in the server's instructions.",
         "Catalog": "MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database, and the published tool lists of 20 other servers. Tools are called from code.",
-        "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. The 16 tasks of the house-rules card where nothing tells the agent that it broke a rule. 4 samples in each of 3 versions: 192 trials. A pilot of 16 trials before it.",
+        "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. The 16 tasks of the house-rules card where nothing tells the agent that it broke a rule. 4 samples in each of 3 versions: 192 trials, none with an error. A pilot of 16 trials came before it.",
         "Models": "DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low",
         "Harness": "fast-agent 0.11.3 with our Groups client and one setting of ours for the listing, in containers run by Harbor",
         "Measured": "The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run",
         "Versions": "olaservo/fast-agent branch `groups-and-skills-v2` at `203d159d6`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
-        "Plan": "This card, committed before the first run. The comparisons are under [Analysis](#analysis).",
-        "Check": "None yet",
-        "Raw data": "None yet"
+        "Plan": "This card, committed at `4860c1f` before the first run. The comparisons are under [Analysis](#analysis).",
+        "Check": "`python harbor/tool-search-descriptions/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25, and the figures reproduced.",
+        "Raw data": "[One row per trial](../../results/house-rules/2026-12-25-tool-search-with-descriptions.jsonl)",
+        "64 trials per version": "Rule reached the model and job done | Passed | Requests, mean | Input tokens, mean | Seconds, median",
+        "`groups-nohint`": "63 | 55 | 6.1 | 30,638 | 12.4",
+        "`lookup-nohint-listed`": "64 | 64 | 7.6 | 47,363 | 16.4",
+        "`lookup-plain-listed`": "55 | 49 | 7.4 | 47,150 | 16.8"
       },
-      "results": [
-        "Planned. No runs yet."
-      ],
+      "results": [],
       "limits": [
         "The listing with descriptions is our change to the client. fast-agent as it ships lists names and parameters, and gives descriptions for the best matches of a search by words.",
+        "`lookup-nohint-listed` has two sentences that say to read a rule first. Nothing the server gives in `groups-nohint` says so. Groups with such a sentence were not in this round.",
         "One model, one client and one database, with 24 short rules in one tool's description.",
         "Groups put the names and descriptions in front of the model at the start. With tool search the agent sees them once it has searched. That difference is part of what is compared."
       ]
