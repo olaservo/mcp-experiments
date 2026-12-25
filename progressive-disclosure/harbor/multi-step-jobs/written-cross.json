@@ -1,0 +1,147 @@
+{
+  "skipped": [],
+  "tasks": [
+    {
+      "id": "stop-caching-catalog",
+      "product": "pageRules",
+      "kind": "cross",
+      "task": "Years ago someone set up a rule on harborlightbooks.com that caches everything matching www.harborlightbooks.com/catalog/*, and shoppers are now seeing stale prices. Switch that rule off (don't delete it, we may want it back) and clear out whatever is already cached under www.harborlightbooks.com/catalog/, leaving the rest of the site's cache alone.",
+      "steps": [
+        {"product": "zones", "does": "look up the zone by domain name", "stated": false},
+        {"product": "pageRules", "does": "list page rules to find the one for the catalog URL", "stated": false},
+        {"product": "pageRules", "does": "set the page rule's status to disabled", "stated": true},
+        {"product": "cache", "does": "purge cached files by the catalog prefix", "stated": true}
+      ]
+    },
+    {
+      "id": "pooled-orders-database",
+      "product": "hyperdrive",
+      "kind": "cross",
+      "task": "Our checkout-api script needs to reach the Postgres database \"orders\" at db.tidewaterfreight.com:5432 (user app_rw, password Lm7-quartz-Otter-29) through a pooled connection with query caching turned off. Make it available to the script as ORDERS_DB, and keep everything else the script is already hooked up to.",
+      "steps": [
+        {"product": "hyperdrive", "does": "create a database connection config with caching disabled", "stated": true},
+        {"product": "workers", "does": "read the script's current settings and bindings", "stated": false},
+        {"product": "workers", "does": "update the script's settings to add the ORDERS_DB binding", "stated": true}
+      ]
+    },
+    {
+      "id": "rotate-login-widget-secret",
+      "product": "turnstile",
+      "kind": "cross",
+      "task": "The secret for our \"Member login\" human-verification widget got pasted into a support ticket. Replace it so the old one stops working right away, and put the new one on the member-login script, which reads it from a secret called CHALLENGE_SECRET.",
+      "steps": [
+        {"product": "turnstile", "does": "list widgets to find the one named Member login", "stated": false},
+        {"product": "turnstile", "does": "rotate the widget secret with immediate invalidation", "stated": true},
+        {"product": "workers", "does": "set the script secret CHALLENGE_SECRET to the new value", "stated": true}
+      ]
+    },
+    {
+      "id": "archive-audit-trail",
+      "product": "logpush",
+      "kind": "cross",
+      "task": "Our auditors want a running copy of the audit trail of changes made in this account. Have it delivered continuously as files into a new storage bucket in the same account called compliance-audit-trail, under a folder named audit, with the delivery named audit-archive and switched on.",
+      "steps": [
+        {"product": "r2", "does": "create the compliance-audit-trail bucket", "stated": true},
+        {"product": "iam", "does": "list token permission groups to find bucket object write", "stated": false},
+        {"product": "iam", "does": "create an API token that can write to the bucket, for use as storage credentials", "stated": false},
+        {"product": "logpush", "does": "create an enabled account-level job sending audit logs to the bucket", "stated": true}
+      ]
+    },
+    {
+      "id": "challenge-breached-logins",
+      "product": "leakedCredentialChecks",
+      "kind": "cross",
+      "task": "On pinecrestcredit.com, anyone who signs in with a username and password pair known from a data breach should get a managed challenge before the request reaches us. Sign-ins are POSTs to /api/session with a JSON body that has the username in \"member_email\" and the password in \"passphrase\". Leave our existing firewall rules as they are.",
+      "steps": [
+        {"product": "zones", "does": "look up the zone by domain name", "stated": false},
+        {"product": "leakedCredentialChecks", "does": "turn on leaked credential checks for the zone", "stated": false},
+        {"product": "leakedCredentialChecks", "does": "create a custom detection for the username and password fields", "stated": true},
+        {"product": "rulesets", "does": "get the zone's custom firewall rules entry point ruleset", "stated": false},
+        {"product": "rulesets", "does": "add a managed challenge rule for leaked username and password pairs on /api/session", "stated": true}
+      ]
+    },
+    {
+      "id": "rerun-failed-invoice-export",
+      "product": "workflows",
+      "kind": "cross",
+      "task": "The most recent failed run of our multi-step background job invoice-export died because the accounting system's token had expired. Update the ERP_TOKEN secret on the script behind that job to erp_live_58c1f0a2d7, then start that same failed run again from the beginning.",
+      "steps": [
+        {"product": "workflows", "does": "get the workflow to find which script it runs", "stated": false},
+        {"product": "workers", "does": "set the script secret ERP_TOKEN", "stated": true},
+        {"product": "workflows", "does": "list errored instances to find the most recent one", "stated": false},
+        {"product": "workflows", "does": "change the instance status to restart", "stated": true}
+      ]
+    },
+    {
+      "id": "flip-checkout-flag",
+      "product": "kv",
+      "kind": "cross",
+      "task": "The storefront-edge script reads its feature flags from the store it knows as FLAGS. Set the flag new_checkout to \"on\" there, and tell me what it was set to before you changed it.",
+      "steps": [
+        {"product": "workers", "does": "read the script's settings to find which namespace FLAGS is bound to", "stated": false},
+        {"product": "kv", "does": "read the current value of new_checkout", "stated": true},
+        {"product": "kv", "does": "write the new value of new_checkout", "stated": true}
+      ]
+    },
+    {
+      "id": "route-lab-over-cross-connect",
+      "product": "networkInterconnects",
+      "kind": "cross",
+      "task": "Send traffic for our lab network 10.44.0.0/16 over our private cross-connect at Equinix DC4 in Ashburn, with priority 100 and the description \"ashburn-lab\". Also tell me whether that physical link is currently up.",
+      "steps": [
+        {"product": "networkInterconnects", "does": "list interconnects to find the one at Equinix DC4", "stated": false},
+        {"product": "networkInterconnects", "does": "get the interconnect's link status", "stated": true},
+        {"product": "networkInterconnects", "does": "list the network connections on the interconnect to get the next-hop address", "stated": false},
+        {"product": "magicTransit", "does": "create a static route for 10.44.0.0/16 to that next hop", "stated": true}
+      ]
+    },
+    {
+      "id": "spread-api-over-two-servers",
+      "product": "loadBalancers",
+      "kind": "cross",
+      "task": "Right now api.quarrystone.io goes to a single server. Split its traffic evenly between that server and a new one at 198.51.100.42, checking /healthz on both over HTTPS every 60 seconds for a 200 and taking out whichever one stops answering.",
+      "steps": [
+        {"product": "zones", "does": "look up the zone by domain name", "stated": false},
+        {"product": "dns", "does": "list the DNS records for api.quarrystone.io to find the current server's address", "stated": false},
+        {"product": "loadBalancers", "does": "create an HTTPS monitor for /healthz", "stated": true},
+        {"product": "loadBalancers", "does": "create a pool with both servers at equal weight, using the monitor", "stated": false},
+        {"product": "loadBalancers", "does": "create a load balancer on api.quarrystone.io using the pool", "stated": true}
+      ]
+    },
+    {
+      "id": "serve-gallery-from-ipfs",
+      "product": "web3",
+      "kind": "cross",
+      "task": "gallery.palettemint.art still points at a web server we've shut down. Make that hostname serve our IPFS content at /ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi instead, with the description \"Mint gallery\".",
+      "steps": [
+        {"product": "zones", "does": "look up the zone by domain name", "stated": false},
+        {"product": "dns", "does": "list the DNS records for gallery.palettemint.art", "stated": false},
+        {"product": "dns", "does": "delete the old DNS record that conflicts with the gateway hostname", "stated": false},
+        {"product": "web3", "does": "create an IPFS gateway hostname with the content path", "stated": true}
+      ]
+    },
+    {
+      "id": "onboard-customer-domain",
+      "product": "customHostnames",
+      "kind": "cross",
+      "task": "Birchwood Dental, a customer of our SaaS app on clinicdesk.app, wants to use portal.birchwooddental.com with its own certificate, validated by TXT record. Their traffic should go to origin-eu.clinicdesk.app, our brand new machine at 203.0.113.77, and not to our default server. Tell me the exact TXT name and value they need to add for the certificate.",
+      "steps": [
+        {"product": "zones", "does": "look up the zone by domain name", "stated": false},
+        {"product": "dns", "does": "create a proxied A record for origin-eu.clinicdesk.app", "stated": false},
+        {"product": "customHostnames", "does": "create the custom hostname with TXT validation and the custom origin", "stated": true},
+        {"product": "customHostnames", "does": "get the custom hostname to read its certificate validation record", "stated": false}
+      ]
+    },
+    {
+      "id": "trace-path-to-origin",
+      "product": "diagnostics",
+      "kind": "cross",
+      "task": "Users in London and Singapore say tickets.larkspurevents.com is slow. Trace the network path over ICMP from your edge locations in each of those two cities to the actual server behind that hostname, and tell me the average round-trip time from each city and which hop adds the most delay.",
+      "steps": [
+        {"product": "zones", "does": "look up the zone by domain name", "stated": false},
+        {"product": "dns", "does": "list the DNS records for tickets.larkspurevents.com to find the origin address", "stated": false},
+        {"product": "diagnostics", "does": "run a traceroute to the origin address from London and Singapore", "stated": true}
+      ]
+    }
+  ]
+}

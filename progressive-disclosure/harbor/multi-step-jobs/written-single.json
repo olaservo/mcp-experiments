@@ -1,0 +1,156 @@
+{
+  "skipped": [
+    {"product": "managedDefense", "why": "I know this only as a name for a managed security service and do not know what resources or operations its API has."},
+    {"product": "k2", "why": "I do not know what this product is."},
+    {"product": "network", "why": "The name could mean several things (private networks, interconnects, network monitoring, per-site network settings) and I do not know which resources a product called just 'network' covers."}
+  ],
+  "tasks": [
+    {
+      "id": "swap-outage-page",
+      "product": "customPages",
+      "kind": "single",
+      "task": "On brightharbor.example, visitors who hit a 5xx error should now see https://static.brightharbor.example/errors/outage-2027.html. Before you switch it, save the page we show for those errors today as a stored copy called outage_page_2026 so we can go back to it.",
+      "steps": [
+        {"product": "zones", "does": "look up the zone by domain name", "stated": false},
+        {"product": "customPages", "does": "get the current 5xx error page and its URL", "stated": false},
+        {"product": "customPages", "does": "create a custom page asset from the current URL", "stated": true},
+        {"product": "customPages", "does": "update the 5xx error page to the new URL", "stated": true}
+      ]
+    },
+    {
+      "id": "trace-failed-request",
+      "product": "logs",
+      "kind": "single",
+      "task": "A customer got an error on parcelnest.example this morning and the request ID on their error page was 8f2c1d7e4ab39c05. Tell me the country they came from, the status code they were sent, and the status code and response time from our own server, and if we aren't keeping request records for that site, turn that on.",
+      "steps": [
+        {"product": "zones", "does": "look up the zone by domain name", "stated": false},
+        {"product": "logs", "does": "list the available log fields", "stated": false},
+        {"product": "logs", "does": "get the log record for the ray ID with the chosen fields", "stated": true},
+        {"product": "logs", "does": "get the log retention flag", "stated": false},
+        {"product": "logs", "does": "turn on the log retention flag", "stated": true}
+      ]
+    },
+    {
+      "id": "unblock-contractor",
+      "product": "firewall",
+      "kind": "single",
+      "task": "Our contractor at 198.51.100.77 is blocked from ledgerfox.example. Lift the block on that address, and add it to the addresses allowed into the locked-down ledgerfox.example/admin/* pages without dropping anyone who is already allowed.",
+      "steps": [
+        {"product": "zones", "does": "look up the zone by domain name", "stated": false},
+        {"product": "firewall", "does": "list IP access rules to find the block for the address", "stated": false},
+        {"product": "firewall", "does": "delete the IP access rule", "stated": true},
+        {"product": "firewall", "does": "list zone lockdown rules to find the admin one and its current addresses", "stated": false},
+        {"product": "firewall", "does": "update the zone lockdown rule with the address added", "stated": true}
+      ]
+    },
+    {
+      "id": "cycle-spend-report",
+      "product": "billing",
+      "kind": "single",
+      "task": "How much have we run up in usage-based charges so far in the current monthly cycle, broken down by service? Also tell me the date the cycle ends and the name and email address our invoices go to.",
+      "steps": [
+        {"product": "billing", "does": "list account subscriptions to get the current period start and end", "stated": false},
+        {"product": "billing", "does": "get pay-as-you-go usage and cost for that period", "stated": true},
+        {"product": "billing", "does": "get the billing profile", "stated": true}
+      ]
+    },
+    {
+      "id": "review-copy-of-repo",
+      "product": "artifacts",
+      "kind": "single",
+      "task": "Make a copy of the checkout-service repo in our agent-work namespace, call it checkout-service-review, and give me a read-only access token for the copy that expires in 24 hours. Then cancel every token that is still active on the original checkout-service repo.",
+      "steps": [
+        {"product": "artifacts", "does": "fork the repo under the new name", "stated": true},
+        {"product": "artifacts", "does": "create a read-only token for the fork with a 24-hour lifetime", "stated": true},
+        {"product": "artifacts", "does": "list tokens on the original repo", "stated": false},
+        {"product": "artifacts", "does": "revoke each active token", "stated": true}
+      ]
+    },
+    {
+      "id": "replace-denver-tunnel",
+      "product": "magicTransit",
+      "kind": "single",
+      "task": "We're replacing the Denver router. Set up a new GRE tunnel called den-gre-02 from our end at 203.0.113.18 to your end at 192.0.2.55 with interface address 10.213.4.0/31, move the static route for 198.51.100.0/24 onto it with next hop 10.213.4.1, and then remove the old tunnel den-gre-01.",
+      "steps": [
+        {"product": "magicTransit", "does": "create the new GRE tunnel", "stated": true},
+        {"product": "magicTransit", "does": "list static routes to find the one for the prefix", "stated": false},
+        {"product": "magicTransit", "does": "update the static route's next hop", "stated": true},
+        {"product": "magicTransit", "does": "list GRE tunnels to find the old one by name", "stated": false},
+        {"product": "magicTransit", "does": "delete the old GRE tunnel", "stated": true}
+      ]
+    },
+    {
+      "id": "roll-back-orders-db",
+      "product": "d1",
+      "kind": "single",
+      "task": "Someone ran a bad update against our orders-prod database yesterday at 09:15 UTC. Put the database back to how it was at 09:10 UTC yesterday, then tell me how many rows in the orders table have status 'pending'.",
+      "steps": [
+        {"product": "d1", "does": "list databases to find the one by name", "stated": false},
+        {"product": "d1", "does": "get the time travel bookmark for the timestamp", "stated": false},
+        {"product": "d1", "does": "restore the database to the bookmark", "stated": true},
+        {"product": "d1", "does": "run a SQL query to count the pending orders", "stated": true}
+      ]
+    },
+    {
+      "id": "lock-down-training-video",
+      "product": "stream",
+      "kind": "single",
+      "task": "Our video 'New Hire Safety Training 2027' should only play for people with a signed link, and it needs auto-generated English captions. I also need an MP4 of it that can be downloaded, so send me the address for that.",
+      "steps": [
+        {"product": "stream", "does": "search videos to find the one by name", "stated": false},
+        {"product": "stream", "does": "update the video to require signed URLs", "stated": true},
+        {"product": "stream", "does": "generate English captions for the video", "stated": true},
+        {"product": "stream", "does": "create an MP4 download for the video", "stated": true}
+      ]
+    },
+    {
+      "id": "tidy-team-labels",
+      "product": "tags",
+      "kind": "single",
+      "task": "People have been labelling the payments team's resources inconsistently: the 'team' label should always be 'payments', but some have 'Payments', 'pay-team' or other spellings of it. Fix every resource in the account that has one of those variants, keep all their other labels as they are, and give me a list of what you changed.",
+      "steps": [
+        {"product": "tags", "does": "list the values in use for the 'team' tag key", "stated": false},
+        {"product": "tags", "does": "list resources that carry the variant values", "stated": false},
+        {"product": "tags", "does": "get the full set of tags on each resource", "stated": false},
+        {"product": "tags", "does": "set the tags on each resource with the corrected value", "stated": true}
+      ]
+    },
+    {
+      "id": "label-payment-routes",
+      "product": "webAssets",
+      "kind": "single",
+      "task": "For tallyport.example, I want POST /v2/payments and POST /v2/refunds on api.tallyport.example marked with a new label called checkout-critical, described as 'Page the payments on-call'. Add either route to our saved API inventory if it isn't there yet.",
+      "steps": [
+        {"product": "zones", "does": "look up the zone by domain name", "stated": false},
+        {"product": "webAssets", "does": "list saved operations to see which of the two exist", "stated": false},
+        {"product": "webAssets", "does": "add the missing operations", "stated": true},
+        {"product": "webAssets", "does": "create the label", "stated": true},
+        {"product": "webAssets", "does": "attach the label to both operations", "stated": true}
+      ]
+    },
+    {
+      "id": "checkout-error-summary",
+      "product": "o11y",
+      "kind": "single",
+      "task": "What were the five most common error messages from our checkout-api service in the last 24 hours, and how many times did each one happen? Also check that our log export to grafana-prod is switched on, and switch it on if it isn't.",
+      "steps": [
+        {"product": "o11y", "does": "list telemetry keys to find the service and error message fields", "stated": false},
+        {"product": "o11y", "does": "run a telemetry query counting errors by message", "stated": true},
+        {"product": "o11y", "does": "list export destinations to find the one by name and its state", "stated": true},
+        {"product": "o11y", "does": "update the destination to enabled", "stated": true}
+      ]
+    },
+    {
+      "id": "park-ip-block",
+      "product": "addressing",
+      "kind": "single",
+      "task": "Stop announcing our own 198.51.100.0/24 address block to the internet, and change the block's description to 'Parked until March 2027 migration'.",
+      "steps": [
+        {"product": "addressing", "does": "list IP prefixes to find the block", "stated": false},
+        {"product": "addressing", "does": "list the BGP prefixes under that prefix", "stated": false},
+        {"product": "addressing", "does": "update the BGP prefix to stop advertising it", "stated": true},
+        {"product": "addressing", "does": "update the IP prefix description", "stated": true}
+      ]
+    }
+  ]
+}

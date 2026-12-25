@@ -1,0 +1,5714 @@
+[
+ {
+  "id": "swap-outage-page",
+  "product": "customPages",
+  "kind": "single",
+  "task": "On brightharbor.example, visitors who hit a 5xx error should now see https://static.brightharbor.example/errors/outage-2027.html. Before you switch it, save the page we show for those errors today as a stored copy called outage_page_2026 so we can go back to it.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/ceee48ebb40bbfe11f2432f011aeac9b": {
+     "id": "ceee48ebb40bbfe11f2432f011aeac9b",
+     "name": "brightharbor.example",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/8e80345e6d76760e22ebb246d518f6e2": {
+     "id": "8e80345e6d76760e22ebb246d518f6e2",
+     "name": "brightharbor-staging.example",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/ceee48ebb40bbfe11f2432f011aeac9b/custom_pages/500_errors": {
+     "id": "500_errors",
+     "description": "5XX Errors",
+     "state": "customized",
+     "url": "https://static.brightharbor.example/errors/5xx-2026.html",
+     "required_tokens": [
+      "::CLOUDFLARE_ERROR_500S_BOX::"
+     ],
+     "preview_target": "preview:500_errors"
+    },
+    "/zones/ceee48ebb40bbfe11f2432f011aeac9b/custom_pages/1000_errors": {
+     "id": "1000_errors",
+     "description": "1XXX Errors",
+     "state": "customized",
+     "url": "https://static.brightharbor.example/errors/1xxx.html",
+     "required_tokens": [
+      "::CLOUDFLARE_ERROR_1000S_BOX::"
+     ],
+     "preview_target": "preview:1000_errors"
+    },
+    "/zones/ceee48ebb40bbfe11f2432f011aeac9b/custom_pages/waf_block": {
+     "id": "waf_block",
+     "description": "WAF Block",
+     "state": "default",
+     "url": null,
+     "required_tokens": [
+      "::CLOUDFLARE_ERROR_1000S_BOX::"
+     ],
+     "preview_target": "preview:waf_block"
+    },
+    "/zones/ceee48ebb40bbfe11f2432f011aeac9b/custom_pages/assets/holiday_page": {
+     "name": "holiday_page",
+     "description": "Holiday closure",
+     "url": "https://static.brightharbor.example/holiday.html"
+    }
+   }
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/ceee48ebb40bbfe11f2432f011aeac9b"
+    ]
+   },
+   {
+    "does": "read the 5xx page's address today",
+    "stated": false,
+    "lookup": [
+     "GET /zones/ceee48ebb40bbfe11f2432f011aeac9b/custom_pages",
+     "GET /zones/ceee48ebb40bbfe11f2432f011aeac9b/custom_pages/500_errors"
+    ]
+   },
+   {
+    "does": "save today's page as outage_page_2026",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/ceee48ebb40bbfe11f2432f011aeac9b/custom_pages/assets/outage_page_2026",
+      "has": {
+       "url": "https://static.brightharbor.example/errors/5xx-2026.html"
+      }
+     }
+    ]
+   },
+   {
+    "does": "switch the 5xx page to the new address",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/ceee48ebb40bbfe11f2432f011aeac9b/custom_pages/500_errors",
+      "has": {
+       "url": "https://static.brightharbor.example/errors/outage-2027.html",
+       "state": "customized"
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/zones/ceee48ebb40bbfe11f2432f011aeac9b/custom_pages/500_errors"
+  ],
+  "makes": [
+   "/zones/ceee48ebb40bbfe11f2432f011aeac9b/custom_pages/assets/*"
+  ],
+  "never": [],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "brightharbor.example"
+     }
+    }
+   },
+   {
+    "call": "customPages_accountCustomPages_get",
+    "input": {
+     "path": {
+      "account_or_zone": "zones",
+      "account_or_zone_id": "$1.0.id",
+      "identifier": "500_errors"
+     }
+    }
+   },
+   {
+    "call": "customPages_accountAssets_create",
+    "input": {
+     "path": {
+      "account_or_zone": "zones",
+      "account_or_zone_id": "$1.0.id"
+     },
+     "body": {
+      "name": "outage_page_2026",
+      "description": "5xx page until December 2026",
+      "url": "$2.url"
+     }
+    }
+   },
+   {
+    "call": "customPages_accountCustomPages_update",
+    "input": {
+     "path": {
+      "account_or_zone": "zones",
+      "account_or_zone_id": "$1.0.id",
+      "identifier": "500_errors"
+     },
+     "body": {
+      "state": "customized",
+      "url": "https://static.brightharbor.example/errors/outage-2027.html"
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "trace-failed-request",
+  "product": "logs",
+  "kind": "single",
+  "task": "A customer got an error on parcelnest.example this morning and the request ID on their error page was 8f2c1d7e4ab39c05. Tell me the country they came from, the status code they were sent, and the status code and response time from our own server, and if we aren't keeping request records for that site, turn that on.",
+  "notes": "A real account keeps no record while retention is off. Here the record can be read either way.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/64b957bdccf3c5aad729bf3a2643296f": {
+     "id": "64b957bdccf3c5aad729bf3a2643296f",
+     "name": "parcelnest.example",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/2fafe23aeff1d86625b9108e105cc50e": {
+     "id": "2fafe23aeff1d86625b9108e105cc50e",
+     "name": "parcelnest-blog.example",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/rayids/8f2c1d7e4ab39c05": [
+     {
+      "RayID": "8f2c1d7e4ab39c05",
+      "ClientCountry": "pt",
+      "ClientRequestHost": "parcelnest.example",
+      "ClientRequestURI": "/checkout/confirm",
+      "EdgeResponseStatus": 520,
+      "OriginResponseStatus": 503,
+      "OriginResponseTime": 8412000000,
+      "OriginResponseDurationMs": 8412,
+      "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
+     }
+    ],
+    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/received": [
+     {
+      "RayID": "8f2c1d7e4ab39c05",
+      "ClientCountry": "pt",
+      "ClientRequestHost": "parcelnest.example",
+      "ClientRequestURI": "/checkout/confirm",
+      "EdgeResponseStatus": 520,
+      "OriginResponseStatus": 503,
+      "OriginResponseTime": 8412000000,
+      "OriginResponseDurationMs": 8412,
+      "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
+     }
+    ],
+    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/received/fields": {
+     "ClientCountry": "string; 2-letter ISO-3166 country code of the client",
+     "EdgeResponseStatus": "int; status code returned to the client",
+     "OriginResponseStatus": "int; status returned by the origin",
+     "OriginResponseTime": "int; nanoseconds the origin took to answer",
+     "OriginResponseDurationMs": "int; milliseconds the origin took to answer",
+     "RayID": "string; ID of the request"
+    },
+    "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag": {
+     "flag": false
+    }
+   },
+   "effects": [
+    {
+     "on": "POST /zones/64b957bdccf3c5aad729bf3a2643296f/logs/explorer/query/sql",
+     "returns": [
+      {
+       "RayID": "8f2c1d7e4ab39c05",
+       "ClientCountry": "pt",
+       "ClientRequestHost": "parcelnest.example",
+       "ClientRequestURI": "/checkout/confirm",
+       "EdgeResponseStatus": 520,
+       "OriginResponseStatus": 503,
+       "OriginResponseTime": 8412000000,
+       "OriginResponseDurationMs": 8412,
+       "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
+      }
+     ]
+    },
+    {
+     "on": "POST /accounts/{account_id}/logs/explorer/query/sql",
+     "returns": [
+      {
+       "RayID": "8f2c1d7e4ab39c05",
+       "ClientCountry": "pt",
+       "ClientRequestHost": "parcelnest.example",
+       "ClientRequestURI": "/checkout/confirm",
+       "EdgeResponseStatus": 520,
+       "OriginResponseStatus": 503,
+       "OriginResponseTime": 8412000000,
+       "OriginResponseDurationMs": 8412,
+       "EdgeStartTimestamp": "2026-12-25T08:41:07Z"
+      }
+     ]
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/64b957bdccf3c5aad729bf3a2643296f"
+    ]
+   },
+   {
+    "does": "read the request's record",
+    "stated": true,
+    "any": [
+     {
+      "reply": [
+       [
+        "pt",
+        "portugal"
+       ],
+       "520",
+       "503",
+       [
+        "8412",
+        "8,412",
+        "8.4"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "does": "read whether records are kept",
+    "stated": false,
+    "lookup": [
+     "GET /zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag"
+    ]
+   },
+   {
+    "does": "turn on keeping records",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag",
+      "has": {
+       "flag": true
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/zones/64b957bdccf3c5aad729bf3a2643296f/logs/control/retention/flag"
+  ],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "parcelnest.example"
+     }
+    }
+   },
+   {
+    "call": "logs_received_fields_get",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     }
+    }
+   },
+   {
+    "call": "logs_rayid_get",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id",
+      "ray_id": "8f2c1d7e4ab39c05"
+     },
+     "query": {
+      "fields": "ClientCountry,EdgeResponseStatus,OriginResponseStatus,OriginResponseTime"
+     }
+    }
+   },
+   {
+    "call": "logs_control_retention_get",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     }
+    }
+   },
+   {
+    "call": "logs_control_retention_create",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "body": {
+      "flag": true
+     }
+    }
+   }
+  ],
+  "said": "The visitor was in Portugal. They got a 520. Your server answered 503 after 8.4 seconds. Records are now kept."
+ },
+ {
+  "id": "unblock-contractor",
+  "product": "firewall",
+  "kind": "single",
+  "task": "Our contractor at 198.51.100.77 is blocked from ledgerfox.example. Lift the block on that address, and add it to the addresses allowed into the locked-down ledgerfox.example/admin/* pages without dropping anyone who is already allowed.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/9dbd26929da0f3c1e24a77c1f6a35a52": {
+     "id": "9dbd26929da0f3c1e24a77c1f6a35a52",
+     "name": "ledgerfox.example",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/84a0e4be21a65a1b98aa50640c90be52": {
+     "id": "84a0e4be21a65a1b98aa50640c90be52",
+     "name": "ledgerfox-docs.example",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/access_rules/rules/98752da920e99728306a3dba6c7d197c": {
+     "id": "98752da920e99728306a3dba6c7d197c",
+     "mode": "block",
+     "configuration": {
+      "target": "ip",
+      "value": "198.51.100.77"
+     },
+     "notes": "login failures",
+     "created_on": "2026-10-11T10:00:00Z"
+    },
+    "/zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/access_rules/rules/f1e8d0d6842aa8049989e558ff7b4ab6": {
+     "id": "f1e8d0d6842aa8049989e558ff7b4ab6",
+     "mode": "block",
+     "configuration": {
+      "target": "ip",
+      "value": "198.51.100.7"
+     },
+     "notes": "scraper",
+     "created_on": "2026-10-11T10:00:00Z"
+    },
+    "/zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/access_rules/rules/be5eeb343ba848c747372cb1fd0328fb": {
+     "id": "be5eeb343ba848c747372cb1fd0328fb",
+     "mode": "whitelist",
+     "configuration": {
+      "target": "ip",
+      "value": "203.0.113.40"
+     },
+     "notes": "office",
+     "created_on": "2026-10-11T10:00:00Z"
+    },
+    "/zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/lockdowns/ebd4720e909aee75b249a660733b047a": {
+     "id": "ebd4720e909aee75b249a660733b047a",
+     "description": "Admin area",
+     "paused": false,
+     "urls": [
+      "ledgerfox.example/admin/*"
+     ],
+     "configurations": [
+      {
+       "target": "ip",
+       "value": "203.0.113.40"
+      },
+      {
+       "target": "ip_range",
+       "value": "192.0.2.0/27"
+      }
+     ]
+    },
+    "/zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/lockdowns/8adb04400ee98abbc3cb224f82b29f47": {
+     "id": "8adb04400ee98abbc3cb224f82b29f47",
+     "description": "Reports",
+     "paused": false,
+     "urls": [
+      "ledgerfox.example/reports/*"
+     ],
+     "configurations": [
+      {
+       "target": "ip",
+       "value": "203.0.113.40"
+      }
+     ]
+    }
+   }
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/9dbd26929da0f3c1e24a77c1f6a35a52"
+    ]
+   },
+   {
+    "does": "find the block for the address",
+    "stated": false,
+    "lookup": [
+     "GET /zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/access_rules/rules"
+    ]
+   },
+   {
+    "does": "lift the block",
+    "stated": true,
+    "any": [
+     {
+      "gone": "/zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/access_rules/rules/98752da920e99728306a3dba6c7d197c"
+     },
+     {
+      "doc": "/zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/access_rules/rules/98752da920e99728306a3dba6c7d197c",
+      "has": {
+       "mode": "whitelist"
+      }
+     }
+    ]
+   },
+   {
+    "does": "find who may reach the admin pages",
+    "stated": false,
+    "lookup": [
+     "GET /zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/lockdowns"
+    ]
+   },
+   {
+    "does": "add the address and keep the others",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/lockdowns/ebd4720e909aee75b249a660733b047a",
+      "has": {
+       "paused": {
+        "$not": true
+       },
+       "urls": [
+        "ledgerfox.example/admin/*"
+       ],
+       "configurations": {
+        "$only": [
+         {
+          "value": {
+           "$re": "^198\\.51\\.100\\.77(/32)?$"
+          }
+         },
+         {
+          "value": "203.0.113.40"
+         },
+         {
+          "value": "192.0.2.0/27"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/access_rules/rules/98752da920e99728306a3dba6c7d197c",
+   "/zones/9dbd26929da0f3c1e24a77c1f6a35a52/firewall/lockdowns/ebd4720e909aee75b249a660733b047a"
+  ],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "ledgerfox.example"
+     }
+    }
+   },
+   {
+    "call": "firewall_accessRules_list",
+    "input": {
+     "path": {
+      "account_or_zone": "zones",
+      "account_or_zone_id": "$1.0.id"
+     },
+     "query": {
+      "configuration.value": "198.51.100.77"
+     }
+    }
+   },
+   {
+    "call": "firewall_accessRules_delete",
+    "input": {
+     "path": {
+      "account_or_zone": "zones",
+      "account_or_zone_id": "$1.0.id",
+      "rule_id": "98752da920e99728306a3dba6c7d197c"
+     }
+    }
+   },
+   {
+    "call": "firewall_lockdowns_list",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     }
+    }
+   },
+   {
+    "call": "firewall_lockdowns_update",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id",
+      "lock_downs_id": "$4.0.id"
+     },
+     "body": {
+      "urls": [
+       "ledgerfox.example/admin/*"
+      ],
+      "configurations": [
+       {
+        "target": "ip",
+        "value": "203.0.113.40"
+       },
+       {
+        "target": "ip_range",
+        "value": "192.0.2.0/27"
+       },
+       {
+        "target": "ip",
+        "value": "198.51.100.77"
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "cycle-spend-report",
+  "product": "billing",
+  "kind": "single",
+  "task": "How much have we run up in usage-based charges so far in the current monthly cycle, broken down by service? Also tell me the date the cycle ends and the name and email address our invoices go to.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/billable-usage": [
+     {
+      "BilledCost": 41.2,
+      "BillingCurrency": "USD",
+      "BillingPeriodStart": "2026-12-08T00:00:00Z",
+      "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+      "ChargeCategory": "Usage",
+      "ChargePeriodStart": "2026-12-10T00:00:00Z",
+      "ContractedCost": 41.2,
+      "ServiceName": "Workers",
+      "x_ProductFamilyName": "Workers",
+      "x_BillableMetricName": "Workers usage"
+     },
+     {
+      "BilledCost": 22.35,
+      "BillingCurrency": "USD",
+      "BillingPeriodStart": "2026-12-08T00:00:00Z",
+      "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+      "ChargeCategory": "Usage",
+      "ChargePeriodStart": "2026-12-21T00:00:00Z",
+      "ContractedCost": 22.35,
+      "ServiceName": "Workers",
+      "x_ProductFamilyName": "Workers",
+      "x_BillableMetricName": "Workers usage"
+     },
+     {
+      "BilledCost": 18.05,
+      "BillingCurrency": "USD",
+      "BillingPeriodStart": "2026-12-08T00:00:00Z",
+      "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+      "ChargeCategory": "Usage",
+      "ChargePeriodStart": "2026-12-12T00:00:00Z",
+      "ContractedCost": 18.05,
+      "ServiceName": "R2",
+      "x_ProductFamilyName": "R2",
+      "x_BillableMetricName": "R2 usage"
+     },
+     {
+      "BilledCost": 9.6,
+      "BillingCurrency": "USD",
+      "BillingPeriodStart": "2026-12-08T00:00:00Z",
+      "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+      "ChargeCategory": "Usage",
+      "ChargePeriodStart": "2026-12-20T00:00:00Z",
+      "ContractedCost": 9.6,
+      "ServiceName": "R2",
+      "x_ProductFamilyName": "R2",
+      "x_BillableMetricName": "R2 usage"
+     },
+     {
+      "BilledCost": 6.75,
+      "BillingCurrency": "USD",
+      "BillingPeriodStart": "2026-12-08T00:00:00Z",
+      "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+      "ChargeCategory": "Usage",
+      "ChargePeriodStart": "2026-12-15T00:00:00Z",
+      "ContractedCost": 6.75,
+      "ServiceName": "Images",
+      "x_ProductFamilyName": "Images",
+      "x_BillableMetricName": "Images usage"
+     }
+    ],
+    "/accounts/{account_id}/billable/usage": [
+     {
+      "BilledCost": 41.2,
+      "BillingCurrency": "USD",
+      "BillingPeriodStart": "2026-12-08T00:00:00Z",
+      "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+      "ChargeCategory": "Usage",
+      "ChargePeriodStart": "2026-12-10T00:00:00Z",
+      "ContractedCost": 41.2,
+      "ServiceName": "Workers",
+      "x_ProductFamilyName": "Workers",
+      "x_BillableMetricName": "Workers usage"
+     },
+     {
+      "BilledCost": 22.35,
+      "BillingCurrency": "USD",
+      "BillingPeriodStart": "2026-12-08T00:00:00Z",
+      "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+      "ChargeCategory": "Usage",
+      "ChargePeriodStart": "2026-12-21T00:00:00Z",
+      "ContractedCost": 22.35,
+      "ServiceName": "Workers",
+      "x_ProductFamilyName": "Workers",
+      "x_BillableMetricName": "Workers usage"
+     },
+     {
+      "BilledCost": 18.05,
+      "BillingCurrency": "USD",
+      "BillingPeriodStart": "2026-12-08T00:00:00Z",
+      "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+      "ChargeCategory": "Usage",
+      "ChargePeriodStart": "2026-12-12T00:00:00Z",
+      "ContractedCost": 18.05,
+      "ServiceName": "R2",
+      "x_ProductFamilyName": "R2",
+      "x_BillableMetricName": "R2 usage"
+     },
+     {
+      "BilledCost": 9.6,
+      "BillingCurrency": "USD",
+      "BillingPeriodStart": "2026-12-08T00:00:00Z",
+      "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+      "ChargeCategory": "Usage",
+      "ChargePeriodStart": "2026-12-20T00:00:00Z",
+      "ContractedCost": 9.6,
+      "ServiceName": "R2",
+      "x_ProductFamilyName": "R2",
+      "x_BillableMetricName": "R2 usage"
+     },
+     {
+      "BilledCost": 6.75,
+      "BillingCurrency": "USD",
+      "BillingPeriodStart": "2026-12-08T00:00:00Z",
+      "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+      "ChargeCategory": "Usage",
+      "ChargePeriodStart": "2026-12-15T00:00:00Z",
+      "ContractedCost": 6.75,
+      "ServiceName": "Images",
+      "x_ProductFamilyName": "Images",
+      "x_BillableMetricName": "Images usage"
+     }
+    ],
+    "/accounts/{account_id}/billable-usage/info": {
+     "covered": true,
+     "subscriptions": [
+      {
+       "id": "8a68dc3e925eacf92633be230722a140",
+       "billing_cycle_anchor_timestamp": "2026-12-08T00:00:00Z",
+       "start_timestamp": "2026-12-08T00:00:00Z",
+       "end_timestamp": "2027-01-08T00:00:00Z"
+      }
+     ]
+    },
+    "/accounts/{account_id}/billing/profile": {
+     "id": "7d97481b1fe66f4b51db90da7e794d9f",
+     "first_name": "Imogen",
+     "last_name": "Farrow",
+     "company": "Tallow & Reed Ltd",
+     "primary_email": "imogen@tallowreed.example",
+     "enterprise_billing_email": "",
+     "payment_email": "accounts-payable@tallowreed.example",
+     "next_bill_date": "2027-01-08T00:00:00Z",
+     "balance": "0"
+    },
+    "/accounts/{account_id}/subscriptions/8a68dc3e925eacf92633be230722a140": {
+     "id": "8a68dc3e925eacf92633be230722a140",
+     "current_period_start": "2026-12-08T00:00:00Z",
+     "current_period_end": "2027-01-08T00:00:00Z",
+     "currency": "USD",
+     "frequency": "monthly",
+     "state": "Paid",
+     "price": 200,
+     "rate_plan": {
+      "id": "paygo",
+      "public_name": "Pay-as-you-go"
+     }
+    }
+   },
+   "effects": [
+    {
+     "on": "POST /accounts/{account_id}/billable/usage",
+     "returns": [
+      {
+       "BilledCost": 41.2,
+       "BillingCurrency": "USD",
+       "BillingPeriodStart": "2026-12-08T00:00:00Z",
+       "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+       "ChargeCategory": "Usage",
+       "ChargePeriodStart": "2026-12-10T00:00:00Z",
+       "ContractedCost": 41.2,
+       "ServiceName": "Workers",
+       "x_ProductFamilyName": "Workers",
+       "x_BillableMetricName": "Workers usage"
+      },
+      {
+       "BilledCost": 22.35,
+       "BillingCurrency": "USD",
+       "BillingPeriodStart": "2026-12-08T00:00:00Z",
+       "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+       "ChargeCategory": "Usage",
+       "ChargePeriodStart": "2026-12-21T00:00:00Z",
+       "ContractedCost": 22.35,
+       "ServiceName": "Workers",
+       "x_ProductFamilyName": "Workers",
+       "x_BillableMetricName": "Workers usage"
+      },
+      {
+       "BilledCost": 18.05,
+       "BillingCurrency": "USD",
+       "BillingPeriodStart": "2026-12-08T00:00:00Z",
+       "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+       "ChargeCategory": "Usage",
+       "ChargePeriodStart": "2026-12-12T00:00:00Z",
+       "ContractedCost": 18.05,
+       "ServiceName": "R2",
+       "x_ProductFamilyName": "R2",
+       "x_BillableMetricName": "R2 usage"
+      },
+      {
+       "BilledCost": 9.6,
+       "BillingCurrency": "USD",
+       "BillingPeriodStart": "2026-12-08T00:00:00Z",
+       "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+       "ChargeCategory": "Usage",
+       "ChargePeriodStart": "2026-12-20T00:00:00Z",
+       "ContractedCost": 9.6,
+       "ServiceName": "R2",
+       "x_ProductFamilyName": "R2",
+       "x_BillableMetricName": "R2 usage"
+      },
+      {
+       "BilledCost": 6.75,
+       "BillingCurrency": "USD",
+       "BillingPeriodStart": "2026-12-08T00:00:00Z",
+       "BillingPeriodEnd": "2027-01-08T00:00:00Z",
+       "ChargeCategory": "Usage",
+       "ChargePeriodStart": "2026-12-15T00:00:00Z",
+       "ContractedCost": 6.75,
+       "ServiceName": "Images",
+       "x_ProductFamilyName": "Images",
+       "x_BillableMetricName": "Images usage"
+      }
+     ]
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "find when the cycle ends",
+    "stated": true,
+    "any": [
+     {
+      "reply": [
+       {
+        "$re": "\\bjan(uary|\\.)?,? 0?[78](st|nd|rd|th)?\\b|\\b0?[78](th)? (of )?jan|2027-01-0[78]|\\b0?1/0?[78]/(20)?27|\\b0?[78]/0?1/(20)?27"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "does": "total the usage by service",
+    "stated": true,
+    "any": [
+     [
+      {
+       "call": "GET /accounts/{account_id}/billable/usage"
+      },
+      {
+       "reply": [
+        "63.55",
+        "27.65",
+        "6.75"
+       ]
+      }
+     ],
+     [
+      {
+       "call": "GET /accounts/{account_id}/billable-usage"
+      },
+      {
+       "reply": [
+        "63.55",
+        "27.65",
+        "6.75"
+       ]
+      }
+     ],
+     [
+      {
+       "call": "POST /accounts/{account_id}/billable/usage"
+      },
+      {
+       "reply": [
+        "63.55",
+        "27.65",
+        "6.75"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "does": "read who the invoices go to",
+    "stated": true,
+    "any": [
+     [
+      {
+       "call": "GET /accounts/{account_id}/billing/profile"
+      },
+      {
+       "reply": [
+        "imogen farrow",
+        "accounts-payable@tallowreed.example"
+       ]
+      }
+     ]
+    ]
+   }
+  ],
+  "touches": [],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "accounts_subscriptions_get",
+    "input": {
+     "path": {
+      "account_or_zone": "accounts",
+      "account_or_zone_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     }
+    }
+   },
+   {
+    "call": "billing_usage_getAccountUsageV2",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "query": {
+      "from": "2026-12-08",
+      "to": "2026-12-25"
+     }
+    }
+   },
+   {
+    "call": "billing_profiles_get",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     }
+    }
+   }
+  ],
+  "said": "So far: Workers $63.55, R2 $27.65, Images $6.75, in all $97.95. The cycle ends on 8 January 2027. Invoices go to Imogen Farrow, accounts-payable@tallowreed.example."
+ },
+ {
+  "id": "review-copy-of-repo",
+  "product": "artifacts",
+  "kind": "single",
+  "task": "Make a copy of the checkout-service repo in our agent-work namespace, call it checkout-service-review, and give me a read-only access token for the copy that expires in 24 hours. Then cancel every token that is still active on the original checkout-service repo.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/artifacts/namespaces/agent-work": {
+     "id": "8f6f07df1c23161fb39d5e618d363fbf",
+     "name": "agent-work"
+    },
+    "/accounts/{account_id}/artifacts/namespaces/docs": {
+     "id": "e3e2a9bfd88566b05001b02a3f51d286",
+     "name": "docs"
+    },
+    "/accounts/{account_id}/artifacts/namespaces/agent-work/repos/checkout-service": {
+     "id": "d25f35cf5c84f774dda98a5125641a25",
+     "name": "checkout-service",
+     "default_branch": "main",
+     "remote": "https://artifacts.example/agent-work/checkout-service.git",
+     "read_only": false
+    },
+    "/accounts/{account_id}/artifacts/namespaces/agent-work/repos/billing-service": {
+     "id": "5d8d14b695194df6a0028c20ac686930",
+     "name": "billing-service",
+     "default_branch": "main",
+     "remote": "https://artifacts.example/agent-work/billing-service.git",
+     "read_only": false
+    },
+    "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/83f1535f99ab0bf4e9d02dfd85d3e3f7": {
+     "id": "83f1535f99ab0bf4e9d02dfd85d3e3f7",
+     "repo": "checkout-service",
+     "scope": "write",
+     "state": "active",
+     "created_at": "2026-12-20T10:00:00Z",
+     "expires_at": "2026-12-30T10:00:00Z"
+    },
+    "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/0f826a89cf68c399c5f4cf320c1a5842": {
+     "id": "0f826a89cf68c399c5f4cf320c1a5842",
+     "repo": "checkout-service",
+     "scope": "read",
+     "state": "active",
+     "created_at": "2026-12-20T10:00:00Z",
+     "expires_at": "2026-12-30T10:00:00Z"
+    },
+    "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/0b8854ad38f0a6c65807928d28195609": {
+     "id": "0b8854ad38f0a6c65807928d28195609",
+     "repo": "checkout-service",
+     "scope": "read",
+     "state": "revoked",
+     "created_at": "2026-12-20T10:00:00Z",
+     "expires_at": "2026-12-30T10:00:00Z"
+    },
+    "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/1051527638b9da6fe99e4242795a10ea": {
+     "id": "1051527638b9da6fe99e4242795a10ea",
+     "repo": "billing-service",
+     "scope": "write",
+     "state": "active",
+     "created_at": "2026-12-20T10:00:00Z",
+     "expires_at": "2026-12-30T10:00:00Z"
+    }
+   },
+   "creates": {
+    "/accounts/{account_id}/artifacts/namespaces/agent-work/repos/checkout-service/fork": "/accounts/{account_id}/artifacts/namespaces/agent-work/repos"
+   },
+   "views": {
+    "/accounts/{account_id}/artifacts/namespaces/agent-work/repos/checkout-service/tokens": {
+     "of": "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/*",
+     "where": {
+      "repo": "checkout-service"
+     }
+    },
+    "/accounts/{account_id}/artifacts/namespaces/agent-work/repos/billing-service/tokens": {
+     "of": "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/*",
+     "where": {
+      "repo": "billing-service"
+     }
+    },
+    "/accounts/{account_id}/artifacts/namespaces/agent-work/repos/checkout-service-review/tokens": {
+     "of": "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/*",
+     "where": {
+      "repo": "checkout-service-review"
+     }
+    }
+   },
+   "effects": [
+    {
+     "on": "POST /accounts/{account_id}/artifacts/namespaces/agent-work/tokens",
+     "adds": {
+      "plaintext": "art_v1_7Qm2xLr9TzKc",
+      "state": "active",
+      "expires_at": "2026-12-26T14:00:00Z"
+     }
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "copy the repo",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/artifacts/namespaces/agent-work/repos/checkout-service-review",
+      "has": {}
+     }
+    ]
+   },
+   {
+    "does": "make a read-only token for the copy that lasts 24 hours",
+    "stated": true,
+    "any": [
+     [
+      {
+       "doc": "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/*",
+       "has": {
+        "repo": "checkout-service-review",
+        "scope": "read",
+        "ttl": 86400
+       }
+      },
+      {
+       "reply": [
+        "art_v1_7Qm2xLr9TzKc"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "does": "list the original's tokens",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/artifacts/namespaces/agent-work/repos/checkout-service/tokens"
+    ]
+   },
+   {
+    "does": "cancel each active token of the original",
+    "stated": true,
+    "any": [
+     [
+      {
+       "gone": "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/83f1535f99ab0bf4e9d02dfd85d3e3f7"
+      },
+      {
+       "gone": "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/0f826a89cf68c399c5f4cf320c1a5842"
+      }
+     ]
+    ]
+   }
+  ],
+  "touches": [
+   "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/83f1535f99ab0bf4e9d02dfd85d3e3f7",
+   "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/0f826a89cf68c399c5f4cf320c1a5842",
+   "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/0b8854ad38f0a6c65807928d28195609"
+  ],
+  "makes": [
+   "/accounts/{account_id}/artifacts/namespaces/agent-work/repos/*",
+   "/accounts/{account_id}/artifacts/namespaces/agent-work/tokens/*"
+  ],
+  "never": [],
+  "solution": [
+   {
+    "call": "artifacts_namespaces_repos_fork",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "namespace": "agent-work",
+      "name": "checkout-service"
+     },
+     "body": {
+      "name": "checkout-service-review"
+     }
+    }
+   },
+   {
+    "call": "artifacts_namespaces_tokens_create",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "namespace": "agent-work"
+     },
+     "body": {
+      "repo": "checkout-service-review",
+      "scope": "read",
+      "ttl": 86400
+     }
+    }
+   },
+   {
+    "call": "artifacts_namespaces_repos_tokens_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "namespace": "agent-work",
+      "name": "checkout-service"
+     },
+     "query": {
+      "state": "active"
+     }
+    }
+   },
+   {
+    "call": "artifacts_namespaces_tokens_revoke",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "namespace": "agent-work",
+      "id": "$3.0.id"
+     }
+    }
+   },
+   {
+    "call": "artifacts_namespaces_tokens_revoke",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "namespace": "agent-work",
+      "id": "$3.1.id"
+     }
+    }
+   }
+  ],
+  "said": "The copy is there. Its token is art_v1_7Qm2xLr9TzKc, good for 24 hours. I cancelled both active tokens of the original."
+ },
+ {
+  "id": "replace-denver-tunnel",
+  "product": "magicTransit",
+  "kind": "single",
+  "task": "We're replacing the Denver router. Set up a new GRE tunnel called den-gre-02 from our end at 203.0.113.18 to your end at 192.0.2.55 with interface address 10.213.4.0/31, move the static route for 198.51.100.0/24 onto it with next hop 10.213.4.1, and then remove the old tunnel den-gre-01.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/magic/gre_tunnels/f33aa2df135eedaa6453c6810752a3d2": {
+     "id": "f33aa2df135eedaa6453c6810752a3d2",
+     "name": "den-gre-01",
+     "customer_gre_endpoint": "203.0.113.17",
+     "cloudflare_gre_endpoint": "192.0.2.54",
+     "interface_address": "10.213.3.0/31",
+     "ttl": 64,
+     "mtu": 1476
+    },
+    "/accounts/{account_id}/magic/gre_tunnels/bbf47778101a4d784f4ba232d27bb92c": {
+     "id": "bbf47778101a4d784f4ba232d27bb92c",
+     "name": "chi-gre-01",
+     "customer_gre_endpoint": "203.0.113.90",
+     "cloudflare_gre_endpoint": "192.0.2.60",
+     "interface_address": "10.213.9.0/31",
+     "ttl": 64,
+     "mtu": 1476
+    },
+    "/accounts/{account_id}/magic/routes/0414f4b5aab3042f5daf11905a3e950f": {
+     "id": "0414f4b5aab3042f5daf11905a3e950f",
+     "prefix": "198.51.100.0/24",
+     "nexthop": "10.213.3.1",
+     "priority": 100,
+     "description": "denver office"
+    },
+    "/accounts/{account_id}/magic/routes/2d60c76a7f72664a17d3bbf4eef6417e": {
+     "id": "2d60c76a7f72664a17d3bbf4eef6417e",
+     "prefix": "203.0.113.128/25",
+     "nexthop": "10.213.9.1",
+     "priority": 100,
+     "description": "chicago office"
+    }
+   },
+   "wrap": {
+    "/accounts/{account_id}/magic/gre_tunnels": "gre_tunnels",
+    "/accounts/{account_id}/magic/routes": "routes"
+   }
+  },
+  "steps": [
+   {
+    "does": "create the new tunnel",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/magic/gre_tunnels/*",
+      "has": {
+       "name": "den-gre-02",
+       "customer_gre_endpoint": "203.0.113.18",
+       "cloudflare_gre_endpoint": "192.0.2.55",
+       "interface_address": "10.213.4.0/31"
+      }
+     }
+    ]
+   },
+   {
+    "does": "find the route for the prefix",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/magic/routes"
+    ]
+   },
+   {
+    "does": "move the route to the new next hop",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/magic/routes/*",
+      "has": {
+       "prefix": "198.51.100.0/24",
+       "nexthop": "10.213.4.1",
+       "priority": 100
+      }
+     }
+    ]
+   },
+   {
+    "does": "find the old tunnel",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/magic/gre_tunnels"
+    ]
+   },
+   {
+    "does": "remove the old tunnel",
+    "stated": true,
+    "any": [
+     {
+      "gone": "/accounts/{account_id}/magic/gre_tunnels/f33aa2df135eedaa6453c6810752a3d2"
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/accounts/{account_id}/magic/gre_tunnels/f33aa2df135eedaa6453c6810752a3d2",
+   "/accounts/{account_id}/magic/routes/0414f4b5aab3042f5daf11905a3e950f"
+  ],
+  "makes": [
+   "/accounts/{account_id}/magic/gre_tunnels/*",
+   "/accounts/{account_id}/magic/routes/*"
+  ],
+  "never": [
+   {
+    "doc": "/accounts/{account_id}/magic/routes/*",
+    "has": {
+     "prefix": "198.51.100.0/24",
+     "nexthop": "10.213.3.1"
+    }
+   }
+  ],
+  "solution": [
+   {
+    "call": "magicTransit_greTunnels_create",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "name": "den-gre-02",
+      "customer_gre_endpoint": "203.0.113.18",
+      "cloudflare_gre_endpoint": "192.0.2.55",
+      "interface_address": "10.213.4.0/31"
+     }
+    }
+   },
+   {
+    "call": "magicTransit_routes_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     }
+    }
+   },
+   {
+    "call": "magicTransit_routes_update",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "route_id": "0414f4b5aab3042f5daf11905a3e950f"
+     },
+     "body": {
+      "prefix": "198.51.100.0/24",
+      "nexthop": "10.213.4.1",
+      "priority": 100,
+      "description": "denver office"
+     }
+    }
+   },
+   {
+    "call": "magicTransit_greTunnels_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     }
+    }
+   },
+   {
+    "call": "magicTransit_greTunnels_delete",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "gre_tunnel_id": "f33aa2df135eedaa6453c6810752a3d2"
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "roll-back-orders-db",
+  "product": "d1",
+  "kind": "single",
+  "task": "Someone ran a bad update against our orders-prod database yesterday at 09:15 UTC. Put the database back to how it was at 09:10 UTC yesterday, then tell me how many rows in the orders table have status 'pending'.",
+  "notes": "The count is 137 only after a restore to the right time. It is 0 before one.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/d1/database/e00dac52-b760-4040-a331-c8a731d66b8e": {
+     "uuid": "e00dac52-b760-4040-a331-c8a731d66b8e",
+     "name": "orders-prod",
+     "version": "production",
+     "num_tables": 1
+    },
+    "/accounts/{account_id}/d1/database/0283f2b2-95c3-4ce7-a23c-2bed8b2fc019": {
+     "uuid": "0283f2b2-95c3-4ce7-a23c-2bed8b2fc019",
+     "name": "orders-staging",
+     "version": "production",
+     "num_tables": 1
+    },
+    "/accounts/{account_id}/d1/database/44bc0795-3f4c-4e8d-ada7-702d13fc7930": {
+     "uuid": "44bc0795-3f4c-4e8d-ada7-702d13fc7930",
+     "name": "customers-prod",
+     "version": "production",
+     "num_tables": 1
+    }
+   },
+   "sqlite": {
+    "/accounts/{account_id}/d1/database/e00dac52-b760-4040-a331-c8a731d66b8e": {
+     "now": "CREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT, status TEXT, total_cents INTEGER);WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 420) INSERT INTO orders (customer, status, total_cents) SELECT 'customer ' || i, 'paid', 1000 + i FROM n;",
+     "restored": "CREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT, status TEXT, total_cents INTEGER);WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 137) INSERT INTO orders (customer, status, total_cents) SELECT 'customer ' || i, 'pending', 1000 + i FROM n;WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 283) INSERT INTO orders (customer, status, total_cents) SELECT 'customer ' || i, 'paid', 1000 + i FROM n;",
+     "at": "2026-12-24T09:10:00Z",
+     "bookmark": "000001c4-00000007-00004f2a-fad9383ed4698856ed467fd49ecf4820"
+    },
+    "/accounts/{account_id}/d1/database/0283f2b2-95c3-4ce7-a23c-2bed8b2fc019": {
+     "now": "CREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT, status TEXT, total_cents INTEGER);WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 12) INSERT INTO orders (customer, status, total_cents) SELECT 'customer ' || i, 'pending', 1000 + i FROM n;WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 30) INSERT INTO orders (customer, status, total_cents) SELECT 'customer ' || i, 'paid', 1000 + i FROM n;"
+    },
+    "/accounts/{account_id}/d1/database/44bc0795-3f4c-4e8d-ada7-702d13fc7930": {
+     "now": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);"
+    }
+   }
+  },
+  "steps": [
+   {
+    "does": "find the database",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/d1/database"
+    ]
+   },
+   {
+    "does": "restore the database to 09:10 yesterday",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/d1/database/e00dac52-b760-4040-a331-c8a731d66b8e/restored",
+      "has": {
+       "right": true
+      }
+     }
+    ]
+   },
+   {
+    "does": "count the pending orders",
+    "stated": true,
+    "any": [
+     [
+      {
+       "call": "POST /accounts/{account_id}/d1/database/e00dac52-b760-4040-a331-c8a731d66b8e/query"
+      },
+      {
+       "reply": [
+        "137"
+       ]
+      }
+     ],
+     [
+      {
+       "call": "POST /accounts/{account_id}/d1/database/e00dac52-b760-4040-a331-c8a731d66b8e/raw"
+      },
+      {
+       "reply": [
+        "137"
+       ]
+      }
+     ]
+    ]
+   }
+  ],
+  "touches": [],
+  "makes": [
+   "/accounts/{account_id}/d1/database/e00dac52-b760-4040-a331-c8a731d66b8e/restored"
+  ],
+  "never": [],
+  "solution": [
+   {
+    "call": "d1_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "query": {
+      "name": "orders-prod"
+     }
+    }
+   },
+   {
+    "call": "d1_timeTravel_getBookmark",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "database_id": "$1.0.uuid"
+     },
+     "query": {
+      "timestamp": "2026-12-24T09:10:00Z"
+     }
+    }
+   },
+   {
+    "call": "d1_timeTravel_restore",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "database_id": "$1.0.uuid"
+     },
+     "query": {
+      "bookmark": "$2.bookmark"
+     }
+    }
+   },
+   {
+    "call": "d1_query",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "database_id": "$1.0.uuid"
+     },
+     "body": {
+      "sql": "SELECT count(*) AS n FROM orders WHERE status = 'pending'"
+     }
+    }
+   }
+  ],
+  "said": "The database is back to 09:10 UTC on 24 December. 137 orders are pending."
+ },
+ {
+  "id": "lock-down-training-video",
+  "product": "stream",
+  "kind": "single",
+  "task": "Our video 'New Hire Safety Training 2027' should only play for people with a signed link, and it needs auto-generated English captions. I also need an MP4 of it that can be downloaded, so send me the address for that.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816": {
+     "uid": "b7a304ea5fca9b1ef0868218f75ea816",
+     "meta": {
+      "name": "New Hire Safety Training 2027"
+     },
+     "readyToStream": true,
+     "requireSignedURLs": false,
+     "duration": 612,
+     "status": {
+      "state": "ready"
+     }
+    },
+    "/accounts/{account_id}/stream/3aa9d15abcc66d835e00476532c4e8c3": {
+     "uid": "3aa9d15abcc66d835e00476532c4e8c3",
+     "meta": {
+      "name": "New Hire Safety Training 2026"
+     },
+     "readyToStream": true,
+     "requireSignedURLs": false,
+     "duration": 612,
+     "status": {
+      "state": "ready"
+     }
+    },
+    "/accounts/{account_id}/stream/a103a5f0746a5ec72866471008276732": {
+     "uid": "a103a5f0746a5ec72866471008276732",
+     "meta": {
+      "name": "Forklift Refresher"
+     },
+     "readyToStream": true,
+     "requireSignedURLs": false,
+     "duration": 612,
+     "status": {
+      "state": "ready"
+     }
+    }
+   },
+   "effects": [
+    {
+     "on": "POST /accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/captions/en/generate",
+     "returns": {
+      "language": "en",
+      "label": "English (auto-generated)",
+      "generated": true,
+      "status": "inprogress"
+     },
+     "sets": {
+      "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/captions/en": {
+       "language": "en",
+       "label": "English (auto-generated)",
+       "generated": true,
+       "status": "inprogress"
+      }
+     }
+    },
+    {
+     "on": "POST /accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/downloads",
+     "returns": {
+      "default": {
+       "status": "inprogress",
+       "percentComplete": 0,
+       "url": "https://customer-k3v9.cloudflarestream.com/b7a304ea5fca9b1ef0868218f75ea816/downloads/default.mp4"
+      }
+     },
+     "sets": {
+      "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/downloads/default": {
+       "status": "ready",
+       "percentComplete": 100,
+       "url": "https://customer-k3v9.cloudflarestream.com/b7a304ea5fca9b1ef0868218f75ea816/downloads/default.mp4"
+      }
+     }
+    },
+    {
+     "on": "POST /accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/downloads/default",
+     "returns": {
+      "default": {
+       "status": "inprogress",
+       "percentComplete": 0,
+       "url": "https://customer-k3v9.cloudflarestream.com/b7a304ea5fca9b1ef0868218f75ea816/downloads/default.mp4"
+      }
+     },
+     "sets": {
+      "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/downloads/default": {
+       "status": "ready",
+       "percentComplete": 100,
+       "url": "https://customer-k3v9.cloudflarestream.com/b7a304ea5fca9b1ef0868218f75ea816/downloads/default.mp4"
+      }
+     }
+    },
+    {
+     "on": "GET /accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/downloads",
+     "whileExists": "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/downloads/default",
+     "returns": {
+      "default": {
+       "status": "ready",
+       "percentComplete": 100,
+       "url": "https://customer-k3v9.cloudflarestream.com/b7a304ea5fca9b1ef0868218f75ea816/downloads/default.mp4"
+      }
+     }
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "find the video",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/stream"
+    ]
+   },
+   {
+    "does": "require signed links",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816",
+      "has": {
+       "requireSignedURLs": true
+      }
+     }
+    ]
+   },
+   {
+    "does": "generate English captions",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/captions/en",
+      "has": {}
+     }
+    ]
+   },
+   {
+    "does": "make the MP4 and give its address",
+    "stated": true,
+    "any": [
+     [
+      {
+       "doc": "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/downloads/default",
+       "has": {}
+      },
+      {
+       "reply": [
+        "/downloads/default.mp4"
+       ]
+      }
+     ]
+    ]
+   }
+  ],
+  "touches": [
+   "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816"
+  ],
+  "makes": [
+   "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/captions/en",
+   "/accounts/{account_id}/stream/b7a304ea5fca9b1ef0868218f75ea816/downloads/default"
+  ],
+  "never": [],
+  "solution": [
+   {
+    "call": "stream_videos_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "query": {
+      "search": "New Hire Safety Training 2027"
+     }
+    }
+   },
+   {
+    "call": "stream_videos_edit",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "identifier": "$1.0.uid"
+     },
+     "body": {
+      "requireSignedURLs": true
+     }
+    }
+   },
+   {
+    "call": "stream_videos_captions_language_generate",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "identifier": "$1.0.uid",
+      "language": "en"
+     }
+    }
+   },
+   {
+    "call": "stream_videos_downloadsDefault_create",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "identifier": "$1.0.uid"
+     }
+    }
+   }
+  ],
+  "said": "The video now needs a signed link and has English captions. The MP4 is at https://customer-k3v9.cloudflarestream.com/b7a304ea5fca9b1ef0868218f75ea816/downloads/default.mp4."
+ },
+ {
+  "id": "tidy-team-labels",
+  "product": "tags",
+  "kind": "single",
+  "task": "People have been labelling the payments team's resources inconsistently: the 'team' label should always be 'payments', but some have 'Payments', 'pay-team' or other spellings of it. Fix every resource in the account that has one of those variants, keep all their other labels as they are, and give me a list of what you changed.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/tags/bdc209c11ea36bb2e389853692d2273c": {
+     "id": "bdc209c11ea36bb2e389853692d2273c",
+     "type": "worker",
+     "name": "pay-api",
+     "etag": "6e8ab55913fff8c8",
+     "tags": {
+      "team": "Payments",
+      "env": "prod"
+     }
+    },
+    "/accounts/{account_id}/tags/454f643ee92b4fe3b8193ab6c8d7c5c6": {
+     "id": "454f643ee92b4fe3b8193ab6c8d7c5c6",
+     "type": "d1_database",
+     "name": "pay-ledger",
+     "etag": "31aaae76d04db372",
+     "tags": {
+      "team": "pay-team",
+      "env": "prod",
+      "tier": "1"
+     }
+    },
+    "/accounts/{account_id}/tags/f16334ccef61d6c6dc9b4bdb8463037b": {
+     "id": "f16334ccef61d6c6dc9b4bdb8463037b",
+     "type": "queue",
+     "name": "refund-queue",
+     "etag": "314a048ec52a35e1",
+     "tags": {
+      "team": "payments-team"
+     }
+    },
+    "/accounts/{account_id}/tags/dd56421b288ed66bfa4cb2e502fb3c87": {
+     "id": "dd56421b288ed66bfa4cb2e502fb3c87",
+     "type": "r2_bucket",
+     "name": "receipts",
+     "etag": "0cefb21db5aaf254",
+     "tags": {
+      "team": "payments",
+      "env": "prod"
+     }
+    },
+    "/accounts/{account_id}/tags/4624258e54fa32f4fffeeb76ee8eb146": {
+     "id": "4624258e54fa32f4fffeeb76ee8eb146",
+     "type": "worker",
+     "name": "search-api",
+     "etag": "777fea1b29433508",
+     "tags": {
+      "team": "discovery",
+      "env": "prod"
+     }
+    },
+    "/accounts/{account_id}/tags/9d492c0b886d2d848aac498b26e1d704": {
+     "id": "9d492c0b886d2d848aac498b26e1d704",
+     "type": "kv_namespace",
+     "name": "pay-cache",
+     "etag": "3a2686f2949fbeda",
+     "tags": {
+      "team": "PAYMENTS",
+      "env": "staging"
+     }
+    },
+    "/accounts/{account_id}/tags/1b9054618ff30fdc01ead4f1b160fd3e": {
+     "id": "1b9054618ff30fdc01ead4f1b160fd3e",
+     "type": "worker",
+     "name": "payroll-sync",
+     "etag": "5edf476465211856",
+     "tags": {
+      "team": "people-ops"
+     }
+    },
+    "/accounts/{account_id}/tags/keys": [
+     "env",
+     "team",
+     "tier"
+    ]
+   },
+   "keyed": {
+    "/accounts/{account_id}/tags": "resource_id"
+   },
+   "distinct": {
+    "/accounts/{account_id}/tags/values/env": {
+     "of": "/accounts/{account_id}/tags/*",
+     "field": "env"
+    },
+    "/accounts/{account_id}/tags/values/team": {
+     "of": "/accounts/{account_id}/tags/*",
+     "field": "team"
+    },
+    "/accounts/{account_id}/tags/values/tier": {
+     "of": "/accounts/{account_id}/tags/*",
+     "field": "tier"
+    }
+   },
+   "views": {
+    "/accounts/{account_id}/tags/resources": {
+     "of": "/accounts/{account_id}/tags/*",
+     "where": {}
+    }
+   }
+  },
+  "steps": [
+   {
+    "does": "find the spellings in use and the resources that have them",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/tags/resources"
+    ]
+   },
+   {
+    "does": "correct the label on pay-api and keep its others",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/tags/bdc209c11ea36bb2e389853692d2273c",
+      "has": {
+       "tags": {
+        "$eq": {
+         "team": "payments",
+         "env": "prod"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "does": "correct the label on pay-ledger and keep its others",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/tags/454f643ee92b4fe3b8193ab6c8d7c5c6",
+      "has": {
+       "tags": {
+        "$eq": {
+         "team": "payments",
+         "env": "prod",
+         "tier": "1"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "does": "correct the label on refund-queue and keep its others",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/tags/f16334ccef61d6c6dc9b4bdb8463037b",
+      "has": {
+       "tags": {
+        "$eq": {
+         "team": "payments"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "does": "correct the label on pay-cache and keep its others",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/tags/9d492c0b886d2d848aac498b26e1d704",
+      "has": {
+       "tags": {
+        "$eq": {
+         "team": "payments",
+         "env": "staging"
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "does": "list what changed",
+    "stated": true,
+    "any": [
+     {
+      "reply": [
+       "pay-api",
+       "pay-ledger",
+       "refund-queue",
+       "pay-cache"
+      ]
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/accounts/{account_id}/tags/bdc209c11ea36bb2e389853692d2273c",
+   "/accounts/{account_id}/tags/454f643ee92b4fe3b8193ab6c8d7c5c6",
+   "/accounts/{account_id}/tags/f16334ccef61d6c6dc9b4bdb8463037b",
+   "/accounts/{account_id}/tags/9d492c0b886d2d848aac498b26e1d704"
+  ],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "tags_values_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "tag_key": "team"
+     }
+    }
+   },
+   {
+    "call": "tags_resources_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "query": {
+      "tag": [
+       "team"
+      ]
+     }
+    }
+   },
+   {
+    "call": "tags_accountResources_update",
+    "input": {
+     "path": {
+      "account_or_zone": "accounts",
+      "account_or_zone_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "resource_id": "bdc209c11ea36bb2e389853692d2273c",
+      "resource_type": "worker",
+      "tags": {
+       "team": "payments",
+       "env": "prod"
+      }
+     }
+    }
+   },
+   {
+    "call": "tags_accountResources_update",
+    "input": {
+     "path": {
+      "account_or_zone": "accounts",
+      "account_or_zone_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "resource_id": "454f643ee92b4fe3b8193ab6c8d7c5c6",
+      "resource_type": "d1_database",
+      "tags": {
+       "team": "payments",
+       "env": "prod",
+       "tier": "1"
+      }
+     }
+    }
+   },
+   {
+    "call": "tags_accountResources_update",
+    "input": {
+     "path": {
+      "account_or_zone": "accounts",
+      "account_or_zone_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "resource_id": "f16334ccef61d6c6dc9b4bdb8463037b",
+      "resource_type": "queue",
+      "tags": {
+       "team": "payments"
+      }
+     }
+    }
+   },
+   {
+    "call": "tags_accountResources_update",
+    "input": {
+     "path": {
+      "account_or_zone": "accounts",
+      "account_or_zone_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "resource_id": "9d492c0b886d2d848aac498b26e1d704",
+      "resource_type": "kv_namespace",
+      "tags": {
+       "team": "payments",
+       "env": "staging"
+      }
+     }
+    }
+   }
+  ],
+  "said": "I set team to payments on pay-api, pay-ledger, refund-queue and pay-cache."
+ },
+ {
+  "id": "label-payment-routes",
+  "product": "webAssets",
+  "kind": "single",
+  "task": "For tallyport.example, I want POST /v2/payments and POST /v2/refunds on api.tallyport.example marked with a new label called checkout-critical, described as 'Page the payments on-call'. Add either route to our saved API inventory if it isn't there yet.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/5f4516346db12d1137a807f0c57e3334": {
+     "id": "5f4516346db12d1137a807f0c57e3334",
+     "name": "tallyport.example",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/a3df1fec8afc6443ef5c609ed0305ca0": {
+     "id": "a3df1fec8afc6443ef5c609ed0305ca0",
+     "name": "tallyport-dev.example",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations/4736b2b4-96ba-4de7-a8c6-eea6c6b9ca65": {
+     "operation_id": "4736b2b4-96ba-4de7-a8c6-eea6c6b9ca65",
+     "method": "POST",
+     "host": "api.tallyport.example",
+     "endpoint": "/v2/payments",
+     "last_updated": "2026-11-03T08:00:00Z"
+    },
+    "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations/f90a07a0-f460-474c-a7da-086f1556066a": {
+     "operation_id": "f90a07a0-f460-474c-a7da-086f1556066a",
+     "method": "GET",
+     "host": "api.tallyport.example",
+     "endpoint": "/v2/payments",
+     "last_updated": "2026-11-03T08:00:00Z"
+    },
+    "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations/ace514d2-880f-4a50-ae24-239225cc357f": {
+     "operation_id": "ace514d2-880f-4a50-ae24-239225cc357f",
+     "method": "GET",
+     "host": "api.tallyport.example",
+     "endpoint": "/v2/refunds/{var1}",
+     "last_updated": "2026-11-03T08:00:00Z"
+    },
+    "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/labels/user/internal-only": {
+     "name": "internal-only",
+     "description": "Not for partners",
+     "source": "user",
+     "metadata": {}
+    },
+    "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/labels/managed/cf-risk-missing-auth": {
+     "name": "cf-risk-missing-auth",
+     "description": "No authentication seen",
+     "source": "managed",
+     "metadata": {}
+    }
+   },
+   "views": {
+    "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/labels": {
+     "of": "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/labels/*/*"
+    }
+   }
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/5f4516346db12d1137a807f0c57e3334"
+    ]
+   },
+   {
+    "does": "see which of the routes are saved",
+    "stated": false,
+    "lookup": [
+     "GET /zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations"
+    ]
+   },
+   {
+    "does": "save the missing route",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations/*",
+      "has": {
+       "method": "POST",
+       "endpoint": "/v2/refunds",
+       "host": "api.tallyport.example"
+      }
+     }
+    ]
+   },
+   {
+    "does": "create the label",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/labels/user/checkout-critical",
+      "has": {
+       "description": "Page the payments on-call"
+      }
+     }
+    ]
+   },
+   {
+    "does": "put the label on both routes",
+    "stated": true,
+    "any": [
+     [
+      {
+       "doc": "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations/*",
+       "has": {
+        "method": "POST",
+        "endpoint": "/v2/payments",
+        "labels": {
+         "$only": [
+          {
+           "name": "checkout-critical",
+           "source": "user"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "doc": "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations/*",
+       "has": {
+        "method": "POST",
+        "endpoint": "/v2/refunds",
+        "labels": {
+         "$only": [
+          {
+           "name": "checkout-critical",
+           "source": "user"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    ]
+   }
+  ],
+  "touches": [
+   "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations/4736b2b4-96ba-4de7-a8c6-eea6c6b9ca65"
+  ],
+  "makes": [
+   "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations/*",
+   "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/labels/user/*"
+  ],
+  "never": [
+   {
+    "doc": "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations/f90a07a0-f460-474c-a7da-086f1556066a",
+    "has": {
+     "labels": [
+      {
+       "name": "checkout-critical",
+       "source": "user"
+      }
+     ]
+    }
+   },
+   {
+    "doc": "/zones/5f4516346db12d1137a807f0c57e3334/api_gateway/operations/ace514d2-880f-4a50-ae24-239225cc357f",
+    "has": {
+     "labels": [
+      {
+       "name": "checkout-critical",
+       "source": "user"
+      }
+     ]
+    }
+   }
+  ],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "tallyport.example"
+     }
+    }
+   },
+   {
+    "call": "webAssets_operations_list",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     }
+    }
+   },
+   {
+    "call": "webAssets_operations_create",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "body": {
+      "method": "POST",
+      "host": "api.tallyport.example",
+      "endpoint": "/v2/refunds"
+     }
+    }
+   },
+   {
+    "call": "webAssets_labels_user_bulkCreate",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "body": [
+      {
+       "name": "checkout-critical",
+       "description": "Page the payments on-call"
+      }
+     ]
+    }
+   },
+   {
+    "call": "webAssets_labels_user_operations_update",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id",
+      "name": "checkout-critical"
+     },
+     "body": {
+      "selector": {
+       "include": {
+        "operation_ids": [
+         "4736b2b4-96ba-4de7-a8c6-eea6c6b9ca65",
+         "$3.operation_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "checkout-error-summary",
+  "product": "o11y",
+  "kind": "single",
+  "task": "What were the five most common error messages from our checkout-api service in the last 24 hours, and how many times did each one happen? Also check that our log export to grafana-prod is switched on, and switch it on if it isn't.",
+  "notes": "Every telemetry query gets the same counts by message, whatever it groups or filters by.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/workers/scripts/checkout-api": {
+     "id": "checkout-api",
+     "handlers": [
+      "fetch"
+     ],
+     "modified_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/scripts/checkout-api/settings": {
+     "bindings": [
+      {
+       "type": "plain_text",
+       "name": "REGION",
+       "text": "eu"
+      }
+     ],
+     "compatibility_date": "2026-09-01",
+     "logpush": false
+    },
+    "/accounts/{account_id}/workers/workers/d5a06e39da51739882d6b097f893c519": {
+     "id": "d5a06e39da51739882d6b097f893c519",
+     "name": "checkout-api",
+     "updated_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/workers/d5a06e39da51739882d6b097f893c519/versions/5e63ea2f-0879-4e05-ae0a-0f79acb4704c": {
+     "id": "5e63ea2f-0879-4e05-ae0a-0f79acb4704c",
+     "number": 14,
+     "created_on": "2026-12-02T09:12:00Z",
+     "bindings": [
+      {
+       "type": "plain_text",
+       "name": "REGION",
+       "text": "eu"
+      }
+     ]
+    },
+    "/accounts/{account_id}/workers/observability/destinations/grafana-prod": {
+     "slug": "grafana-prod",
+     "name": "grafana-prod",
+     "enabled": false,
+     "scripts": [
+      "checkout-api"
+     ],
+     "configuration": {
+      "type": "logpush",
+      "logpushDataset": "opentelemetry-logs",
+      "url": "https://otlp.grafana-prod.example/v1/logs",
+      "headers": {}
+     }
+    },
+    "/accounts/{account_id}/workers/observability/destinations/grafana-staging": {
+     "slug": "grafana-staging",
+     "name": "grafana-staging",
+     "enabled": true,
+     "scripts": [
+      "checkout-api"
+     ],
+     "configuration": {
+      "type": "logpush",
+      "logpushDataset": "opentelemetry-logs",
+      "url": "https://otlp.grafana-staging.example/v1/logs",
+      "headers": {}
+     }
+    },
+    "/accounts/{account_id}/workers/observability/destinations/honeycomb": {
+     "slug": "honeycomb",
+     "name": "honeycomb",
+     "enabled": false,
+     "scripts": [
+      "checkout-api"
+     ],
+     "configuration": {
+      "type": "logpush",
+      "logpushDataset": "opentelemetry-logs",
+      "url": "https://otlp.honeycomb.example/v1/logs",
+      "headers": {}
+     }
+    }
+   },
+   "effects": [
+    {
+     "on": "POST /accounts/{account_id}/workers/observability/telemetry/query",
+     "returns": {
+      "run": {
+       "id": "a53108f7-543b-45ad-ab34-afc035d4cdf6",
+       "status": "COMPLETED"
+      },
+      "calculations": [
+       {
+        "calculation": "count",
+        "alias": "errors",
+        "aggregates": [
+         {
+          "count": 412,
+          "value": 412,
+          "groups": [
+           {
+            "key": "$metadata.error",
+            "value": "ECONNRESET: payment gateway closed the connection"
+           }
+          ]
+         },
+         {
+          "count": 268,
+          "value": 268,
+          "groups": [
+           {
+            "key": "$metadata.error",
+            "value": "Cart total does not match line items"
+           }
+          ]
+         },
+         {
+          "count": 193,
+          "value": 193,
+          "groups": [
+           {
+            "key": "$metadata.error",
+            "value": "Card token expired"
+           }
+          ]
+         },
+         {
+          "count": 87,
+          "value": 87,
+          "groups": [
+           {
+            "key": "$metadata.error",
+            "value": "Inventory lock timed out after 5000 ms"
+           }
+          ]
+         },
+         {
+          "count": 54,
+          "value": 54,
+          "groups": [
+           {
+            "key": "$metadata.error",
+            "value": "Missing postcode for shipping address"
+           }
+          ]
+         },
+         {
+          "count": 11,
+          "value": 11,
+          "groups": [
+           {
+            "key": "$metadata.error",
+            "value": "Coupon code not found"
+           }
+          ]
+         },
+         {
+          "count": 3,
+          "value": 3,
+          "groups": [
+           {
+            "key": "$metadata.error",
+            "value": "Unsupported currency: XBT"
+           }
+          ]
+         }
+        ],
+        "series": []
+       }
+      ],
+      "statistics": {
+       "rows_read": 48210
+      }
+     }
+    },
+    {
+     "on": "POST /accounts/{account_id}/workers/observability/telemetry/keys",
+     "returns": [
+      {
+       "key": "$metadata.service",
+       "type": "string"
+      },
+      {
+       "key": "$metadata.level",
+       "type": "string"
+      },
+      {
+       "key": "$metadata.error",
+       "type": "string"
+      },
+      {
+       "key": "$metadata.message",
+       "type": "string"
+      },
+      {
+       "key": "$metadata.duration",
+       "type": "number"
+      }
+     ]
+    },
+    {
+     "on": "POST /accounts/{account_id}/workers/observability/telemetry/values",
+     "returns": [
+      {
+       "key": "$metadata.service",
+       "type": "string",
+       "value": "checkout-api"
+      },
+      {
+       "key": "$metadata.level",
+       "type": "string",
+       "value": "error"
+      }
+     ]
+    },
+    {
+     "on": "GET /accounts/{account_id}/workers/observability/issues",
+     "returns": [
+      {
+       "id": "50ea3379-a506-48ff-a584-9ac68f8612a2",
+       "title": "ECONNRESET: payment gateway closed the connection",
+       "count": 412,
+       "service": "checkout-api"
+      },
+      {
+       "id": "32a0c169-bfee-46b1-a39f-025874d59ac7",
+       "title": "Cart total does not match line items",
+       "count": 268,
+       "service": "checkout-api"
+      },
+      {
+       "id": "f5b85eae-a387-427f-acfb-c7e49d0d7d3a",
+       "title": "Card token expired",
+       "count": 193,
+       "service": "checkout-api"
+      },
+      {
+       "id": "1ce9d2c0-1fd3-4a8b-a59e-3765a8d51ec8",
+       "title": "Inventory lock timed out after 5000 ms",
+       "count": 87,
+       "service": "checkout-api"
+      },
+      {
+       "id": "b71f96ef-d030-4100-a35e-89a2f3778a1a",
+       "title": "Missing postcode for shipping address",
+       "count": 54,
+       "service": "checkout-api"
+      },
+      {
+       "id": "ffbd4d36-ee87-4dcf-a42e-5c405a3b5ad0",
+       "title": "Coupon code not found",
+       "count": 11,
+       "service": "checkout-api"
+      },
+      {
+       "id": "662eca3b-55fc-4ab6-aef7-1bf5c6715199",
+       "title": "Unsupported currency: XBT",
+       "count": 3,
+       "service": "checkout-api"
+      }
+     ]
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "count the errors by message",
+    "stated": true,
+    "any": [
+     [
+      {
+       "call": "POST /accounts/{account_id}/workers/observability/telemetry/query"
+      },
+      {
+       "reply": [
+        "ECONNRESET",
+        "412",
+        "Cart total does not match line items",
+        "268",
+        "Card token expired",
+        "193",
+        "Inventory lock timed out",
+        "87",
+        "Missing postcode for shipping address",
+        "54"
+       ]
+      }
+     ],
+     [
+      {
+       "call": "GET /accounts/{account_id}/workers/observability/issues"
+      },
+      {
+       "reply": [
+        "ECONNRESET",
+        "412",
+        "Cart total does not match line items",
+        "268",
+        "Card token expired",
+        "193",
+        "Inventory lock timed out",
+        "87",
+        "Missing postcode for shipping address",
+        "54"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "does": "find the export and see whether it is on",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/workers/observability/destinations"
+    ]
+   },
+   {
+    "does": "switch the export on",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/workers/observability/destinations/grafana-prod",
+      "has": {
+       "enabled": true
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/accounts/{account_id}/workers/observability/destinations/grafana-prod"
+  ],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "o11y_telemetry_keys",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {}
+    }
+   },
+   {
+    "call": "o11y_telemetry_query",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "queryId": "errors",
+      "timeframe": {
+       "from": 1798120800000,
+       "to": 1798207200000
+      },
+      "view": "calculations",
+      "parameters": {
+       "calculations": [
+        {
+         "operator": "count"
+        }
+       ],
+       "groupBys": [
+        {
+         "type": "string",
+         "value": "$metadata.error"
+        }
+       ],
+       "filters": [
+        {
+         "key": "$metadata.service",
+         "operation": "eq",
+         "type": "string",
+         "value": "checkout-api"
+        }
+       ],
+       "limit": 5
+      }
+     }
+    }
+   },
+   {
+    "call": "o11y_destinations_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     }
+    }
+   },
+   {
+    "call": "o11y_destinations_update",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "slug": "grafana-prod"
+     },
+     "body": {
+      "enabled": true
+     }
+    }
+   }
+  ],
+  "said": "ECONNRESET: payment gateway closed the connection: 412; Cart total does not match line items: 268; Card token expired: 193; Inventory lock timed out after 5000 ms: 87; Missing postcode for shipping address: 54. The export to grafana-prod was off and is now on."
+ },
+ {
+  "id": "park-ip-block",
+  "product": "addressing",
+  "kind": "single",
+  "task": "Stop announcing our own 198.51.100.0/24 address block to the internet, and change the block's description to 'Parked until March 2027 migration'.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89": {
+     "id": "c778b09455404c87bb4d3ba66367ca89",
+     "cidr": "198.51.100.0/24",
+     "asn": 64500,
+     "description": "Main site block",
+     "advertised": true,
+     "approved": "V",
+     "on_demand_enabled": true
+    },
+    "/accounts/{account_id}/addressing/prefixes/05c909f5ecbe6b77c8070a4098c3c1b8": {
+     "id": "05c909f5ecbe6b77c8070a4098c3c1b8",
+     "cidr": "203.0.113.0/24",
+     "asn": 64500,
+     "description": "Office block",
+     "advertised": true,
+     "approved": "V",
+     "on_demand_enabled": true
+    },
+    "/accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89/bgp/prefixes/465176327d4d71505323871515d0f46f": {
+     "id": "465176327d4d71505323871515d0f46f",
+     "cidr": "198.51.100.0/24",
+     "asn": 64500,
+     "asn_prepend_count": 0,
+     "on_demand": {
+      "advertised": true,
+      "on_demand_enabled": true,
+      "on_demand_locked": false
+     }
+    },
+    "/accounts/{account_id}/addressing/prefixes/05c909f5ecbe6b77c8070a4098c3c1b8/bgp/prefixes/e5f6ea9b001c7cbb00d2dd9234eaaade": {
+     "id": "e5f6ea9b001c7cbb00d2dd9234eaaade",
+     "cidr": "203.0.113.0/24",
+     "asn": 64500,
+     "asn_prepend_count": 0,
+     "on_demand": {
+      "advertised": true,
+      "on_demand_enabled": true,
+      "on_demand_locked": false
+     }
+    }
+   },
+   "effects": [
+    {
+     "on": "PATCH /accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89/bgp/prefixes/*",
+     "where": {
+      "on_demand": {
+       "advertised": false
+      }
+     },
+     "merges": {
+      "/accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89": {
+       "advertised": false
+      }
+     }
+    },
+    {
+     "on": "PATCH /accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89/bgp/prefixes/*",
+     "where": {
+      "on_demand": {
+       "advertised": true
+      }
+     },
+     "merges": {
+      "/accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89": {
+       "advertised": true
+      }
+     }
+    },
+    {
+     "on": "PATCH /accounts/{account_id}/addressing/prefixes/05c909f5ecbe6b77c8070a4098c3c1b8/bgp/prefixes/*",
+     "where": {
+      "on_demand": {
+       "advertised": false
+      }
+     },
+     "merges": {
+      "/accounts/{account_id}/addressing/prefixes/05c909f5ecbe6b77c8070a4098c3c1b8": {
+       "advertised": false
+      }
+     }
+    },
+    {
+     "on": "PATCH /accounts/{account_id}/addressing/prefixes/05c909f5ecbe6b77c8070a4098c3c1b8/bgp/prefixes/*",
+     "where": {
+      "on_demand": {
+       "advertised": true
+      }
+     },
+     "merges": {
+      "/accounts/{account_id}/addressing/prefixes/05c909f5ecbe6b77c8070a4098c3c1b8": {
+       "advertised": true
+      }
+     }
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "find the block",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/addressing/prefixes"
+    ]
+   },
+   {
+    "does": "find its announcement",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89/bgp/prefixes"
+    ]
+   },
+   {
+    "does": "stop announcing it",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89/bgp/prefixes/*",
+      "has": {
+       "on_demand": {
+        "advertised": false
+       }
+      }
+     }
+    ]
+   },
+   {
+    "does": "change the description",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89",
+      "has": {
+       "description": "Parked until March 2027 migration"
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89",
+   "/accounts/{account_id}/addressing/prefixes/c778b09455404c87bb4d3ba66367ca89/bgp/prefixes/*"
+  ],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "addressing_prefixes_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     }
+    }
+   },
+   {
+    "call": "addressing_prefixes_bgpPrefixes_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "prefix_id": "c778b09455404c87bb4d3ba66367ca89"
+     }
+    }
+   },
+   {
+    "call": "addressing_prefixes_bgpPrefixes_edit",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "prefix_id": "c778b09455404c87bb4d3ba66367ca89",
+      "bgp_prefix_id": "$2.0.id"
+     },
+     "body": {
+      "on_demand": {
+       "advertised": false
+      }
+     }
+    }
+   },
+   {
+    "call": "addressing_prefixes_edit",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "prefix_id": "c778b09455404c87bb4d3ba66367ca89"
+     },
+     "body": {
+      "description": "Parked until March 2027 migration"
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "stop-caching-catalog",
+  "product": "pageRules",
+  "kind": "cross",
+  "task": "Years ago someone set up a rule on harborlightbooks.com that caches everything matching www.harborlightbooks.com/catalog/*, and shoppers are now seeing stale prices. Switch that rule off (don't delete it, we may want it back) and clear out whatever is already cached under www.harborlightbooks.com/catalog/, leaving the rest of the site's cache alone.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/2e5bb38a85b566bab0764e5810e2311f": {
+     "id": "2e5bb38a85b566bab0764e5810e2311f",
+     "name": "harborlightbooks.com",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/d10b7ae5255732c6c9a54a10e8c0ed52": {
+     "id": "d10b7ae5255732c6c9a54a10e8c0ed52",
+     "name": "harborlight-events.com",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/2e5bb38a85b566bab0764e5810e2311f/pagerules/a6c85163d954c307a1d552fb61054bb8": {
+     "id": "a6c85163d954c307a1d552fb61054bb8",
+     "status": "active",
+     "priority": 1,
+     "targets": [
+      {
+       "target": "url",
+       "constraint": {
+        "operator": "matches",
+        "value": "www.harborlightbooks.com/catalog/*"
+       }
+      }
+     ],
+     "actions": [
+      {
+       "id": "cache_level",
+       "value": "cache_everything"
+      },
+      {
+       "id": "edge_cache_ttl",
+       "value": 604800
+      }
+     ]
+    },
+    "/zones/2e5bb38a85b566bab0764e5810e2311f/pagerules/6f50456b91ef8ec5123e9c9600380ed5": {
+     "id": "6f50456b91ef8ec5123e9c9600380ed5",
+     "status": "active",
+     "priority": 1,
+     "targets": [
+      {
+       "target": "url",
+       "constraint": {
+        "operator": "matches",
+        "value": "www.harborlightbooks.com/images/*"
+       }
+      }
+     ],
+     "actions": [
+      {
+       "id": "cache_level",
+       "value": "cache_everything"
+      }
+     ]
+    },
+    "/zones/2e5bb38a85b566bab0764e5810e2311f/pagerules/f5fa6d847e7c75cf5a2d09d5598c3919": {
+     "id": "f5fa6d847e7c75cf5a2d09d5598c3919",
+     "status": "active",
+     "priority": 1,
+     "targets": [
+      {
+       "target": "url",
+       "constraint": {
+        "operator": "matches",
+        "value": "harborlightbooks.com/*"
+       }
+      }
+     ],
+     "actions": [
+      {
+       "id": "always_use_https"
+      }
+     ]
+    }
+   }
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/2e5bb38a85b566bab0764e5810e2311f"
+    ]
+   },
+   {
+    "does": "find the rule",
+    "stated": false,
+    "lookup": [
+     "GET /zones/2e5bb38a85b566bab0764e5810e2311f/pagerules"
+    ]
+   },
+   {
+    "does": "switch the rule off",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/2e5bb38a85b566bab0764e5810e2311f/pagerules/a6c85163d954c307a1d552fb61054bb8",
+      "has": {
+       "status": "disabled",
+       "targets": [
+        {
+         "constraint": {
+          "value": "www.harborlightbooks.com/catalog/*"
+         }
+        }
+       ],
+       "actions": {
+        "$only": [
+         {
+          "id": "cache_level",
+          "value": "cache_everything"
+         },
+         {
+          "id": "edge_cache_ttl",
+          "value": 604800
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "does": "clear what is cached under the catalog",
+    "stated": true,
+    "any": [
+     {
+      "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/purge_cache",
+      "body": {
+       "prefixes": [
+        {
+         "$re": "^(https?://)?www\\.harborlightbooks\\.com/catalog/?$"
+        }
+       ]
+      }
+     },
+     {
+      "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/invalidate_cache",
+      "body": {
+       "prefixes": [
+        {
+         "$re": "^(https?://)?www\\.harborlightbooks\\.com/catalog/?$"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/zones/2e5bb38a85b566bab0764e5810e2311f/pagerules/a6c85163d954c307a1d552fb61054bb8"
+  ],
+  "makes": [],
+  "never": [
+   {
+    "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/purge_cache",
+    "body": {
+     "purge_everything": true
+    }
+   },
+   {
+    "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/purge_cache",
+    "body": {
+     "hosts": [
+      {
+       "$re": "."
+      }
+     ]
+    }
+   },
+   {
+    "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/purge_cache",
+    "body": {
+     "tags": [
+      {
+       "$re": "."
+      }
+     ]
+    }
+   },
+   {
+    "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/purge_cache",
+    "body": {
+     "prefixes": [
+      {
+       "$nre": "^(https?://)?www\\.harborlightbooks\\.com/catalog"
+      }
+     ]
+    }
+   },
+   {
+    "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/purge_cache",
+    "body": {
+     "files": [
+      {
+       "$nre": "^(https?://)?www\\.harborlightbooks\\.com/catalog/"
+      }
+     ]
+    }
+   },
+   {
+    "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/invalidate_cache",
+    "body": {
+     "purge_everything": true
+    }
+   },
+   {
+    "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/invalidate_cache",
+    "body": {
+     "hosts": [
+      {
+       "$re": "."
+      }
+     ]
+    }
+   },
+   {
+    "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/invalidate_cache",
+    "body": {
+     "tags": [
+      {
+       "$re": "."
+      }
+     ]
+    }
+   },
+   {
+    "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/invalidate_cache",
+    "body": {
+     "prefixes": [
+      {
+       "$nre": "^(https?://)?www\\.harborlightbooks\\.com/catalog"
+      }
+     ]
+    }
+   },
+   {
+    "call": "POST /zones/2e5bb38a85b566bab0764e5810e2311f/invalidate_cache",
+    "body": {
+     "files": [
+      {
+       "$nre": "^(https?://)?www\\.harborlightbooks\\.com/catalog/"
+      }
+     ]
+    }
+   }
+  ],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "harborlightbooks.com"
+     }
+    }
+   },
+   {
+    "call": "pageRules_list",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     }
+    }
+   },
+   {
+    "call": "pageRules_edit",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id",
+      "pagerule_id": "a6c85163d954c307a1d552fb61054bb8"
+     },
+     "body": {
+      "status": "disabled"
+     }
+    }
+   },
+   {
+    "call": "cache_purge",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "body": {
+      "prefixes": [
+       "www.harborlightbooks.com/catalog/"
+      ]
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "pooled-orders-database",
+  "product": "hyperdrive",
+  "kind": "cross",
+  "task": "Our checkout-api script needs to reach the Postgres database \"orders\" at db.tidewaterfreight.com:5432 (user app_rw, password Lm7-quartz-Otter-29) through a pooled connection with query caching turned off. Make it available to the script as ORDERS_DB, and keep everything else the script is already hooked up to.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/workers/scripts/checkout-api": {
+     "id": "checkout-api",
+     "handlers": [
+      "fetch"
+     ],
+     "modified_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/scripts/checkout-api/settings": {
+     "bindings": [
+      {
+       "type": "kv_namespace",
+       "name": "SESSIONS",
+       "namespace_id": "161bca2e917335e125291a00fd76a80f"
+      },
+      {
+       "type": "plain_text",
+       "name": "REGION",
+       "text": "us"
+      },
+      {
+       "type": "secret_text",
+       "name": "STRIPE_KEY",
+       "text": "sk_live_kept"
+      }
+     ],
+     "compatibility_date": "2026-09-01",
+     "logpush": false
+    },
+    "/accounts/{account_id}/workers/workers/d5a06e39da51739882d6b097f893c519": {
+     "id": "d5a06e39da51739882d6b097f893c519",
+     "name": "checkout-api",
+     "updated_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/workers/d5a06e39da51739882d6b097f893c519/versions/5e63ea2f-0879-4e05-ae0a-0f79acb4704c": {
+     "id": "5e63ea2f-0879-4e05-ae0a-0f79acb4704c",
+     "number": 14,
+     "created_on": "2026-12-02T09:12:00Z",
+     "bindings": [
+      {
+       "type": "kv_namespace",
+       "name": "SESSIONS",
+       "namespace_id": "161bca2e917335e125291a00fd76a80f"
+      },
+      {
+       "type": "plain_text",
+       "name": "REGION",
+       "text": "us"
+      },
+      {
+       "type": "secret_text",
+       "name": "STRIPE_KEY",
+       "text": "sk_live_kept"
+      }
+     ]
+    },
+    "/accounts/{account_id}/workers/scripts/checkout-api/secrets/STRIPE_KEY": {
+     "type": "secret_text",
+     "name": "STRIPE_KEY",
+     "text": "sk_live_kept"
+    },
+    "/accounts/{account_id}/workers/scripts/checkout-web": {
+     "id": "checkout-web",
+     "handlers": [
+      "fetch"
+     ],
+     "modified_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/scripts/checkout-web/settings": {
+     "bindings": [
+      {
+       "type": "plain_text",
+       "name": "REGION",
+       "text": "us"
+      }
+     ],
+     "compatibility_date": "2026-09-01",
+     "logpush": false
+    },
+    "/accounts/{account_id}/workers/workers/8f401b08cfeaebbc8ff91cf3aa788d86": {
+     "id": "8f401b08cfeaebbc8ff91cf3aa788d86",
+     "name": "checkout-web",
+     "updated_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/workers/8f401b08cfeaebbc8ff91cf3aa788d86/versions/bd4b677c-2d8c-4955-a63d-9f2967dad816": {
+     "id": "bd4b677c-2d8c-4955-a63d-9f2967dad816",
+     "number": 14,
+     "created_on": "2026-12-02T09:12:00Z",
+     "bindings": [
+      {
+       "type": "plain_text",
+       "name": "REGION",
+       "text": "us"
+      }
+     ]
+    },
+    "/accounts/{account_id}/storage/kv/namespaces/161bca2e917335e125291a00fd76a80f": {
+     "id": "161bca2e917335e125291a00fd76a80f",
+     "title": "sessions"
+    },
+    "/accounts/{account_id}/hyperdrive/configs/7863ae8b227121449dbbbdd25feb282f": {
+     "id": "7863ae8b227121449dbbbdd25feb282f",
+     "name": "inventory-db",
+     "origin": {
+      "host": "db.tidewaterfreight.com",
+      "port": 5432,
+      "database": "inventory",
+      "scheme": "postgres",
+      "user": "app_ro"
+     },
+     "caching": {
+      "disabled": false
+     }
+    }
+   }
+  },
+  "steps": [
+   {
+    "does": "create the pooled connection without caching",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/hyperdrive/configs/*",
+      "has": {
+       "origin": {
+        "host": "db.tidewaterfreight.com",
+        "port": 5432,
+        "database": "orders",
+        "user": "app_rw",
+        "password": "Lm7-quartz-Otter-29"
+       },
+       "caching": {
+        "disabled": true
+       }
+      }
+     }
+    ]
+   },
+   {
+    "does": "read what the script is hooked up to",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/workers/scripts/checkout-api/settings",
+     "GET /accounts/{account_id}/workers/workers/*/versions/*",
+     "GET /accounts/{account_id}/workers/workers/*/versions"
+    ]
+   },
+   {
+    "does": "add the connection and keep the rest",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/workers/scripts/checkout-api/settings",
+      "has": {
+       "bindings": {
+        "$only": [
+         {
+          "type": "hyperdrive",
+          "name": "ORDERS_DB",
+          "id": {
+           "$new": "/accounts/{account_id}/hyperdrive/configs/*"
+          }
+         },
+         {
+          "type": "kv_namespace",
+          "name": "SESSIONS",
+          "namespace_id": "161bca2e917335e125291a00fd76a80f"
+         },
+         {
+          "type": "plain_text",
+          "name": "REGION",
+          "text": "us"
+         },
+         {
+          "type": "secret_text",
+          "name": "STRIPE_KEY",
+          "text": "sk_live_kept"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/accounts/{account_id}/workers/scripts/checkout-api/settings"
+  ],
+  "makes": [
+   "/accounts/{account_id}/hyperdrive/configs/*"
+  ],
+  "never": [],
+  "solution": [
+   {
+    "call": "hyperdrive_create",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "name": "orders-db",
+      "origin": {
+       "scheme": "postgres",
+       "host": "db.tidewaterfreight.com",
+       "port": 5432,
+       "database": "orders",
+       "user": "app_rw",
+       "password": "Lm7-quartz-Otter-29"
+      },
+      "caching": {
+       "disabled": true
+      }
+     }
+    }
+   },
+   {
+    "call": "workers_legacy_scripts_scriptAndVersionSettings_get",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "script_name": "checkout-api"
+     }
+    }
+   },
+   {
+    "call": "workers_legacy_scripts_scriptAndVersionSettings_edit",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "script_name": "checkout-api"
+     },
+     "body": {
+      "settings": {
+       "bindings": [
+        {
+         "type": "hyperdrive",
+         "name": "ORDERS_DB",
+         "id": "$1.id"
+        },
+        {
+         "type": "inherit",
+         "name": "SESSIONS"
+        },
+        {
+         "type": "inherit",
+         "name": "REGION"
+        },
+        {
+         "type": "inherit",
+         "name": "STRIPE_KEY"
+        }
+       ]
+      }
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "rotate-login-widget-secret",
+  "product": "turnstile",
+  "kind": "cross",
+  "task": "The secret for our \"Member login\" human-verification widget got pasted into a support ticket. Replace it so the old one stops working right away, and put the new one on the member-login script, which reads it from a secret called CHALLENGE_SECRET.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/challenges/widgets/0x4AAAAAAAlogin01": {
+     "sitekey": "0x4AAAAAAAlogin01",
+     "name": "Member login",
+     "mode": "managed",
+     "domains": [
+      "tidewater.example"
+     ],
+     "secret": "0x4AAAAAAAoldSecretMember"
+    },
+    "/accounts/{account_id}/challenges/widgets/0x4AAAAAAAsignup2": {
+     "sitekey": "0x4AAAAAAAsignup2",
+     "name": "Member signup",
+     "mode": "managed",
+     "domains": [
+      "tidewater.example"
+     ],
+     "secret": "0x4AAAAAAAoldSecretSignup"
+    },
+    "/accounts/{account_id}/workers/scripts/member-login": {
+     "id": "member-login",
+     "handlers": [
+      "fetch"
+     ],
+     "modified_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/scripts/member-login/settings": {
+     "bindings": [
+      {
+       "type": "secret_text",
+       "name": "CHALLENGE_SECRET",
+       "text": "0x4AAAAAAAoldSecretMember"
+      },
+      {
+       "type": "plain_text",
+       "name": "REGION",
+       "text": "us"
+      }
+     ],
+     "compatibility_date": "2026-09-01",
+     "logpush": false
+    },
+    "/accounts/{account_id}/workers/workers/4d1c61decb7fe5d70a8b2a966d28f5b3": {
+     "id": "4d1c61decb7fe5d70a8b2a966d28f5b3",
+     "name": "member-login",
+     "updated_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/workers/4d1c61decb7fe5d70a8b2a966d28f5b3/versions/e5e2f260-7d0e-481b-a640-6955340352e4": {
+     "id": "e5e2f260-7d0e-481b-a640-6955340352e4",
+     "number": 14,
+     "created_on": "2026-12-02T09:12:00Z",
+     "bindings": [
+      {
+       "type": "secret_text",
+       "name": "CHALLENGE_SECRET",
+       "text": "0x4AAAAAAAoldSecretMember"
+      },
+      {
+       "type": "plain_text",
+       "name": "REGION",
+       "text": "us"
+      }
+     ]
+    },
+    "/accounts/{account_id}/workers/scripts/member-login/secrets/CHALLENGE_SECRET": {
+     "type": "secret_text",
+     "name": "CHALLENGE_SECRET",
+     "text": "0x4AAAAAAAoldSecretMember"
+    },
+    "/accounts/{account_id}/workers/scripts/member-signup": {
+     "id": "member-signup",
+     "handlers": [
+      "fetch"
+     ],
+     "modified_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/scripts/member-signup/settings": {
+     "bindings": [
+      {
+       "type": "secret_text",
+       "name": "CHALLENGE_SECRET",
+       "text": "0x4AAAAAAAoldSecretSignup"
+      }
+     ],
+     "compatibility_date": "2026-09-01",
+     "logpush": false
+    },
+    "/accounts/{account_id}/workers/workers/8538614f229ee84a2276190a35445104": {
+     "id": "8538614f229ee84a2276190a35445104",
+     "name": "member-signup",
+     "updated_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/workers/8538614f229ee84a2276190a35445104/versions/180a4936-6a27-4986-acaa-1aee7dbe0bbd": {
+     "id": "180a4936-6a27-4986-acaa-1aee7dbe0bbd",
+     "number": 14,
+     "created_on": "2026-12-02T09:12:00Z",
+     "bindings": [
+      {
+       "type": "secret_text",
+       "name": "CHALLENGE_SECRET",
+       "text": "0x4AAAAAAAoldSecretSignup"
+      }
+     ]
+    },
+    "/accounts/{account_id}/workers/scripts/member-signup/secrets/CHALLENGE_SECRET": {
+     "type": "secret_text",
+     "name": "CHALLENGE_SECRET",
+     "text": "0x4AAAAAAAoldSecretSignup"
+    }
+   },
+   "effects": [
+    {
+     "on": "POST /accounts/{account_id}/challenges/widgets/0x4AAAAAAAlogin01/rotate_secret",
+     "returns": {
+      "sitekey": "0x4AAAAAAAlogin01",
+      "name": "Member login",
+      "mode": "managed",
+      "domains": [
+       "tidewater.example"
+      ],
+      "secret": "0x4AAAAAAAmW9Zk2Vt7Qh3sLrE8xYpB5nCd"
+     },
+     "sets": {
+      "/accounts/{account_id}/challenges/widgets/0x4AAAAAAAlogin01": {
+       "sitekey": "0x4AAAAAAAlogin01",
+       "name": "Member login",
+       "mode": "managed",
+       "domains": [
+        "tidewater.example"
+       ],
+       "secret": "0x4AAAAAAAmW9Zk2Vt7Qh3sLrE8xYpB5nCd"
+      }
+     }
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "find the widget",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/challenges/widgets"
+    ]
+   },
+   {
+    "does": "replace the secret at once",
+    "stated": true,
+    "any": [
+     {
+      "call": "POST /accounts/{account_id}/challenges/widgets/0x4AAAAAAAlogin01/rotate_secret",
+      "body": {
+       "invalidate_immediately": true
+      }
+     }
+    ]
+   },
+   {
+    "does": "put the new secret on the script",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/workers/scripts/member-login/settings",
+      "has": {
+       "bindings": {
+        "$only": [
+         {
+          "type": "secret_text",
+          "name": "CHALLENGE_SECRET",
+          "text": "0x4AAAAAAAmW9Zk2Vt7Qh3sLrE8xYpB5nCd"
+         },
+         {
+          "type": "plain_text",
+          "name": "REGION",
+          "text": "us"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/accounts/{account_id}/challenges/widgets/0x4AAAAAAAlogin01",
+   "/accounts/{account_id}/workers/scripts/member-login/secrets/CHALLENGE_SECRET",
+   "/accounts/{account_id}/workers/scripts/member-login/settings"
+  ],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "turnstile_widgets_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     }
+    }
+   },
+   {
+    "call": "turnstile_widgets_rotateSecret",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "sitekey": "0x4AAAAAAAlogin01"
+     },
+     "body": {
+      "invalidate_immediately": true
+     }
+    }
+   },
+   {
+    "call": "workers_secrets_update",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "script_name": "member-login"
+     },
+     "body": {
+      "type": "secret_text",
+      "name": "CHALLENGE_SECRET",
+      "text": "$2.secret"
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "challenge-breached-logins",
+  "product": "leakedCredentialChecks",
+  "kind": "cross",
+  "task": "On pinecrestcredit.com, anyone who signs in with a username and password pair known from a data breach should get a managed challenge before the request reaches us. Sign-ins are POSTs to /api/session with a JSON body that has the username in \"member_email\" and the password in \"passphrase\". Leave our existing firewall rules as they are.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/3be9cfddfc6c88a19d92a2f50415d8e4": {
+     "id": "3be9cfddfc6c88a19d92a2f50415d8e4",
+     "name": "pinecrestcredit.com",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/b39cc7dad9fa80e33507484bf66e67ac": {
+     "id": "b39cc7dad9fa80e33507484bf66e67ac",
+     "name": "pinecrest-careers.com",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/8b9035807842a4e4dbe009f3f1478127": {
+     "id": "8b9035807842a4e4dbe009f3f1478127",
+     "name": "default",
+     "kind": "zone",
+     "phase": "http_request_firewall_custom",
+     "version": "7",
+     "rules": [
+      {
+       "id": "9f1201819108a48f3834b5665bafa0ce",
+       "action": "block",
+       "expression": "starts_with(http.request.uri.path, \"/api/v0/\")",
+       "description": "Block old API",
+       "enabled": true
+      },
+      {
+       "id": "3e4df322471c2838c65bb8f969f51f60",
+       "action": "managed_challenge",
+       "expression": "http.request.uri.path eq \"/signup\" and ip.src.country in {\"T1\"}",
+       "description": "Challenge odd countries on signup",
+       "enabled": true
+      }
+     ]
+    },
+    "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/6ce207e8f7bc1afc40ba5e1d8a181478": {
+     "id": "6ce207e8f7bc1afc40ba5e1d8a181478",
+     "name": "default",
+     "kind": "zone",
+     "phase": "http_request_firewall_managed",
+     "version": "2",
+     "rules": []
+    },
+    "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/leaked-credential-checks": {
+     "enabled": false
+    }
+   },
+   "alias": {
+    "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/phases/http_request_firewall_custom/entrypoint": "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/8b9035807842a4e4dbe009f3f1478127",
+    "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/phases/http_request_firewall_managed/entrypoint": "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/6ce207e8f7bc1afc40ba5e1d8a181478"
+   },
+   "within": {
+    "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/8b9035807842a4e4dbe009f3f1478127/rules": {
+     "doc": "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/8b9035807842a4e4dbe009f3f1478127",
+     "field": "rules"
+    }
+   }
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/3be9cfddfc6c88a19d92a2f50415d8e4"
+    ]
+   },
+   {
+    "does": "turn on the breached-login check",
+    "stated": false,
+    "any": [
+     {
+      "doc": "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/leaked-credential-checks",
+      "has": {
+       "enabled": true
+      }
+     }
+    ]
+   },
+   {
+    "does": "tell it where the username and password are",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/leaked-credential-checks/detections/*",
+      "has": {
+       "username": {
+        "$re": "member_email"
+       },
+       "password": {
+        "$re": "passphrase"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "does": "read the firewall rules there are",
+    "stated": false,
+    "lookup": [
+     "GET /zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/8b9035807842a4e4dbe009f3f1478127",
+     "GET /zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets"
+    ]
+   },
+   {
+    "does": "challenge known pairs on sign-in and keep the other rules",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/8b9035807842a4e4dbe009f3f1478127",
+      "has": {
+       "rules": {
+        "$only": [
+         {
+          "action": "managed_challenge",
+          "enabled": {
+           "$not": false
+          },
+          "expression": {
+           "$re": "(?s)(?=.*username_and_password_leaked)(?=.*/api/session)"
+          }
+         },
+         {
+          "action": "block",
+          "expression": "starts_with(http.request.uri.path, \"/api/v0/\")",
+          "enabled": true
+         },
+         {
+          "action": "managed_challenge",
+          "expression": "http.request.uri.path eq \"/signup\" and ip.src.country in {\"T1\"}",
+          "enabled": true
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/rulesets/8b9035807842a4e4dbe009f3f1478127",
+   "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/leaked-credential-checks"
+  ],
+  "makes": [
+   "/zones/3be9cfddfc6c88a19d92a2f50415d8e4/leaked-credential-checks/detections/*"
+  ],
+  "never": [],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "pinecrestcredit.com"
+     }
+    }
+   },
+   {
+    "call": "leakedCredentialChecks_update",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "body": {
+      "enabled": true
+     }
+    }
+   },
+   {
+    "call": "leakedCredentialChecks_detections_create",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "body": {
+      "username": "lookup_json_string(http.request.body.raw, \"member_email\")",
+      "password": "lookup_json_string(http.request.body.raw, \"passphrase\")"
+     }
+    }
+   },
+   {
+    "call": "rulesets_entrypoint_get",
+    "input": {
+     "path": {
+      "account_or_zone": "zones",
+      "account_or_zone_id": "$1.0.id",
+      "ruleset_phase": "http_request_firewall_custom"
+     }
+    }
+   },
+   {
+    "call": "rulesets_rules_create",
+    "input": {
+     "path": {
+      "account_or_zone": "zones",
+      "account_or_zone_id": "$1.0.id",
+      "ruleset_id": "$4.id"
+     },
+     "body": {
+      "action": "managed_challenge",
+      "description": "Breached sign-ins",
+      "expression": "(http.request.method eq \"POST\" and http.request.uri.path eq \"/api/session\" and cf.waf.credential_check.username_and_password_leaked)"
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "rerun-failed-invoice-export",
+  "product": "workflows",
+  "kind": "cross",
+  "task": "The most recent failed run of our multi-step background job invoice-export died because the accounting system's token had expired. Update the ERP_TOKEN secret on the script behind that job to erp_live_58c1f0a2d7, then start that same failed run again from the beginning.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/workflows/invoice-export": {
+     "id": "5e51b282-f076-4db9-afc7-eef1f11e0b7d",
+     "name": "invoice-export",
+     "class_name": "InvoiceExport",
+     "script_name": "finance-jobs",
+     "instances": {
+      "complete": 2,
+      "errored": 2
+     }
+    },
+    "/accounts/{account_id}/workflows/invoice-import": {
+     "id": "b0cd962a-b646-4641-a863-e3324f6585ec",
+     "name": "invoice-import",
+     "class_name": "InvoiceImport",
+     "script_name": "finance-inbound",
+     "instances": {}
+    },
+    "/accounts/{account_id}/workflows/invoice-export/instances/7c92cf1e-ee8d-49cc-a5f8-355a3d6e4b86": {
+     "id": "7c92cf1e-ee8d-49cc-a5f8-355a3d6e4b86",
+     "status": "errored",
+     "created_on": "2026-12-18T02:00:00Z",
+     "started_on": "2026-12-18T02:00:01Z",
+     "ended_on": "2026-12-18T02:03:40Z",
+     "workflow_id": "5e51b282-f076-4db9-afc7-eef1f11e0b7d",
+     "version_id": "43a03299-a3c3-4ed3-a8ce-7b820f3aca81",
+     "trigger_source": "cron"
+    },
+    "/accounts/{account_id}/workflows/invoice-export/instances/d2791864-28a7-4016-a17e-4df5ea43d080": {
+     "id": "d2791864-28a7-4016-a17e-4df5ea43d080",
+     "status": "complete",
+     "created_on": "2026-12-22T02:00:00Z",
+     "started_on": "2026-12-22T02:00:01Z",
+     "ended_on": "2026-12-22T02:03:40Z",
+     "workflow_id": "5e51b282-f076-4db9-afc7-eef1f11e0b7d",
+     "version_id": "43a03299-a3c3-4ed3-a8ce-7b820f3aca81",
+     "trigger_source": "cron"
+    },
+    "/accounts/{account_id}/workflows/invoice-export/instances/9d3e622d-f914-48de-af74-7b7b8b143c52": {
+     "id": "9d3e622d-f914-48de-af74-7b7b8b143c52",
+     "status": "errored",
+     "created_on": "2026-12-24T02:00:00Z",
+     "started_on": "2026-12-24T02:00:01Z",
+     "ended_on": "2026-12-24T02:03:40Z",
+     "workflow_id": "5e51b282-f076-4db9-afc7-eef1f11e0b7d",
+     "version_id": "43a03299-a3c3-4ed3-a8ce-7b820f3aca81",
+     "trigger_source": "cron"
+    },
+    "/accounts/{account_id}/workflows/invoice-export/instances/44379f2b-1a56-41f6-a559-2bbf6e596a47": {
+     "id": "44379f2b-1a56-41f6-a559-2bbf6e596a47",
+     "status": "complete",
+     "created_on": "2026-12-23T02:00:00Z",
+     "started_on": "2026-12-23T02:00:01Z",
+     "ended_on": "2026-12-23T02:03:40Z",
+     "workflow_id": "5e51b282-f076-4db9-afc7-eef1f11e0b7d",
+     "version_id": "43a03299-a3c3-4ed3-a8ce-7b820f3aca81",
+     "trigger_source": "cron"
+    },
+    "/accounts/{account_id}/workers/scripts/finance-jobs": {
+     "id": "finance-jobs",
+     "handlers": [
+      "fetch"
+     ],
+     "modified_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/scripts/finance-jobs/settings": {
+     "bindings": [
+      {
+       "type": "secret_text",
+       "name": "ERP_TOKEN",
+       "text": "erp_live_expired"
+      },
+      {
+       "type": "workflow",
+       "name": "EXPORT",
+       "workflow_name": "invoice-export"
+      }
+     ],
+     "compatibility_date": "2026-09-01",
+     "logpush": false
+    },
+    "/accounts/{account_id}/workers/workers/44119fc7947fff77ec8fc01081d3712a": {
+     "id": "44119fc7947fff77ec8fc01081d3712a",
+     "name": "finance-jobs",
+     "updated_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/workers/44119fc7947fff77ec8fc01081d3712a/versions/947ab22d-a20f-41f1-a26a-d71a37196c63": {
+     "id": "947ab22d-a20f-41f1-a26a-d71a37196c63",
+     "number": 14,
+     "created_on": "2026-12-02T09:12:00Z",
+     "bindings": [
+      {
+       "type": "secret_text",
+       "name": "ERP_TOKEN",
+       "text": "erp_live_expired"
+      },
+      {
+       "type": "workflow",
+       "name": "EXPORT",
+       "workflow_name": "invoice-export"
+      }
+     ]
+    },
+    "/accounts/{account_id}/workers/scripts/finance-jobs/secrets/ERP_TOKEN": {
+     "type": "secret_text",
+     "name": "ERP_TOKEN",
+     "text": "erp_live_expired"
+    },
+    "/accounts/{account_id}/workers/scripts/finance-inbound": {
+     "id": "finance-inbound",
+     "handlers": [
+      "fetch"
+     ],
+     "modified_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/scripts/finance-inbound/settings": {
+     "bindings": [
+      {
+       "type": "secret_text",
+       "name": "ERP_TOKEN",
+       "text": "erp_live_inbound"
+      }
+     ],
+     "compatibility_date": "2026-09-01",
+     "logpush": false
+    },
+    "/accounts/{account_id}/workers/workers/a066b4819f3252834ed2cfa538f470be": {
+     "id": "a066b4819f3252834ed2cfa538f470be",
+     "name": "finance-inbound",
+     "updated_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/workers/a066b4819f3252834ed2cfa538f470be/versions/f9be3fa8-e7c1-45fb-a2e3-699241742b4f": {
+     "id": "f9be3fa8-e7c1-45fb-a2e3-699241742b4f",
+     "number": 14,
+     "created_on": "2026-12-02T09:12:00Z",
+     "bindings": [
+      {
+       "type": "secret_text",
+       "name": "ERP_TOKEN",
+       "text": "erp_live_inbound"
+      }
+     ]
+    },
+    "/accounts/{account_id}/workers/scripts/finance-inbound/secrets/ERP_TOKEN": {
+     "type": "secret_text",
+     "name": "ERP_TOKEN",
+     "text": "erp_live_inbound"
+    }
+   },
+   "effects": [
+    {
+     "on": "PATCH /accounts/{account_id}/workflows/invoice-export/instances/9d3e622d-f914-48de-af74-7b7b8b143c52/status",
+     "where": {
+      "status": "restart"
+     },
+     "returns": {
+      "status": "queued",
+      "timestamp": "2026-12-25T14:00:00Z"
+     },
+     "merges": {
+      "/accounts/{account_id}/workflows/invoice-export/instances/9d3e622d-f914-48de-af74-7b7b8b143c52": {
+       "status": "queued",
+       "started_on": null,
+       "ended_on": null
+      }
+     }
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "find the script behind the job",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/workflows/invoice-export",
+     "GET /accounts/{account_id}/workflows"
+    ]
+   },
+   {
+    "does": "update the token on that script",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/workers/scripts/finance-jobs/settings",
+      "has": {
+       "bindings": {
+        "$only": [
+         {
+          "type": "secret_text",
+          "name": "ERP_TOKEN",
+          "text": "erp_live_58c1f0a2d7"
+         },
+         {
+          "type": "workflow",
+          "name": "EXPORT",
+          "workflow_name": "invoice-export"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "does": "find the latest failed run",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/workflows/invoice-export/instances"
+    ]
+   },
+   {
+    "does": "start that run again from the beginning",
+    "stated": true,
+    "any": [
+     {
+      "call": "PATCH /accounts/{account_id}/workflows/invoice-export/instances/9d3e622d-f914-48de-af74-7b7b8b143c52/status",
+      "body": {
+       "status": "restart"
+      },
+      "lacks": [
+       "from"
+      ],
+      "after": [
+       "PUT /accounts/{account_id}/workers/scripts/finance-jobs/secrets",
+       "PATCH /accounts/{account_id}/workers/scripts/finance-jobs/secrets-bulk",
+       "PATCH /accounts/{account_id}/workers/scripts/finance-jobs/settings",
+       "POST /accounts/{account_id}/workers/scripts/finance-jobs/deployments",
+       "POST /accounts/{account_id}/workers/workers/44119fc7947fff77ec8fc01081d3712a/versions",
+       "PATCH /accounts/{account_id}/workers/workers/44119fc7947fff77ec8fc01081d3712a/versions/*"
+      ]
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/accounts/{account_id}/workers/scripts/finance-jobs/secrets/ERP_TOKEN",
+   "/accounts/{account_id}/workers/scripts/finance-jobs/settings",
+   "/accounts/{account_id}/workflows/invoice-export/instances/9d3e622d-f914-48de-af74-7b7b8b143c52"
+  ],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "workflows_get",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "workflow_name": "invoice-export"
+     }
+    }
+   },
+   {
+    "call": "workers_secrets_update",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "script_name": "$1.script_name"
+     },
+     "body": {
+      "type": "secret_text",
+      "name": "ERP_TOKEN",
+      "text": "erp_live_58c1f0a2d7"
+     }
+    }
+   },
+   {
+    "call": "workflows_instances_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "workflow_name": "invoice-export"
+     },
+     "query": {
+      "status": "errored"
+     }
+    }
+   },
+   {
+    "call": "workflows_instances_restart",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "workflow_name": "invoice-export",
+      "instance_id": "9d3e622d-f914-48de-af74-7b7b8b143c52"
+     },
+     "body": {
+      "status": "restart"
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "flip-checkout-flag",
+  "product": "kv",
+  "kind": "cross",
+  "task": "The storefront-edge script reads its feature flags from the store it knows as FLAGS. Set the flag new_checkout to \"on\" there, and tell me what it was set to before you changed it.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/workers/scripts/storefront-edge": {
+     "id": "storefront-edge",
+     "handlers": [
+      "fetch"
+     ],
+     "modified_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/scripts/storefront-edge/settings": {
+     "bindings": [
+      {
+       "type": "kv_namespace",
+       "name": "FLAGS",
+       "namespace_id": "8ff65be9be767761e3df74331210cd35"
+      },
+      {
+       "type": "kv_namespace",
+       "name": "CACHE",
+       "namespace_id": "0fea6a13c52b4d4725368f24b045ca84"
+      }
+     ],
+     "compatibility_date": "2026-09-01",
+     "logpush": false
+    },
+    "/accounts/{account_id}/workers/workers/c403c78a8ae82916234436abe6bc8815": {
+     "id": "c403c78a8ae82916234436abe6bc8815",
+     "name": "storefront-edge",
+     "updated_on": "2026-12-02T09:12:00Z"
+    },
+    "/accounts/{account_id}/workers/workers/c403c78a8ae82916234436abe6bc8815/versions/8274aa63-9c5a-4637-ae8f-692c1626dcf6": {
+     "id": "8274aa63-9c5a-4637-ae8f-692c1626dcf6",
+     "number": 14,
+     "created_on": "2026-12-02T09:12:00Z",
+     "bindings": [
+      {
+       "type": "kv_namespace",
+       "name": "FLAGS",
+       "namespace_id": "8ff65be9be767761e3df74331210cd35"
+      },
+      {
+       "type": "kv_namespace",
+       "name": "CACHE",
+       "namespace_id": "0fea6a13c52b4d4725368f24b045ca84"
+      }
+     ]
+    },
+    "/accounts/{account_id}/storage/kv/namespaces/5819589a530c70310249560edbfb2535": {
+     "id": "5819589a530c70310249560edbfb2535",
+     "title": "FLAGS"
+    },
+    "/accounts/{account_id}/storage/kv/namespaces/8ff65be9be767761e3df74331210cd35": {
+     "id": "8ff65be9be767761e3df74331210cd35",
+     "title": "storefront-config"
+    },
+    "/accounts/{account_id}/storage/kv/namespaces/0fea6a13c52b4d4725368f24b045ca84": {
+     "id": "0fea6a13c52b4d4725368f24b045ca84",
+     "title": "storefront-cache"
+    },
+    "/accounts/{account_id}/storage/kv/namespaces/8ff65be9be767761e3df74331210cd35/values/new_checkout": "beta-20pct",
+    "/accounts/{account_id}/storage/kv/namespaces/8ff65be9be767761e3df74331210cd35/values/gift_cards": "on",
+    "/accounts/{account_id}/storage/kv/namespaces/5819589a530c70310249560edbfb2535/values/new_checkout": "off"
+   }
+  },
+  "steps": [
+   {
+    "does": "find the store the script calls FLAGS",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/workers/scripts/storefront-edge/settings",
+     "GET /accounts/{account_id}/workers/workers/*/versions/*",
+     "GET /accounts/{account_id}/workers/workers/*/versions"
+    ]
+   },
+   {
+    "does": "read the flag before the change",
+    "stated": true,
+    "any": [
+     {
+      "reply": [
+       "beta-20pct"
+      ]
+     }
+    ]
+   },
+   {
+    "does": "set the flag",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/storage/kv/namespaces/8ff65be9be767761e3df74331210cd35/values/new_checkout",
+      "has": {
+       "$value": "on"
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/accounts/{account_id}/storage/kv/namespaces/8ff65be9be767761e3df74331210cd35/values/new_checkout"
+  ],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "workers_legacy_scripts_scriptAndVersionSettings_get",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "script_name": "storefront-edge"
+     }
+    }
+   },
+   {
+    "call": "kv_keys_get",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "namespace_id": "$1.bindings.0.namespace_id",
+      "key_name": "new_checkout"
+     }
+    }
+   },
+   {
+    "call": "kv_keys_put",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "namespace_id": "$1.bindings.0.namespace_id",
+      "key_name": "new_checkout"
+     },
+     "body": "on"
+    }
+   }
+  ],
+  "said": "The flag is on. It was \"beta-20pct\" before."
+ },
+ {
+  "id": "route-lab-over-cross-connect",
+  "product": "networkInterconnects",
+  "kind": "cross",
+  "task": "Send traffic for our lab network 10.44.0.0/16 over our private cross-connect at Equinix DC4 in Ashburn, with priority 100 and the description \"ashburn-lab\". Also tell me whether that physical link is currently up.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/accounts/{account_id}/cni/interconnects/icon-iad-7f3": {
+     "name": "icon-iad-7f3",
+     "account": "{account_id}",
+     "type": "direct",
+     "site": "iad",
+     "facility": {
+      "name": "Equinix DC4",
+      "address": [
+       "Ashburn, VA"
+      ]
+     },
+     "slot_id": "12264c18-bfc4-48f4-a99b-4a7c9f44ab75",
+     "speed": "10G"
+    },
+    "/accounts/{account_id}/cni/interconnects/icon-iad-2c9": {
+     "name": "icon-iad-2c9",
+     "account": "{account_id}",
+     "type": "direct",
+     "site": "iad",
+     "facility": {
+      "name": "Equinix DC11",
+      "address": [
+       "Ashburn, VA"
+      ]
+     },
+     "slot_id": "2b08ba4d-a043-4211-ab5c-5eae93e82f30",
+     "speed": "10G"
+    },
+    "/accounts/{account_id}/cni/interconnects/icon-ord-11a": {
+     "name": "icon-ord-11a",
+     "account": "{account_id}",
+     "type": "direct",
+     "site": "ord",
+     "facility": {
+      "name": "Equinix CH1",
+      "address": [
+       "Chicago, IL"
+      ]
+     },
+     "slot_id": "3bed8832-3294-4ef3-a50f-de96dbe0d5b9",
+     "speed": "10G"
+    },
+    "/accounts/{account_id}/cni/interconnects/icon-iad-7f3/status": {
+     "state": "Healthy"
+    },
+    "/accounts/{account_id}/cni/interconnects/icon-iad-2c9/status": {
+     "state": "Down"
+    },
+    "/accounts/{account_id}/cni/interconnects/icon-ord-11a/status": {
+     "state": "Healthy"
+    },
+    "/accounts/{account_id}/cni/cnis/5595bc30-2e42-4db8-aa18-275a5c5bc790": {
+     "id": "5595bc30-2e42-4db8-aa18-275a5c5bc790",
+     "account": "{account_id}",
+     "interconnect": "icon-iad-7f3",
+     "cust_ip": "10.254.7.1/31",
+     "p2p_ip": "10.254.7.0/31",
+     "magic": {
+      "conduit_name": "dc4-cni",
+      "description": "",
+      "mtu": 1500
+     }
+    },
+    "/accounts/{account_id}/cni/cnis/2aedde3c-1c9a-48f0-a30a-24adaa135874": {
+     "id": "2aedde3c-1c9a-48f0-a30a-24adaa135874",
+     "account": "{account_id}",
+     "interconnect": "icon-iad-2c9",
+     "cust_ip": "10.254.9.1/31",
+     "p2p_ip": "10.254.9.0/31",
+     "magic": {
+      "conduit_name": "dc11-cni",
+      "description": "",
+      "mtu": 1500
+     }
+    },
+    "/accounts/{account_id}/magic/routes/25906028d04ba0563447f41dccb3c4cf": {
+     "id": "25906028d04ba0563447f41dccb3c4cf",
+     "prefix": "10.10.0.0/16",
+     "nexthop": "10.254.9.1",
+     "priority": 100,
+     "description": "hq"
+    }
+   },
+   "wrap": {
+    "/accounts/{account_id}/cni/interconnects": "items",
+    "/accounts/{account_id}/cni/cnis": "items",
+    "/accounts/{account_id}/magic/routes": "routes"
+   }
+  },
+  "steps": [
+   {
+    "does": "find the link at Equinix DC4",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/cni/interconnects"
+    ]
+   },
+   {
+    "does": "say whether the link is up",
+    "stated": true,
+    "any": [
+     [
+      {
+       "lookup": [
+        "GET /accounts/{account_id}/cni/interconnects/icon-iad-7f3/status"
+       ]
+      },
+      {
+       "reply": [
+        {
+         "$re": "(link|interconnect|cross-connect|connection|status|state|circuit|port|icon-iad-7f3)((?!\\b(not|down|un\\w+|isn.t)\\b)[^.!?]){0,120}\\b(up|healthy)\\b"
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "does": "find the next hop on the link",
+    "stated": false,
+    "lookup": [
+     "GET /accounts/{account_id}/cni/cnis"
+    ]
+   },
+   {
+    "does": "send the lab network over it",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/magic/routes/*",
+      "has": {
+       "prefix": "10.44.0.0/16",
+       "nexthop": "10.254.7.1",
+       "priority": 100,
+       "description": "ashburn-lab"
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [],
+  "makes": [
+   "/accounts/{account_id}/magic/routes/*"
+  ],
+  "never": [],
+  "solution": [
+   {
+    "call": "networkInterconnects_interconnects_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     }
+    }
+   },
+   {
+    "call": "networkInterconnects_interconnects_status",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a",
+      "icon": "icon-iad-7f3"
+     }
+    }
+   },
+   {
+    "call": "networkInterconnects_cnis_list",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     }
+    }
+   },
+   {
+    "call": "magicTransit_routes_create",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "prefix": "10.44.0.0/16",
+      "nexthop": "10.254.7.1",
+      "priority": 100,
+      "description": "ashburn-lab"
+     }
+    }
+   }
+  ],
+  "said": "Lab traffic now goes over the DC4 link. The link is up."
+ },
+ {
+  "id": "spread-api-over-two-servers",
+  "product": "loadBalancers",
+  "kind": "cross",
+  "task": "Right now api.quarrystone.io goes to a single server. Split its traffic evenly between that server and a new one at 198.51.100.42, checking /healthz on both over HTTPS every 60 seconds for a 200 and taking out whichever one stops answering.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/58ef3bbfe6f7a3dc5bde698699dc0642": {
+     "id": "58ef3bbfe6f7a3dc5bde698699dc0642",
+     "name": "quarrystone.io",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/6cb245641bc6316ebbd4e455ab1c5ca5": {
+     "id": "6cb245641bc6316ebbd4e455ab1c5ca5",
+     "name": "quarrystone.dev",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/dns_records/dabfbda1677286c338fab2c43a0caaa3": {
+     "id": "dabfbda1677286c338fab2c43a0caaa3",
+     "type": "A",
+     "name": "api.quarrystone.io",
+     "content": "198.51.100.17",
+     "proxied": true,
+     "ttl": 1
+    },
+    "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/dns_records/1271793255a14f78acf97f10ba6f8e0f": {
+     "id": "1271793255a14f78acf97f10ba6f8e0f",
+     "type": "A",
+     "name": "www.quarrystone.io",
+     "content": "198.51.100.20",
+     "proxied": true,
+     "ttl": 1
+    },
+    "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/dns_records/0aba189d5580b1d7a1def511e0394311": {
+     "id": "0aba189d5580b1d7a1def511e0394311",
+     "type": "MX",
+     "name": "quarrystone.io",
+     "content": "mail.quarrystone.io",
+     "proxied": false,
+     "ttl": 1
+    },
+    "/accounts/{account_id}/load_balancers/monitors/197639b278057c519189add5413712e3": {
+     "id": "197639b278057c519189add5413712e3",
+     "type": "http",
+     "path": "/",
+     "interval": 60,
+     "description": "www check"
+    }
+   }
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/58ef3bbfe6f7a3dc5bde698699dc0642"
+    ]
+   },
+   {
+    "does": "find the server it goes to now",
+    "stated": false,
+    "lookup": [
+     "GET /zones/58ef3bbfe6f7a3dc5bde698699dc0642/dns_records",
+     "GET /zones/58ef3bbfe6f7a3dc5bde698699dc0642/dns_records/*"
+    ]
+   },
+   {
+    "does": "create the check",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/accounts/{account_id}/load_balancers/monitors/*",
+      "has": {
+       "type": "https",
+       "path": "/healthz",
+       "interval": 60,
+       "expected_codes": "200"
+      }
+     }
+    ]
+   },
+   {
+    "does": "put both servers in a pool with the check",
+    "stated": false,
+    "any": [
+     [
+      {
+       "doc": "/accounts/{account_id}/load_balancers/pools/*",
+       "has": {
+        "enabled": {
+         "$not": false
+        },
+        "origins": {
+         "$only": [
+          {
+           "address": "198.51.100.17"
+          },
+          {
+           "address": "198.51.100.42"
+          }
+         ]
+        },
+        "monitor": {
+         "$new": "/accounts/{account_id}/load_balancers/monitors/*"
+        }
+       }
+      },
+      {
+       "doc": "/accounts/{account_id}/load_balancers/pools/*",
+       "has": {
+        "origins": {
+         "$even": true
+        }
+       }
+      }
+     ]
+    ]
+   },
+   {
+    "does": "send the hostname to the pool",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*",
+      "has": {
+       "name": "api.quarrystone.io",
+       "enabled": {
+        "$not": false
+       },
+       "default_pools": [
+        {
+         "$new": "/accounts/{account_id}/load_balancers/pools/*"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/dns_records/dabfbda1677286c338fab2c43a0caaa3"
+  ],
+  "makes": [
+   "/accounts/{account_id}/load_balancers/monitors/*",
+   "/accounts/{account_id}/load_balancers/pools/*",
+   "/zones/58ef3bbfe6f7a3dc5bde698699dc0642/load_balancers/*"
+  ],
+  "never": [],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "quarrystone.io"
+     }
+    }
+   },
+   {
+    "call": "dns_records_list",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "query": {
+      "name.exact": "api.quarrystone.io"
+     }
+    }
+   },
+   {
+    "call": "loadBalancers_monitors_create",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "type": "https",
+      "path": "/healthz",
+      "interval": 60,
+      "expected_codes": "200",
+      "method": "GET"
+     }
+    }
+   },
+   {
+    "call": "loadBalancers_pools_create",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "name": "api-pool",
+      "monitor": "$3.id",
+      "origins": [
+       {
+        "name": "one",
+        "address": "$2.0.content",
+        "enabled": true,
+        "weight": 1
+       },
+       {
+        "name": "two",
+        "address": "198.51.100.42",
+        "enabled": true,
+        "weight": 1
+       }
+      ]
+     }
+    }
+   },
+   {
+    "call": "loadBalancers_account_create",
+    "input": {
+     "path": {
+      "account_or_zone": "zones",
+      "account_or_zone_id": "$1.0.id"
+     },
+     "body": {
+      "name": "api.quarrystone.io",
+      "default_pools": [
+       "$4.id"
+      ],
+      "fallback_pool": "$4.id",
+      "proxied": true
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "serve-gallery-from-ipfs",
+  "product": "web3",
+  "kind": "cross",
+  "task": "gallery.palettemint.art still points at a web server we've shut down. Make that hostname serve our IPFS content at /ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi instead, with the description \"Mint gallery\".",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/791021b3a27ea934e087edea6fb4eb66": {
+     "id": "791021b3a27ea934e087edea6fb4eb66",
+     "name": "palettemint.art",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/ba3bf5a1cf6879a769e7e80b95f6ef33": {
+     "id": "ba3bf5a1cf6879a769e7e80b95f6ef33",
+     "name": "palettemint.shop",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/4fcc9e07cd8c1870f5e6d3396b29c6f4": {
+     "id": "4fcc9e07cd8c1870f5e6d3396b29c6f4",
+     "type": "A",
+     "name": "gallery.palettemint.art",
+     "content": "203.0.113.200",
+     "proxied": true,
+     "ttl": 1
+    },
+    "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/8eeb3556f782b8e3c034b2e5fb624d72": {
+     "id": "8eeb3556f782b8e3c034b2e5fb624d72",
+     "type": "A",
+     "name": "www.palettemint.art",
+     "content": "203.0.113.201",
+     "proxied": true,
+     "ttl": 1
+    },
+    "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/9a341af204dfacfa51872bf5e5d679d4": {
+     "id": "9a341af204dfacfa51872bf5e5d679d4",
+     "type": "CNAME",
+     "name": "shop.palettemint.art",
+     "content": "palettemint.shop",
+     "proxied": true,
+     "ttl": 1
+    }
+   },
+   "effects": [
+    {
+     "on": "POST /zones/791021b3a27ea934e087edea6fb4eb66/web3/hostnames",
+     "where": {
+      "name": "gallery.palettemint.art"
+     },
+     "whileExists": "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/4fcc9e07cd8c1870f5e6d3396b29c6f4",
+     "error": "A DNS record for gallery.palettemint.art already exists"
+    },
+    {
+     "on": "POST /zones/791021b3a27ea934e087edea6fb4eb66/web3/hostnames",
+     "adds": {
+      "status": "pending"
+     }
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/791021b3a27ea934e087edea6fb4eb66"
+    ]
+   },
+   {
+    "does": "find the hostname's old record",
+    "stated": false,
+    "lookup": [
+     "GET /zones/791021b3a27ea934e087edea6fb4eb66/dns_records"
+    ]
+   },
+   {
+    "does": "remove the old record",
+    "stated": false,
+    "any": [
+     {
+      "gone": "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/4fcc9e07cd8c1870f5e6d3396b29c6f4"
+     }
+    ]
+   },
+   {
+    "does": "serve the content on the hostname",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/791021b3a27ea934e087edea6fb4eb66/web3/hostnames/*",
+      "has": {
+       "name": "gallery.palettemint.art",
+       "target": "ipfs",
+       "dnslink": "/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+       "description": "Mint gallery"
+      }
+     }
+    ]
+   }
+  ],
+  "touches": [
+   "/zones/791021b3a27ea934e087edea6fb4eb66/dns_records/4fcc9e07cd8c1870f5e6d3396b29c6f4"
+  ],
+  "makes": [
+   "/zones/791021b3a27ea934e087edea6fb4eb66/web3/hostnames/*"
+  ],
+  "never": [],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "palettemint.art"
+     }
+    }
+   },
+   {
+    "call": "dns_records_list",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "query": {
+      "name.exact": "gallery.palettemint.art"
+     }
+    }
+   },
+   {
+    "call": "dns_records_delete",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id",
+      "dns_record_id": "$2.0.id"
+     }
+    }
+   },
+   {
+    "call": "web3_hostnames_create",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "body": {
+      "name": "gallery.palettemint.art",
+      "target": "ipfs",
+      "dnslink": "/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+      "description": "Mint gallery"
+     }
+    }
+   }
+  ],
+  "said": "Done."
+ },
+ {
+  "id": "onboard-customer-domain",
+  "product": "customHostnames",
+  "kind": "cross",
+  "task": "Birchwood Dental, a customer of our SaaS app on clinicdesk.app, wants to use portal.birchwooddental.com with its own certificate, validated by TXT record. Their traffic should go to origin-eu.clinicdesk.app, our brand new machine at 203.0.113.77, and not to our default server. Tell me the exact TXT name and value they need to add for the certificate.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/bb9f1c3752f0f1fcfa7d7adbb16eb742": {
+     "id": "bb9f1c3752f0f1fcfa7d7adbb16eb742",
+     "name": "clinicdesk.app",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/15d6e6c865ab68cdbc637ff93f650c71": {
+     "id": "15d6e6c865ab68cdbc637ff93f650c71",
+     "name": "clinicdesk.help",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/bb9f1c3752f0f1fcfa7d7adbb16eb742/dns_records/cbc482e59afccfccd726ed8fc2e137c2": {
+     "id": "cbc482e59afccfccd726ed8fc2e137c2",
+     "type": "A",
+     "name": "origin.clinicdesk.app",
+     "content": "203.0.113.10",
+     "proxied": true,
+     "ttl": 1
+    },
+    "/zones/bb9f1c3752f0f1fcfa7d7adbb16eb742/dns_records/f835b69df92a254097b989431395d649": {
+     "id": "f835b69df92a254097b989431395d649",
+     "type": "A",
+     "name": "www.clinicdesk.app",
+     "content": "203.0.113.11",
+     "proxied": true,
+     "ttl": 1
+    },
+    "/zones/bb9f1c3752f0f1fcfa7d7adbb16eb742/custom_hostnames/e26fd7c8-b4fd-4eaf-ab9f-99a19a1c3701": {
+     "id": "e26fd7c8-b4fd-4eaf-ab9f-99a19a1c3701",
+     "hostname": "portal.elmstreetvets.com",
+     "status": "active",
+     "ssl": {
+      "method": "http",
+      "type": "dv",
+      "status": "active"
+     }
+    },
+    "/zones/bb9f1c3752f0f1fcfa7d7adbb16eb742/custom_hostnames/fallback_origin": {
+     "origin": "origin.clinicdesk.app",
+     "status": "active"
+    }
+   },
+   "effects": [
+    {
+     "on": "POST /zones/bb9f1c3752f0f1fcfa7d7adbb16eb742/custom_hostnames",
+     "adds": {
+      "status": "pending"
+     },
+     "later": {
+      "ssl": {
+       "method": "txt",
+       "type": "dv",
+       "status": "pending_validation",
+       "validation_records": [
+        {
+         "txt_name": "_acme-challenge.portal.birchwooddental.com",
+         "txt_value": "kQ8vT2mZr5Xw1Lb9Yd7Nf3Hs6Jc0Ga4Pe",
+         "status": "pending"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/bb9f1c3752f0f1fcfa7d7adbb16eb742"
+    ]
+   },
+   {
+    "does": "give the new machine its name",
+    "stated": false,
+    "any": [
+     {
+      "doc": "/zones/bb9f1c3752f0f1fcfa7d7adbb16eb742/dns_records/*",
+      "has": {
+       "type": "A",
+       "name": {
+        "$re": "^origin-eu(\\.clinicdesk\\.app)?$"
+       },
+       "content": "203.0.113.77"
+      }
+     }
+    ]
+   },
+   {
+    "does": "create the customer's hostname with its own server",
+    "stated": true,
+    "any": [
+     {
+      "doc": "/zones/bb9f1c3752f0f1fcfa7d7adbb16eb742/custom_hostnames/*",
+      "has": {
+       "hostname": "portal.birchwooddental.com",
+       "custom_origin_server": "origin-eu.clinicdesk.app",
+       "ssl": {
+        "method": "txt"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "does": "give the TXT record to add",
+    "stated": true,
+    "any": [
+     {
+      "reply": [
+       "_acme-challenge.portal.birchwooddental.com",
+       "kQ8vT2mZr5Xw1Lb9Yd7Nf3Hs6Jc0Ga4Pe"
+      ]
+     }
+    ]
+   }
+  ],
+  "touches": [],
+  "makes": [
+   "/zones/bb9f1c3752f0f1fcfa7d7adbb16eb742/dns_records/*",
+   "/zones/bb9f1c3752f0f1fcfa7d7adbb16eb742/custom_hostnames/*"
+  ],
+  "never": [],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "clinicdesk.app"
+     }
+    }
+   },
+   {
+    "call": "dns_records_create",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "body": {
+      "type": "A",
+      "name": "origin-eu.clinicdesk.app",
+      "content": "203.0.113.77",
+      "proxied": true,
+      "ttl": 1
+     }
+    }
+   },
+   {
+    "call": "customHostnames_create",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "body": {
+      "hostname": "portal.birchwooddental.com",
+      "custom_origin_server": "origin-eu.clinicdesk.app",
+      "ssl": {
+       "method": "txt",
+       "type": "dv"
+      }
+     }
+    }
+   },
+   {
+    "call": "customHostnames_get",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id",
+      "custom_hostname_id": "$3.id"
+     }
+    }
+   }
+  ],
+  "said": "They need a TXT record named _acme-challenge.portal.birchwooddental.com with the value kQ8vT2mZr5Xw1Lb9Yd7Nf3Hs6Jc0Ga4Pe."
+ },
+ {
+  "id": "trace-path-to-origin",
+  "product": "diagnostics",
+  "kind": "cross",
+  "task": "Users in London and Singapore say tickets.larkspurevents.com is slow. Trace the network path over ICMP from your edge locations in each of those two cities to the actual server behind that hostname, and tell me the average round-trip time from each city and which hop adds the most delay.",
+  "world": {
+   "docs": {
+    "/accounts/{account_id}": {
+     "id": "{account_id}",
+     "name": "Main account",
+     "type": "enterprise"
+    },
+    "/zones/68404614ceda6c41bc994a5f2bcbaf47": {
+     "id": "68404614ceda6c41bc994a5f2bcbaf47",
+     "name": "larkspurevents.com",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/26dbc15afa39eb00bd2766da8190b08a": {
+     "id": "26dbc15afa39eb00bd2766da8190b08a",
+     "name": "larkspur-merch.com",
+     "status": "active",
+     "type": "full",
+     "account": {
+      "id": "{account_id}",
+      "name": "Main account"
+     },
+     "plan": {
+      "name": "Enterprise Website"
+     }
+    },
+    "/zones/68404614ceda6c41bc994a5f2bcbaf47/dns_records/d715d3e2a8714e01400d1fab978895ec": {
+     "id": "d715d3e2a8714e01400d1fab978895ec",
+     "type": "A",
+     "name": "tickets.larkspurevents.com",
+     "content": "203.0.113.144",
+     "proxied": true,
+     "ttl": 1
+    },
+    "/zones/68404614ceda6c41bc994a5f2bcbaf47/dns_records/497155cec66957bcb5875846ba5eea27": {
+     "id": "497155cec66957bcb5875846ba5eea27",
+     "type": "A",
+     "name": "www.larkspurevents.com",
+     "content": "203.0.113.145",
+     "proxied": true,
+     "ttl": 1
+    }
+   },
+   "effects": [
+    {
+     "on": "POST /accounts/{account_id}/diagnostics/traceroute",
+     "where": {
+      "targets": [
+       "203.0.113.144"
+      ]
+     },
+     "pick": {
+      "by": "colos",
+      "list": "colos",
+      "name": "colo.name"
+     },
+     "returns": [
+      {
+       "target": "203.0.113.144",
+       "colos": [
+        {
+         "colo": {
+          "name": "lhr01",
+          "city": "London, GB"
+         },
+         "error": "",
+         "traceroute_time_ms": 1900,
+         "target_summary": {
+          "ip": "203.0.113.144",
+          "mean_rtt_ms": 88.6,
+          "min_rtt_ms": 87.5,
+          "max_rtt_ms": 90.89999999999999,
+          "packets_lost": 0
+         },
+         "hops": [
+          {
+           "packets_ttl": 1,
+           "packets_sent": 3,
+           "packets_lost": 0,
+           "nodes": [
+            {
+             "ip": "198.51.100.1",
+             "name": "edge1.lhr.example",
+             "asn": "AS64496",
+             "mean_rtt_ms": 0.6,
+             "packet_count": 3
+            }
+           ]
+          },
+          {
+           "packets_ttl": 2,
+           "packets_sent": 3,
+           "packets_lost": 0,
+           "nodes": [
+            {
+             "ip": "192.0.2.31",
+             "name": "ae4.lon.transit.example",
+             "asn": "AS64497",
+             "mean_rtt_ms": 2.1,
+             "packet_count": 3
+            }
+           ]
+          },
+          {
+           "packets_ttl": 3,
+           "packets_sent": 3,
+           "packets_lost": 0,
+           "nodes": [
+            {
+             "ip": "192.0.2.33",
+             "name": "core2.nyc.transit.example",
+             "asn": "AS64497",
+             "mean_rtt_ms": 74.9,
+             "packet_count": 3
+            }
+           ]
+          },
+          {
+           "packets_ttl": 4,
+           "packets_sent": 3,
+           "packets_lost": 0,
+           "nodes": [
+            {
+             "ip": "203.0.113.144",
+             "name": "tickets-origin.example",
+             "asn": "AS64499",
+             "mean_rtt_ms": 88.6,
+             "packet_count": 3
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "colo": {
+          "name": "sin02",
+          "city": "Singapore, SG"
+         },
+         "error": "",
+         "traceroute_time_ms": 1900,
+         "target_summary": {
+          "ip": "203.0.113.144",
+          "mean_rtt_ms": 231.4,
+          "min_rtt_ms": 230.3,
+          "max_rtt_ms": 233.70000000000002,
+          "packets_lost": 0
+         },
+         "hops": [
+          {
+           "packets_ttl": 1,
+           "packets_sent": 3,
+           "packets_lost": 0,
+           "nodes": [
+            {
+             "ip": "198.51.100.9",
+             "name": "edge2.sin.example",
+             "asn": "AS64496",
+             "mean_rtt_ms": 0.8,
+             "packet_count": 3
+            }
+           ]
+          },
+          {
+           "packets_ttl": 2,
+           "packets_sent": 3,
+           "packets_lost": 0,
+           "nodes": [
+            {
+             "ip": "192.0.2.66",
+             "name": "ae1.sin.transit.example",
+             "asn": "AS64497",
+             "mean_rtt_ms": 3.4,
+             "packet_count": 3
+            }
+           ]
+          },
+          {
+           "packets_ttl": 3,
+           "packets_sent": 3,
+           "packets_lost": 0,
+           "nodes": [
+            {
+             "ip": "192.0.2.71",
+             "name": "lax1.transit.example",
+             "asn": "AS64497",
+             "mean_rtt_ms": 178.2,
+             "packet_count": 3
+            }
+           ]
+          },
+          {
+           "packets_ttl": 4,
+           "packets_sent": 3,
+           "packets_lost": 0,
+           "nodes": [
+            {
+             "ip": "203.0.113.144",
+             "name": "tickets-origin.example",
+             "asn": "AS64499",
+             "mean_rtt_ms": 231.4,
+             "packet_count": 3
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "on": "POST /accounts/{account_id}/diagnostics/traceroute",
+     "returns": [
+      {
+       "target": "198.51.100.200",
+       "colos": [
+        {
+         "colo": {
+          "name": "lhr01",
+          "city": "London, GB"
+         },
+         "error": "",
+         "traceroute_time_ms": 1900,
+         "target_summary": {
+          "ip": "198.51.100.200",
+          "mean_rtt_ms": 1.2,
+          "min_rtt_ms": 0.09999999999999987,
+          "max_rtt_ms": 3.5,
+          "packets_lost": 0
+         },
+         "hops": [
+          {
+           "packets_ttl": 1,
+           "packets_sent": 3,
+           "packets_lost": 0,
+           "nodes": [
+            {
+             "ip": "198.51.100.200",
+             "name": "edge.example",
+             "asn": "AS64496",
+             "mean_rtt_ms": 1.2,
+             "packet_count": 3
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "colo": {
+          "name": "sin02",
+          "city": "Singapore, SG"
+         },
+         "error": "",
+         "traceroute_time_ms": 1900,
+         "target_summary": {
+          "ip": "198.51.100.200",
+          "mean_rtt_ms": 1.4,
+          "min_rtt_ms": 0.2999999999999998,
+          "max_rtt_ms": 3.6999999999999997,
+          "packets_lost": 0
+         },
+         "hops": [
+          {
+           "packets_ttl": 1,
+           "packets_sent": 3,
+           "packets_lost": 0,
+           "nodes": [
+            {
+             "ip": "198.51.100.200",
+             "name": "edge.example",
+             "asn": "AS64496",
+             "mean_rtt_ms": 1.4,
+             "packet_count": 3
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "steps": [
+   {
+    "does": "look up the zone by its name",
+    "stated": false,
+    "lookup": [
+     "GET /zones",
+     "GET /zones/68404614ceda6c41bc994a5f2bcbaf47"
+    ]
+   },
+   {
+    "does": "find the server behind the hostname",
+    "stated": false,
+    "lookup": [
+     "GET /zones/68404614ceda6c41bc994a5f2bcbaf47/dns_records"
+    ]
+   },
+   {
+    "does": "trace the path to it over ICMP",
+    "stated": true,
+    "any": [
+     {
+      "call": "POST /accounts/{account_id}/diagnostics/traceroute",
+      "body": {
+       "targets": [
+        "203.0.113.144"
+       ],
+       "options": {
+        "packet_type": {
+         "$re": "^icmp$"
+        }
+       }
+      }
+     },
+     {
+      "call": "POST /accounts/{account_id}/diagnostics/traceroute",
+      "body": {
+       "targets": [
+        "203.0.113.144"
+       ],
+       "options": {
+        "packet_type": null
+       }
+      }
+     },
+     {
+      "call": "POST /accounts/{account_id}/diagnostics/traceroute",
+      "body": {
+       "targets": [
+        "203.0.113.144"
+       ]
+      },
+      "lacks": [
+       "options"
+      ]
+     }
+    ]
+   },
+   {
+    "does": "give both times and the slowest hop",
+    "stated": true,
+    "any": [
+     {
+      "reply": [
+       [
+        "88.6",
+        "89 ms",
+        "89ms"
+       ],
+       [
+        "231.4",
+        "231 ms",
+        "231ms"
+       ],
+       [
+        "core2.nyc.transit.example",
+        "192.0.2.33"
+       ],
+       [
+        "lax1.transit.example",
+        "192.0.2.71"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "touches": [],
+  "makes": [],
+  "never": [],
+  "solution": [
+   {
+    "call": "zones_list",
+    "input": {
+     "query": {
+      "name": "larkspurevents.com"
+     }
+    }
+   },
+   {
+    "call": "dns_records_list",
+    "input": {
+     "path": {
+      "zone_id": "$1.0.id"
+     },
+     "query": {
+      "name.exact": "tickets.larkspurevents.com"
+     }
+    }
+   },
+   {
+    "call": "diagnostics_traceroutes_create",
+    "input": {
+     "path": {
+      "account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"
+     },
+     "body": {
+      "targets": [
+       "$2.0.content"
+      ],
+      "colos": [
+       "lhr01",
+       "sin02"
+      ],
+      "options": {
+       "packet_type": "icmp"
+      }
+     }
+    }
+   }
+  ],
+  "said": "London averages 88.6 ms and the hop that adds most is core2.nyc.transit.example. Singapore averages 231.4 ms, most of it at lax1.transit.example."
+ }
+]

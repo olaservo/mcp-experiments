@@ -51,6 +51,7 @@ Numbers were re-derived from the files in `results/` on 2026-11-23, and the late
 
 Cards written before any run. Each moves to the table above when its runs are finished.
 
+- [Multi-step jobs with groups and with tool search](experiments/2026-12-25-multi-step-jobs.md): on a job that takes several related tools, does an agent finish more often with groups than with tool search, and does a plain list of the groups do as much?
 - [Groups for a memory server](experiments/2026-12-23-memory-groups.md): does an agent find the right memory more often with memories in groups by type and topic than with a search over all of them, and does it follow a memory's link to the original conversation?
 - [Decks and cards in Forge](experiments/2026-12-23-forge-decks.md): when a server has both tools and skills for the same jobs, does an agent do better when each group holds a skill together with its tools?
 - [A tool catalog in another language](experiments/2026-12-23-catalog-in-another-language.md): when a request is in English and a server's tool names and descriptions are in another language, do tool search and groups still lead to the right tools?

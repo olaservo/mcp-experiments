@@ -1,0 +1,148 @@
+---
+card_format: 1
+tags:
+  - experiment-card
+  - topic/tool-discovery
+  - extension/groups
+  - harness/script
+  - model/haiku-5-5
+date: 2026-12-25
+status: planned
+published: false
+question: On a job that takes several related tools in order and does not name them all, does an agent finish more often when a large server's tools come in groups than when it finds them one at a time with tool search, and does a plain list of the groups do as much?
+---
+
+# Multi-step jobs with groups and with tool search, 2026-12-25
+
+[All experiments](../results.md) · [Terms](../terms.md) · Follows [workflow tasks](2026-11-24-workflow-tasks.md)
+
+## What was tested
+
+```mermaid
+flowchart TD
+    setup["Someone asks an agent for a job on a large cloud account, such as moving a hostname to two servers with a health check. The job takes several related tools in order, and the request does not name them all."]
+    setup --> search["Tool search finds single tools"] --> measure["Is the job done at the end, and nothing else changed? How many steps, requests and tokens did it take?"]
+    setup --> groups["The server's groups are listed, and opening one loads its tools"] --> measure
+    setup --> both["The groups are listed, and tool search also finds every tool"] --> measure
+    setup --> list["Tool search, with the names and descriptions of the groups as plain text"] --> measure
+    class search baseline
+```
+
+## Card
+
+| | |
+| :-- | :-- |
+| Topic | Tool discovery |
+| Context | The Progressive Disclosure working group asked on 2026-12-21 for the same tasks with and without groups, measured by task completion ([notes](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3678)). In our [run of 2026-11-24](2026-11-24-workflow-tasks.md) groups got every step called more often than tool search in two of three rounds on Haiku 5.5, with made-up results that accepted any ID. |
+| Question | On a job that takes several related tools in order and does not name them all, does an agent finish more often when a large server's tools come in groups than when it finds them one at a time with tool search, and does a plain list of the groups do as much? |
+| Compared | `search`: the API's BM25 tool search over every tool. `groups`: the server's 271 groups with their descriptions in the system prompt, and `open_group`, which loads all tools of a group. No search. `both`: the groups and `open_group`, and the tool search over every tool. `list`: the tool search, with the same names and descriptions in the system prompt as plain text and nothing to open. |
+| Catalog | All 3,036 tools of Cloudflare's API MCP server, served over MCP by this repo's server, as a flat list and as the [rewritten groups build](../terms.md#server-variants). Calls go to a stand-in that keeps the account's state, checks arguments against each tool's schema, and refuses an ID that is not in the account. |
+| Tasks and samples | Someone who runs a site or service on a large cloud account asks an agent for a job that takes several related tools. 23 jobs of three to six scored steps, 12 inside one product and 11 across two or three. A pilot of 1 sample in each of 4 versions, 92 trials, then a round of 5 samples, 460 trials. The pilot's trials are not counted in the round. |
+| Models | Claude Haiku 5.5 on the Messages API, effort low. A second model is not decided. |
+| Harness | A script of ours on the Messages API, in containers run by Harbor 0.30.0 |
+| Measured | Job done: every part of the end state and of the answer that the key names is there, and nothing else was changed or made. Also the steps done, tools loaded, calls refused, requests, input and output tokens, and time |
+| Versions | Not decided. The catalog is cloudflare/mcp at `4938f2f3`. |
+| Plan | This card. The comparisons are under [Analysis](#analysis). |
+| Check | None yet |
+| Raw data | None yet |
+
+Results:
+
+- Planned. No runs yet.
+
+Main limits:
+
+- The account is a stand-in. Its replies follow each tool's method, path and schema, and a real account differs in limits, delays and error texts.
+- One server, one model and one client loop of ours. The groups and their descriptions were written by this project for this server.
+- 23 jobs can show a large difference and not a small one. In a simulation with 5 samples, `search` finishing 70% of its trials and the same gain on every job, a true gap of 0.25 was found in 94% of rounds and one of 0.15 in 44%. With no gap, 71% of rounds came out within the margin and nearly all others not settled.
+
+## Details
+
+### Why a new run
+
+The run of 2026-11-24 had a difference: on Haiku 5.5, groups called every required step in 52 and 53 of 54 trials in its second and third rounds, and tool search in 37 and 39. The first round had none, 28 for groups and 29 for tool search by the same key, with made-up results that stopped some trials in both. Three things kept it from settling the question. A tool returned made-up results and accepted any ID, the system prompt told the model to assume a value it lacked, and the key was changed twice after results were seen. Three later runs in another client with real or stateful servers showed no difference between groups and tool search, on other tasks.
+
+Counting a step of the old run only when its call used an ID the model had read leaves the third Haiku run as it was, 53 and 39. In that run 9 calls of the groups arm had a path value the model had not read, and none of the search arm's.
+
+A list of a server's capabilities did about as well as a group index in [another study](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) shared with the working group. `list` asks whether that holds here.
+
+### What each version shows
+
+The four versions send the same 3,036 deferred tools in the same order, the same first paragraph of the system prompt, and the same request settings. They differ in the finder tools and in the text after that paragraph:
+
+| | Text after the first paragraph | Finder tools |
+| :-- | :-- | :-- |
+| `search` | None | `tool_search_tool_bm25` |
+| `groups` | "The tools are in groups. Call open_group with a group's name to load its tools, then call them. Groups:" and the listing | `open_group` |
+| `both` | The same, with "or find single tools with the tool search" | Both |
+| `list` | "The tools the tool search finds cover these areas:" and the listing | `tool_search_tool_bm25` |
+
+- The listing is one line for each of the 271 groups, about 80,000 characters.
+- Three of the groups are workflows with instructions, for Turnstile, Durable Objects and email. Each says to load a skill of the server first. The client here has no way to read a skill in any version, so it leaves these instructions out. No other group has any.
+- The descriptions of those three groups say "Open this to" or name another group to open. `list` shows them as they are, though it has nothing to open.
+- In this server's groups build, a client that knows the extension gets no tools in `tools/list`, only in groups. A server that lists all tools as well would give such a client the same as `groups`, if the client then shows tools only through their groups. A client that does not know the extension shows what `search` shows. `both` is a client that uses the two together.
+- The tool search returns 5 tools unless the model asks for more.
+- A trial ends when the model stops calling tools, or after 30 requests.
+
+### Jobs
+
+- `draw.mjs` put the 81 products with six or more tools in a seeded order, without the products of the 18 earlier jobs. The kinds alternate: a job inside one product, or one across products.
+- Two writers wrote the jobs, one for each kind. Each was a fresh agent (Claude Opus 5.6) that was given product names and the writing rules, and told to read nothing. Neither saw the versions, the groups, the tool names or this question. The rules are those of the earlier jobs, with three to five calls and a checkable end state. One writer skipped three products it did not know.
+- Of the 24 jobs one was left out before any run. It needs a storage credential made with a SHA-256 of a token, which a model with these tools cannot compute.
+- The starting states, keys and solutions were added afterwards by the agent that built the experiment (Claude Opus 5.6), which knew the versions. A key names end states and answers, with a call only where the result leaves no state, such as a cache purge. It does not name a way of finding tools.
+- The state has things that look alike, such as a second script with the same secret name, or a store whose title is the name the script uses for another.
+
+### The stand-in
+
+- `GET` reads a document or lists a collection. `POST` creates, `PUT` replaces, `PATCH` merges and `DELETE` removes. DNS batches, KV values, a Worker's settings, secrets and versions, API operations and their labels, and cache purges have rules of their own. Actions with another result, such as rotating a secret or a traceroute, have it written in the job.
+- It refuses arguments that do not fit the schema, a path that names something that is not there, and an ID in a body that is nowhere in the account or the request. Where a schema wants exactly one of several shapes, arguments that fit more than one are accepted.
+- An action it has no rule for is refused as not available. These calls are counted by version, since `groups` and `both` load more tools at a time and could meet more of them.
+- It is more forgiving than the real API in places. A list ignores filters it does not know. Every telemetry query gets the same counts. A request log can be read while keeping logs is off.
+- One database job runs its SQL on SQLite, and what a statement writes stays.
+- The replies are the same in all versions.
+
+### Scoring
+
+- Job done is the main measure. Steps that only look something up are counted under steps done, and a job can be done without them.
+- Changing or deleting something the job does not name fails the job. So does leaving behind something it did not ask for, such as a second access token.
+- An answer is looked up in all the text the model wrote for the user, with the spellings the key accepts.
+- In the pilot every trial is read against its score, passes too. In the round, so are all failed trials whose end state is right, and a sample of the passes. If the scorer changes, the figures before and after go in this card.
+- `check_key.py` runs each solution and broken forms of it: nothing done, nothing said, each changing call left out, and one thing deleted that the job does not name. `routes.py` adds other right ways and near misses, and what a read has to show after a write. Most of these come from a review of the first form of the key.
+- A trial that passes the time limit counts as failed.
+- A trial that the provider or the program broke is run again. If it breaks again it is left out and counted here.
+
+### Analysis
+
+Four comparisons on job done, corrected together with Holm's method:
+
+1. `groups` against `search`
+2. `list` against `search`
+3. `groups` against `list`
+4. `both` against `groups`
+
+The unit is the job. Each comparison gives the mean difference by job, a 95% bootstrap interval over jobs and a sign-flip p. A comparison "differs", in the direction of its mean, when the corrected p is below 0.05, is "within the margin" when the interval lies inside 0.15 on both sides, and is otherwise "not settled". The margin is the one of the two cards before this. Tokens, requests and steps are described, with an interval for tokens.
+
+How the results will be read:
+
+- `groups` within the margin of `search`: no gain in completion from groups on these jobs.
+- `groups` better than `search`, and within the margin of `list`: a gain, and none shown from opening groups beyond listing them.
+- `groups` better than both: a gain from opening groups.
+- Not settled: reported as that, with the interval.
+
+### Before the round
+
+The pilot is for finding faults: replies the stand-in gets wrong, keys that refuse a right way, and jobs every version finishes or none does. A job is changed or left out only for a fault that a reader can see without knowing the version, and each change is listed here. The round is not started if the pilot leaves fewer than 18 jobs.
+
+## Limits
+
+- The main limits above.
+- The model is told the account ID and that nobody can answer questions.
+- The writers and the model under test come from one company.
+- The jobs are ones the writers knew from memory, so well-known products are over-represented.
+- Every job can be done with the tools. None tests what happens when a tool is missing.
+- The groups cover every tool of the server, and a server with poorer groups could do worse.
+- The limits that apply to every run are in [the index](../results.md#limits).
+
+## Check
+
+None yet. The commands that build and check the experiment without a model are in [its folder](../../harbor/multi-step-jobs/README.md).

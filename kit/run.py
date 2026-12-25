@@ -216,7 +216,7 @@ def collect() -> None:
         label = "-".join([*cell, str(sample)])
         (rows / f"{label}.json").write_text(json.dumps(row, indent=1) + "\n", encoding="utf-8")
         for extra in (folder / "agent").iterdir():
-            if extra.name in ("history.json", "calls.jsonl", "others.jsonl", "opened.jsonl", "surface.json"):
+            if extra.name in ("history.json", "calls.jsonl", "others.jsonl", "opened.jsonl", "surface.json", "state.json"):
                 shutil.copy(extra, rows / f"{label}.{extra.name}")
     print(f"{sum(count.values())} trials in {rows}, {bad} with an error or timeout")
 

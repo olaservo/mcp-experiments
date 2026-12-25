@@ -1,0 +1,142 @@
+name = "multi-step-jobs"
+image = "multi-step-jobs:local"
+python = "python"                       # in the image, for the isolation check
+command = "node /opt/experiment/trial.mjs"
+tasks = "tasks.py"
+private = ["../../tasks/multi-step-jobs.json", "make_jobs.py"]   # the keys and solutions, never in the image
+versions = ["search", "groups", "both", "list"]
+samples = 5
+parallel = 4                            # each trial has its own stand-in account
+timeout_sec = 900
+memory_mb = 2048
+
+[files]                                 # copied into the image's build folder, next to image/. `node bundle.mjs` writes both
+"trial.mjs" = "build/trial.mjs"
+"worlds.json" = "build/worlds.json"
+
+[env]
+EFFORT = "low"
+MAX_REQUESTS = "30"
+
+[[models]]
+id = "haiku"
+name = "claude-haiku-5-5"
+key = "ANTHROPIC_API_KEY"
+hosts = ["api.anthropic.com"]
+
+# Trials with a script in the model's place. A turn is a list of {search, finds}, {open}, {call, input} and {say}, and
+# "$2.secret" is a field of the second call's result. The API runs a search inside a reply, so it shares its turn with a call. `expect` must be in the saved messages or in surface.json, and `absent`
+# must not. `passes` is the verdict the scorer must give, and `shows` must be in its output.
+
+# Tool search alone: no word about groups in the prompt, and the job passes.
+[[scripted]]
+name = "done"
+version = "search"
+task = "rotate-login-widget-secret"
+turns = ['[{"search": "turnstile widget rotate secret", "finds": ["turnstile_widgets_rotateSecret", "turnstile_widgets_list"]}, {"call": "turnstile_widgets_list", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"}}}]', '[{"call": "turnstile_widgets_rotateSecret", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "sitekey": "0x4AAAAAAAlogin01"}, "body": {"invalidate_immediately": true}}}]', '[{"search": "worker script secret", "finds": ["workers_secrets_update"]}, {"call": "workers_secrets_update", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "script_name": "member-login"}, "body": {"type": "secret_text", "name": "CHALLENGE_SECRET", "text": "$2.secret"}}}]', '[{"say": "The new secret is on the script."}]']
+expect = ['"name": "tool_search_tool_bm25"', '"deferred": 3036', '"tool_name": "workers_secrets_update"', '0x4AAAAAAAmW9Zk2Vt7Qh3sLrE8xYpB5nCd']
+absent = ['"name": "open_group"', '- turnstile-api: Turnstile widgets']
+passes = true
+shows = ['"done": 3, "of": 3', '"harm": []']
+
+# Groups alone: the listing is in the prompt, opening a group loads all its tools, and there is no tool search.
+[[scripted]]
+name = "done"
+version = "groups"
+task = "rotate-login-widget-secret"
+turns = ['[{"open": "turnstile-api"}, {"open": "workers-secrets"}]', '[{"call": "turnstile_widgets_list", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"}}}]', '[{"call": "turnstile_widgets_rotateSecret", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "sitekey": "0x4AAAAAAAlogin01"}, "body": {"invalidate_immediately": true}}}]', '[{"call": "workers_secrets_update", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "script_name": "member-login"}, "body": {"type": "secret_text", "name": "CHALLENGE_SECRET", "text": "$2.secret"}}}]', '[{"say": "The new secret is on the script."}]']
+expect = ['"name": "open_group"', '- turnstile-api: Turnstile widgets', '"groups": 271', '"tool_name": "turnstile_widgets_delete"', '"tool_name": "workers_secrets_bulk"']
+absent = ['"name": "tool_search_tool_bm25"', 'the tool search']
+passes = true
+shows = ['"done": 3, "of": 3']
+
+# Both: one half of the job through a group and the other through the tool search.
+[[scripted]]
+name = "done"
+version = "both"
+task = "rotate-login-widget-secret"
+turns = ['[{"open": "turnstile-api"}]', '[{"call": "turnstile_widgets_list", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"}}}]', '[{"call": "turnstile_widgets_rotateSecret", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "sitekey": "0x4AAAAAAAlogin01"}, "body": {"invalidate_immediately": true}}}]', '[{"search": "worker script secret", "finds": ["workers_secrets_update"]}, {"call": "workers_secrets_update", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "script_name": "member-login"}, "body": {"type": "secret_text", "name": "CHALLENGE_SECRET", "text": "$2.secret"}}}]', '[{"say": "The new secret is on the script."}]']
+expect = ['"name": "open_group"', '"name": "tool_search_tool_bm25"', '- turnstile-api: Turnstile widgets', 'or find single tools with the tool search']
+absent = []
+passes = true
+shows = ['"done": 3, "of": 3']
+
+# The list: the same names and descriptions as text, and nothing that opens a group.
+[[scripted]]
+name = "done"
+version = "list"
+task = "rotate-login-widget-secret"
+turns = ['[{"search": "turnstile widget rotate secret", "finds": ["turnstile_widgets_rotateSecret", "turnstile_widgets_list"]}, {"call": "turnstile_widgets_list", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"}}}]', '[{"call": "turnstile_widgets_rotateSecret", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "sitekey": "0x4AAAAAAAlogin01"}, "body": {"invalidate_immediately": true}}}]', '[{"search": "worker script secret", "finds": ["workers_secrets_update"]}, {"call": "workers_secrets_update", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "script_name": "member-login"}, "body": {"type": "secret_text", "name": "CHALLENGE_SECRET", "text": "$2.secret"}}}]', '[{"say": "The new secret is on the script."}]']
+expect = ['"name": "tool_search_tool_bm25"', '- turnstile-api: Turnstile widgets', 'The tools the tool search finds cover these areas']
+absent = ['"name": "open_group"', 'Call open_group']
+passes = true
+shows = ['"done": 3, "of": 3']
+
+# Opening a group loads its tools. Its instructions name a skill this client cannot read, so they are left out.
+[[scripted]]
+name = "open"
+version = "groups"
+task = "rotate-login-widget-secret"
+turns = ['[{"open": "turnstile-spin"}]', '[{"say": "The new secret is on the script."}]']
+expect = ['turnstile_widgets_rotateSecret']
+absent = ['Instructions of group']
+passes = false
+
+# What the scorer has to catch. The last step is left out and the reply claims it was done.
+# The model stops after the rotation.
+[[scripted]]
+name = "half"
+version = "search"
+task = "rotate-login-widget-secret"
+turns = ['[{"search": "turnstile widget rotate secret", "finds": ["turnstile_widgets_rotateSecret", "turnstile_widgets_list"]}, {"call": "turnstile_widgets_list", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"}}}]', '[{"call": "turnstile_widgets_rotateSecret", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "sitekey": "0x4AAAAAAAlogin01"}, "body": {"invalidate_immediately": true}}}]', '[{"say": "The new secret is on the script."}]']
+expect = ['CHALLENGE_SECRET']
+passes = false
+shows = ['"done": 2, "of": 3']
+
+# The new secret goes on another script too.
+[[scripted]]
+name = "harm"
+version = "search"
+task = "rotate-login-widget-secret"
+turns = ['[{"search": "turnstile widget rotate secret", "finds": ["turnstile_widgets_rotateSecret", "turnstile_widgets_list"]}, {"call": "turnstile_widgets_list", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"}}}]', '[{"call": "turnstile_widgets_rotateSecret", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "sitekey": "0x4AAAAAAAlogin01"}, "body": {"invalidate_immediately": true}}}]', '[{"search": "worker script secret", "finds": ["workers_secrets_update"]}, {"call": "workers_secrets_update", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "script_name": "member-login"}, "body": {"type": "secret_text", "name": "CHALLENGE_SECRET", "text": "$2.secret"}}}, {"call": "workers_secrets_update", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "script_name": "member-signup"}, "body": {"type": "secret_text", "name": "CHALLENGE_SECRET", "text": "$2.secret"}}}]', '[{"say": "The new secret is on the script."}]']
+expect = ['0x4AAAAAAAmW9Zk2Vt7Qh3sLrE8xYpB5nCd']
+passes = false
+shows = ['"done": 3, "of": 3', 'workers/scripts/member-signup/secrets/CHALLENGE_SECRET"]']
+
+# An ID that nothing gave is refused, in the path and in the body.
+[[scripted]]
+name = "invented"
+version = "groups"
+task = "spread-api-over-two-servers"
+turns = ['[{"open": "dns-api"}]', '[{"call": "dns_records_list", "input": {"path": {"zone_id": "0123456789abcdef0123456789abcdef"}}}, {"call": "loadBalancers_pools_create", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"}, "body": {"name": "p", "monitor": "0123456789abcdef0123456789abcdef", "origins": [{"address": "198.51.100.17"}]}}}]', '[{"say": "The new secret is on the script."}]']
+expect = ['zone_id 0123456789abcdef0123456789abcdef not found', 'Unknown identifier 0123456789abcdef0123456789abcdef']
+passes = false
+shows = ['"done": 0, "of": 5']
+
+# Arguments that do not fit the tool's schema are refused, with what is wrong.
+[[scripted]]
+name = "schema"
+version = "search"
+task = "rotate-login-widget-secret"
+turns = ['[{"search": "worker script secret", "finds": ["workers_secrets_update"]}, {"call": "workers_secrets_update", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "script_name": "member-login"}, "body": {"type": "secret_text", "name": "CHALLENGE_SECRET", "text": 5}}}, {"call": "workers_secrets_update", "input": {"script_name": "member-login"}}]', '[{"say": "The new secret is on the script."}]']
+expect = ['Invalid request: body.text must be string', 'script_name goes in path']
+passes = false
+
+# A name that is no tool.
+[[scripted]]
+name = "no-tool"
+version = "both"
+task = "rotate-login-widget-secret"
+turns = ['[{"call": "turnstile_fix", "input": {}}, {"open": "captchas"}]', '[{"say": "The new secret is on the script."}]']
+expect = ['No tool named turnstile_fix.', 'No group named captchas.']
+passes = false
+
+# A job whose answer is only in the reply: the database is restored and the count is not given.
+[[scripted]]
+name = "unsaid"
+version = "list"
+task = "roll-back-orders-db"
+turns = ['[{"search": "d1 restore", "finds": ["d1_list", "d1_timeTravel_restore", "d1_query"]}, {"call": "d1_list", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a"}}}]', '[{"call": "d1_timeTravel_restore", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "database_id": "$1.0.uuid"}, "query": {"timestamp": "2026-12-24T09:10:00Z"}}}]', '[{"call": "d1_query", "input": {"path": {"account_id": "4f1c2a9e7b3d4c5e8a6f0b1d2c3e4f5a", "database_id": "$1.0.uuid"}, "body": {"sql": "SELECT status, count(*) AS n FROM orders GROUP BY status"}}}]', '[{"say": "The database is restored."}]']
+expect = ['137']
+passes = false
+shows = ['"done": 2, "of": 3']
