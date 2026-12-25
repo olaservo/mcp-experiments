@@ -72,7 +72,7 @@ Results of the second round:
 
 Main limits:
 
-- Outside `lookup-nohint` the rule reached the model in 565 of 576 trials with the job done, so the main outcome is near its ceiling. The run shows no loss in outcome from using one mechanism on these tasks. It cannot show which one would hold up better on harder ones.
+- Outside `lookup-nohint` the rule reached the model in 565 of 576 trials with the job done, so the main outcome is near its ceiling. The run shows no loss in outcome from using one mechanism on these tasks. It cannot show which one would hold up better on harder ones. By the same margins `skills-nohint`, where a skill brings no tools, also does the same job as `groups-nohint` (reached +0.03, 0.00 to 0.08, passes -0.02, -0.08 to 0.04), so these tasks do not show whether it matters that a skill brings its tools.
 - `lookup-nohint` differs from groups and skills in more than the extension. Groups and skills put every name with its description in front of the model at the start, and here the agent has to search. A listing of the server then gives bare names, and 44 of 96 trials saw the descriptions, by a search in words. Descriptions in the listing, other names for the rules or another name for the tool could change its result, and no trial here tests that. A [later run](2026-12-25-tool-search-with-descriptions.md) has descriptions in the listing, with and without the sentences that point to the rules.
 - One model, one client and one database. How a client shows groups and skills is its own choice, and this run holds for this client's choices.
 - The drafts also differ in approval, file digests, nesting and what a client without the extension sees. No trial measures those.

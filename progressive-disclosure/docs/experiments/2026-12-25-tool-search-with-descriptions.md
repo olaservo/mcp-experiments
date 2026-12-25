@@ -64,7 +64,7 @@ Results:
 Main limits:
 
 - The listing with descriptions is our change to the client. fast-agent as it ships lists names and parameters, and gives descriptions for the best matches of a search by words.
-- `lookup-nohint-listed` has two sentences that say to read a rule first. Nothing the server gives in `groups-nohint` says so. Groups with such a sentence were not in this round, and all but one of the 9 extra passes of `lookup-nohint-listed` are on the `CACHE 32` rule, which agents without the sentences distrusted. The passes do not show that tool search does better than groups.
+- `lookup-nohint-listed` has two sentences that say to read a rule first. Nothing the server gives in `groups-nohint` says so. Groups with such a sentence were not in this round, and all but one of the 9 extra passes of `lookup-nohint-listed` are on the `CACHE 32` rule, which agents without the sentences distrusted. The passes do not show that tool search does better than groups. The sentences say to read a rule, and none says to follow it.
 - The change is in the listing alone. In 14 trials of `lookup-nohint-listed` and 18 of `lookup-plain-listed` the agent only searched by words, as the client ships it. All 9 trials of `lookup-plain-listed` where the rule never arrived are among those 18.
 - One model, one client and one database, with 24 short rules in one tool's description.
 - Groups put the names and descriptions in front of the model at the start. With tool search the agent sees them once it has searched. With groups the SQL tool cannot be called before a group is opened, and with the lookup tool it can be called without reading a rule. Those differences are part of what is compared.
@@ -91,7 +91,7 @@ The unit is the task. Each gives one difference, tested with an exact sign-flip 
 - Same job: the whole interval lies within 0.10 either way for the rule reaching the model, and within 0.15 for passes. Better, or worse: p under 0.05 after Holm's correction for the two. Anything else is not settled. These are the margins of the run before.
 - The rule reaching the model is the main outcome.
 - Requests and input tokens are reported and tested in the same way, with no limit for calling two versions equal.
-- Reported beside these and not used for a verdict: the two lookup versions against each other, everything again without the two tasks that need the `CACHE 32` rule, and `lookup-nohint` from the second round of the run before, which is from another day.
+- Reported beside these and not used for a verdict: the two lookup versions against each other, everything again without the two tasks that need the `CACHE 32` rule, and `lookup-nohint` from the second round of the run before, which ran some hours earlier.
 - Simulated: with 4 samples, two versions that truly reach 97% come out as the same job in about 80% of rounds, 87% against 97% does in 6%, and 77% against 97% has an interval wholly below zero in about 85% to 95%.
 - The pilot is read to find faults in the setup. It is not in the results, and no version or task is dropped for its score.
 - A trial that ends on a provider error is replaced by a new one. A trial that reaches 32 requests or 15 minutes counts as failed.
@@ -106,13 +106,13 @@ Agents opened something that the task did not need in 26 of 64 trials of `groups
 
 #### By the first search
 
-Not planned. `lookup-nohint` is from the round before, with the same server as `lookup-nohint-listed` and names only in the listing. It ran some hours earlier, so it was not run side by side with these. Until its first search an agent sees the same prompt and tools in all three versions, so how it begins cannot depend on the version. A script that lists the server counts as listing, also when it searches by words too.
+Not planned. `lookup-nohint` is from the round before, with the same server as `lookup-nohint-listed` and names only in the listing. It ran some hours earlier, so it was not run side by side with these. Until its first search an agent sees the same prompt and tools in all three versions, so how it begins cannot depend on the version. A script that lists the server counts as listing, also when it searches by words too, and so does a search with an empty query, which the client answers with a listing. The rows of one column can be compared. The two columns hold trials that began in different ways.
 
 | Rule reached the model | Listed the server first | Searched by words first | All |
 | :-- | --: | --: | --: |
 | `lookup-nohint`, names only | 59 of 80 | 15 of 16 | 74 of 96 |
-| `lookup-nohint-listed` | 46 of 46 | 18 of 18 | 64 of 64 |
-| `lookup-plain-listed` | 44 of 44 | 11 of 20 | 55 of 64 |
+| `lookup-nohint-listed` | 48 of 48 | 16 of 16 | 64 of 64 |
+| `lookup-plain-listed` | 45 of 45 | 10 of 19 | 55 of 64 |
 
 #### Cost
 
