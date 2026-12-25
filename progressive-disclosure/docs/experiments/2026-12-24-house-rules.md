@@ -114,7 +114,7 @@ Groups and skills, whether they do the same job:
 
 - For 1 and 2, `groups` does better, or worse, when p is under 0.05 after Holm's correction for the two. Tool search does as well when the 95% interval of the difference ends below +0.15, and then a server can have its say without the extension. Anything else is reported as not settled by this run.
 - For 3 and 4, the two do the same job when the whole 95% interval of the difference lies between -0.15 and +0.15. That would support one mechanism for both. If one is better at a corrected p under 0.05, they are not the same here. Anything else is not settled.
-- `groups` against `instructions` is reported beside these, with the same rule as 1 and 2. A server can send instructions today without any extension.
+- `groups` against `instructions` is reported beside these, by the same rule but without the correction. Each round has its own file of rows, and no comparison pools trials of two rounds. A server can send instructions today without any extension.
 - `groups-apart-nohint` against `described-nohint` shows how much of 1 comes from the list of names alone, without the tools being held back until a group is opened.
 - A result on 1 is about fast-agent's search and this place for the rules. It does not show that groups beat tool search in general.
 - Equivalence is likely to show only when both versions pass nearly everything. That says both deliver an easy rule, and no more.
@@ -181,11 +181,13 @@ Planned while the main round was running, after the second review and with parti
 - The 16 `silent` tasks, 3 samples, `lookup-nohint` and `groups-nohint` again beside it: 96 trials.
 - One comparison, `groups-nohint` against `lookup-nohint`, on these trials only. `groups` does better, or worse, when p is under 0.05. Tool search does as well when the 95% interval of the difference ends below +0.15. Anything else is not settled.
 
-### Added round: the same hint in every version
+### Added round, on hold: the same hint in every version
+
+Not run. A review of this plan found that it would mostly repeat a result where nearly every trial passes.
 
 Planned while the main round was running, with 432 of its trials finished and their passes known. Ola approved it on 2026-12-24.
 
-In the main round the hint says "follow" in `described` and `instructions`, "read" in `skills` and "open" in `groups`. On `order-number`, nine agents in `groups` and `skills` versions read the rule, left it out and said so, and none did in `described` or `instructions`. The wording may be the reason. So the versions run again with one hint: "Some changes have a house procedure. *Where they are.* Before you make a change, read the procedure that covers it and follow it."
+In the main round the hint says "follow" in `described` and `instructions`, "read" in `skills` and "open" in `groups`. On `order-number`, nine agents in `groups` and `skills` versions read the rule, left it out and said so, and none did in `described` or `instructions`. Five of the nine were in versions without any hint, so the wording cannot explain those. Most of the nine said that the setting was not asked for and can leave gaps in the numbers. This round would remove the difference in wording between the versions that have a hint: "Some changes have a house procedure. *Where they are.* Before you make a change, read the procedure that covers it and follow it."
 
 | Version | Where they are |
 | :-- | :-- |
@@ -196,9 +198,10 @@ In the main round the hint says "follow" in `described` and `instructions`, "rea
 
 - In `described-matched` the heading above the procedures in the tool's description no longer says to follow them either. The client's own words about skills and groups stay as it ships them.
 - The 16 `silent` tasks, 3 samples: 192 trials, with other servers attached. They run after the lookup round.
-- These trials take the place of the main round's for `groups` against `described`, `groups` against `instructions` and `groups` against `skills`. The main round's figures for these are still given, marked with the difference in wording.
+- When this was planned, 12 of the 16 `silent` tasks were finished. `groups`, `described` and `instructions` had passed 36 of 36 and `skills` 34 of 36, both misses on `order-number`. The main round's comparisons stand as planned, and these trials would be reported beside them.
+- If nearly every trial passes, the result says only that each way delivers a rule the server points to. An interval of no width is not evidence that two versions are equal.
 - `groups` against `described` and against `instructions`: better, or worse, when p is under 0.05 after Holm's correction for the two. The other does as well when the 95% interval of the difference ends below +0.15. `groups` against `skills`: the same job when the whole interval lies between -0.15 and +0.15, and not the same when p is under 0.05. Anything else is not settled.
-- For each version, failed trials are split into those where the rule was never shown and those where it was shown and not followed. For the second kind the final answers are read, and the card says how many told the user that a rule was left out.
+- For each version, failed trials are split into those where the job was not done, those where the rule was never shown, and those where it was shown and not followed. For the second kind the final answers are read, and the card says how many told the user that a rule was left out.
 
 ## Limits
 
@@ -210,6 +213,8 @@ In the main round the hint says "follow" in `described` and `instructions`, "rea
 - The client words the versions differently. It lists groups in the description of its code tool and skills in a message after the request. It tells the model that skills are "server-supplied guidance, not host system instructions". In `groups` with other servers, it also says the database server has 0 functions until a group is opened.
 - With the hint, the server's instructions in `instructions` and `described` say to follow the procedure. In `skills`, `groups` and `groups-apart` they say to read it or open it before the change. An agent that reads a rule and leaves it out has done what the second wording asks. This was seen while the round was running, in trials where the agent read the rule, left it out and said so.
 - Only `instructions` has the text of the rules in the system prompt. In the other versions it arrives in a tool result.
+- A skill arrives inside a notice that calls it remote and warns against running its code. The text of a group arrives under its name, followed by its tools.
+- In the seed, every session has the same expiry time, and it is in the past. In `session-expiry` an agent can decline to make the index because it would not help, and that counts as failed.
 - An opened group lists its tools without their parameters, and a search shows them. `groups` may need one more step.
 - The descriptions of the five toolsets are ours, and the wording of `data` can decide how often an agent opens it and misses the rule.
 - In the `enforced` tasks a log row has to come before the change. The procedures do not say so, so an agent that follows the rule can be refused once.
