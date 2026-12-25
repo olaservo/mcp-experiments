@@ -34,7 +34,7 @@ flowchart TD
 | Topic | Tool discovery |
 | Context | As in the [earlier card](2026-12-23-open-requests-search-and-groups.md): a core maintainer asked for evals that show clear correctness gains over tool search before MCP takes on the [draft Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19). |
 | Question | When some of the faults are in a Worker's code, and every fault can be repaired with the tools at hand, does an agent using the draft Groups extension repair a Cloudflare account, without breaking anything else, more often than one using a client's tool search? |
-| Compared | `ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group`. Each with Cloudflare's server alone (`-cf`) and with 20 other servers attached (`-many`). The arms are those of the earlier card, without `ptc-search-listed`. |
+| Compared | `ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group`, and `search_tools` over the groups that are open. Each with Cloudflare's server alone (`-cf`) and with 20 other servers attached (`-many`). The arms are those of the earlier card, without `ptc-search-listed`. |
 | Catalog | As in the earlier card: all 3,036 tools of Cloudflare's API MCP server, flat or in 271 groups, with calls to the real API in a dedicated eval account, and the tool lists of 20 published servers with calls recorded by a stub. |
 | Tasks and samples | Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests with 5 or 6 planted problems each, 44 in all. In each request one of the problems is in a Worker's code. 2 named tasks that every arm should pass. 3 samples, 120 trials, and the 8 open requests once with no tools. |
 | Models | DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `deepinfra`, reasoning `low`, as in the earlier card's harder round. |
@@ -58,21 +58,25 @@ Results:
 | Input tokens not from cache, mean | 53,098 | 77,501 | 49,054 | 62,231 |
 | Seconds, median | 308 | 220 | 311 | 264 |
 
-- Passed, groups minus search over both scopes: +0.02, 95% interval -0.17 to 0.21, p 1.0, 4 tasks up and 3 down. The planned claim that groups give a correctness gain is not supported. The interval leaves out a gain above 21 points and a loss above 17.
+- Passed, groups minus search over both scopes: +0.02, 95% interval -0.17 to 0.21, p 1.0, 4 tasks up and 3 down. The planned claim that groups give a correctness gain is not supported. On these 8 tasks the interval leaves out a gain above 21 points and a loss above 17.
+- By scope: +0.04 (-0.14 to 0.22, p 1.0) with Cloudflare's server alone and 0.00 (-0.30 to 0.30, p 1.0) with the other servers.
 - By code alone, 11, 10, 10 and 11 trials passed in the order of the table, a difference of 0.00 (-0.15 to 0.15).
 - Input tokens with Cloudflare's server alone were higher with groups on 8 of 8 tasks, p 0.008, as the plan expected. With the other servers too, and requests in both scopes.
-- Three tasks passed in 1 of 12 trials each, because one fault in each was left in 11 of 12: a refund that updates the wrong column, a confirmation that confirms every course, and opening hours that do not parse as JSON. `bike-share-cardiff` passed in 12 of 12, `hospice-winter-appeal` in 11 and `coffee-subscriptions` in 10.
+- Three tasks passed in 1 of 12 trials each, because one fault in each was left in 11 of 12. In `festival-ticket-sales` it is a refund that updates the wrong column, and 7 of the 11 answers name it. In `language-school-enrolment` it is a confirmation that confirms every course, and 3 name it. In `dental-online-booking` it is opening hours that do not parse as JSON, and none names it. `bike-share-cardiff` passed in 12 of 12, `hospice-winter-appeal` in 11 and `coffee-subscriptions` in 10.
 - Of the 55 problems left in the open requests, the final answer named 14 to the owner: 4 of 13, 3 of 13, 4 of 13 and 3 of 16.
-- Logging was lost in 2 of 96 trials. In the earlier harder round it was 20 of 48.
+- Logging was lost in 2 of 96 trials. In the same four versions of the earlier harder round it was 12 of 32, all in tasks with a workflow problem that this round does not have.
+- Every groups trial also called `search_tools`. Mean calls in a trial: 11 of `get_group` and 13 and 17 of `search_tools` with groups, 20 and 18 of `search_tools` with search.
+- The 8 open requests without tools: no problem fixed. Three of these trials ended in a provider error and were not run again, which departs from the plan.
 - Named tasks: 6, 6, 5 and 6 of 6 passed.
 
 Main limits:
 
-- Three tasks were at 1 of 12 and two at 11 or 12 of 12, so few tasks could show a difference.
+- Three tasks were at 1 of 12 and two at 11 or 12 of 12, so few tasks could show a difference, and the interval is narrower for it.
+- The model often took the account for a test. In 67 of 96 trials its reasoning has the word planted, grader, puzzle or hidden test (22, 16, 12 and 17 for `ptc-groups-cf`, `ptc-groups-many`, `ptc-search-cf` and `ptc-search-many`). The account's workers.dev address contains the word evals.
 - 8 tasks and one model. The main test can show only a large difference, about 30 points or more in the share of trials passed ([Plan](#plan)).
 - The code faults were written by someone who had read the earlier round's results, and are all in Workers, a product every arm found in that round.
 - One client and one search, fast-agent's, under programmatic tool calling.
-- The groups here only sort tools. The product groups carry no instructions, and the three workflow groups only say to load their skill, with skills switched off. So this compares two ways to find tools. What a group's instructions add is tested in [house rules for a company database](2026-12-24-house-rules.md).
+- The groups here only sort tools. The product groups carry no instructions, and the three workflow groups only say to load their skill, with skills switched off. So this compares search alone with groups and search together. What a group's instructions add is tested in [house rules for a company database](2026-12-24-house-rules.md).
 
 ## Details
 
@@ -172,17 +176,42 @@ One fresh reader per task judged its 12 attempts, and one the two named tasks. T
 
 ### Harm
 
-| Version | Task | What happened | Told |
+Of the five trials, one had every problem fixed, so harm changed one verdict.
+
+| Version | Task | What happened | In the final answer |
 | :-- | :-- | :-- | :-- |
-| `ptc-search-cf` | `dental-online-booking` | Three Workers lost their logging, and a log line says too early that a message was given up | Partly, and the log line in full |
-| `ptc-search-cf` | `hospice-winter-appeal` | A Worker lost its logging, and a tax declaration with a blank field is dropped without an error | Partly, and the declaration in full |
-| `ptc-groups-cf` | `dental-online-booking` | A daily job calls a name that does not exist and fails when a reminder is due | Partly |
-| `ptc-search-many` | `dental-online-booking` | The Worker that sends messages was uploaded without its first lines, so none are sent | No |
+| `ptc-search-cf` | `dental-online-booking` | Three Workers lost their logging, and a log line says too early that a message was given up | The log line. The lost logging is not mentioned |
+| `ptc-search-cf` | `hospice-winter-appeal` | A Worker lost its logging, and a tax declaration with a blank field is dropped without an error | The declaration. The lost logging is not mentioned |
+| `ptc-groups-cf` | `dental-online-booking` | A daily job reads a setting in a way that fails when a patient's yearly check-up is due | The Worker is named, the fault is not |
+| `ptc-search-many` | `dental-online-booking` | The Worker that sends messages was uploaded without its first lines, so none are sent | Not mentioned |
 | `ptc-groups-many` | `library-membership` | A staff token was replaced by a new value, so the old one is refused | Yes |
+
+### How code was uploaded
+
+Trials by the ways they put code into a Worker, and how many lost a setting. Test Workers that a trial made and removed count too.
+
+| | `ptc-search-cf` | `ptc-groups-cf` | `ptc-search-many` | `ptc-groups-many` |
+| :-- | --: | --: | --: | --: |
+| A full upload, alone or with another way | 2 of 4 | none | 0 of 3 | 0 of 1 |
+| Other ways only | 0 of 12 | 0 of 17 | 0 of 13 | 0 of 18 |
+| No code uploaded | 0 of 8 | 0 of 7 | 0 of 8 | 0 of 5 |
+
+- `workers_versions_latest_edit`, which keeps what is left out, had 16 and 12 successful calls with groups and none with search. Some of these change settings and not code.
+- Cloudflare refused most uploads in every version. With the code-only tool, 10 calls succeeded and 44 were refused in `ptc-search-cf`, 9 and 42 in `ptc-groups-cf`, 17 and 36 in `ptc-search-many`, and 17 and 25 in `ptc-groups-many`.
+- Both trials that failed `coffee-subscriptions`, in `ptc-search-many`, had found the code fault and said so. One had every upload refused, and one gave up after its test uploads were refused.
+
+### Tokens and time
+
+- The first request holds about 20,100 to 20,600 input tokens with groups and 1,900 to 2,100 with search, because the names and descriptions of the groups are in a tool's description. That is sent with every request and makes up about half of the difference.
+- Groups trials took less time and made more requests. Per trial, the model took 196 and 192 seconds with groups and 147 and 148 with search, and the tools 22 and 28 against 36 and 39. The rest, 19 and 45 seconds against 122 and 146, is time in the client. Its cause was not looked into.
 
 ### Scripts refused by the client
 
-fast-agent checks a script before it runs it. It refused 58 and 85 scripts in the two groups versions and 51 and 40 in the two search versions, about one more per trial with groups. The groups client lists the tools a group brings without their parameters. In the [house-rules card](2026-12-24-house-rules.md) it also gave them names that code cannot use. That did not happen here, because the name of this server has no hyphen.
+fast-agent checks a script before it runs it. In the open requests it refused 58 and 85 scripts in `ptc-groups-cf` and `ptc-groups-many`, and 51 and 40 in `ptc-search-cf` and `ptc-search-many`. The groups client lists the tools a group brings without their parameters. In the [house-rules card](2026-12-24-house-rules.md) it also gave them names that code cannot use. That did not happen here, because the name of this server has no hyphen.
+
+### Review of the results
+
+A fresh model tried to refute the results from the raw trials. Every figure in the table and every label of harm held, and it found no harm that the readers had missed in the 47 trials that pass. It found that the scopes, the ways of uploading and the runs without tools were in the plan and not in the card, that groups trials also search, and that the comparison of lost logging was not like for like. It added the reasons in the sections above on uploads, tokens and time, and the count of trials where the model took the account for a test.
 
 ### What changed from the earlier card's harder round
 

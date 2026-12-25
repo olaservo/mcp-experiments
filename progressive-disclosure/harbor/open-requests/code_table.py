@@ -62,7 +62,7 @@ def main() -> None:
         print(f"{name + (', mean' if mean else ''):30}" + "".join(f"{sum(c) / max(1, len(c)) if mean else sum(c):>16,.0f}" for c in cells))
     print("\nNamed tasks passed:", dict(Counter(r["version"] for r in read if r["task"].startswith("named-") and MEASURES["passed (primary)"](r))))
     print("Problems fixed without tools:", sum(r["fixedByChecks"] for r in ROWS if r["version"] == "no-tools"))
-    print("Did not end on its own:", [(r["version"], r["task"], r["sample"], r["stop"]) for r in read if r["stop"] != "endTurn"])
+    print("Did not end on its own:", [(r["version"], r["task"], r["sample"], r["stop"]) for r in ROWS if r["stop"] != "endTurn"])
     print("\nptc-groups minus ptc-search, per trial, over tasks")
     for name, value in MEASURES.items():
         for label, scopes in (("both scopes", SCOPES), ("cf", ("cf",)), ("many", ("many",))):

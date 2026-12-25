@@ -1972,7 +1972,7 @@
         "Topic": "Tool discovery",
         "Context": "As in the [earlier card](2026-12-23-open-requests-search-and-groups.md): a core maintainer asked for evals that show clear correctness gains over tool search before MCP takes on the [draft Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19).",
         "Question": "When some of the faults are in a Worker's code, and every fault can be repaired with the tools at hand, does an agent using the draft Groups extension repair a Cloudflare account, without breaking anything else, more often than one using a client's tool search?",
-        "Compared": "`ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group`. Each with Cloudflare's server alone (`-cf`) and with 20 other servers attached (`-many`). The arms are those of the earlier card, without `ptc-search-listed`.",
+        "Compared": "`ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group`, and `search_tools` over the groups that are open. Each with Cloudflare's server alone (`-cf`) and with 20 other servers attached (`-many`). The arms are those of the earlier card, without `ptc-search-listed`.",
         "Catalog": "As in the earlier card: all 3,036 tools of Cloudflare's API MCP server, flat or in 271 groups, with calls to the real API in a dedicated eval account, and the tool lists of 20 published servers with calls recorded by a stub.",
         "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests with 5 or 6 planted problems each, 44 in all. In each request one of the problems is in a Worker's code. 2 named tasks that every arm should pass. 3 samples, 120 trials, and the 8 open requests once with no tools.",
         "Models": "DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `deepinfra`, reasoning `low`, as in the earlier card's harder round.",
@@ -1994,11 +1994,12 @@
       },
       "results": [],
       "limits": [
-        "Three tasks were at 1 of 12 and two at 11 or 12 of 12, so few tasks could show a difference.",
+        "Three tasks were at 1 of 12 and two at 11 or 12 of 12, so few tasks could show a difference, and the interval is narrower for it.",
+        "The model often took the account for a test. In 67 of 96 trials its reasoning has the word planted, grader, puzzle or hidden test (22, 16, 12 and 17 for `ptc-groups-cf`, `ptc-groups-many`, `ptc-search-cf` and `ptc-search-many`). The account's workers.dev address contains the word evals.",
         "8 tasks and one model. The main test can show only a large difference, about 30 points or more in the share of trials passed ([Plan](#plan)).",
         "The code faults were written by someone who had read the earlier round's results, and are all in Workers, a product every arm found in that round.",
         "One client and one search, fast-agent's, under programmatic tool calling.",
-        "The groups here only sort tools. The product groups carry no instructions, and the three workflow groups only say to load their skill, with skills switched off. So this compares two ways to find tools. What a group's instructions add is tested in [house rules for a company database](2026-12-24-house-rules.md)."
+        "The groups here only sort tools. The product groups carry no instructions, and the three workflow groups only say to load their skill, with skills switched off. So this compares search alone with groups and search together. What a group's instructions add is tested in [house rules for a company database](2026-12-24-house-rules.md)."
       ],
       "raw_data": [
         "progressive-disclosure/results/open/code-three-samples.jsonl"
