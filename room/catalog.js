@@ -1735,13 +1735,21 @@ const roomCatalog = {
         "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
         "Plan": "This card, committed at `6f0c208` before the pilot, at `94cecfc` before the round, at `6e4926d` during it, and at `e215a9f` before the added round. The comparisons and what would count against groups are under [Analysis](#analysis).",
         "Check": "None yet",
-        "Raw data": "None yet"
+        "Raw data": "[Main round](../../results/house-rules/2026-12-24-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl)",
+        "Version, with 20 other servers": "Server's instructions point to the rules | They do not (`-nohint`)",
+        "`groups`": "48/48 | 44/48",
+        "`groups-apart`": "47/48 | 44/48",
+        "`skills`": "45/48 | 42/48",
+        "`described`": "48/48 | 7/48",
+        "`instructions`": "48/48 |",
+        "`search`, no rules given": "| 0/48"
       },
       "results": [
-        "Pilot only, 104 trials, not counted: one procedure was unclear, and texts and versions changed after it. See [Pilot](#pilot). The main round is running and the added round follows it."
+        "Main round, 936 trials on 2026-12-24, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-round.jsonl)). The added round with a lookup tool is running. `silent` tasks passed, where the change works and nothing says that a rule was missed:"
       ],
       "limits": [
         "The rules are written for this run and cannot be guessed. Some are odder than a real team's.",
+        "The hint and the main comparison without it depend on how this client lists tools ([Analysis](#analysis)).",
         "One model, one client and one database. Which descriptions the model sees is this client's choice. Its listing of a server's functions leaves them out, so agents often do not see the procedures in `described`.",
         "`groups` does two things at once: the rule arrives with the tools, and the tools cannot be called until a group is opened.",
         "There are 24 short procedures. A server with hundreds could not put them all in its instructions or in one description."

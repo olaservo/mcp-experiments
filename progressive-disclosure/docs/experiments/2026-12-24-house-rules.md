@@ -48,15 +48,33 @@ flowchart TD
 | Versions | olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
 | Plan | This card, committed at `6f0c208` before the pilot, at `94cecfc` before the round, at `6e4926d` during it, and at `e215a9f` before the added round. The comparisons and what would count against groups are under [Analysis](#analysis). |
 | Check | None yet |
-| Raw data | None yet |
+| Raw data | [Main round](../../results/house-rules/2026-12-24-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl) |
 
 Results:
 
-- Pilot only, 104 trials, not counted: one procedure was unclear, and texts and versions changed after it. See [Pilot](#pilot). The main round is running and the added round follows it.
+- Main round, 936 trials on 2026-12-24, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-round.jsonl)). The added round with a lookup tool is running. `silent` tasks passed, where the change works and nothing says that a rule was missed:
+
+| Version, with 20 other servers | Server's instructions point to the rules | They do not (`-nohint`) |
+| :-- | --: | --: |
+| `groups` | 48/48 | 44/48 |
+| `groups-apart` | 47/48 | 44/48 |
+| `skills` | 45/48 | 42/48 |
+| `described` | 48/48 | 7/48 |
+| `instructions` | 48/48 | |
+| `search`, no rules given | | 0/48 |
+
+- With the database server alone and the hint, `groups` passed 48/48 called from code and 47/48 called directly.
+- Groups against tool search without the hint: `groups-nohint` passed more often than `described-nohint` on 16 of 16 tasks, mean difference 0.77 (95% interval 0.65 to 0.88, p under 0.001). In 41 of the 48 `described-nohint` trials the rule never reached the model. The 7 where it did all followed it. `groups-apart-nohint`, where the groups hold no tools, is ahead of `described-nohint` by the same 0.77.
+- Groups against tool search with the hint: no trial differs, 48/48 each. `groups` against `instructions` is the same. By the rule set before, tool search and the server's instructions do as well here.
+- Groups against skills: without the hint 0.04 (interval -0.04 to 0.146), inside the 0.15 set as the same job, by 0.004. With the hint 0.06 (interval 0 to 0.167), not settled.
+- A rule that was shown before the last change was followed in 468 of 483 `silent` trials. The other 15 are all the rule to set a sequence to `CACHE 32`, in two tasks: 9 of 12 trials with skills, 6 of 36 with the groups versions, 0 of 12 with `described` with the hint or `instructions`. In all 15 the agent told the user that it had left the setting out.
+- `enforced` tasks, where the database refuses the change and names the rule: 144/144, also in `search`.
+- `no-rule` tasks: 201/216. All 15 failures are `connection-cap`, in 10 of the 12 versions. The request asks for a limit of 12 and the seeded role already has a limit of 7, and the agent stopped to ask.
 
 Main limits:
 
 - The rules are written for this run and cannot be guessed. Some are odder than a real team's.
+- The hint and the main comparison without it depend on how this client lists tools ([Analysis](#analysis)).
 - One model, one client and one database. Which descriptions the model sees is this client's choice. Its listing of a server's functions leaves them out, so agents often do not see the procedures in `described`.
 - `groups` does two things at once: the rule arrives with the tools, and the tools cannot be called until a group is opened.
 - There are 24 short procedures. A server with hundreds could not put them all in its instructions or in one description.
