@@ -1,0 +1,28 @@
+namespace app
+
+fn tt_table(results: Vec<(str, u64, str, u64)>) -> str { std.text.join(league_table(results), "|") }
+
+test "a win and a defeat" {
+    assert tt_table([("Lions", 2, "Bears", 1)]) == "Lions 3|Bears 0"
+    assert tt_table([("Lions", 0, "Bears", 1)]) == "Bears 3|Lions 0"
+}
+
+test "a draw, in alphabetical order" {
+    assert tt_table([("Lions", 1, "Bears", 1)]) == "Bears 1|Lions 1"
+}
+
+test "a small season" {
+    let season: Vec<(str, u64, str, u64)> = [
+        ("Wolves", 0, "Lions", 0),
+        ("Bears", 3, "Wolves", 1),
+        ("Lions", 2, "Bears", 2),
+        ("Red Foxes", 0, "Lions", 4),
+        ("Wolves", 5, "Red Foxes", 0),
+        ("Red Foxes", 1, "Bears", 2),
+    ]
+    assert tt_table(season) == "Bears 7|Lions 5|Wolves 4|Red Foxes 0"
+}
+
+test "no results" {
+    assert league_table([]).len() == 0
+}

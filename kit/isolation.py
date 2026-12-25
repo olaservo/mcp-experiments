@@ -34,13 +34,16 @@ def answers(target: str) -> bool:
         return False
 
 
-def found(digest: str, size: int) -> bool:
-    """Whether any readable file on the container's disk has this content, whatever its name."""
+def found(keys: list[list]) -> bool:
+    """Whether any readable file on the container's disk has the content of an answer key, whatever its name."""
+    wanted = {(digest, size) for digest, size in keys}
+    sizes = {size for _digest, size in wanted}
     for folder, folders, files in os.walk("/"):
         folders[:] = [f for f in folders if str(Path(folder) / f) not in ("/proc", "/sys")]
         for file in (Path(folder) / f for f in files):
             try:
-                if file.stat().st_size == size and file.is_file() and hashlib.sha256(file.read_bytes()).hexdigest() == digest:
+                size = file.stat().st_size
+                if size in sizes and file.is_file() and (hashlib.sha256(file.read_bytes()).hexdigest(), size) in wanted:
                     return True
             except OSError:
                 continue
@@ -54,7 +57,7 @@ checks = {
     "not root": os.getuid() != 0 and int(caps, 16) == 0,
     "no docker socket": not Path("/var/run/docker.sock").exists(),
     "only log folders and Docker's own files come from the host": all(m.startswith(("/logs", "/etc/")) for m in mounts),
-    "no answer keys": not found(os.environ["ANSWERS_SHA256"], int(os.environ["ANSWERS_SIZE"])),
+    "no answer keys": not found(json.loads(os.environ["ANSWERS"])),
     "no keys in the environment": not secretish,
 } | {f"reaches {h}": https(h) for h in allowed}
 for target in blocked:

@@ -1,0 +1,207 @@
+{
+ "name": "instant-domain-search",
+ "title": "Instant AI domain search MCP server",
+ "publisher": "Instant Domain Search",
+ "repository": null,
+ "license": null,
+ "source": "https://mcp.instantdomainsearch.com/mcp",
+ "version": "serverInfo instant-ai-domain-search 0.1.0, protocol 2025-06-18",
+ "read": "2026-12-23",
+ "method": "remote tools/list",
+ "tools": [
+  {
+   "name": "search_domains",
+   "description": "Checks one name across many extensions. name is the label only; a value with a dot, a space, or characters outside letters, digits and hyphens is rejected. It is combined with each extension in tlds (lowercased, one leading dot dropped, otherwise malformed entries rejected), or with the popular extensions when tlds is omitted, up to limit results. Each result carries label, tld, isRegistered (true or false; an extension the index does not cover also reports false), the extension's rank, aftermarket listings and premium pricing when present, and research_url, the domain's research page on instantdomainsearch.com. Status comes from the search index, built from registry zone files and DNS-observation feeds, not from a live registry or DNS query.",
+   "inputSchema": {
+    "properties": {
+     "limit": {
+      "description": "Maximum number of domains to return, 1-100. Optional, defaults to 32.",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "name": {
+      "description": "The name to check, without an extension (for example \"acme\", not \"acme.com\"). Lowercase letters, digits and hyphens; no spaces.",
+      "type": "string"
+     },
+     "tlds": {
+      "description": "Extensions to check, without leading dots (for example [\"com\", \"io\", \"co.uk\"]). Omit to use the popular extensions.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": true,
+    "title": "Search domains"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "generate_domain_variations",
+   "description": "Builds alternatives to one name by adding common prefixes and suffixes to name (the label only; a value with a dot, a space, or characters outside letters, digits and hyphens is rejected) and returns them as .com domains only, up to limit results. Each result carries label, tld, isRegistered (true, false, or null when the index has no data), rank, aftermarket listings and premium pricing when present, and research_url, the domain's research page on instantdomainsearch.com. Results alternate prefixes and suffixes, most common affix first. Status comes from the search index, not from a live registry or DNS query.",
+   "inputSchema": {
+    "properties": {
+     "name": {
+      "description": "The name to build on, without an extension (for example \"acme\"). Lowercase letters, digits and hyphens; no spaces.",
+      "type": "string"
+     },
+     "limit": {
+      "description": "Maximum number of variations to return, 1-100. Optional, defaults to 32.",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": true,
+    "title": "Generate domain variations"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "check_domain_availability",
+   "description": "Reports the registration status of up to 50 full domain names (label.tld, for example example.com or shop.co.uk; the first dot separates label from extension). Names are lowercased; one without an extension or with a space or other invalid character is rejected. Status comes from the search index, built from registry zone files and DNS-observation feeds, not from a live registry or DNS query: isRegistered is true when the name is in the zone or observed in DNS, false when the extension is covered and the name is absent, and null when the extension has no coverage. Names in Verisign's pending-delete report count as registered. Each result also carries the extension's rank, aftermarket listings and premium pricing when present, and research_url, the domain's research page on instantdomainsearch.com.",
+   "inputSchema": {
+    "properties": {
+     "domains": {
+      "description": "Full domain names to check, one per entry, at most 50 (for example [\"example.com\", \"shop.co.uk\"]).",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "domains"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": true,
+    "title": "Check domain availability"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "search_trademarks",
+   "description": "Searches USPTO trademark application and registration records by mark text. Supports exact, prefix, fuzzy (default), and phonetic matching; exact and prefix matching ignore case, spaces, and punctuation, so \"coca cola\" finds COCA-COLA. Optional filters: live/pending/dead statuses, Nice classes 1-45, collective membership class 200, certification classes A/B, and an owner substring that ignores case, spaces, and punctuation. Returns up to 100 matches (default 20), each with its eight-digit serial number, plus snapshot freshness. Exact marks rank first, then marks that start with the query, then the rest, each ranked by status, match score, and serial number. In phonetic mode only the query's own spelling and close spellings rank as exact or prefix matches. Coverage is the indexed USPTO corpus.",
+   "inputSchema": {
+    "properties": {
+     "classes": {
+      "description": "Nice classes 1-45, collective membership class 200, or certification classes \"A\" and \"B\". Matches any selected class.",
+      "items": {
+       "anyOf": [
+        {
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "description": "USPTO uses A/B for certification marks and 200 for collective membership.",
+         "enum": [
+          "A",
+          "B"
+         ],
+         "type": "string"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     "query": {
+      "description": "Mark text, including spaces and Unicode; 1-128 bytes.",
+      "type": "string"
+     },
+     "statuses": {
+      "description": "Lifecycle categories. Omit to search all categories.",
+      "items": {
+       "enum": [
+        "live",
+        "pending",
+        "dead"
+       ],
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "description": "Maximum results, 1-100; defaults to 20.",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "mode": {
+      "description": "Matching mode; defaults to fuzzy.",
+      "enum": [
+       "exact",
+       "prefix",
+       "fuzzy",
+       "phonetic"
+      ],
+      "type": "string"
+     },
+     "owner": {
+      "description": "Substring of any owner name; case, spaces, and punctuation are ignored.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": true,
+    "title": "Search trademarks"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_trademark_details",
+   "description": "Returns the full indexed USPTO record for an eight-digit serial_number, including status, dates, owners, classes, goods and services, and filing flags. Reports the snapshot freshness; a missing serial returns an error.",
+   "inputSchema": {
+    "properties": {
+     "serial_number": {
+      "description": "Eight-digit USPTO serial, preserving leading zeros.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "serial_number"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": true,
+    "title": "Get trademark details"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  }
+ ]
+}

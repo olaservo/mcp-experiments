@@ -1,0 +1,31 @@
+namespace app
+
+fn tt_all(got: Vec<str>) -> str { std.text.join(got, "|") }
+
+test "VAT ties go to the even cent on every record" {
+    let export = "category,net\r\nTravel,0.50\r\nTravel,1.50\r\nTravel,2.50\r\nMeals,10\r\n"
+    assert tt_all(totals(export, "5")) == "Travel: 4.72|Meals: 10.50"
+}
+
+test "commas, quotes and line breaks inside fields" {
+    let export = "date,description,net,category\r\n2026-12-01,\"Desk, oak\",19.99,\"Office, desk\"\r\n2026-12-02,\"Six \"\"good\"\" ones\",1200,\"The \"\"good\"\" chairs\"\r\n2026-12-03,\"first line\r\nsecond, line\",0.01,\"Office, desk\"\r\n2026-12-04,refund,-5.25,Snacks\r\n"
+    assert tt_all(totals(export, "20")) == "Office, desk: 24.00|The \"good\" chairs: 1440.00|Snacks: -6.30"
+}
+
+test "sums stay exact" {
+    let export = "net,category\n"
+    for _ in 0..30 { export.push("0.10,a\n") }
+    assert tt_all(totals(export, "0")) == "a: 3.00"
+    assert tt_all(totals("net,category\n90071992547409.93,a\n0.02,a\n", "0")) == "a: 90071992547409.95"
+}
+
+test "fractional rates, blank lines and no final line break" {
+    let export = "category,note,net\nx,,0.10\n\nx,,0.30\ny,,33.33"
+    assert tt_all(totals(export, "17.5")) == "x: 0.47|y: 39.16"
+}
+
+test "files that cannot be added up" {
+    assert totals("category,net\na,ten\n", "20").len() == 0
+    assert totals("category,gross\na,10\n", "20").len() == 0
+    assert totals("category,net\n", "20").len() == 0
+}

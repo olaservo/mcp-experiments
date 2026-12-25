@@ -1,0 +1,51 @@
+namespace app
+
+fn answer(item: jsonrpc.IncomingItem) -> Option<jsonrpc.Response> {
+    match item {
+        .Notification(_) => .None,
+        .Invalid { id, error } => .Some(jsonrpc.Response.err(id.clone(), error.clone())),
+        .Request(r) => .Some(run(r)),
+    }
+}
+
+fn run(r: jsonrpc.Request) -> jsonrpc.Response {
+    try {
+        let args = r.decode_params<Vec<i64>>()?
+        let total: i64 = 0
+        if r.method == "sum" {
+            for n in args { total += n }
+        } else if r.method == "subtract" {
+            if args.len() != 2 { fail jsonrpc.RpcError.invalid_params("two numbers") }
+            total = args[0] - args[1]
+        } else {
+            fail jsonrpc.RpcError.method_not_found()
+        }
+        jsonrpc.Response.ok<i64>(r.id.clone(), total)
+    } catch {
+        e => jsonrpc.Response.err(r.id.clone(), e.clone()),
+    }
+}
+
+// Gives an empty list for a batch of notifications, and takes parameters by position only.
+pub fn reply_to(message: str) -> Option<str> {
+    let incoming = try { jsonrpc.parse_incoming(message)? } catch {
+        e => {
+            let error = if e.kind is .ParseError { jsonrpc.RpcError.parse_error() } else { jsonrpc.RpcError.invalid_request() }
+            return (try jsonrpc.encode_response(jsonrpc.Response.err(.Null, error))).ok()
+        },
+    }
+    match incoming {
+        .Single(item) => {
+            let .Some(r) = answer(item) else { return .None }
+            (try jsonrpc.encode_response(r)).ok()
+        },
+        .Batch(items) => {
+            let parts: Vec<str> = []
+            for item in items {
+                if answer(item) is .Some(r) { parts.push(jsonrpc.encode_response(r) ?? "") }
+            }
+            let all = std.text.join(parts, ",")
+            .Some("[$all]")
+        },
+    }
+}

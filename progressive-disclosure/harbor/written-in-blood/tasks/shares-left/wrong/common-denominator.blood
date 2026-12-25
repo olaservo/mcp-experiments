@@ -1,0 +1,31 @@
+namespace app
+
+fn gcd(a: i64, b: i64) -> i64 { if b == 0 { a.abs() } else { gcd(b, a % b) } }
+
+// Keeps one i64 fraction, which overflows once enough denominators are multiplied together.
+pub fn unassigned(stakes: Vec<str>) -> Option<str> {
+    let num: i64 = 1
+    let den: i64 = 1
+    for s in stakes {
+        let a: i64 = 0
+        let b: i64 = 1
+        let halves = s.split("/")
+        let places = s.split(".")
+        if halves.len() == 2 {
+            a = std.num.parse_i64(halves[0]) ?? 0
+            b = std.num.parse_i64(halves[1]) ?? 0
+        } else if places.len() == 2 {
+            for _ in 0..places[1].len() { b *= 10 }
+            a = (std.num.parse_i64(places[0]) ?? 0) * b + (std.num.parse_i64(places[1]) ?? 0)
+        } else {
+            a = try { std.num.parse_i64(s)? } catch { _ => { return .None } }
+        }
+        if b == 0 { return .None }
+        num = num * b - a * den
+        den = den * b
+        let g = gcd(num, den)
+        num = num / g
+        den = den / g
+    }
+    .Some(if den == 1 { "$num" } else { "$num/$den" })
+}

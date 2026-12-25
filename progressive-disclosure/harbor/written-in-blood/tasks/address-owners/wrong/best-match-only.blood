@@ -1,0 +1,12 @@
+namespace app
+
+pub fn owners(blocks: Vec<str>, teams: Vec<str>, address: str) -> Vec<str> {
+    let table: trie.IpTable<str> = trie.IpTable.new()
+    for i in 0..blocks.len() {
+        if (try trie.IpNet.parse(blocks[i])).ok() is .Some(net) { table.insert(net, teams[i].clone()) }
+    }
+    let ip = try { std.sys.IpAddr.parse(address)? } catch { std.Malformed { .. } => { return [] } }
+    let out: Vec<str> = []
+    if table.longest_prefix_view(ip) is .Some(team) { out.push(team.to_owned()) }
+    out
+}

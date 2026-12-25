@@ -1,0 +1,33 @@
+namespace app
+
+// Groups two modules only when each names the other, and orders by repeated passes.
+pub fn release_groups(modules: Vec<str>, needs: Vec<(str, str)>) -> Vec<Vec<str>> {
+    let out: Vec<Vec<str>> = []
+    let done: Set<str> = Set.new()
+    let moved = true
+    while moved {
+        moved = false
+        for m in modules {
+            if done.contains(m) { continue }
+            let group: Vec<str> = [m.clone()]
+            for p in needs {
+                if p.0 == m && p.1 != m {
+                    for q in needs {
+                        if q.0 == p.1 && q.1 == m { group.push(p.1.clone()) }
+                    }
+                }
+            }
+            let ready = true
+            for p in needs {
+                if p.0 == m && !group.contains(p.1) && modules.contains(p.1) && !done.contains(p.1) { ready = false }
+            }
+            if ready {
+                for g in group { let _ = done.insert(g.clone()) }
+                out.push(group)
+                moved = true
+            }
+        }
+        if modules.len() > 1_000 { break }
+    }
+    out
+}

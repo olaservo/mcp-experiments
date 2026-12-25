@@ -1,0 +1,24 @@
+namespace app
+
+pub fn display(raw: str, decimals: u64) -> Option<str> {
+    if !raw.starts_with("0x") || raw.len() < 3 || raw.len() > 66 { return .None }
+    let total = decimal.Decimal.ZERO
+    let sixteen = decimal.Decimal.from_u64(16)
+    for i in 2..raw.len() {
+        let c = raw.byte(i)
+        let d: u64 = if c >= '0' && c <= '9' {
+            (c - '0').to_u64()
+        } else if c >= 'a' && c <= 'f' {
+            (c - 'a').to_u64() + 10
+        } else if c >= 'A' && c <= 'F' {
+            (c - 'A').to_u64() + 10
+        } else {
+            return .None
+        }
+        total = try { total.checked_mul(sixteen)?.checked_add(decimal.Decimal.from_u64(d))? } catch { _ => { return .None } }
+    }
+    for _ in 0..decimals {
+        total = try { total.checked_div(decimal.Decimal.TEN)? } catch { _ => { return .None } }
+    }
+    .Some(total.normalize().to_str())
+}

@@ -1,0 +1,39 @@
+namespace app
+
+fn tt_left(stakes: Vec<str>) -> str { unassigned(stakes) ?? "none" }
+
+test "exactly assigned deals" {
+    assert tt_left(["1/3", "1/3", "1/3"]) == "0"
+    assert tt_left(["1/2", "0.25", "1/8", "0.125"]) == "0"
+    assert tt_left(["1"]) == "0"
+}
+
+test "something is left" {
+    assert tt_left([]) == "1"
+    assert tt_left(["1/3", "1/2"]) == "1/6"
+    assert tt_left(["1/3", "1/6", "0.25"]) == "1/4"
+    assert tt_left(["6/8"]) == "1/4"
+}
+
+test "too much was assigned" {
+    assert tt_left(["1/3", "3/4"]) == "-1/12"
+    assert tt_left(["0.7", "2/5"]) == "-1/10"
+    assert tt_left(["1/2", "2.5"]) == "-2"
+}
+
+test "sixteen partners with unrelated denominators" {
+    let stakes: Vec<str> = [
+        "1/4", "1/9", "1/25", "1/49", "1/121", "1/169", "1/289", "1/361",
+        "1/529", "1/841", "1/961", "1/1369", "1/1681", "1/1849", "1/2209", "1/2809",
+    ]
+    assert tt_left(stakes) == "585482280420822279344936768437814715359/1062053250251407755176413469419400772900"
+}
+
+test "a tiny difference is not zero" {
+    assert tt_left(["0.3333333333333333333333333333", "1/3", "1/3"]) == "1/30000000000000000000000000000"
+}
+
+test "entries that are not numbers" {
+    let bad: Vec<str> = ["", "half", "1/0", "1/", "1/2/3", "0.1.2"]
+    for b in bad { assert unassigned(["1/2", b.clone()]) is .None }
+}

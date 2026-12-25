@@ -1,0 +1,73 @@
+namespace app
+
+fn tt_json(message: str) -> std.json.Value {
+    std.json.Value.parse(reply_to(message) ?? "\"no reply\"") ?? .Null
+}
+
+fn tt_field(v: std.json.Value, key: str) -> std.json.Value { v.get(key) ?? .Null }
+
+fn tt_code(v: std.json.Value) -> i64 { tt_field(tt_field(v, "error"), "code").as_i64() ?? 0 }
+
+fn tt_result(v: std.json.Value) -> i64 { tt_field(v, "result").as_i64() ?? -999 }
+
+test "subtract by position and by name" {
+    let a = tt_json("{\"jsonrpc\": \"2.0\", \"method\": \"subtract\", \"params\": [42, 23], \"id\": 1}")
+    assert tt_result(a) == 19
+    assert tt_field(a, "id").as_i64() == .Some(1)
+    assert tt_field(a, "jsonrpc").as_str() == .Some("2.0")
+    assert a.get_view("error") is .None
+    let b = tt_json("{\"jsonrpc\": \"2.0\", \"method\": \"subtract\", \"params\": [23, 42], \"id\": 2}")
+    assert tt_result(b) == -19
+    let c = tt_json("{\"jsonrpc\": \"2.0\", \"method\": \"subtract\", \"params\": {\"subtrahend\": 23, \"minuend\": 42}, \"id\": 3}")
+    assert tt_result(c) == 19
+}
+
+test "notifications get no reply" {
+    assert reply_to("{\"jsonrpc\": \"2.0\", \"method\": \"sum\", \"params\": [1,2,3,4,5]}") is .None
+    assert reply_to("{\"jsonrpc\": \"2.0\", \"method\": \"foobar\"}") is .None
+}
+
+test "unknown method, wrong parameters, bad request and broken JSON" {
+    let a = tt_json("{\"jsonrpc\": \"2.0\", \"method\": \"foobar\", \"id\": \"1\"}")
+    assert tt_code(a) == -32601
+    assert tt_field(a, "id").as_str() == .Some("1")
+    assert a.get_view("result") is .None
+    assert tt_code(tt_json("{\"jsonrpc\": \"2.0\", \"method\": \"subtract\", \"params\": [1, 2, 3], \"id\": 5}")) == -32602
+    assert tt_code(tt_json("{\"jsonrpc\": \"2.0\", \"method\": \"sum\", \"params\": [\"a\"], \"id\": 6}")) == -32602
+    let bad = tt_json("{\"jsonrpc\": \"2.0\", \"method\": 1, \"params\": \"bar\"}")
+    assert tt_code(bad) == -32600
+    assert bad.get_view("id") is .Some(_)
+    assert tt_field(bad, "id").is_null()
+    assert tt_code(tt_json("{\"jsonrpc\": \"2.0\", \"method\": \"foobar, \"params\": \"bar\", \"baz]")) == -32700
+}
+
+test "batches that are broken, empty or full of rubbish" {
+    let broken = tt_json("[{\"jsonrpc\": \"2.0\", \"method\": \"sum\", \"params\": [1,2,4], \"id\": \"1\"}, {\"jsonrpc\": \"2.0\", \"method\"")
+    assert broken.is_object() && tt_code(broken) == -32700
+    let empty = tt_json("[]")
+    assert empty.is_object() && tt_code(empty) == -32600
+    let rubbish = tt_json("[1,2,3]")
+    assert rubbish.is_array() && rubbish.len() == 3
+    assert tt_code(rubbish.at(2)?) == -32600
+}
+
+test "a mixed batch answers only the calls" {
+    let r = tt_json("[{\"jsonrpc\":\"2.0\",\"method\":\"sum\",\"params\":[1,2,4],\"id\":\"1\"},{\"jsonrpc\":\"2.0\",\"method\":\"sum\",\"params\":[7]},{\"jsonrpc\":\"2.0\",\"method\":\"subtract\",\"params\":[42,23],\"id\":\"2\"},{\"foo\":\"boo\"},{\"jsonrpc\":\"2.0\",\"method\":\"foo.get\",\"params\":{\"name\":\"myself\"},\"id\":\"5\"}]")
+    assert r.is_array() && r.len() == 4
+    let sum: i64 = 0
+    let codes: i64 = 0
+    for i in 0..r.len() {
+        let one = r.at(i)?
+        if tt_field(one, "id").as_str() == .Some("1") { assert tt_result(one) == 7 }
+        if tt_field(one, "id").as_str() == .Some("2") { assert tt_result(one) == 19 }
+        if tt_field(one, "id").as_str() == .Some("5") { assert tt_code(one) == -32601 }
+        if tt_field(one, "id").is_null() { assert tt_code(one) == -32600 }
+        codes += tt_code(one)
+        if one.get_view("result") is .Some(_) { sum += tt_result(one) }
+    }
+    assert sum == 26 && codes == -65201
+}
+
+test "a batch of notifications gets no reply" {
+    assert reply_to("[{\"jsonrpc\":\"2.0\",\"method\":\"sum\",\"params\":[1,2,4]},{\"jsonrpc\":\"2.0\",\"method\":\"sum\",\"params\":[7]}]") is .None
+}

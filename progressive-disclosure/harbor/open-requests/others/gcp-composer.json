@@ -1,0 +1,545 @@
+{
+ "name": "gcp-composer",
+ "title": "Cloud Composer MCP server",
+ "publisher": "Google Cloud",
+ "repository": null,
+ "license": null,
+ "source": "https://composer.googleapis.com/mcp",
+ "version": "serverInfo StatelessServer ESF, protocol 2025-06-18",
+ "read": "2026-12-23",
+ "method": "remote tools/list",
+ "tools": [
+  {
+   "name": "create_environment",
+   "description": "Initiates the creation of a new Managed Airflow environment with default settings.\n\nThis tool creates a small private IP environment with a default configuration, including\ndefault networking settings.\n\nCreating public IP environments, or customizing most settings (such as network, subnetwork,\nnetwork attachment, environment size, CMEK or custom environment bucket) is not supported.\n\nIf the user requests settings that aren't supported by the tool\nparameters, inform them that this tool can't create an environment in the requested\nconfiguration, and that they should use gcloud CLI or Cloud Console instead.\n\nSome environment configuration parameters are mandatory. Always ask about them:\n\n- Always ask the user to provide a service account that they want to use for their\nenvironment. Users are strongly recommended to use a dedicated user-managed service account\nand are discouraged from using the default Cloud Compute service account for security reasons.\n\n- Always ask the user to specify the IP ranges that they want to use to access the Airflow UI\nand web server. If the user doesn't specify IP ranges, clarify that the default is not\nallowing access from any IPs. We also recommend to not allow access from all IP addresses\nto avoid potential security risks.\n\nThis tool creates an environment without pre-installed PyPI packages. Use the\n`manage_pypi_packages` tool to install PyPI packages after the environment is created.\n\nThis tool triggers the environment creation process, which is a long-running operation. The\ntool returns an operation object. Use the `get_operation` tool with the operation name\nreturned by this tool to poll for creation status. Environment creation typically takes\n25-30 minutes. A completed operation will include the details of the created environment.\n",
+   "inputSchema": {
+    "description": "Parameters of the `create_environment` tool.",
+    "properties": {
+     "allowedWebServerIpRanges": {
+      "description": "Required. Specifies the IP ranges allowed to access the Airflow web server. * To allow access from ANY IP address, provide a list containing only the wildcard \"*\". Example: `[\"*\"]`. WARNING: This makes the web server accessible from the public internet and can be a security risk. * To DENY access from all IP addresses, provide an empty list: `[]`. * To allow access ONLY from specific IP ranges, provide a list of IP ranges in CIDR notation. Example: `[\"192.0.2.0/24\", \"198.51.100.0/24\"]`.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "environmentId": {
+      "description": "Required. The name of the environment.",
+      "type": "string"
+     },
+     "imageVersion": {
+      "description": "Optional. The version of the Composer environment. If not specified, the latest version of Composer 3 and Airflow 2 will be used. Users are recommended to use Composer 3 over Composer 2. The format must match `composer-{composer-version}-airflow-{airflow-version}`, where: * {composer-version} must be a full semantic version or an alias in the form of major version number or `latest`. When an alias is provided, the server uses the latest supported Cloud Composer version that satisfies the alias. * {airflow-version} must be a full semantic version that points to one of the supported Apache Airflow versions, or an alias in the form of only major or major.minor versions specified. When an alias is provided, the server uses the latest supported Apache Airflow version that satisfies the alias. Example values: * `composer-3-airflow-2` * `composer-3-airflow-2.10.5` * `composer-latest-airflow-3.1.0` * `composer-2.16.5-airflow-2.9`",
+      "type": "string"
+     },
+     "parent": {
+      "description": "Required. The parent resource under which the environment is created. Format: `projects/{projectId}/locations/{locationId}`",
+      "type": "string"
+     },
+     "serviceAccount": {
+      "description": "Required. The Google Cloud Platform Service Account to be used by the environment.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "parent",
+     "environmentId",
+     "serviceAccount",
+     "allowedWebServerIpRanges"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_environment",
+   "description": "Retrieves details about a specific Managed Airflow environment, including its configuration\nand status.\n\nUse this tool to check the current state of an environment, its Airflow version, Airflow UI URL,\nenvironment's bucket, or other configuration details.\n",
+   "inputSchema": {
+    "description": "Get an environment.",
+    "properties": {
+     "name": {
+      "description": "The resource name of the environment to get, in the form: \"projects/{projectId}/locations/{locationId}/environments/{environmentId}\"",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_environments",
+   "description": "Lists all Managed Airflow environments in a given project and location.\n\nUse this tool to when you need to know which environments exist in a specific project and\nlocation.\n\nResults are paginated; use `page_size` to control the number of results per page and\n`page_token` from a previous response to get the next page. If `page_token` is not present\nin the response, there are no more results.\n",
+   "inputSchema": {
+    "description": "List environments in a project and location.",
+    "properties": {
+     "pageSize": {
+      "description": "The maximum number of environments to return.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "The next_page_token value returned from a previous List request, if any.",
+      "type": "string"
+     },
+     "parent": {
+      "description": "List environments in the given project and location, in the form: \"projects/{projectId}/locations/{locationId}\"",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "delete_environment",
+   "description": "Initiates the deletion of a Managed Airflow environment.\n\nWarning: This is a destructive action permanently deletes an environment and can't be undone.\nAlways ask the user to confirm the deletion before proceeding.\n\nThis tool triggers the environment deletion process, which is a long-running operation that\ntypically takes 10-20 minutes. The tool returns an operation object. Use the `get_operation`\ntool with the operation name returned by this tool to poll for deletion status.\n",
+   "inputSchema": {
+    "description": "Delete an environment.",
+    "properties": {
+     "name": {
+      "description": "The environment to delete, in the form: \"projects/{projectId}/locations/{locationId}/environments/{environmentId}\"",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "manage_pypi_packages",
+   "description": "Manages PyPI packages in a Managed Airflow environment.\n\nUse this tool to install and uninstall PyPI packages in the Managed Airflow environment, or\nchange PyPI package versions or extras.\n\nTo install packages or change versions or extras, use the `update_packages` field. To\nremove packages, use the `remove_packages` field. At least one package must be\nspecified in one of these fields. The same package can't be specified in both fields.\n\nThis tool triggers an environment update, which is a long-running operation that can take\nseveral minutes. The tool returns an operation object. Use the `get_operation` tool to poll\nits status. A completed operation will include the details of the updated environment.\n",
+   "inputSchema": {
+    "description": "Parameters of the `manage_pypi_packages` tool.",
+    "properties": {
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     },
+     "removePackages": {
+      "description": "Optional. The list of names of the PyPI packages to remove.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "updatePackages": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Optional. The map of PyPI packages to install or change the version of, where: * key is the package name. Example: `requests`. * value is optional version and extras specifier. To omit versions and extras, specify an empty string. Examples: '>=1.2.3', '[pandas]==3.10.0'",
+      "type": "object"
+     }
+    },
+    "required": [
+     "environment"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_operation",
+   "description": "Gets the latest status of a long-running operation.\n\nSeveral tools like `create_environment`, `delete_environments`, and `manage_pypi_packages`\nreturn an operation object, because they initiate processes that take time to complete. Use\nthis tool to check if such an operation has finished and whether it was successful.\n\nProvide the `name` of the operation as returned by the tool that initiated it.\n\nA completed operation may include the details specific to the operation, described in the\ndescription of the tool that initiates the operation.\n",
+   "inputSchema": {
+    "description": "The request message for Operations.GetOperation.",
+    "properties": {
+     "name": {
+      "description": "The name of the operation resource.",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_dag",
+   "description": "Retrieves metadata and status of a specific DAG in a Managed Airflow environment.\n\nUse this tool when you need to check if a DAG exists, inspect its metadata (such as schedule\nor current state), or verify whether a newly uploaded/updated DAG file has been imported by\nAirflow (see `list_import_errors` tool description for more details). In particular, if a\nDAG was recently uploaded but `get_dag` returns NOT_FOUND, use `list_import_errors` to check\nif any errors occurred during the import.\n",
+   "inputSchema": {
+    "description": "Parameters of the `get_dag` tool.",
+    "properties": {
+     "dagId": {
+      "description": "Required. The Airflow DAG ID.",
+      "type": "string"
+     },
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment",
+     "dagId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_dags",
+   "description": "Lists all DAGs in a Managed Airflow environment.\n\nUse this tool to get a list of all DAGs in the environment, for example to discover the DAGs\npresent in the environment or get the state or properties of each DAG.\n\nResults are paginated; use `page_size` to control the number of results per page and\n`page_token` from a previous response to get the next page. If `page_token` is not present\nin the response, there are no more results.\n",
+   "inputSchema": {
+    "description": "Parameters of the `list_dags` tool.",
+    "properties": {
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     },
+     "pageSize": {
+      "description": "Optional. The maximum number of DAGs to return. The tool may return fewer than this value. If unspecified or set to 0, defaults to 20.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListDags` call. Provide this to retrieve the subsequent page.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_dag_source_code",
+   "description": "Retrieves the DAG source code from a Managed Airflow environment.\n\nUse this tool when you want to understand DAG implementation details, for example to\nunderstand why a DAG run has failed, or to debug DAG's behavior. The tool returns the latest\nversion of the source code.\n",
+   "inputSchema": {
+    "description": "Parameters of the `get_dag_source_code` tool.",
+    "properties": {
+     "dagId": {
+      "description": "Required. The Airflow DAG ID.",
+      "type": "string"
+     },
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment",
+     "dagId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_dag_run",
+   "description": "Retrieves details of a specific DAG run from a Managed Airflow environment.\n\nUse this tool when you need to retrieve details of a specific DAG run, for example its\nstate, start time or end time.\n\nThis tool does not return DAG run logs directly. Instead, use the `cloud_logging_filter`\nfield from the response to query Cloud Logging for the logs for this DAG run.\n",
+   "inputSchema": {
+    "description": "Parameters of the `get_dag_run` tool.",
+    "properties": {
+     "dagId": {
+      "description": "Required. The Airflow DAG ID.",
+      "type": "string"
+     },
+     "dagRunId": {
+      "description": "Required. The Airflow DAG run ID.",
+      "type": "string"
+     },
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment",
+     "dagId",
+     "dagRunId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_dag_runs",
+   "description": "Lists DAG runs in a Managed Airflow environment.\n\nUse this tool to get a list of DAG runs in the environment, or runs for a specific DAG, for\nexample to determine the overall healthiness of the environment or DAG. The tool returns DAG\nruns in the order of creation date, most recent first.\n\nResults are paginated; use `page_size` to control the number of results per page and\n`page_token` from a previous response to get the next page. If `page_token` is not present\nin the response, there are no more results.\n",
+   "inputSchema": {
+    "description": "Parameters of the `list_dag_runs` tool.",
+    "properties": {
+     "dagId": {
+      "description": "Optional. The Airflow DAG ID to list runs for. If specified, the tool will return runs of this DAG, otherwise it will return runs of all DAGs.",
+      "type": "string"
+     },
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     },
+     "pageSize": {
+      "description": "Optional. The maximum number of DAG runs to return. The tool may return fewer than this value. If unspecified or set to 0, defaults to 20.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListDagRuns` call. Provide this to retrieve the subsequent page.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_task_instance",
+   "description": "Retrieves details of a specific task instance from a Managed Airflow environment.\n\nUse this tool to retrieve details of a specific task instance, such as its state,\nstart time, end time, or parameters, to understand its status or to debug a failure.\n\nThis tool does not return task instance logs directly. Instead, use the\n`cloud_logging_filter` field from the response to query Cloud Logging for the logs for\nthis task instance.\n",
+   "inputSchema": {
+    "description": "Parameters of the `get_task_instance` tool.",
+    "properties": {
+     "dagId": {
+      "description": "Required. The Airflow DAG ID.",
+      "type": "string"
+     },
+     "dagRunId": {
+      "description": "Required. The Airflow DAG run ID.",
+      "type": "string"
+     },
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     },
+     "mapIndex": {
+      "description": "Optional. For mapped tasks, the map index of the task. It should not be populated for non-mapped tasks.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "taskId": {
+      "description": "Required. The Airflow task ID.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment",
+     "dagId",
+     "dagRunId",
+     "taskId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "find_last_failed_dag_runs",
+   "description": "Finds failed DAG runs in a Managed Airflow environment.\n\nUse this tool to find recent DAG run failures, for example to begin troubleshooting.\n\nIf the user wants to troubleshoot a specific DAG, provide the DAG ID to get the details of\nits last failed run. If the user doesn't know which DAG is failing, or wants to see recent\nfailures across all DAGs, leave the DAG ID empty; in this case, the tool will return the\nlast failed DAG run for every DAG in the environment that has at least one failure.\nIf the response returns more than one DAG run and the user asked for troubleshooting or\nexplaining the failure, ask the user which DAG run to troubleshoot.\n\nResults are paginated; use `page_size` to control the number of results per page and\n`page_token` from a previous response to get the next page. If `page_token` is not present\nin the response, there are no more results.\n",
+   "inputSchema": {
+    "description": "Parameters of the `find_last_failed_dag_runs` tool.",
+    "properties": {
+     "dagId": {
+      "description": "Optional. The Airflow DAG ID. If specified, finds a single failed DAG run of the DAG. If not specified, finds one failed DAG run for each DAG that has such a run.",
+      "type": "string"
+     },
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     },
+     "pageSize": {
+      "description": "Optional. The maximum number of DAG runs to return. The tool may return fewer than this value. If unspecified or set to 0, defaults to 20.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `FindLastFailedDagRuns` call. Provide this to retrieve the subsequent page.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_failed_task_instances",
+   "description": "Lists failed task instances of a specific DAG run in a Managed Airflow environment.\n\nIf a DAG run has failed, use this tool to get the list of task instances of this DAG run\nthat are in the FAILED state and may have caused the DAG run failure.\n\nThis tool does not return task instance logs directly. Instead, for each task instance,\nuse the `cloud_logging_filter` field from the response to query Cloud Logging for\nthe logs for that task instance.\n",
+   "inputSchema": {
+    "description": "Parameters of the `list_failed_task_instances` tool.",
+    "properties": {
+     "dagId": {
+      "description": "Required. The Airflow DAG ID.",
+      "type": "string"
+     },
+     "dagRunId": {
+      "description": "Required. The Airflow DAG run ID.",
+      "type": "string"
+     },
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment",
+     "dagId",
+     "dagRunId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "trigger_dag",
+   "description": "Triggers a DAG run for a specified DAG in a Managed Airflow environment.\n\nUse this tool when you need to manually start a new run of a DAG.\n\nThe tool returns a DAG run object containing the details and state of the newly triggered\nrun. You can use the `get_dag_run` tool to poll for state changes.\n",
+   "inputSchema": {
+    "description": "Parameters of the `trigger_dag` tool.",
+    "properties": {
+     "dagId": {
+      "description": "Required. The Airflow DAG ID.",
+      "type": "string"
+     },
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment",
+     "dagId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_import_errors",
+   "description": "Lists Python import errors and parsing failures in a Managed Airflow environment.\n\nUse this tool to check if all DAGs are being parsed correctly in the environment.\n\nAfter uploading a DAG, use this tool alongside `get_dag` to check its parsing status:\n- **Success**: `get_dag` returns DAG details.\n- **Import failed**: `get_dag` returns `NOT_FOUND` and `list_import_errors` returns error\n  details and stack traces referencing the DAG file created after the upload.\n- **Pending parsing**: `get_dag` returns `NOT_FOUND` and `list_import_errors` has no errors\n  referencing the DAG file, created after upload.\n\nAlways check the import error creation time to make sure the error is relevant to the latest\nupload.\n\nResults are paginated; use `page_size` to control the number of results per page and\n`page_token` from a previous response to get the next page. If `page_token` is not present\nin the response, there are no more results.\n",
+   "inputSchema": {
+    "description": "Parameters of the `list_import_errors` tool.",
+    "properties": {
+     "environment": {
+      "description": "Required. The name of the environment. Format: `projects/{projectId}/locations/{locationId}/environments/{environmentId}`",
+      "type": "string"
+     },
+     "pageSize": {
+      "description": "Optional. The maximum number of import errors to return. The tool may return fewer than this value. If unspecified or set to 0, defaults to 20.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListImportErrors` call. Provide this to retrieve the subsequent page.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "environment"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  }
+ ]
+}

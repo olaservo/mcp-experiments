@@ -1,0 +1,26 @@
+namespace app
+
+// Reads `name = "version"` lines by hand and takes any later release, whatever its major number.
+pub fn newest(manifest: str, released: Vec<str>) -> Vec<str> {
+    let out: Vec<str> = []
+    let inside = false
+    for line in manifest.lines() {
+        let t = line.trim()
+        if t.starts_with("[") { inside = t == "[dependencies]"; continue }
+        if !inside || !t.contains("=") { continue }
+        let name = t.split("=")[0].trim().clone()
+        let quoted = t.split("\"")
+        if quoted.len() < 2 { continue }
+        let best: Option<semver.Version> = .None
+        for r in released {
+            let parts = r.split(" ")
+            if parts[0] != name { continue }
+            let v = try { semver.Version.parse(parts[1])? } catch { _ => continue }
+            let better = if best is .Some(b) { v.cmp_precedence(b) == .Greater } else { true }
+            if better { best = .Some(v) }
+        }
+        let shown = if best is .Some(b) { b.to_str() } else { "none" }
+        out.push("$name $shown")
+    }
+    out
+}

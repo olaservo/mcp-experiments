@@ -1,0 +1,18 @@
+namespace app
+
+// Marks tabs as closed in place, so one that is opened again keeps its first position.
+pub fn still_open(events: Vec<str>) -> Vec<str> {
+    let tabs: Map<str, bool> = Map.new()
+    for e in events {
+        if e.starts_with("open ") {
+            tabs.insert(e[5..e.len()].clone(), true)
+        } else if e.starts_with("close ") {
+            tabs.insert(e[6..e.len()].clone(), false)
+        }
+    }
+    let out: Vec<str> = []
+    for name in tabs.keys() {
+        if tabs.lookup(name) ?? false { out.push(name.clone()) }
+    }
+    out
+}

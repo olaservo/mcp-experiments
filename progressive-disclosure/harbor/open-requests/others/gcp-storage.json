@@ -1,0 +1,382 @@
+{
+ "name": "gcp-storage",
+ "title": "Cloud Storage MCP server",
+ "publisher": "Google Cloud",
+ "repository": null,
+ "license": null,
+ "source": "https://storage.googleapis.com/storage/mcp",
+ "version": "serverInfo StatelessServer scaffolding on HTTPServer2, protocol 2025-06-18",
+ "read": "2026-12-23",
+ "method": "remote tools/list",
+ "tools": [
+  {
+   "name": "list_buckets",
+   "description": "Lists the buckets of a project.",
+   "inputSchema": {
+    "properties": {
+     "pageSize": {
+      "description": "Optional. The maximum number of buckets to return. The service may return fewer than this value. If unspecified, at most 1000 buckets will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListBuckets` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListBuckets` must match the call that provided the page token (except `page_size`, which may differ).",
+      "type": "string"
+     },
+     "prefix": {
+      "description": "Optional. Filter results to buckets whose names begin with this prefix.",
+      "type": "string"
+     },
+     "projectId": {
+      "description": "Required. ",
+      "type": "string"
+     }
+    },
+    "required": [
+     "projectId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true,
+    "title": "List Buckets"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_objects",
+   "description": "Lists the objects in a bucket.",
+   "inputSchema": {
+    "properties": {
+     "bucketName": {
+      "description": "Required. The name of the bucket to list objects in. Format: {bucket_id}",
+      "type": "string"
+     },
+     "pageSize": {
+      "description": "Optional. The maximum number of objects to return. The service may return fewer than this value. If unspecified, at most 1000 objects will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListObjects` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListObjects` must match the call that provided the page token (except `page_size`, which may differ).",
+      "type": "string"
+     },
+     "prefix": {
+      "description": "Optional. The prefix to filter objects by. If not specified, all objects are matched. If `recursive` is `false`, only objects at the same level as the prefix are matched. For instance, if `recursive` is `false`, `\"documents\"` will match `\"documents.txt\"` but not `\"documents/my-file.txt\"`.",
+      "type": "string"
+     },
+     "recursive": {
+      "description": "Optional. Indicates whether the list operation should be recursive, including objects in subdirectories. If false (default), only objects directly within the specified prefix are listed.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "bucketName"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true,
+    "title": "List Objects"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "create_bucket",
+   "description": "Creates a bucket in a project.",
+   "inputSchema": {
+    "properties": {
+     "bucketName": {
+      "description": "Required.",
+      "type": "string"
+     },
+     "location": {
+      "description": "Optional. The location of the bucket. Object data for objects in the bucket resides in physical storage within this region. Region names are case-insensitive (e.g., 'us-central1', 'us'). Defaults to 'us' if not specified.",
+      "type": "string"
+     },
+     "projectId": {
+      "description": "Required. ",
+      "type": "string"
+     },
+     "uniformBucketLevelAccess": {
+      "description": "Optional. If true, enables uniform bucket-level access on the bucket. When enabled, access checks only use bucket-level IAM policies, and Access Control Lists (ACLs) on individual objects are ignored.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "projectId",
+     "bucketName"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false,
+    "title": "Create Bucket"
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "delete_bucket",
+   "description": "Deletes a bucket from a project.",
+   "inputSchema": {
+    "description": "Request message for DeleteBucket.",
+    "properties": {
+     "bucketName": {
+      "description": "Required. The name of the bucket to delete.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "bucketName"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false,
+    "title": "Delete Bucket"
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_bucket_metadata",
+   "description": "Gets the metadata of a bucket.",
+   "inputSchema": {
+    "description": "Request message for GetBucketMetadata.",
+    "properties": {
+     "bucketName": {
+      "description": "Required. The name of the bucket to get metadata for.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "bucketName"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true,
+    "title": "Get Bucket Metadata"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "read_text",
+   "description": "DEPRECATED: Use `read_object` instead. Reads non-binary text content from an object.",
+   "inputSchema": {
+    "description": "Request message for ReadText.",
+    "properties": {
+     "bucketName": {
+      "description": "Required. Cloud Storage bucket name.",
+      "type": "string"
+     },
+     "generation": {
+      "description": "Optional. The generation of the object to read. If omitted or set to 0, the latest generation is read.",
+      "format": "int64",
+      "type": "string"
+     },
+     "objectName": {
+      "type": "string"
+     },
+     "readLimit": {
+      "description": "Optional. The maximum number of bytes to read. If not specified, the read starts from the beginning of the object and continues until the end of the object. Zero means no limit. Negative values are not allowed.",
+      "format": "int64",
+      "type": "string"
+     },
+     "readOffset": {
+      "description": "Optional. The offset from the beginning of the object at which the data should be read. If not specified, the read starts from the beginning of the object. Negative values are allowed and are interpreted as an offset from the end of the object.",
+      "format": "int64",
+      "type": "string"
+     }
+    },
+    "required": [
+     "bucketName",
+     "objectName"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true,
+    "title": "Read Text"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "read_object",
+   "description": "Reads an object from Cloud Storage. Supports both text and binary content (it will output text for text content and binary for binary content).\n\nConstraints & Behavior:\n* Size Limit: The maximum supported file size is 8MiB. Requests for larger objects will fail with an OutOfRange error.\n",
+   "inputSchema": {
+    "description": "Request message for ReadObject.",
+    "properties": {
+     "bucketName": {
+      "description": "Required. Cloud Storage bucket name.",
+      "type": "string"
+     },
+     "contentType": {
+      "description": "Optional. The IANA media type of the object (e.g., `application/pdf`, `image/png`). See https://www.iana.org/assignments/media-types/media-types.xhtml. Only provide `content_type` if the object name or context strongly suggests a specific format. If unknown, leave this blank.",
+      "type": "string"
+     },
+     "generation": {
+      "description": "Optional. The generation of the object to read. If omitted or set to 0, the latest generation is read.",
+      "format": "int64",
+      "type": "string"
+     },
+     "objectName": {
+      "description": "Required. Cloud Storage object name.",
+      "type": "string"
+     },
+     "readLimit": {
+      "description": "Optional. The maximum number of bytes to read. If not specified, the read starts from the beginning of the object and continues until the end of the object. Zero means no limit. Negative values are not allowed.",
+      "format": "int64",
+      "type": "string"
+     },
+     "readOffset": {
+      "description": "Optional. The offset from the beginning of the object at which the data should be read. If not specified, the read starts from the beginning of the object. Negative values are allowed and are interpreted as an offset from the end of the object.",
+      "format": "int64",
+      "type": "string"
+     }
+    },
+    "required": [
+     "bucketName",
+     "objectName"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true,
+    "title": "Read Object"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "write_text",
+   "description": "Writes text content to an object, overwriting any existing content.",
+   "inputSchema": {
+    "description": "Request message for WriteText.",
+    "properties": {
+     "bucketName": {
+      "type": "string"
+     },
+     "contentType": {
+      "description": "Optional. The content type of the object (e.g., \"text/plain\").",
+      "type": "string"
+     },
+     "objectName": {
+      "type": "string"
+     },
+     "textContent": {
+      "description": "Required. The text content to write. An empty string can be used to create a zero-byte object.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "bucketName",
+     "objectName",
+     "textContent"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false,
+    "title": "Write Text"
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "delete_object",
+   "description": "Deletes an object from Cloud Storage.",
+   "inputSchema": {
+    "description": "Request message for DeleteObject.",
+    "properties": {
+     "bucketName": {
+      "description": "Required.",
+      "type": "string"
+     },
+     "objectName": {
+      "description": "Required.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "bucketName",
+     "objectName"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false,
+    "title": "Delete Object"
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_object_metadata",
+   "description": "Gets the metadata of an object.",
+   "inputSchema": {
+    "properties": {
+     "bucketName": {
+      "description": "Required.",
+      "type": "string"
+     },
+     "generation": {
+      "description": "Optional. If specified as non-zero, selects a specific revision of this object (as opposed to the latest version, the default).",
+      "format": "int64",
+      "type": "string"
+     },
+     "objectName": {
+      "description": "Required.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "bucketName",
+     "objectName"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true,
+    "title": "Get Object Metadata"
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  }
+ ]
+}

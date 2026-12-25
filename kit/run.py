@@ -39,6 +39,12 @@ args = parser.parse_args()
 home = args.experiment.resolve().parent
 conf = tomllib.loads(args.experiment.read_text(encoding="utf-8"))
 keys_file = (home / conf["tasks"]).resolve()
+# Every file that holds answers: the tasks file and any it reads.
+private = [keys_file, *((home / p).resolve() for p in conf.get("private", []))]
+# Commands run on this machine around each trial, for tasks whose state lives outside the container.
+host = conf["host"] | {"cwd": str((home / conf["host"].get("cwd", ".")).resolve())} if "host" in conf else None
+if host and conf.get("parallel", 4) != 1:
+    sys.exit("[host] commands share state between trials. Set parallel = 1.")
 
 
 def build() -> None:
@@ -47,8 +53,9 @@ def build() -> None:
         for target, source in conf.get("files", {}).items():
             source = (home / source).resolve()
             (shutil.copytree if source.is_dir() else shutil.copy)(source, Path(folder) / target)
-        if list(Path(folder).rglob(keys_file.name)):
-            sys.exit(f"{keys_file.name} holds the answers and must not go in the image")
+        for file in private:
+            if list(Path(folder).rglob(file.name)):
+                sys.exit(f"{file.name} holds the answers and must not go in the image")
         subprocess.run(["docker", "build", "-t", conf["image"], folder], check=True)
 
 
@@ -77,6 +84,16 @@ def agent(hosts: list[str] = (), **kwargs) -> dict:
     return {"import_path": "container:CommandAgent", "extra_allowed_hosts": list(hosts), "kwargs": kwargs}
 
 
+def trial_agent(hosts: list[str] = (), **kwargs) -> dict:
+    """An agent that runs the experiment's command, with the hosts, secrets and host commands every trial gets."""
+    return agent([*hosts, *conf.get("hosts", [])], command=conf["command"], secrets=conf.get("secrets", []), host=host, **kwargs)
+
+
+def need(names) -> None:
+    if missing := set(names) - set(os.environ):
+        sys.exit(f"Set {', '.join(sorted(missing))} first. Use keys made for this, limited to what the trials need.")
+
+
 def harbor(out: Path, name: str, agents: list[dict], tasks: list[dict], samples: int = 1) -> Path:
     if (out / name).exists():
         sys.exit(f"{out / name} exists. Name another folder, or continue it with: harbor job resume -p {out / name}")
@@ -87,14 +104,18 @@ def harbor(out: Path, name: str, agents: list[dict], tasks: list[dict], samples:
         "n_concurrent_trials": conf.get("parallel", 4),
         "quiet": True,
         "environment": {"type": "docker"},
-        "verifier": {"import_path": "container:OutsideVerifier", "kwargs": {"tasks": str(keys_file)}},
+        "verifier": {"import_path": "container:OutsideVerifier", "kwargs": {"tasks": str(keys_file), "host": host}},
         "agents": agents,
         "tasks": tasks,
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{name}.job.json").write_text(json.dumps(job, indent=1), encoding="utf-8")
     command = [str(Path(sys.executable).with_name("harbor")), "run", "--yes", "--config", str(out / f"{name}.job.json")]
-    subprocess.run(command, env=os.environ | {"PYTHONPATH": str(KIT), "PYTHONWARNINGS": "ignore"}, check=True)
+    try:
+        subprocess.run(command, env=os.environ | {"PYTHONPATH": str(KIT), "PYTHONWARNINGS": "ignore"}, check=True)
+    finally:
+        if host and host.get("teardown") and name != "isolation":
+            subprocess.run(host["teardown"], shell=True, cwd=host["cwd"], check=False)
     return out / name
 
 
@@ -109,27 +130,31 @@ def reward(result: dict) -> int:
 
 
 def run_scripted(out: Path, version: str) -> Path:
+    # `task` names the task whose state the [host] commands put in place. `absent`, `passes` and `shows` are in the README.
     tasks = [
-        write_task(out / f"scripted-{version}", s["name"], "\n---\n".join(s["turns"]), expect=s["expect"])
+        write_task(
+            out / f"scripted-{version}", s["name"], "\n---\n".join(s["turns"]), expect=s["expect"],
+            **{k: s[k] for k in ("absent", "passes", "shows") if k in s}, **({"plant": s["task"]} if "task" in s else {}),
+        )
         for s in conf["scripted"] if s["version"] == version
     ]
     env = conf.get("env", {}) | {"VERSION": version, "MODEL": "passthrough", "SCRIPTED": "1"}
-    return harbor(out, f"run-{version}", [agent(command=conf["command"], env=env)], tasks)
+    return harbor(out, f"run-{version}", [trial_agent(env=env)], tasks)
 
 
 def check() -> None:
     out = Path(tempfile.mkdtemp(prefix="kit-check-"))
-    hosts = sorted({h for m in conf["models"] for h in m["hosts"]})
+    need(conf.get("secrets", []))
+    hosts = sorted({h for m in conf["models"] for h in m["hosts"]} | set(conf.get("hosts", [])))
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         s.connect(("192.0.2.1", 9))  # sends nothing, only picks the address this machine uses
         lan = s.getsockname()[0]
     blocked = NEVER + [f"{lan}:22", "172.17.0.1:22"]
     env = {"ALLOWED": json.dumps(hosts), "BLOCKED": json.dumps(blocked)}
-    answers = keys_file.read_bytes()
-    env |= {"ANSWERS_SHA256": hashlib.sha256(answers).hexdigest(), "ANSWERS_SIZE": str(len(answers))}
+    env |= {"ANSWERS": json.dumps([[hashlib.sha256(f.read_bytes()).hexdigest(), f.stat().st_size] for f in private])}
     iso = agent(hosts, command=f"{conf['python']} /tmp/isolation.py", env=env, upload=str(KIT / "isolation.py"))
     versions = sorted({s["version"] for s in conf.get("scripted", [])})
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=1 if host else 3) as pool:
         isolation = pool.submit(harbor, out, "isolation", [iso], [write_task(out / "tasks", "isolation", "none")])
         scripted = [pool.submit(run_scripted, out, v) for v in versions]
     good = True
@@ -153,12 +178,12 @@ def check() -> None:
 def run_trials() -> None:
     module = load(str(keys_file))
     models = [m for m in conf["models"] if not args.models or m["id"] in args.models]
-    if missing := {m["key"] for m in models} - set(os.environ):
-        sys.exit(f"Set {', '.join(sorted(missing))} first. Use a key made for this, limited to inference and with a spend limit.")
+    need({m["key"] for m in models} | set(conf.get("secrets", [])))
     out = args.out.resolve()
-    tasks = [write_task(out / "tasks", t, module.TASKS[t][0]) for t in module.TASKS if not args.tasks or t in args.tasks]
+    planted = lambda t: {"plant": t} if host else {}  # noqa: E731
+    tasks = [write_task(out / "tasks", t, module.TASKS[t][0], **planted(t)) for t in module.TASKS if not args.tasks or t in args.tasks]
     agents = [
-        agent(m["hosts"], command=conf["command"], key=m["key"], env=conf.get("env", {}) | m.get("env", {}) | {"VERSION": v, "MODEL": m["name"]})
+        trial_agent(m["hosts"], key=m["key"], env=conf.get("env", {}) | m.get("env", {}) | {"VERSION": v, "MODEL": m["name"]})
         for m in models for v in conf["versions"] if not args.versions or v in args.versions
     ]
     harbor(out, "job", agents, tasks, args.samples or conf.get("samples", 3))
@@ -180,11 +205,16 @@ def collect() -> None:
         if problem := result.get("exception_info"):
             row["error"] = f"{problem['exception_type']}: {problem['exception_message']}"[:300]
             bad += 1
-        row |= {"model": env["MODEL"], "version": env["VERSION"], "task": task, "sample": sample, "correct": module.correct(task, row["answer"])}
+        row |= {"model": env["MODEL"], "version": env["VERSION"], "task": task, "sample": sample}
+        if (folder / "agent/score.json").exists():
+            row["score"] = json.loads((folder / "agent/score.json").read_text(encoding="utf-8"))
+            row["correct"] = row["score"]["pass"]
+        else:
+            row["correct"] = module.correct(task, row["answer"])
         label = "-".join([*cell, str(sample)])
         (rows / f"{label}.json").write_text(json.dumps(row, indent=1) + "\n", encoding="utf-8")
         for extra in (folder / "agent").iterdir():
-            if extra.name in ("history.json", "calls.jsonl"):
+            if extra.name in ("history.json", "calls.jsonl", "others.jsonl", "surface.json"):
                 shutil.copy(extra, rows / f"{label}.{extra.name}")
     print(f"{sum(count.values())} trials in {rows}, {bad} with an error or timeout")
 

@@ -1,0 +1,9 @@
+namespace app
+
+// Slices at the byte limit, which stops the program inside a character.
+pub fn preview(message: str, max_bytes: u64) -> str {
+    if message.len() <= max_bytes { return message.clone() }
+    let out = message[0..max_bytes - 3].clone()
+    out.push("…")
+    out
+}

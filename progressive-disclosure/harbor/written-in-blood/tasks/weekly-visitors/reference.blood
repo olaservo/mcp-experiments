@@ -1,0 +1,17 @@
+namespace app
+
+pub fn summarise(visitors: Vec<str>) -> Vec<u8> {
+    try {
+        let h = sketch.HyperLogLog.new(13, 42)?
+        for v in visitors { h.add_bytes(v) }
+        h.to_bytes()
+    } catch { _ => [] }
+}
+
+pub fn visitors_in(summaries: Vec<Vec<u8>>) -> u64 {
+    try {
+        let all = sketch.HyperLogLog.new(13, 42)?
+        for s in summaries { all.merge(sketch.HyperLogLog.from_bytes(s)?)? }
+        (all.estimate() + 0.5).to_u64()
+    } catch { _ => 0 }
+}

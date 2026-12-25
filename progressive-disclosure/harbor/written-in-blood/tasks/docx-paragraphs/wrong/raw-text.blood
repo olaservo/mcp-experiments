@@ -1,0 +1,30 @@
+namespace app
+
+// Leaves escapes as they are, takes tab stops for tabs and misses self-closed paragraphs.
+pub fn paragraphs(docx: Vec<u8>) -> Vec<str> {
+    try { read(docx)? } catch { _ => [] }
+}
+
+fn read(docx: Vec<u8>) -> Vec<str> fails { zip.Error, xml.Error } {
+    let opts = zip.Options.default()
+    let part = zip.Archive.from_bytes(docx)?.bytes("word/document.xml", opts)?
+    let s = xml.Scanner.new()
+    s.push(part)
+    s.finish()
+    let out: Vec<str> = []
+    let text = ""
+    let in_text = false
+    while s.next()? is .Token(t) {
+        let buf = s.buffer()
+        if t.kind is .StartTag && t.named(buf, "t") { in_text = true }
+        if t.kind is .EndTag && t.named(buf, "t") { in_text = false }
+        if t.named(buf, "tab") { text.push("\t") }
+        if t.named(buf, "br") { text.push("\n") }
+        if t.kind is .Text && in_text { text.push(std.text.from_utf8_lossy(t.content(buf))) }
+        if t.kind is .EndTag && t.named(buf, "p") {
+            out.push(text.clone())
+            text = ""
+        }
+    }
+    out
+}

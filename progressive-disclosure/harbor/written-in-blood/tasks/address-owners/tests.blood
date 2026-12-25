@@ -1,0 +1,53 @@
+namespace app
+
+fn tt_same(got: Vec<str>, want: Vec<str>) -> bool {
+    if got.len() != want.len() { return false }
+    for i in 0..got.len() {
+        if got[i] != want[i] { return false }
+    }
+    true
+}
+
+test "nested IPv4 blocks come smallest first" {
+    let blocks: Vec<str> = ["10.0.0.0/8", "192.168.1.0/24", "10.2.3.4/32", "0.0.0.0/0", "10.2.0.0/16"]
+    let teams: Vec<str> = ["core", "office", "db", "edge", "apps"]
+    assert tt_same(owners(blocks, teams, "10.2.3.4"), ["db", "apps", "core", "edge"])
+    assert tt_same(owners(blocks, teams, "192.168.1.255"), ["office", "edge"])
+    assert tt_same(owners(blocks, teams, "192.168.2.1"), ["edge"])
+}
+
+test "IPv6 blocks on both sides of the 64-bit line" {
+    let blocks: Vec<str> = [
+        "2001:db8::/32", "2001:db8:1234::/48", "2001:db8:1234:5678::/63", "2001:db8:1234:5678::/64",
+        "2001:db8:1234:5678:8000::/65", "2001:db8:1234:5678:8000::1/128",
+    ]
+    let teams: Vec<str> = ["t32", "t48", "t63", "t64", "t65", "t128"]
+    assert tt_same(owners(blocks, teams, "2001:db8:1234:5678:8000::1"), ["t128", "t65", "t64", "t63", "t48", "t32"])
+    assert tt_same(owners(blocks, teams, "2001:db8:1234:5678:8000::2"), ["t65", "t64", "t63", "t48", "t32"])
+    assert tt_same(owners(blocks, teams, "2001:db8:1234:5678:7fff::1"), ["t64", "t63", "t48", "t32"])
+    assert tt_same(owners(blocks, teams, "2001:db8:1234:5679::1"), ["t63", "t48", "t32"])
+    assert owners(blocks, teams, "fe80::1").len() == 0
+}
+
+test "host bits in a block are ignored" {
+    let blocks: Vec<str> = ["192.168.1.42/24", "2001:db8:abcd::1234/32"]
+    let teams: Vec<str> = ["office", "lab"]
+    assert tt_same(owners(blocks, teams, "192.168.1.1"), ["office"])
+    assert tt_same(owners(blocks, teams, "2001:db8:ffff::1"), ["lab"])
+    assert owners(blocks, teams, "2001:db9::1").len() == 0
+}
+
+test "the two address families stay apart" {
+    let blocks: Vec<str> = ["0.0.0.0/0", "::/0"]
+    let teams: Vec<str> = ["four", "six"]
+    assert tt_same(owners(blocks, teams, "10.2.3.4"), ["four"])
+    assert tt_same(owners(blocks, teams, "2001:db8::1"), ["six"])
+}
+
+test "bad entries are skipped and a bad address finds nothing" {
+    let blocks: Vec<str> = ["10.0.0.0/33", "2001:db8::/129", "printer room", "10.0.0.0/8"]
+    let teams: Vec<str> = ["a", "b", "c", "d"]
+    assert tt_same(owners(blocks, teams, "10.0.0.1"), ["d"])
+    assert owners(blocks, teams, "10.0.0.256").len() == 0
+    assert owners(blocks, teams, "").len() == 0
+}

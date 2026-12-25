@@ -1,0 +1,33 @@
+namespace app
+
+pub fn totals(export: str, vat_percent: str) -> Vec<str> {
+    try { add_up(export, vat_percent)? } catch { _ => [] }
+}
+
+// Splits on line ends and commas, so quoted fields fall apart.
+fn add_up(export: str, vat_percent: str) -> Vec<str> fails { std.Malformed, std.Overflow, std.DivByZero, std.NotFound, decimal.InvalidScale } {
+    let rate = decimal.Decimal.parse(vat_percent)?.checked_div(decimal.Decimal.ONE_HUNDRED)?
+    let lines = export.lines()
+    let heads = lines.get(0)?.split(",")
+    let c: u64 = 99
+    let n: u64 = 99
+    for i in 0..heads.len() {
+        if heads[i] == "category" { c = i }
+        if heads[i] == "net" { n = i }
+    }
+    let sums: Map<str, decimal.Decimal> = Map.new()
+    for i in 1..lines.len() {
+        if lines[i].is_empty() { continue }
+        let cells = lines[i].split(",")
+        let amount = decimal.Decimal.parse(cells.get(n)?)?
+        let key = cells.get(c)?.replace("\"", "")
+        let total = (sums.lookup(key) ?? decimal.Decimal.ZERO).checked_add(amount)?
+        sums.insert(key, total.checked_add(amount.mul_rounded(rate, 2, .HalfEven)?)?)
+    }
+    let out: Vec<str> = []
+    for k in sums.keys() {
+        let total = sums.get(k)?.rescale(2, .HalfEven)?.to_str()
+        out.push("$k: $total")
+    }
+    out
+}

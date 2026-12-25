@@ -1,0 +1,50 @@
+namespace app
+
+// Hashes entries and pairs without the 0x00 and 0x01 prefixes, as other hash trees do.
+fn unhex(s: str) -> Vec<u8> {
+    let out: Vec<u8> = []
+    let b = std.bytes.of_str(s)
+    let i: u64 = 0
+    while i + 1 < b.len() {
+        out.push(nibble(b[i]) * 16 + nibble(b[i + 1]))
+        i += 2
+    }
+    out
+}
+
+fn nibble(c: u8) -> u8 {
+    if c >= '0' && c <= '9' { c - '0' } else if c >= 'a' && c <= 'f' { c - 'a' + 10 } else { 0 }
+}
+
+fn joined(a: Vec<u8>, b: Vec<u8>) -> Vec<u8> {
+    let out: Vec<u8> = []
+    for x in a { out.push(x) }
+    for x in b { out.push(x) }
+    out
+}
+
+fn sha(d: Vec<u8>) -> Vec<u8> {
+    let h = std.crypto.sha256(d)
+    let out: Vec<u8> = []
+    for i in 0..32 { out.push(h[i]) }
+    out
+}
+
+pub fn is_logged(entry: Vec<u8>, index: u64, tree_size: u64, path: Vec<str>, root: str) -> bool {
+    if index >= tree_size { return false }
+    let acc = sha(entry)
+    let at = index
+    let last = tree_size - 1
+    for h in path {
+        let sibling = unhex(h)
+        if at % 2 == 1 || at == last {
+            acc = sha(joined(sibling, acc))
+            while at % 2 == 0 && at != 0 { at = at / 2; last = last / 2 }
+        } else {
+            acc = sha(joined(acc, sibling))
+        }
+        at = at / 2
+        last = last / 2
+    }
+    last == 0 && acc == unhex(root)
+}

@@ -1,0 +1,15 @@
+namespace app
+
+// Map.remove moves the last entry into the gap, so the order is lost.
+pub fn still_open(events: Vec<str>) -> Vec<str> {
+    let tabs: Map<str, bool> = Map.new()
+    for e in events {
+        if e.starts_with("open ") {
+            let name = e[5..e.len()].clone()
+            if !tabs.contains(name) { tabs.insert(name, true) }
+        } else if e.starts_with("close ") {
+            let _ = tabs.remove(e[6..e.len()].clone())
+        }
+    }
+    tabs.keys()
+}

@@ -1,0 +1,24 @@
+namespace app
+
+// Compares versions as text and reads only the one-line form of a dependency.
+pub fn newest(manifest: str, released: Vec<str>) -> Vec<str> {
+    let doc = try { toml.parse(manifest)? } catch { _ => { return [] } }
+    let .Some(.Table { entries }) = doc.get("dependencies") else { return [] }
+    let out: Vec<str> = []
+    for e in entries {
+        let wanted: Option<str> = match e.value {
+            .Str { v } => .Some(v.clone()),
+            _ => .None,
+        }
+        let .Some(text) = wanted else { continue }
+        let major = text.split(".")[0].clone()
+        let best = ""
+        for line in released {
+            let parts = line.split(" ")
+            if parts[0] == e.key && parts[1].starts_with("$major.") && parts[1] > best { best = parts[1].clone() }
+        }
+        if best.is_empty() { best = "none" }
+        out.push("${e.key} $best")
+    }
+    out
+}

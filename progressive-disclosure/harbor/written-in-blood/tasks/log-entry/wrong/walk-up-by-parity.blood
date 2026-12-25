@@ -1,0 +1,14 @@
+namespace app
+
+// Folds the path by the parity of the index, which only works in a full tree, and checks no bounds.
+pub fn is_logged(entry: Vec<u8>, index: u64, tree_size: u64, path: Vec<str>, root: str) -> bool {
+    let alg: merkle.HashAlg = .Sha256
+    let acc = alg.hash_leaf(entry)
+    let at = index
+    for h in path {
+        let sibling = merkle.Digest.from_hex(h) ?? merkle.Digest.zero()
+        acc = if at % 2 == 0 { alg.hash_node(acc, sibling) } else { alg.hash_node(sibling, acc) }
+        at = at / 2
+    }
+    acc.to_hex() == root
+}

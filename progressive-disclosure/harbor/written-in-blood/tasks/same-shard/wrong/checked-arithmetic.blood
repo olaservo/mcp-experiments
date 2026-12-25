@@ -1,0 +1,9 @@
+namespace app
+
+// Plain * and + on i32, which stop the program on longer keys.
+pub fn shard_of(key: str, shards: i32) -> i32 {
+    let h: i32 = 0
+    for c in key.chars() { h = h * 31 + c.to_i32() }
+    let r = h % shards
+    if r < 0 { r + shards } else { r }
+}

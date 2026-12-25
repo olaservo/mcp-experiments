@@ -14,6 +14,12 @@ export interface Creds { token: string; accountId: string }
 export const EVAL_ACCOUNT = { id: '39b7bc8567d33c870d4de81c0fc66a04', name: "Ola@dandeliongold.com's Account" }
 
 export function loadCreds(envPath = process.env.REAL_ENV ?? DEFAULT_ENV): Creds {
+  // The environment wins over the file, so a container or another machine needs no file.
+  const fromEnv = { token: process.env.CLOUDFLARE_EVAL_API_TOKEN, accountId: process.env.CLOUDFLARE_EVAL_ACCOUNT_ID }
+  if (fromEnv.token && fromEnv.accountId) {
+    if (fromEnv.accountId !== EVAL_ACCOUNT.id) throw new Error(`CLOUDFLARE_EVAL_ACCOUNT_ID is not the eval account (${EVAL_ACCOUNT.id})`)
+    return { token: fromEnv.token, accountId: fromEnv.accountId }
+  }
   const env = Object.fromEntries(
     readFileSync(envPath, 'utf8').split(/\r?\n/).filter((l) => l.includes('=') && !l.startsWith('#')).map((l) => {
       const i = l.indexOf('=')

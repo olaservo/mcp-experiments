@@ -44,8 +44,11 @@ Numbers were re-derived from the files in `results/` on 2026-11-23, and the late
 
 Cards written before any run. Each moves to the table above when its runs are finished.
 
-- [Many skills](experiments/2026-12-14-many-skills.md): as the number of available skills grows from 24 to 200, does an agent still load the right one and follow it, and does organising the skills into groups, or calling tools from code, change that?
-- [Open requests with tool search and with groups](experiments/2026-12-21-open-requests-search-and-groups.md): when a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?
+- [Groups for a memory server](experiments/2026-12-23-memory-groups.md): does an agent find the right memory more often with memories in groups by type and topic than with a search over all of them, and does it follow a memory's link to the original conversation?
+- [Decks and cards in Forge](experiments/2026-12-23-forge-decks.md): when a server has both tools and skills for the same jobs, does an agent do better when each group holds a skill together with its tools?
+- [A tool catalog in another language](experiments/2026-12-23-catalog-in-another-language.md): when a request is in English and a server's tool names and descriptions are in another language, do tool search and groups still lead to the right tools?
+- [Written in Blood](experiments/2026-12-23-written-in-blood.md): with many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups? Takes the place of [Many skills](experiments/2026-12-14-many-skills.md), which was planned and not run.
+- [Open requests with tool search and with groups](experiments/2026-12-23-open-requests-search-and-groups.md): when a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?
 
 ## Limits
 

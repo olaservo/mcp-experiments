@@ -1,0 +1,1419 @@
+{
+ "name": "gcp-kafka",
+ "title": "Managed Service for Apache Kafka MCP server",
+ "publisher": "Google Cloud",
+ "repository": null,
+ "license": null,
+ "source": "https://managedkafka.googleapis.com/mcp",
+ "version": "serverInfo StatelessServer ESF, protocol 2025-06-18",
+ "read": "2026-12-23",
+ "method": "remote tools/list",
+ "tools": [
+  {
+   "name": "create_cluster",
+   "description": "Create a new cluster for Google Cloud Managed service for Apache Kafka.\n\nThis tool returns a long-running operation (LRO) that you can poll using the `get_operation` tool to track the cluster creation status. Cluster creation can take 30 minutes or longer.\n\n**Important Notes:**\n\n*   Do not create the cluster without getting all of the required parameters from the user.\n",
+   "inputSchema": {
+    "description": "Request message for CreateCluster.",
+    "properties": {
+     "caPools": {
+      "description": "Optional. A list of CA pools to pull CA certificates from.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "clusterId": {
+      "description": "Required. The ID to use for the cluster, which will become the final component of the cluster's name.",
+      "type": "string"
+     },
+     "kmsKey": {
+      "description": "Optional. The Cloud KMS Key name to use for encryption.",
+      "type": "string"
+     },
+     "labels": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Optional. Labels for the cluster.",
+      "type": "object"
+     },
+     "memoryBytes": {
+      "description": "Required. The memory to provision for the cluster in bytes. Minimum: 3 GiB.",
+      "format": "int64",
+      "type": "string"
+     },
+     "parent": {
+      "description": "Required. The parent region in which to create the cluster. Format: projects/{project}/locations/{location}",
+      "type": "string"
+     },
+     "rebalanceMode": {
+      "description": "Optional. The rebalance mode for the cluster. If not specified, AUTO_REBALANCE_ON_SCALE_UP will be used.",
+      "enum": [
+       "MODE_UNSPECIFIED",
+       "NO_REBALANCE",
+       "AUTO_REBALANCE_ON_SCALE_UP"
+      ],
+      "type": "string",
+      "x-google-enum-descriptions": [
+       "A mode was not specified. Do not use.",
+       "Do not rebalance automatically.",
+       "Automatically rebalance topic partitions among brokers when the cluster is scaled up."
+      ]
+     },
+     "sslPrincipalMappingRules": {
+      "description": "Optional. A list of rules for mapping from SSL principal names to short names.",
+      "type": "string"
+     },
+     "subnets": {
+      "description": "Required. The VPC subnets for the cluster. Format: projects/{project}/regions/{region}/subnetworks/{subnet_id}",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "vcpuCount": {
+      "description": "Required. The number of vCPUs to provision for the cluster. Minimum: 3.",
+      "format": "int64",
+      "type": "string"
+     }
+    },
+    "required": [
+     "parent",
+     "clusterId",
+     "vcpuCount",
+     "memoryBytes",
+     "subnets"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "update_cluster",
+   "description": "Update an existing Google Cloud Managed service for Apache Kafka cluster.\n\nThis tool returns a long-running operation (LRO) that you can poll using the `get_operation` tool to track the cluster update status. Cluster updates can take 20 minutes or longer.\n\n**Important Notes:**\n\n*   When calling update_cluster, you must provide the name of the cluster to update, formatted as `projects/{project}/locations/{location}/clusters/{cluster}`.\n*   Do not update the cluster without getting all of the required parameters from the user.\n*   To clear a field, use the `fields_to_clear` parameter with a list of field masks (e.g. `[\"labels\", \"tls_config\"]`).\n",
+   "inputSchema": {
+    "description": "Request message for UpdateCluster. Any field provided in the UpdateCluster request will be used to update the cluster. Multiple fields can be specified in the same UpdateCluster request. If no fields are provided other than the cluster name, no updates will take place on the cluster.",
+    "properties": {
+     "allowBrokerDownscaleOnClusterUpscale": {
+      "description": "Optional. If true, allows an update operation that increases the total vCPU and/or memory allocation of the cluster to significantly decrease the per-broker vCPU and/or memory allocation.",
+      "type": "boolean"
+     },
+     "caPools": {
+      "description": "Optional. A list of CA pools to pull CA certificates from.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "fieldsToClear": {
+      "description": "Optional. Fields to clear in the cluster update.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "labels": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Optional. The updated labels for the cluster.",
+      "type": "object"
+     },
+     "memoryBytes": {
+      "description": "Optional. The updated memory to provision for the cluster in bytes.",
+      "format": "int64",
+      "type": "string"
+     },
+     "name": {
+      "description": "Required. The name of the cluster to update. Format: projects/{project}/locations/{location}/clusters/{cluster_id}",
+      "type": "string"
+     },
+     "rebalanceMode": {
+      "description": "Optional. The updated rebalance mode for the cluster.",
+      "enum": [
+       "MODE_UNSPECIFIED",
+       "NO_REBALANCE",
+       "AUTO_REBALANCE_ON_SCALE_UP"
+      ],
+      "type": "string",
+      "x-google-enum-descriptions": [
+       "A mode was not specified. Do not use.",
+       "Do not rebalance automatically.",
+       "Automatically rebalance topic partitions among brokers when the cluster is scaled up."
+      ]
+     },
+     "sslPrincipalMappingRules": {
+      "description": "Optional. A list of rules for mapping from SSL principal names to short names.",
+      "type": "string"
+     },
+     "subnets": {
+      "description": "Optional. The updated VPC subnets for the cluster. Format: projects/{project}/regions/{region}/subnetworks/{subnet_id}",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "vcpuCount": {
+      "description": "Optional. The updated number of vCPUs for the cluster.",
+      "format": "int64",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "delete_cluster",
+   "description": "Deletes a Google Cloud Managed Service for Apache Kafka cluster.\n\nThis tool returns a long-running operation (LRO) that you can poll using the `get_operation` tool to track the cluster deletion status. Cluster deletions can take 10 minutes or longer.\n",
+   "inputSchema": {
+    "description": "Request message for DeleteCluster.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the cluster to delete. Format: projects/{project}/locations/{location}/clusters/{cluster_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_cluster",
+   "description": "Get the details of an existing Google Cloud Managed Service for Apache Kafka cluster.",
+   "inputSchema": {
+    "description": "Request message for GetCluster.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the cluster to retrieve. Format: projects/{project}/locations/{location}/clusters/{cluster_id}",
+      "type": "string"
+     },
+     "view": {
+      "description": "Optional. The view of the cluster to retrieve.",
+      "enum": [
+       "CLUSTER_VIEW_UNSPECIFIED",
+       "CLUSTER_VIEW_BASIC",
+       "CLUSTER_VIEW_FULL"
+      ],
+      "type": "string",
+      "x-google-enum-descriptions": [
+       "The default / unset value. The API will default to the BASIC view.",
+       "Include the basic metadata of the Cluster. This is the default value (for both ListClusters and GetCluster).",
+       "Include everything, including data fetched from the Kafka cluster source of truth."
+      ]
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_clusters",
+   "description": "Lists all clusters for Google Cloud Managed service for Apache Kafka in a given project and location.",
+   "inputSchema": {
+    "description": "Request message for ListClusters.",
+    "properties": {
+     "filter": {
+      "description": "Optional. Filter expression for the result.",
+      "type": "string"
+     },
+     "orderBy": {
+      "description": "Optional. Order by fields for the result.",
+      "type": "string"
+     },
+     "pageSize": {
+      "description": "Optional. The maximum number of clusters to return.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListClusters` call.",
+      "type": "string"
+     },
+     "parent": {
+      "description": "Required. The parent location whose clusters are to be listed. Format: projects/{project}/locations/{location}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "parent"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_operation",
+   "description": "Get the status of a long-running operation (LRO).\n\n**Usage**\n\nSome tools (`create_cluster` and `update_cluster`) return a long-running operation.\nYou can use this tool to get the status of the operation.\n\n**Parameters**\n\n*   `name`: The name of the operation to get. It corresponds to the `name` field in the long-running operation. It should be in the format of `projects/{project}/locations/{location}/operations/{operation}`.\n\n**Returns**\n\n*   An `Operation` object that contains the status of the operation.\n*   If the operation is not complete, the response will be empty.\n*   If the operation is complete, the response will contain either:\n    * A `response` field that contains the result of the operation and indicates that it was successful.\n    * A `error` field that indicates any errors that occurred during the operation.\n",
+   "inputSchema": {
+    "description": "Request message for GetOperation.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the operation resource.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "create_topic",
+   "description": "Create a new Google Cloud Managed Service for Apache Kafka topic.\n",
+   "inputSchema": {
+    "description": "Request message for CreateTopic.",
+    "properties": {
+     "configs": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Optional. Configurations for the topic that are overridden from the cluster defaults.",
+      "type": "object"
+     },
+     "parent": {
+      "description": "Required. The parent cluster in which to create the topic. Format: projects/{project}/locations/{location}/clusters/{cluster_id}",
+      "type": "string"
+     },
+     "partitionCount": {
+      "description": "Required. The number of partitions this topic has.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "replicationFactor": {
+      "description": "Required. The number of replicas of each partition.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "topicId": {
+      "description": "Required. The ID to use for the topic, which will become the final component of the topic's name.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "parent",
+     "topicId",
+     "partitionCount",
+     "replicationFactor"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "update_topic",
+   "description": "Update an existing Google Cloud Managed service for Apache Kafka topic.\n\n**Important Notes:**\n\n*   The UpdateTopic request requires the name of the topic to be updated in the format `projects/{project}/locations/{location}/clusters/{cluster}/topics/{topic}`.\n",
+   "inputSchema": {
+    "description": "Request message for UpdateTopic.",
+    "properties": {
+     "configs": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Optional. Configurations for the topic that are overridden from the cluster defaults. Note that this will replace the entire set of configs for the topic.",
+      "type": "object"
+     },
+     "fieldsToClear": {
+      "description": "Optional. Fields to clear in the topic update.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "name": {
+      "description": "Required. The name of the topic to update. Format: projects/{project}/locations/{location}/clusters/{cluster_id}/topics/{topic_id}",
+      "type": "string"
+     },
+     "partitionCount": {
+      "description": "Optional. The number of partitions this topic has.",
+      "format": "int32",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "delete_topic",
+   "description": "Deletes a Google Cloud Managed Service for Apache Kafka topic.\n",
+   "inputSchema": {
+    "description": "Request message for DeleteTopic.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the topic to delete. Format: projects/{project}/locations/{location}/clusters/{cluster_id}/topics/{topic_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_topic",
+   "description": "Get the details of an existing Google Cloud Managed Service for Apache Kafka topic.",
+   "inputSchema": {
+    "description": "Request message for GetTopic.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the topic to retrieve. Format: projects/{project}/locations/{location}/clusters/{cluster_id}/topics/{topic_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_topics",
+   "description": "List all topics for Google Cloud Managed Service for Apache Kafka for a given project, location, and cluster.",
+   "inputSchema": {
+    "description": "Request message for ListTopics.",
+    "properties": {
+     "pageSize": {
+      "description": "Optional. The maximum number of topics to return.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListTopics` call.",
+      "type": "string"
+     },
+     "parent": {
+      "description": "Required. The parent cluster whose topics are to be listed. Format: projects/{project}/locations/{location}/clusters/{cluster_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "parent"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "update_consumer_group",
+   "description": "Update an existing Google Cloud Managed Service for Apache Kafka consumer group. This tool can only be used to update the offsets for topics consumed by the group.\n\n**Important Notes:**\n\n*   To update a consumer group's offsets, the consumer group must be inactive (i.e., there are no active consumers in the group), and topics with new offsets must be provided.\n*   Before making an update, the agent should call `get_consumer_group` to retrieve the current consumer group configuration.\n",
+   "inputSchema": {
+    "$defs": {
+     "ConsumerPartitionMetadata": {
+      "description": "Metadata for a consumer group corresponding to a specific partition.",
+      "properties": {
+       "metadata": {
+        "description": "Optional. The associated metadata for this partition, or empty if it does not exist.",
+        "type": "string"
+       },
+       "offset": {
+        "description": "Required. The current offset for this partition, or 0 if no offset has been committed.",
+        "format": "int64",
+        "type": "string"
+       }
+      },
+      "required": [
+       "offset"
+      ],
+      "type": "object"
+     },
+     "ConsumerTopicMetadata": {
+      "description": "Metadata for a consumer group corresponding to a specific topic.",
+      "properties": {
+       "partitions": {
+        "additionalProperties": {
+         "$ref": "#/$defs/ConsumerPartitionMetadata"
+        },
+        "description": "Optional. Metadata for this consumer group and topic for all partition indexes it has metadata for.",
+        "type": "object"
+       }
+      },
+      "type": "object"
+     }
+    },
+    "description": "Request message for UpdateConsumerGroup.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the consumer group to update. Format: projects/{project}/locations/{location}/clusters/{cluster_id}/consumerGroups/{consumer_group_id}",
+      "type": "string"
+     },
+     "topics": {
+      "additionalProperties": {
+       "$ref": "#/$defs/ConsumerTopicMetadata"
+      },
+      "description": "Optional. The topics and partitions for which to update offsets. The key of the map is a topic name, structured like: projects/{project}/locations/{location}/clusters/{cluster}/topics/{topic}",
+      "type": "object"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "delete_consumer_group",
+   "description": "Deletes a Google Cloud Managed Service for Apache Kafka consumer group.\n",
+   "inputSchema": {
+    "description": "Request message for DeleteConsumerGroup.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the consumer group to delete. Format: projects/{project}/locations/{location}/clusters/{cluster_id}/consumerGroups/{consumer_group_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_consumer_group",
+   "description": "Get the details of an existing Google Cloud Managed Service for Apache Kafka consumer group.",
+   "inputSchema": {
+    "description": "Request message for GetConsumerGroup.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the consumer group to retrieve. Format: projects/{project}/locations/{location}/clusters/{cluster_id}/consumerGroups/{consumer_group_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_consumer_groups",
+   "description": "List all consumer groups for Google Cloud Managed Service for Apache Kafka for a given project, location, and cluster.",
+   "inputSchema": {
+    "description": "Request message for ListConsumerGroups.",
+    "properties": {
+     "pageSize": {
+      "description": "Optional. The maximum number of consumer groups to return.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListConsumerGroups` call.",
+      "type": "string"
+     },
+     "parent": {
+      "description": "Required. The parent cluster whose consumer groups are to be listed. Format: projects/{project}/locations/{location}/clusters/{cluster_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "parent"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_acl",
+   "description": "Get the details of an existing Google Cloud Managed Service for Apache Kafka ACL.",
+   "inputSchema": {
+    "description": "Request message for GetAcl.",
+    "properties": {
+     "parent": {
+      "description": "Required. The parent cluster in which to get the ACL. Format: projects/{project}/locations/{location}/clusters/{cluster_id}",
+      "type": "string"
+     },
+     "patternType": {
+      "description": "Required. The pattern type for the ACL.",
+      "enum": [
+       "PATTERN_TYPE_UNSPECIFIED",
+       "LITERAL",
+       "PREFIXED"
+      ],
+      "type": "string",
+      "x-google-enum-descriptions": [
+       "Unspecified pattern type.",
+       "Literal pattern type.",
+       "Prefixed pattern type."
+      ]
+     },
+     "resourceName": {
+      "description": "Required. The resource name for the ACL.",
+      "type": "string"
+     },
+     "resourceType": {
+      "description": "Required. The resource type for the ACL.",
+      "enum": [
+       "RESOURCE_TYPE_UNSPECIFIED",
+       "CLUSTER",
+       "TOPIC",
+       "CONSUMER_GROUP",
+       "TRANSACTIONAL_ID"
+      ],
+      "type": "string",
+      "x-google-enum-descriptions": [
+       "Unspecified resource type.",
+       "Cluster resource type.",
+       "Topic resource type.",
+       "Consumer group resource type.",
+       "Transactional ID resource type."
+      ]
+     }
+    },
+    "required": [
+     "parent",
+     "resourceType",
+     "resourceName",
+     "patternType"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_acls",
+   "description": "List all ACLs for Google Cloud Managed Service for Apache Kafka for a given project, location, and cluster.",
+   "inputSchema": {
+    "description": "Request message for ListAcls.",
+    "properties": {
+     "pageSize": {
+      "description": "Optional. The maximum number of ACLs to return.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListAcls` call.",
+      "type": "string"
+     },
+     "parent": {
+      "description": "Required. The parent cluster whose ACLs are to be listed. Format: projects/{project}/locations/{location}/clusters/{cluster_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "parent"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "add_acl_entry",
+   "description": "Adds an ACL entry to an existing Google Cloud Managed Service for Apache Kafka ACL. If the ACL does not exist, it will be created.\nThe following fields must be provided:\n*   `cluster` (required): The cluster in which to add the ACL entry. Structured like `projects/{project}/locations/{location}/clusters/{cluster}`.\n*   `resource_type` (required): The resource type for the ACL. Accepted values: CLUSTER, TOPIC, CONSUMER_GROUP, TRANSACTIONAL_ID.\n*   `resource_name` (required): The resource name for the ACL. Can be the wildcard literal \"*\".\n*   `pattern_type` (optional): The pattern type for the ACL. Accepted values: LITERAL, PREFIXED. If not specified, defaults to LITERAL.\n*   `principal` (required): The principal. Specified as Google Cloud account, with the Kafka StandardAuthorizer prefix \"User:\". For example: `\"User:test-kafka-client@test-project.iam.gserviceaccount.com\"`. Can be the wildcard \"User:*\" to refer to all users.\n*   `operation` (required): The operation type. Allowed values are (case insensitive): ALL, READ, WRITE, CREATE, DELETE, ALTER, DESCRIBE, CLUSTER_ACTION, DESCRIBE_CONFIGS, ALTER_CONFIGS, and IDEMPOTENT_WRITE.\n*   `permission_type` (optional): The permission type. Accepted values are (case insensitive): ALLOW, DENY. If not specified, defaults to ALLOW.\n\n**Important Notes:**\n\n*   Certain resource types only allow certain operations.\n    *   For the `cluster` resource type, only CREATE, CLUSTER_ACTION, DESCRIBE_CONFIGS, ALTER_CONFIGS, IDEMPOTENT_WRITE, ALTER, DESCRIBE, and ALL are allowed.\n    *   For the `topic` resource type, only READ, WRITE, CREATE, DESCRIBE, DELETE, ALTER, DESCRIBE_CONFIGS, ALTER_CONFIGS, and ALL are allowed.\n    *   For the `consumerGroup` resource type, only READ, DESCRIBE, DELETE, and ALL are allowed.\n    *   For the `transactionalId` resource type only DESCRIBE, WRITE, and ALL are allowed.\n",
+   "inputSchema": {
+    "description": "Request message for AddAclEntry.",
+    "properties": {
+     "cluster": {
+      "description": "Required. The cluster in which to add the ACL entry. Format: projects/{project}/locations/{location}/clusters/{cluster_id}",
+      "type": "string"
+     },
+     "operation": {
+      "description": "Required. The operation for the ACL entry. Example: READ, WRITE, or ALL.",
+      "type": "string"
+     },
+     "patternType": {
+      "description": "Optional. The pattern type for the ACL. If not specified, defaults to LITERAL.",
+      "enum": [
+       "PATTERN_TYPE_UNSPECIFIED",
+       "LITERAL",
+       "PREFIXED"
+      ],
+      "type": "string",
+      "x-google-enum-descriptions": [
+       "Unspecified pattern type.",
+       "Literal pattern type.",
+       "Prefixed pattern type."
+      ]
+     },
+     "permissionType": {
+      "description": "Optional. The permission type for the ACL entry. If not specified, defaults to ALLOW.",
+      "type": "string"
+     },
+     "principal": {
+      "description": "Required. The principal for the ACL entry. Example: \"User:test-kafka-client@test-project.iam.gserviceaccount.com\" or \"User:*\" for all users.",
+      "type": "string"
+     },
+     "resourceName": {
+      "description": "Required. The resource name for the ACL.",
+      "type": "string"
+     },
+     "resourceType": {
+      "description": "Required. The resource type for the ACL.",
+      "enum": [
+       "RESOURCE_TYPE_UNSPECIFIED",
+       "CLUSTER",
+       "TOPIC",
+       "CONSUMER_GROUP",
+       "TRANSACTIONAL_ID"
+      ],
+      "type": "string",
+      "x-google-enum-descriptions": [
+       "Unspecified resource type.",
+       "Cluster resource type.",
+       "Topic resource type.",
+       "Consumer group resource type.",
+       "Transactional ID resource type."
+      ]
+     }
+    },
+    "required": [
+     "cluster",
+     "resourceType",
+     "resourceName",
+     "principal",
+     "operation"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "remove_acl_entry",
+   "description": "Removes an ACL entry from an existing Google Cloud Managed service for Apache Kafka ACL. If the removed entry was the last one in the ACL, the ACL will be deleted.\nThe following fields must be provided:\n*   `cluster` (required): The cluster in which to remove the ACL entry. Structured like `projects/{project}/locations/{location}/clusters/{cluster}`.\n*   `resource_type` (required): The resource type for the ACL. Accepted values: CLUSTER, TOPIC, CONSUMER_GROUP, TRANSACTIONAL_ID.\n*   `resource_name` (required): The resource name for the ACL. Can be the wildcard literal \"*\".\n*   `pattern_type` (optional): The pattern type for the ACL. Accepted values: LITERAL, PREFIXED. If not specified, defaults to LITERAL.\n*   `principal` (required): The principal. Specified as Google Cloud account, with the Kafka StandardAuthorizer prefix \"User:\". For example: `\"User:test-kafka-client@test-project.iam.gserviceaccount.com\"`. Can be the wildcard \"User:*\" to refer to all users.\n*   `operation` (required): The operation type. Allowed values are (case insensitive): ALL, READ, WRITE, CREATE, DELETE, ALTER, DESCRIBE, CLUSTER_ACTION, DESCRIBE_CONFIGS, ALTER_CONFIGS, and IDEMPOTENT_WRITE.\n*   `permission_type` (optional): The permission type. Accepted values are (case insensitive): ALLOW, DENY. If not specified, defaults to ALLOW.\n",
+   "inputSchema": {
+    "description": "Request message for RemoveAclEntry.",
+    "properties": {
+     "cluster": {
+      "description": "Required. The cluster in which to remove the ACL entry. Format: projects/{project}/locations/{location}/clusters/{cluster_id}",
+      "type": "string"
+     },
+     "operation": {
+      "description": "Required. The operation for the ACL entry. Example: READ, WRITE, or ALL.",
+      "type": "string"
+     },
+     "patternType": {
+      "description": "Optional. The pattern type for the ACL. If not specified, defaults to LITERAL.",
+      "enum": [
+       "PATTERN_TYPE_UNSPECIFIED",
+       "LITERAL",
+       "PREFIXED"
+      ],
+      "type": "string",
+      "x-google-enum-descriptions": [
+       "Unspecified pattern type.",
+       "Literal pattern type.",
+       "Prefixed pattern type."
+      ]
+     },
+     "permissionType": {
+      "description": "Optional. The permission type for the ACL entry. If not specified, defaults to ALLOW.",
+      "type": "string"
+     },
+     "principal": {
+      "description": "Required. The principal for the ACL entry. Example: \"User:test-kafka-client@test-project.iam.gserviceaccount.com\" or \"User:*\" for all users.",
+      "type": "string"
+     },
+     "resourceName": {
+      "description": "Required. The resource name for the ACL.",
+      "type": "string"
+     },
+     "resourceType": {
+      "description": "Required. The resource type for the ACL.",
+      "enum": [
+       "RESOURCE_TYPE_UNSPECIFIED",
+       "CLUSTER",
+       "TOPIC",
+       "CONSUMER_GROUP",
+       "TRANSACTIONAL_ID"
+      ],
+      "type": "string",
+      "x-google-enum-descriptions": [
+       "Unspecified resource type.",
+       "Cluster resource type.",
+       "Topic resource type.",
+       "Consumer group resource type.",
+       "Transactional ID resource type."
+      ]
+     }
+    },
+    "required": [
+     "cluster",
+     "resourceType",
+     "resourceName",
+     "principal",
+     "operation"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "create_connect_cluster",
+   "description": "Create a new Google Cloud Managed Service for Apache Kafka Connect cluster.\n\nThis tool returns a long-running operation (LRO) that you can poll using the `get_operation` tool to track the Connect cluster creation status. Connect cluster creation can take 20 minutes or longer.\n\n**Important Notes:**\n\n*   Do not create the connect cluster without getting all of the required parameters first.\n",
+   "inputSchema": {
+    "description": "Request message for CreateConnectCluster.",
+    "properties": {
+     "connectClusterId": {
+      "description": "Required. The ID to use for the Connect cluster, which will become the final component of the Connect cluster's name.",
+      "type": "string"
+     },
+     "dnsDomainNames": {
+      "description": "Optional. Additional DNS domain names from the subnets' networks to be made visible to the Connect Cluster.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "kafkaCluster": {
+      "description": "Required. The Kafka cluster to attach to this Connect cluster.",
+      "type": "string"
+     },
+     "labels": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Optional. Labels as key value pairs.",
+      "type": "object"
+     },
+     "memoryBytes": {
+      "description": "Required. The memory to provision for the Connect cluster in bytes. Minimum: 3 GiB.",
+      "format": "int64",
+      "type": "string"
+     },
+     "parent": {
+      "description": "Required. The parent region in which to create the Connect cluster. Format: projects/{project}/locations/{location}",
+      "type": "string"
+     },
+     "secretPaths": {
+      "description": "Optional. Secrets to load into workers.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "subnets": {
+      "description": "Required. The VPC subnets for the Connect cluster. Format: projects/{project}/regions/{region}/subnetworks/{subnet_id}",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "vcpuCount": {
+      "description": "Required. The number of vCPUs to provision for the Connect cluster. Minimum: 3.",
+      "format": "int64",
+      "type": "string"
+     }
+    },
+    "required": [
+     "parent",
+     "connectClusterId",
+     "kafkaCluster",
+     "vcpuCount",
+     "memoryBytes",
+     "subnets"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "update_connect_cluster",
+   "description": "Update an existing Google Cloud Managed service for Apache Kafka Connect cluster.\n\nThis tool returns a long-running operation (LRO) that you can poll using the `get_operation` tool to track the Connect cluster update status. Connect cluster updates can take 20 minutes or longer.\n\n**Important Notes:**\n\n*   When calling update_connect_cluster, you must provide the name of the Connect cluster to update, formatted as `projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}`.\n*   The `kafka_cluster` field is immutable and cannot be updated after creation.\n*   To clear a field, use the `fields_to_clear` parameter with a list of field masks.\n",
+   "inputSchema": {
+    "description": "Request message for UpdateConnectCluster.",
+    "properties": {
+     "dnsDomainNames": {
+      "description": "Optional. The updated additional DNS domain names from the subnets' networks to be made visible to the Connect Cluster.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "fieldsToClear": {
+      "description": "Optional. Fields to clear in the Connect cluster update.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "labels": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Optional. The updated labels for the Connect cluster.",
+      "type": "object"
+     },
+     "memoryBytes": {
+      "description": "Optional. The memory to provision for the Connect cluster in bytes.",
+      "format": "int64",
+      "type": "string"
+     },
+     "name": {
+      "description": "Required. The name of the Connect cluster to update. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}",
+      "type": "string"
+     },
+     "secretPaths": {
+      "description": "Optional. The updated secrets to load into workers.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "subnets": {
+      "description": "Optional. The updated VPC subnets for the Connect cluster. Format: projects/{project}/regions/{region}/subnetworks/{subnet_id}",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "vcpuCount": {
+      "description": "Optional. The number of vCPUs to provision for the Connect cluster.",
+      "format": "int64",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "delete_connect_cluster",
+   "description": "Deletes a Google Cloud Managed service for Apache Kafka Connect cluster.\n\nThis tool returns a long-running operation (LRO) that you can poll using the `get_operation` tool to track the Connect cluster deletion status. Connect cluster deletions can take 10 minutes or longer.\n",
+   "inputSchema": {
+    "description": "Request message for DeleteConnectCluster.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the Connect cluster to delete. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_connect_cluster",
+   "description": "Get the details of an existing Google Cloud Managed service for Apache Kafka Connect cluster.",
+   "inputSchema": {
+    "description": "Request message for GetConnectCluster.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the Connect cluster to retrieve. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_connect_clusters",
+   "description": "List all Connect clusters for Google Cloud Managed Service for Apache Kafka Connect for a given project and location.",
+   "inputSchema": {
+    "description": "Request message for ListConnectClusters.",
+    "properties": {
+     "filter": {
+      "description": "Optional. Filter expression for the result.",
+      "type": "string"
+     },
+     "orderBy": {
+      "description": "Optional. Order by fields for the result.",
+      "type": "string"
+     },
+     "pageSize": {
+      "description": "Optional. The maximum number of Connect clusters to return.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListConnectClusters` call.",
+      "type": "string"
+     },
+     "parent": {
+      "description": "Required. The parent location whose Connect clusters are to be listed. Format: projects/{project}/locations/{location}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "parent"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "create_connector",
+   "description": "Create a new Google Cloud Managed service for Apache Kafka Connect connector.\n\nThe user should first be prompted on which connector type they want to create, and then provide the necessary properties for that connector type in the `configs` field. Only use the example configuration for reference. The following connector types are supported:\n\n*   **`configs` (required):** Key-value pairs for connector properties. The available connector types are:\n    *   MirrorMaker 2.0 Source connector\n        *   Example Configuration:\n            *   `connector.class` (required): \"org.apache.kafka.connect.mirror.MirrorSourceConnector\"\n            *   `name`: \"MM2_CONNECTOR_ID\"\n            *   `source.cluster.alias` (required): \"source\"\n            *   `target.cluster.alias` (required): \"target\"\n            *   `topics` (required): \"TOPIC_NAME\"\n            *   `source.cluster.bootstrap.servers` (required): \"SOURCE_CLUSTER_DNS\"\n            *   `target.cluster.bootstrap.servers` (required): \"TARGET_CLUSTER_DNS\"\n            *   `offset-syncs.topic.replication.factor`: \"1\"\n            *   `source.cluster.security.protocol`: \"SASL_SSL\"\n            *   `source.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `source.cluster.sasl.login.callback.handler.class`: com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\n            *   `source.cluster.sasl.jaas.config`: org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\n            *   `target.cluster.security.protocol`: \"SASL_SSL\"\n            *   `target.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `target.cluster.sasl.login.callback.handler.class`: \"com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\"\n            *   `target.cluster.sasl.jaas.config`: \"org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\"\n        *   Replace with these:\n            *   `MM2_CONNECTOR_ID`: The ID or name of the MirrorMaker 2.0 Source connector.\n            *   `TOPIC_NAME`: The name of the Kafka topic(s) to mirror.\n            *   `SOURCE_CLUSTER_DNS`: The DNS endpoint for the source Kafka cluster.\n            *   `TARGET_CLUSTER_DNS`: The DNS endpoint for the target Kafka cluster.\n    *   MirrorMaker 2.0 Checkpoint connector\n        *   Example Configuration:\n            *   `connector.class` (required): \"org.apache.kafka.connect.mirror.MirrorCheckpointConnector\"\n            *   `name`: \"MM2_CONNECTOR_ID\"\n            *   `source.cluster.alias` (required): \"source\"\n            *   `target.cluster.alias` (required): \"target\"\n            *   `consumer-groups` (required): \"CONSUMER_GROUP_NAME\"\n            *   `source.cluster.bootstrap.servers` (required): \"SOURCE_CLUSTER_DNS\"\n            *   `target.cluster.bootstrap.servers` (required): \"TARGET_CLUSTER_DNS\"\n            *   `source.cluster.security.protocol`: \"SASL_SSL\"\n            *   `source.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `source.cluster.sasl.login.callback.handler.class`: com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\n            *   `source.cluster.sasl.jaas.config`: org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\n            *   `target.cluster.security.protocol`: \"SASL_SSL\"\n            *   `target.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `target.cluster.sasl.login.callback.handler.class`: \"com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\"\n            *   `target.cluster.sasl.jaas.config`: \"org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\"\n        *   Replace with these:\n            *   `MM2_CONNECTOR_ID`: The ID or name of the MirrorMaker 2.0 Source connector.\n            *   `CONSUMER_GROUP_NAME`: The name of the consumer group to use for the checkpoint connector.\n            *   `SOURCE_CLUSTER_DNS`: The DNS endpoint for the source Kafka cluster.\n            *   `TARGET_CLUSTER_DNS`: The DNS endpoint for the target Kafka cluster.\n    *   MirrorMaker 2.0 Heartbeat connector\n        *   Example Configuration:\n            *   `connector.class` (required): \"org.apache.kafka.connect.mirror.MirrorHeartbeatConnector\"\n            *   `name`: \"MM2_CONNECTOR_ID\"\n            *   `source.cluster.alias` (required): \"source\"\n            *   `target.cluster.alias` (required): \"target\"\n            *   `consumer-groups` (required): \"CONSUMER_GROUP_NAME\"\n            *   `source.cluster.bootstrap.servers` (required): \"SOURCE_CLUSTER_DNS\"\n            *   `target.cluster.bootstrap.servers` (required): \"TARGET_CLUSTER_DNS\"\n            *   `source.cluster.security.protocol`: \"SASL_SSL\"\n            *   `source.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `source.cluster.sasl.login.callback.handler.class`: com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\n            *   `source.cluster.sasl.jaas.config`: org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\n            *   `target.cluster.security.protocol`: \"SASL_SSL\"\n            *   `target.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `target.cluster.sasl.login.callback.handler.class`: \"com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\"\n            *   `target.cluster.sasl.jaas.config`: \"org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\"\n        *   Replace with these:\n            *   `MM2_CONNECTOR_ID`: The ID or name of the MirrorMaker 2.0 Heartbeat connector.\n            *   `CONSUMER_GROUP_NAME`: The name of the consumer group to use for the heartbeat connector.\n            *   `SOURCE_CLUSTER_DNS`: The DNS endpoint for the source Kafka cluster.\n            *   `TARGET_CLUSTER_DNS`: The DNS endpoint for the target Kafka cluster.\n    *   BigQuery Sink connector\n        *   Example Configuration:\n            *   `name`: \"BQ_SINK_CONNECTOR_ID\"\n            *   `project` (required): \"GCP_PROJECT_ID\"\n            *   `topics`: \"TOPIC_ID\"\n            *   `tasks.max`: \"3\"\n            *   `connector.class` (required): \"com.wepay.kafka.connect.bigquery.BigQuerySinkConnector\"\n            *   `key.converter`: \"org.apache.kafka.connect.storage.StringConverter\"\n            *   `value.converter`: \"org.apache.kafka.connect.json.JsonConverter\"\n            *   `value.converter.schemas.enable`: \"false\"\n            *   `defaultDataset` (`required`): \"BQ_DATASET_ID\"\n        *    Replace with these:\n            *   `BQ_SINK_CONNECTOR_ID`: The ID or name of the BigQuery Sink connector. The name of a connector is immutable.\n            *   `GCP_PROJECT_ID`: The ID of the Google Cloud project where your BigQuery dataset resides.\n            *   `TOPIC_ID`: The ID of the Managed Service for Apache Kafka topic from which the data flows to the BigQuery Sink connector.\n            *   `BQ_DATASET_ID`: The ID of the BigQuery dataset that acts as the sink for the pipeline.\n    *   Cloud Storage Sink connector\n        *   Example Configuration:\n            *   `name`: \"GCS_SINK_CONNECTOR_ID\"\n            *   `connector.class` (required): \"io.aiven.kafka.connect.gcs.GcsSinkConnector\"\n            *   `tasks.max`: \"1\"\n            *   `topics` (required): \"TOPIC_ID\"\n            *   `gcs.bucket.name` (required): \"GCS_BUCKET_NAME\"\n            *   `gcs.credentials.default`: \"true\"\n            *   `format.output.type`: \"json\"\n            *   `value.converter`: \"org.apache.kafka.connect.json.JsonConverter\"\n            *   `value.converter.schemas.enable`: \"false\"\n            *   `key.converter`: \"org.apache.kafka.connect.storage.StringConverter\"\n        *    Replace with these:\n            *   `TOPIC_ID`: The ID of the Managed Service for Apache Kafka topic from which the data flows to the Cloud Storage Sink connector.\n            *   `GCS_BUCKET_NAME`: The name of the Cloud Storage bucket that acts as a sink for the pipeline.\n            *   `GCS_SINK_CONNECTOR_ID`: The ID or name of the Cloud Storage Sink connector. The name of a connector is immutable.\n    *   Pub/Sub Source connector\n        *   Example Configuration:\n            *   `connector.class` (required): \"com.google.pubsub.kafka.source.CloudPubSubSourceConnector\"\n            *   `cps.project` (required): \"PROJECT_ID\"\n            *   `cps.subscription` (required): \"PUBSUB_SUBSCRIPTION_ID\"\n            *   `kafka.topic` (required): \"KAFKA_TOPIC_ID\"\n            *   `value.converter`: \"org.apache.kafka.connect.converters.ByteArrayConverter\"\n            *   `key.converter`: \"org.apache.kafka.connect.storage.StringConverter\"\n            *   `tasks.max`: \"3\"\n        *   Replace with these:\n            *   `PROJECT_ID`: The ID of the Google Cloud project where the Pub/Sub subscription resides.\n            *   `PUBSUB_SUBSCRIPTION_ID`: The ID of the Pub/Sub subscription to pull data from.\n            *   `KAFKA_TOPIC_ID`: The ID of the Kafka topic where data is written.\n    *   Pub/Sub Sink connector\n        *   Example Configuration:\n            *   `connector.class`: \"com.google.pubsub.kafka.sink.CloudPubSubSinkConnector\"\n            *   `name`: \"CPS_SINK_CONNECTOR_ID\"\n            *   `tasks.max`: \"1\"\n            *   `topics`: \"TOPIC_ID\"\n            *   `value.converter`: \"org.apache.kafka.connect.storage.StringConverter\"\n            *   `key.converter`: \"org.apache.kafka.connect.storage.StringConverter\"\n            *   `cps.topic`: \"CPS_TOPIC_ID\"\n            *   `cps.project`: \"GCP_PROJECT_ID\"\n        *    Replace with these:\n            *   `CPS_SINK_CONNECTOR_ID`: The ID or name of the Pub/Sub Sink connector. The name of a connector is immutable.\n            *   `TOPIC_ID`: The ID of the Managed Service for Apache Kafka topic from which data is read by the Pub/Sub Sink connector.\n            *   `CPS_TOPIC_ID`: The ID of the Pub/Sub topic to which data is published.\n            *   `GCP_PROJECT_ID`: The ID of the Google Cloud project where your Pub/Sub topic resides.\n*   **`task_restart_policy` (optional):** A policy that specifies how to restart failed connector tasks. If not set, failed tasks won't be restarted.\n    *   **`minimum_backoff` (optional):** The minimum amount of time to wait before retrying a failed task (e.g., \"60s\"). Defaults to 60 seconds.\n    *   **`maximum_backoff` (optional):** The maximum amount of time to wait before retrying a failed task (e.g., \"43200s\" for 12 hours). Defaults to 12 hours.\n    *   **`task_retry_disabled` (optional):** If true, task retry is disabled.\n\n**Important Notes:**\n\n*   The configs field should be formatted as a JSON object, for example: `\"configs\":{\"name\":\"my-connector\",\"tasks.max\":\"1\",\"gcs.bucket.name\",...}`. Do not add unnecessary quotes around the keys or values.\n",
+   "inputSchema": {
+    "description": "Request message for CreateConnector.",
+    "properties": {
+     "configs": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Optional. Connector config as keys/values.",
+      "type": "object"
+     },
+     "connectorId": {
+      "description": "Required. The ID to use for the connector, which will become the final component of the connector's name.",
+      "type": "string"
+     },
+     "parent": {
+      "description": "Required. The parent Connect cluster in which to create the connector. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}",
+      "type": "string"
+     },
+     "taskRestartPolicyMaximumBackoff": {
+      "description": "Optional. The maximum amount of time to wait before retrying a failed task.",
+      "format": "google-duration",
+      "type": "string"
+     },
+     "taskRestartPolicyMinimumBackoff": {
+      "description": "Optional. The minimum amount of time to wait before retrying a failed task.",
+      "format": "google-duration",
+      "type": "string"
+     },
+     "taskRestartPolicyTaskRetryDisabled": {
+      "description": "Optional. If true, task retry is disabled.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "parent",
+     "connectorId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "update_connector",
+   "description": "Update an existing Google Cloud Managed Service for Apache Kafka Connect connector.\n\nThe `configs` field can be updated. The agent can first use the `get_connector` method to get the current connector configuration, to provide a baseline configuration for the user to edit. Use the example configurations provided below for reference.\n\n*   **configs:** Key-value pairs for connector properties. The following connectors support configuration updates:\n    *   MirrorMaker 2.0 Source connector\n        *   Example Configuration:\n            *   `connector.class` (required): \"org.apache.kafka.connect.mirror.MirrorSourceConnector\"\n            *   `name`: \"MM2_CONNECTOR_ID\"\n            *   `source.cluster.alias` (required): \"source\"\n            *   `target.cluster.alias` (required): \"target\"\n            *   `topics` (required): \"TOPIC_NAME\"\n            *   `source.cluster.bootstrap.servers` (required): \"SOURCE_CLUSTER_DNS\"\n            *   `target.cluster.bootstrap.servers` (required): \"TARGET_CLUSTER_DNS\"\n            *   `offset-syncs.topic.replication.factor`: \"1\"\n            *   `source.cluster.security.protocol`: \"SASL_SSL\"\n            *   `source.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `source.cluster.sasl.login.callback.handler.class`: com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\n            *   `source.cluster.sasl.jaas.config`: org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\n            *   `target.cluster.security.protocol`: \"SASL_SSL\"\n            *   `target.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `target.cluster.sasl.login.callback.handler.class`: \"com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\"\n            *   `target.cluster.sasl.jaas.config`: \"org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\"\n        *   Replace with these:\n            *   `MM2_CONNECTOR_ID`: The ID or name of the MirrorMaker 2.0 Source connector.\n            *   `TOPIC_NAME`: The name of the Kafka topic(s) to mirror.\n            *   `SOURCE_CLUSTER_DNS`: The DNS endpoint for the source Kafka cluster.\n            *   `TARGET_CLUSTER_DNS`: The DNS endpoint for the target Kafka cluster.\n    *   MirrorMaker 2.0 Checkpoint connector\n        *   Example Configuration:\n            *   `connector.class` (required): \"org.apache.kafka.connect.mirror.MirrorCheckpointConnector\"\n            *   `name`: \"MM2_CONNECTOR_ID\"\n            *   `source.cluster.alias` (required): \"source\"\n            *   `target.cluster.alias` (required): \"target\"\n            *   `consumer-groups` (required): \"CONSUMER_GROUP_NAME\"\n            *   `source.cluster.bootstrap.servers` (required): \"SOURCE_CLUSTER_DNS\"\n            *   `target.cluster.bootstrap.servers` (required): \"TARGET_CLUSTER_DNS\"\n            *   `source.cluster.security.protocol`: \"SASL_SSL\"\n            *   `source.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `source.cluster.sasl.login.callback.handler.class`: com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\n            *   `source.cluster.sasl.jaas.config`: org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\n            *   `target.cluster.security.protocol`: \"SASL_SSL\"\n            *   `target.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `target.cluster.sasl.login.callback.handler.class`: \"com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\"\n            *   `target.cluster.sasl.jaas.config`: \"org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\"\n        *   Replace with these:\n            *   `MM2_CONNECTOR_ID`: The ID or name of the MirrorMaker 2.0 Source connector.\n            *   `CONSUMER_GROUP_NAME`: The name of the consumer group to use for the checkpoint connector.\n            *   `SOURCE_CLUSTER_DNS`: The DNS endpoint for the source Kafka cluster.\n            *   `TARGET_CLUSTER_DNS`: The DNS endpoint for the target Kafka cluster.\n    *   MirrorMaker 2.0 Heartbeat connector\n        *   Example Configuration:\n            *   `connector.class` (required): \"org.apache.kafka.connect.mirror.MirrorHeartbeatConnector\"\n            *   `name`: \"MM2_CONNECTOR_ID\"\n            *   `source.cluster.alias` (required): \"source\"\n            *   `target.cluster.alias` (required): \"target\"\n            *   `consumer-groups` (required): \"CONSUMER_GROUP_NAME\"\n            *   `source.cluster.bootstrap.servers` (required): \"SOURCE_CLUSTER_DNS\"\n            *   `target.cluster.bootstrap.servers` (required): \"TARGET_CLUSTER_DNS\"\n            *   `source.cluster.security.protocol`: \"SASL_SSL\"\n            *   `source.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `source.cluster.sasl.login.callback.handler.class`: com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\n            *   `source.cluster.sasl.jaas.config`: org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\n            *   `target.cluster.security.protocol`: \"SASL_SSL\"\n            *   `target.cluster.sasl.mechanism`: \"OAUTHBEARER\"\n            *   `target.cluster.sasl.login.callback.handler.class`: \"com.google.cloud.hosted.kafka.auth.GcpLoginCallbackHandler\"\n            *   `target.cluster.sasl.jaas.config`: \"org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required;\"\n        *   Replace with these:\n            *   `MM2_CONNECTOR_ID`: The ID or name of the MirrorMaker 2.0 Heartbeat connector.\n            *   `CONSUMER_GROUP_NAME`: The name of the consumer group to use for the heartbeat connector.\n            *   `SOURCE_CLUSTER_DNS`: The DNS endpoint for the source Kafka cluster.\n            *   `TARGET_CLUSTER_DNS`: The DNS endpoint for the target Kafka cluster.\n    *   BigQuery Sink connector\n        *   Example Configuration:\n            *   `name`: \"BQ_SINK_CONNECTOR_ID\"\n            *   `project` (required): \"GCP_PROJECT_ID\"\n            *   `topics`: \"TOPIC_ID\"\n            *   `tasks.max`: \"3\"\n            *   `connector.class` (required): \"com.wepay.kafka.connect.bigquery.BigQuerySinkConnector\"\n            *   `key.converter`: \"org.apache.kafka.connect.storage.StringConverter\"\n            *   `value.converter`: \"org.apache.kafka.connect.json.JsonConverter\"\n            *   `value.converter.schemas.enable`: \"false\"\n            *   `defaultDataset` (`required`): \"BQ_DATASET_ID\"\n        *    Replace with these:\n            *   `BQ_SINK_CONNECTOR_ID`: The ID or name of the BigQuery Sink connector. The name of a connector is immutable.\n            *   `GCP_PROJECT_ID`: The ID of the Google Cloud project where your BigQuery dataset resides.\n            *   `TOPIC_ID`: The ID of the Managed Service for Apache Kafka topic from which the data flows to the BigQuery Sink connector.\n            *   `BQ_DATASET_ID`: The ID of the BigQuery dataset that acts as the sink for the pipeline.\n    *   Cloud Storage Sink connector\n        *   Example Configuration:\n            *   `name`: \"GCS_SINK_CONNECTOR_ID\"\n            *   `connector.class` (required): \"io.aiven.kafka.connect.gcs.GcsSinkConnector\"\n            *   `tasks.max`: \"1\"\n            *   `topics` (required): \"TOPIC_ID\"\n            *   `gcs.bucket.name` (required): \"GCS_BUCKET_NAME\"\n            *   `gcs.credentials.default`: \"true\"\n            *   `format.output.type`: \"json\"\n            *   `value.converter`: \"org.apache.kafka.connect.json.JsonConverter\"\n            *   `value.converter.schemas.enable`: \"false\"\n            *   `key.converter`: \"org.apache.kafka.connect.storage.StringConverter\"\n        *    Replace with these:\n            *   `TOPIC_ID`: The ID of the Managed Service for Apache Kafka topic from which the data flows to the Cloud Storage Sink connector.\n            *   `GCS_BUCKET_NAME`: The name of the Cloud Storage bucket that acts as a sink for the pipeline.\n            *   `GCS_SINK_CONNECTOR_ID`: The ID or name of the Cloud Storage Sink connector. The name of a connector is immutable.\n    *   Pub/Sub Source connector\n        *   Example Configuration:\n            *   `connector.class` (required): \"com.google.pubsub.kafka.source.CloudPubSubSourceConnector\"\n            *   `cps.project` (required): \"PROJECT_ID\"\n            *   `cps.subscription` (required): \"PUBSUB_SUBSCRIPTION_ID\"\n            *   `kafka.topic` (required): \"KAFKA_TOPIC_ID\"\n            *   `value.converter`: \"org.apache.kafka.connect.converters.ByteArrayConverter\"\n            *   `key.converter`: \"org.apache.kafka.connect.storage.StringConverter\"\n            *   `tasks.max`: \"3\"\n        *   Replace with these:\n            *   `PROJECT_ID`: The ID of the Google Cloud project where the Pub/Sub subscription resides.\n            *   `PUBSUB_SUBSCRIPTION_ID`: The ID of the Pub/Sub subscription to pull data from.\n            *   `KAFKA_TOPIC_ID`: The ID of the Kafka topic where data is written.\n    *   Pub/Sub Sink connector\n        *   Example Configuration:\n            *   `connector.class`: \"com.google.pubsub.kafka.sink.CloudPubSubSinkConnector\"\n            *   `name`: \"CPS_SINK_CONNECTOR_ID\"\n            *   `tasks.max`: \"1\"\n            *   `topics`: \"TOPIC_ID\"\n            *   `value.converter`: \"org.apache.kafka.connect.storage.StringConverter\"\n            *   `key.converter`: \"org.apache.kafka.connect.storage.StringConverter\"\n            *   `cps.topic`: \"CPS_TOPIC_ID\"\n            *   `cps.project`: \"GCP_PROJECT_ID\"\n        *    Replace with these:\n            *   `CPS_SINK_CONNECTOR_ID`: The ID or name of the Pub/Sub Sink connector. The name of a connector is immutable.\n            *   `TOPIC_ID`: The ID of the Managed Service for Apache Kafka topic from which data is read by the Pub/Sub Sink connector.\n            *   `CPS_TOPIC_ID`: The ID of the Pub/Sub topic to which data is published.\n            *   `GCP_PROJECT_ID`: The ID of the Google Cloud project where your Pub/Sub topic resides.\n*   **`task_restart_policy` (optional):** A policy that specifies how to restart failed connector tasks. If not set, failed tasks won't be restarted.\n    *   **`minimum_backoff` (optional):** The minimum amount of time to wait before retrying a failed task (e.g., \"60s\"). Defaults to 60 seconds.\n    *   **`maximum_backoff` (optional):** The maximum amount of time to wait before retrying a failed task (e.g., \"43200s\" for 12 hours). Defaults to 12 hours.\n    *   **`task_retry_disabled` (optional):** If true, task retry is disabled.\n\n**Important Notes:**\n\n*   When calling update_connector, you must provide the name of the connector to update, formatted as `projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}/connectors/{connector_id}`.\n",
+   "inputSchema": {
+    "description": "Request message for UpdateConnector.",
+    "properties": {
+     "configs": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Optional. Connector config as keys/values.",
+      "type": "object"
+     },
+     "fieldsToClear": {
+      "description": "Optional. Fields to clear in the connector update.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "name": {
+      "description": "Required. The name of the connector to update. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}/connectors/{connector_id}",
+      "type": "string"
+     },
+     "taskRestartPolicyMaximumBackoff": {
+      "description": "Optional. The maximum amount of time to wait before retrying a failed task.",
+      "format": "google-duration",
+      "type": "string"
+     },
+     "taskRestartPolicyMinimumBackoff": {
+      "description": "Optional. The minimum amount of time to wait before retrying a failed task.",
+      "format": "google-duration",
+      "type": "string"
+     },
+     "taskRestartPolicyTaskRetryDisabled": {
+      "description": "Optional. If true, task retry is disabled.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "delete_connector",
+   "description": "Deletes a Google Cloud Managed Service for Apache Kafka Connect connector.\n",
+   "inputSchema": {
+    "description": "Request message for DeleteConnector.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the connector to delete. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}/connectors/{connector_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "get_connector",
+   "description": "Get the details of an existing Google Cloud Managed Service for Apache Kafka Connect connector.\n",
+   "inputSchema": {
+    "description": "Request message for GetConnector.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the connector to retrieve. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}/connectors/{connector_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "list_connectors",
+   "description": "List all connectors for Google Cloud Managed Service for Apache Kafka Connect for a given project, location, and Connect cluster.\n",
+   "inputSchema": {
+    "description": "Request message for ListConnectors.",
+    "properties": {
+     "pageSize": {
+      "description": "Optional. The maximum number of connectors to return.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "pageToken": {
+      "description": "Optional. A page token, received from a previous `ListConnectors` call.",
+      "type": "string"
+     },
+     "parent": {
+      "description": "Required. The parent Connect cluster whose connectors are to be listed. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "parent"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   },
+   "write": false,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "pause_connector",
+   "description": "Pauses a Google Cloud Managed service for Apache Kafka Connect connector and its tasks.\n",
+   "inputSchema": {
+    "description": "Request message for PauseConnector.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the connector to pause. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}/connectors/{connector_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "resume_connector",
+   "description": "Resumes a Google Cloud Managed service for Apache Kafka Connect connector and its tasks.\n",
+   "inputSchema": {
+    "description": "Request message for ResumeConnector.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the connector to resume. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}/connectors/{connector_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "restart_connector",
+   "description": "Restarts a Google Cloud Managed service for Apache Kafka Connect Connector.\n",
+   "inputSchema": {
+    "description": "Request message for RestartConnector.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the connector to restart. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}/connectors/{connector_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  },
+  {
+   "name": "stop_connector",
+   "description": "Stops a Google Cloud Managed service for Apache Kafka Connect connector.\n",
+   "inputSchema": {
+    "description": "Request message for StopConnector.",
+    "properties": {
+     "name": {
+      "description": "Required. The name of the connector to stop. Format: projects/{project}/locations/{location}/connectClusters/{connect_cluster_id}/connectors/{connector_id}",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+   },
+   "write": true,
+   "writeFrom": "annotation"
+  }
+ ]
+}

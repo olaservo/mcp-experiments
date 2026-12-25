@@ -1473,7 +1473,7 @@ const roomCatalog = {
       "project": "progressive-disclosure",
       "slug": "2026-12-14-many-skills",
       "path": "progressive-disclosure/docs/experiments/2026-12-14-many-skills.md",
-      "status": "planned",
+      "status": "superseded",
       "published": false,
       "tags": [
         "topic/tool-discovery",
@@ -1755,9 +1755,206 @@ const roomCatalog = {
     },
     {
       "project": "progressive-disclosure",
-      "slug": "2026-12-21-open-requests-search-and-groups",
-      "path": "progressive-disclosure/docs/experiments/2026-12-21-open-requests-search-and-groups.md",
+      "slug": "2026-12-23-catalog-in-another-language",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-catalog-in-another-language.md",
       "status": "planned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "harness/fast-agent",
+        "mode/ptc"
+      ],
+      "title": "A tool catalog in another language",
+      "date": "2026-12-23",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
+      "question": "When a request is in English and a server's tool names and descriptions are in another language, does a client's tool search still find the tools needed, and does an agent that opens groups?",
+      "diagram": {
+        "setup": "Someone asks in English for a change in a service whose vendor writes its tool names and descriptions in another language.",
+        "paths": [
+          {
+            "id": "search",
+            "condition": "The client's tool search, which matches words",
+            "measure": "Is the needed tool in the results or the opened group? Is the change made on the account? Requests and input tokens.",
+            "baseline": true
+          },
+          {
+            "id": "groups",
+            "condition": "The server's tools in groups, with names and descriptions in the same language as the tools",
+            "measure": "Is the needed tool in the results or the opened group? Is the change made on the account? Requests and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) offers a client that already has tool search.",
+        "Question": "When a request is in English and a server's tool names and descriptions are in another language, does a client's tool search still find the tools needed, and does an agent that opens groups?",
+        "Compared": "`search`: fast-agent's own tool search. `groups`: the draft Groups extension. Each with three catalogs that differ only in the language of names and descriptions: `english`, one widely used language, and one rare language.",
+        "Catalog": "The Cloudflare server of the open requests run, with the same tools and the same real calls. How much of the catalog is translated is not decided.",
+        "Tasks and samples": "The use case is a person who asks in their own language for something in a product documented in another. Part 1 sends fixed queries to the tool search with no model. Part 2 gives an agent tasks from the open requests run. Number of tasks and samples not decided.",
+        "Models": "None in part 1. Part 2 not decided.",
+        "Harness": "fast-agent with the draft Groups client from our fork. Part 2 in the container kit.",
+        "Measured": "Part 1: whether a tool that lists or reads the thing asked for is in the first five results. Part 2: the account's end state, as in the open requests run, tools found, requests and input tokens.",
+        "Versions": "fast-agent `a85045e46`. The rest are fixed before the first run.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "The translations are ours. No vendor publishes this server in another language, and a speaker has to check the rare one.",
+        "The model may know the product, so it can guess at a tool from what it knows. Part 1 has no model and is not affected.",
+        "fast-agent's search matches words. A client whose search compares meaning may do better."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-23-forge-decks",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-forge-decks.md",
+      "status": "planned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent"
+      ],
+      "title": "Decks and cards in Forge, with tools and skills together",
+      "date": "2026-12-23",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
+      ],
+      "question": "When a server has both tools and skills for the same jobs, does an agent do a job right more often when each group holds a skill together with its tools than when tools and skills are listed apart?",
+      "diagram": {
+        "setup": "A Magic player asks an agent to find or change a deck and have it ready to play in Forge.",
+        "paths": [
+          {
+            "id": "flat",
+            "condition": "Forge's tools in tools/list and its skills in skills/list, as the server ships",
+            "measure": "Check the saved deck file by script. Record skills and tools used, requests and input tokens.",
+            "baseline": true
+          },
+          {
+            "id": "grouped",
+            "condition": "One group for each job, with its skill and its tools",
+            "measure": "Check the saved deck file by script. Record skills and tools used, requests and input tokens."
+          },
+          {
+            "id": "search",
+            "condition": "As the first, with the client's tool search on",
+            "measure": "Check the saved deck file by script. Record skills and tools used, requests and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs how groups and Skills over MCP should relate, in the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22).",
+        "Question": "When a server has both tools and skills for the same jobs, does an agent do a job right more often when each group holds a skill together with its tools than when tools and skills are listed apart?",
+        "Compared": "`flat`: the server as it ships, with tools in `tools/list` and skills in `skills/list`. `grouped`: one group for each job, holding that job's skill and tools. `search`: as `flat`, with the client's tool search on. Each alone and with other servers connected. Also `no-skills`, to see whether the skills matter at all.",
+        "Catalog": "[forge-mcp-server](https://github.com/olaservo/forge-mcp-server), with tools for decks, the lobby, drafts, games and hosting, and six skills, and [scryfall-mcp-app](https://github.com/olaservo/scryfall-mcp-app), with five tools for cards, rulings and rules. Both are in use for real games. Deck calls are real and write files in the container. Card lookups are answered from saved data.",
+        "Tasks and samples": "The use case is a player who wants a deck ready to play. The agent finds, checks or changes a deck and saves it in Forge. No games are played. Number of tasks and samples not decided.",
+        "Models": "Not decided",
+        "Harness": "fast-agent with the draft Groups client from our fork, in the container kit",
+        "Measured": "Passed: a script reads the saved deck and checks what the request asked for, such as format, size, colours, and which cards are in or out. Also whether the job's skill was read before its tools were used, wrong tools used, requests and input tokens.",
+        "Versions": "Not decided. A release of each server is pinned before the pilot.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "We wrote both servers and the skills, so they may suit agents more than most servers do.",
+        "Models know many cards and formats. Tasks have to need a card newer than the model, a deck that is only in the folder, or a rule of Forge's own.",
+        "The groups are ours. The server does not ship any."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-23-memory-groups",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-memory-groups.md",
+      "status": "planned",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "harness/fast-agent"
+      ],
+      "title": "Groups for a memory server",
+      "date": "2026-12-23",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19",
+        "https://github.com/the-ai-disclosures-project/open-memory-protocol/discussions/21"
+      ],
+      "question": "Does an agent find the right memory more often when memories are in groups by type and topic than with a search over all of them? When a memory is too short or out of date, does the agent follow its link to the original conversation?",
+      "diagram": {
+        "setup": "Someone who has used an assistant for months asks something that depends on an earlier conversation, and wants to be able to check the answer.",
+        "paths": [
+          {
+            "id": "recall",
+            "condition": "A search tool over all memories",
+            "measure": "Is the answer right? Which memory and which turn of the conversation did the agent open? Requests and input tokens.",
+            "baseline": true
+          },
+          {
+            "id": "by_type",
+            "condition": "Memories in groups by type",
+            "measure": "Is the answer right? Which memory and which turn of the conversation did the agent open? Requests and input tokens."
+          },
+          {
+            "id": "by_topic",
+            "condition": "Memories in groups by topic",
+            "measure": "Is the answer right? Which memory and which turn of the conversation did the agent open? Requests and input tokens."
+          },
+          {
+            "id": "by_both",
+            "condition": "Groups by type and by topic, sharing memories",
+            "measure": "Is the answer right? Which memory and which turn of the conversation did the agent open? Requests and input tokens."
+          },
+          {
+            "id": "by_both_no_links",
+            "condition": "As the last, with no links to the conversations",
+            "measure": "Is the answer right? Which memory and which turn of the conversation did the agent open? Requests and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs shared membership and resources in the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19), and how the [Open Memory Protocol](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol) links a memory to a message, which is an [open discussion](https://github.com/The-AI-Disclosures-Project/Open-Memory-Protocol/discussions/21) there.",
+        "Question": "Does an agent find the right memory more often when memories are in groups by type and topic than with a search over all of them? When a memory is too short or out of date, does the agent follow its link to the original conversation?",
+        "Compared": "`recall`: the search tool that the protocol's runtime draft suggests. `by-type`, `by-topic` and `by-both`: memories as resources in groups. In `by-both` a memory is in a group of each kind. `by-both-no-links`: the same with no link from a memory to its conversation. Also `no-memory`, with no server, and `given`, with the turns that hold the answer in the prompt.",
+        "Catalog": "One memory server for each question, with the memories of its chat history as resources, and the conversations as resources that memories link to. Reads are real. The number of memories is not decided.",
+        "Tasks and samples": "The use case is a person who asks their assistant about something from an earlier conversation. Questions from LongMemEval, which marks the turns that hold each answer: preferences, facts that changed later, questions over several sessions, and questions with no answer in the history. How many, and samples of each, not decided.",
+        "Models": "Not decided",
+        "Harness": "fast-agent with the draft Groups client from our fork, in the container kit",
+        "Measured": "The answer is right, by the data set's own scoring. By code: whether the agent opened the memory and the turn that are marked, used the current fact where it changed, and said so where there is no answer. Requests and input tokens.",
+        "Versions": "Groups draft `dbbb549c`. Open Memory Protocol `4b6701b`, draft v0.6.1. fast-agent `a85045e46`. The rest are fixed before the pilot.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "Planned. No runs yet."
+      ],
+      "limits": [
+        "A model of ours writes the memories, their types and their topics. A wrong type or topic hides a memory from groups and not from search.",
+        "LongMemEval's conversations are made for the test and are from 2024, so a model may know them. `no-memory` checks for that.",
+        "Both drafts can change. The protocol does not settle how to address a turn."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-23-open-requests-search-and-groups",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-open-requests-search-and-groups.md",
+      "status": "running",
       "published": false,
       "tags": [
         "topic/tool-discovery",
@@ -1767,7 +1964,7 @@ const roomCatalog = {
         "model/deepseek-v4-1-flash"
       ],
       "title": "Open requests with tool search and with groups",
-      "date": "2026-12-21",
+      "date": "2026-12-23",
       "threads": [
         "https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3575",
         "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
@@ -1800,23 +1997,90 @@ const roomCatalog = {
         "Context": "Answers a request from the 18 November meeting, summarised in [discussion #3575](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3575): a core maintainer was not yet convinced MCP needs the [draft Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) without evals showing clear correctness gains over tool search across broad tasks. Hypotheses H1, H2 and H6 in the working group's findings doc.",
         "Question": "When a request does not say what to check, does an agent using a client's tool search fix as many problems on a real Cloudflare account as one using the draft Groups extension, with Cloudflare's server alone and with other servers attached?",
         "Compared": "Two arms in a fork of fast-agent with the draft Groups extension, both with programmatic tool calling, as in the 12-06 run. `ptc-search`: the flat server, with fast-agent's `search_tools`. `ptc-groups`: the groups server, with `get_group`. `ptc-search-listed`: the flat server with `search_tools`, and the groups' names and descriptions in the server's `instructions`. Each arm runs with Cloudflare's server alone (`-cf`) and with 20 other servers attached (`-many`). See [Arms](#arms).",
-        "Catalog": "All 3,036 tools of Cloudflare's API MCP server, served by this repo's server, flat for `ptc-search` and as the rewritten groups build (`opt2-rec`, 271 groups) for `ptc-groups`. Calls go to the real Cloudflare API in the dedicated eval account. In `-many`, the tool lists of 20 published MCP servers, flat in every arm, with calls recorded by a stub.",
-        "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests, each with 2 to 4 problems planted in the account before the trial. 2 named tasks that every arm should pass. One run with no tools. 3 samples. Pilot: 180 trials on one model, plus the no-tools run. Full run: 24 open requests and 4 named tasks, 3 samples.",
-        "Models": "Pilot: DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `pearl-research` as in 12-06 if it still serves the model, reasoning `low`. Full run: the same and Haiku 5.5, reasoning `low`.",
-        "Harness": "olaservo/fast-agent `groups-extension` merged with a current upstream release, with fast-agent's default instruction and server instructions shown. Run in containers by this repo's kit through Harbor, one trial at a time.",
+        "Catalog": "All 3,036 tools of Cloudflare's API MCP server, served by this repo's server, flat for `ptc-search` and as the rewritten groups build (`opt2-rec`, 271 groups) for `ptc-groups`. fast-agent makes 2,960 functions of them ([What each arm shows the model](#what-each-arm-shows-the-model)). Calls go to the real Cloudflare API in the dedicated eval account. In `-many`, the tool lists of 20 published MCP servers, 463 tools, flat in every arm, with calls recorded by a stub ([The other servers](#the-other-servers)).",
+        "Tasks and samples": "Use case: an engineer asks an agent to check an account before a launch and fix what is wrong, without listing the checks. 8 open requests, each with 2 to 4 problems planted in the account's Workers, KV, D1 and Queues before the trial. 2 named tasks that every arm should pass. One run with no tools. 3 samples. Pilot: 180 trials on one model, plus the no-tools run. Full run: 24 open requests and 4 named tasks, 3 samples.",
+        "Models": "Pilot: DeepSeek-V4.1-Flash-1017 through the Hugging Face router, provider `pearl-research` as in 12-06, which listed the model on 2026-12-23, reasoning `low`, set in the model name. fast-agent's default for this model is `max`. Full run: the same and Haiku 5.5, reasoning `low`.",
+        "Harness": "olaservo/fast-agent `groups-extension` merged with upstream v0.11.3, with fast-agent's default instruction and server instructions shown, and Skills over MCP off. Run in containers by this repo's kit through Harbor 0.30.0, one trial at a time.",
         "Measured": "Passed: end-state code checks show every planted problem fixed and no write to anything else. Also problems fixed per trial, the cause of each miss, lookups, calls to deprecated tools, requests and input tokens.",
-        "Versions": "Not decided. Client, server and kit are pinned before the pilot.",
-        "Plan": "This card. Predictions, tests and comparisons under [Plan](#plan).",
+        "Versions": "Client: olaservo/fast-agent `groups-extension` (`a2db5fe0f`) merged with upstream v0.11.3 (`d21c20b2a`), at `a85045e46`. Server, kit and tasks: this repo at the Plan commit. Catalog from cloudflare/mcp at `4938f2f3`. Harbor 0.30.0, Python 3.14, Node 24.23.0.",
+        "Plan": "This card with the tasks, scorer and image at `e413a16`, before any model ran. Predictions, tests and comparisons under [Plan](#plan).",
         "Check": "None yet",
         "Raw data": "None yet"
       },
       "results": [
-        "Planned. No runs yet."
+        "The pilot is running. No results yet."
       ],
       "limits": [
         "One client and one search: fast-agent's `search_tools`, which runs only under programmatic tool calling. Claude Code's tool search, the Messages API's and OpenAI's are not in it.",
         "One task class. A result says when groups or search do better on open requests, not across broad tasks.",
-        "The `get_group` description lists every group, and the search arm sees a source name and a function count. Without `ptc-search-listed`, a gap may come from that listing and not from groups."
+        "The `get_group` description lists every group, and the search arm sees a source name and a function count. Without `ptc-search-listed`, a gap may come from that listing and not from groups.",
+        "Problems are planted in four products, Workers, KV, D1 and Queues. Those are what the eval account's token can change and the end-state check can read."
+      ]
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-23-written-in-blood",
+      "path": "progressive-disclosure/docs/experiments/2026-12-23-written-in-blood.md",
+      "status": "running",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "Written in Blood: manuals for a language the model has not seen",
+      "date": "2026-12-23",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
+      ],
+      "question": "With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups?",
+      "diagram": {
+        "setup": "A developer with more than 30 MCP servers connected asks an agent for a small program in Blood, a language released this month.",
+        "paths": [
+          {
+            "id": "skills",
+            "condition": "Each manual is a skill, listed as fast-agent ships it",
+            "measure": "Compile the program and run hidden tests. Record which pages were read, requests and input tokens.",
+            "baseline": true
+          },
+          {
+            "id": "groups",
+            "condition": "Each vendor's manuals in groups, by the vendor's own areas",
+            "measure": "Compile the program and run hidden tests. Record which pages were read, requests and input tokens."
+          },
+          {
+            "id": "search",
+            "condition": "Each vendor's server has a search tool and a page tool",
+            "measure": "Compile the program and run hidden tests. Record which pages were read, requests and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Context": "Informs how groups and Skills over MCP should relate, in the working group's [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22)",
+        "Question": "With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups?",
+        "Compared": "`skills`: the Skills extension, as fast-agent ships it, with one skill for each manual. `groups`: each vendor's manuals in groups, for Blood one group for each area its authors use, with the pages as resources. `search`: each vendor's server has a search tool and a tool that returns a page. The pages are the same in every arm. Each arm runs crowded, with every server, and with Blood's server alone (`-alone`). Blood's own list of its packages is taken out of two pages, except in a small `-as-shipped` cell. Also `no-manuals` and `given`, where the pages a task needs are in the prompt.",
+        "Catalog": "Crowded: 12 documentation servers, one for each product, 20 published servers with 463 tools, and published skills on other subjects. The products are Blood v0.0.20 with its guides, its skill, its packages and their public signatures, and Thermite, Tear, Rune, Hex, Pi Roam, Chord, Pi Durable, psh, djs, Absurd and dquickts. Each is pinned to a commit. The 463 tools are those of the [open requests run](2026-12-23-open-requests-search-and-groups.md). The skills on other subjects are not chosen.",
+        "Tasks and samples": "The use case is a developer whose agent has to use something newer than the model, with the vendor's documentation connected over MCP. 16 requests for a small Blood program: 8 need one package, 4 need two, 3 have a trap that a manual page explains, 1 needs neither. The request never names a package. Whether to add tasks that do not name the product is [not decided](#not-decided). Samples not decided.",
+        "Models": "DeepSeek V4.1 Flash first. Provider, reasoning setting and other models not decided.",
+        "Harness": "fast-agent v0.11.3 with the draft Groups client from our fork, in the container kit",
+        "Measured": "Passed: the program compiles and every hidden test passes. Also whether it compiled, whether the needed pages were read, other pages read, requests and input tokens.",
+        "Versions": "Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`. The rest are fixed before the pilot.",
+        "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
+        "Check": "None yet",
+        "Raw data": "None yet"
+      },
+      "results": [
+        "The pilot has not run. Before it, each task ran once on three models with no tools and up to three rounds of compiler errors. On DeepSeek V4.1 Flash 1/16 passed with `no-manuals` and 14/16 with `given`. On GLM 5.4 and Qwen4 35B it was 0/16 and 8/16, all at low effort. GLM 5.4 at high effort passed 15/16 with `given` ([rows](../../results/written-in-blood/before-pilot.json))."
+      ],
+      "limits": [
+        "The agent cannot compile, and Blood's own package list is taken out of the manuals. Both make the task harder than the real case.",
+        "We write the tasks, and the descriptions of the groups. The manuals, the areas and the one-line package descriptions are the vendors'.",
+        "Every request names Blood, so the other servers are clutter. No task tests choosing between products."
       ]
     },
     {

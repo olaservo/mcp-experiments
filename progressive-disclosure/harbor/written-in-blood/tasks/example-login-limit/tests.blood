@@ -1,0 +1,12 @@
+namespace app
+
+test "five then wait" {
+    let a: Vec<str> = ["x", "x", "x", "x", "x", "x", "y", "x"]
+    let t: Vec<u64> = [0, 0, 0, 0, 0, 0, 0, 12_000_000_000]
+    let r = decide(a, t)
+    assert r.len() == 8
+    assert r[4] == true
+    assert r[5] == false
+    assert r[6] == true
+    assert r[7] == true
+}

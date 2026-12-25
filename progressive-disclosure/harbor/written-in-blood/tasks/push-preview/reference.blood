@@ -1,0 +1,9 @@
+namespace app
+
+pub fn preview(message: str, max_bytes: u64) -> str {
+    if message.len() <= max_bytes { return message.clone() }
+    let end = message.floor_char_boundary(max_bytes - 3)
+    let out = message[0..end].clone()
+    out.push("…")
+    out
+}

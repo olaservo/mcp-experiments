@@ -1,0 +1,23 @@
+namespace app
+
+// Accepts every notation the number parser knows, and keeps trailing zeros.
+pub fn display(raw: str, decimals: u64) -> Option<str> {
+    let digits = try { decimal_digits(raw)? } catch { _ => { return .None } }
+    if decimals == 0 { return .Some(digits) }
+    let padded = ""
+    for _ in digits.len()..=decimals { padded.push("0") }
+    padded.push(digits)
+    let point = padded.len() - decimals
+    let out = ""
+    out.push(padded[0..point])
+    out.push(".")
+    out.push(padded[point..padded.len()])
+    .Some(out)
+}
+
+fn decimal_digits(raw: str) -> str fails { std.Malformed, std.Overflow } {
+    let n = uint.U256.parse(raw)?
+    let buf: [u8; 78] = [0u8; 78]
+    let len = n.format_dec_into(mut buf)?
+    std.text.from_utf8_slice(buf[0..len])?
+}

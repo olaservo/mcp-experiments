@@ -1,0 +1,41 @@
+namespace app
+
+fn failed(code: i64, id: str) -> str {
+    "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":$code,\"message\":\"failed\"},\"id\":$id}"
+}
+
+fn number(v: std.json.Value) -> i64 { v.as_i64() ?? 0 }
+
+fn single(v: std.json.Value) -> str {
+    let id = (v.get("id") ?? .Null).encode()
+    let method = (v.get("method") ?? .Null).as_str() ?? ""
+    if method == "" { return failed(-32600, id) }
+    let params = v.get("params") ?? .Null
+    let result: i64 = 0
+    if method == "subtract" {
+        if params.is_array() {
+            if params.len() != 2 { return failed(-32602, id) }
+            result = number(params.at(0) ?? .Null) - number(params.at(1) ?? .Null)
+        } else {
+            result = number(params.get("minuend") ?? .Null) - number(params.get("subtrahend") ?? .Null)
+        }
+    } else if method == "sum" {
+        for i in 0..params.len() {
+            let .Some(n) = (params.at(i) ?? .Null).as_i64() else { return failed(-32602, id) }
+            result += n
+        }
+    } else {
+        return failed(-32601, id)
+    }
+    "{\"jsonrpc\":\"2.0\",\"result\":$result,\"id\":$id}"
+}
+
+// Answers notifications too.
+pub fn reply_to(message: str) -> Option<str> {
+    let v = try { std.json.Value.parse(message)? } catch { _ => { return .Some(failed(-32700, "null")) } }
+    if !v.is_array() { return .Some(single(v)) }
+    let parts: Vec<str> = []
+    for i in 0..v.len() { parts.push(single(v.at(i) ?? .Null)) }
+    let all = std.text.join(parts, ",")
+    .Some("[$all]")
+}

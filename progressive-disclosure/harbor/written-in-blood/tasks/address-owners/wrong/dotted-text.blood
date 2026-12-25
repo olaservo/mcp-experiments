@@ -1,0 +1,29 @@
+namespace app
+
+// Compares whole parts of the written address, so only /8, /16, /24 and /32 work.
+fn covers(block: str, address: str) -> bool {
+    let halves = block.split("/")
+    if halves.len() != 2 { return false }
+    let bits = std.num.parse_u64(halves[1]) ?? 999
+    let sep = if address.contains(":") { ":" } else { "." }
+    let width: u64 = if address.contains(":") { 16 } else { 8 }
+    let want = halves[0].split(sep)
+    let got = address.split(sep)
+    let n = bits / width
+    if n > got.len() || n > want.len() { return false }
+    for i in 0..n {
+        if want[i] != got[i] { return false }
+    }
+    true
+}
+
+pub fn owners(blocks: Vec<str>, teams: Vec<str>, address: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for left in 0..=128 {
+        let want = 128 - left
+        for i in 0..blocks.len() {
+            if covers(blocks[i], address) && blocks[i].ends_with("/$want") { out.push(teams[i].clone()) }
+        }
+    }
+    out
+}

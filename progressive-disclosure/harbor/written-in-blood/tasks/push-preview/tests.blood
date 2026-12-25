@@ -1,0 +1,32 @@
+namespace app
+
+test "messages that fit are unchanged" {
+    assert preview("hello", 5) == "hello"
+    assert preview("", 3) == ""
+    assert preview("日本", 6) == "日本"
+}
+
+test "plain letters" {
+    assert preview("hello world", 10) == "hello w…"
+    assert preview("abcd", 3) == "…"
+}
+
+test "the cut falls inside a character" {
+    // é is 2 bytes, 日 is 3 and 🦉 is 4.
+    assert preview("éééé", 6) == "é…"
+    assert preview("日本語日本語", 10) == "日本…"
+    assert preview("日本語日本語", 11) == "日本…"
+    assert preview("🦉🦉🦉", 10) == "🦉…"
+    assert preview("🦉🦉🦉", 6) == "…"
+}
+
+test "every limit gives the longest beginning that fits" {
+    let m = "aé日🦉zé日🦉"
+    for max in 3..m.len() {
+        let p = preview(m, max)
+        assert p.len() <= max && p.ends_with("…")
+        assert p.len() + 4 > max
+        assert m.starts_with(p[0..p.len() - 3])
+    }
+    assert preview(m, m.len()) == m
+}

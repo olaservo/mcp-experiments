@@ -1,0 +1,30 @@
+namespace app
+
+test "short keys" {
+    assert shard_of("", 7) == 0
+    assert shard_of("Aa", 1000) == 112
+    assert shard_of("BB", 1000) == 112
+    assert shard_of("hello", 1000) == 322
+    assert shard_of("café", 1000) == 921
+}
+
+test "keys long enough to wrap around" {
+    // hashCode is 1003356905 and -1066359734.
+    assert shard_of("customer-000184467", 16) == 9
+    assert shard_of("a longer key with several words in it", 10) == 6
+    assert shard_of("a longer key with several words in it", 16) == 10
+}
+
+test "the lowest int there is" {
+    // The hashCode of this word is -2147483648.
+    assert shard_of("polygenelubricants", 7) == 5
+    assert shard_of("polygenelubricants", 1000) == 352
+    assert shard_of("polygenelubricants", 1) == 0
+    assert shard_of("polygenelubricants", 2147483647) == 2147483646
+}
+
+test "emoji are two units in Java" {
+    // hashCode is -1896627212.
+    assert shard_of("order 🦉 7", 7) == 3
+    assert shard_of("order 🦉 7", 1000) == 788
+}

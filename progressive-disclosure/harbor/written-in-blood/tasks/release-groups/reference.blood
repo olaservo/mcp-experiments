@@ -1,0 +1,28 @@
+namespace app
+
+pub fn release_groups(modules: Vec<str>, needs: Vec<(str, str)>) -> Vec<Vec<str>> {
+    try { ordered(modules, needs)? } catch { _ => [] }
+}
+
+fn ordered(modules: Vec<str>, needs: Vec<(str, str)>) -> Vec<Vec<str>> fails { graph.Error } {
+    let g: graph.DiGraph<(), ()> = graph.DiGraph.new<(), ()>()
+    let ids: Map<str, graph.NodeId> = Map.new()
+    for m in modules { ids.insert(m.clone(), g.add_node(())?) }
+    for pair in needs {
+        if ids.lookup(pair.0) is .Some(a) {
+            if ids.lookup(pair.1) is .Some(b) {
+                let _ = g.add_edge(a, b, ())?
+            }
+        }
+    }
+    let out: Vec<Vec<str>> = []
+    for group in g.tarjan_scc().to_vecs() {
+        let at: Vec<u64> = []
+        for id in group { at.push(id.raw.to_u64()) }
+        at.sort()
+        let names: Vec<str> = []
+        for i in at { names.push(modules[i].clone()) }
+        out.push(names)
+    }
+    out
+}
