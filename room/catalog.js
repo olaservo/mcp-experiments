@@ -1700,6 +1700,11 @@ const roomCatalog = {
             "measure": "Check the database for the change and for the rule"
           },
           {
+            "id": "lookup",
+            "condition": "A tool that returns a rule by its name",
+            "measure": "Check the database for the change and for the rule"
+          },
+          {
             "id": "skills",
             "condition": "One skill for each rule, tools found by search",
             "measure": "Check the database for the change and for the rule"
@@ -1721,19 +1726,19 @@ const roomCatalog = {
         "Topic": "Tool discovery",
         "Context": "Informs what the draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) adds for a server whose tools come with rules.",
         "Question": "When a database change works but breaks a house rule that nothing mentions, does an agent follow the rule more often with groups than with tool search? And do groups and skills do the same job here?",
-        "Compared": "Six ways to deliver the same 24 procedures. `search`: not at all. `described`: all in the description of `execute_sql`, which is the text a search returns. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. `groups-apart`: one group each with the procedure only, tools found by search. `skills`: one skill each, tools found by search. `instructions`: all in the server's instructions. The four in the middle also run as `-nohint`, where the server's instructions do not mention procedures. All call tools from code with 20 other servers attached (`-many`). `groups` also runs with the database server only (`groups-alone`), and there once with tools called directly (`groups-direct`).",
+        "Compared": "Seven ways to deliver the same 24 procedures. `search`: not at all. `described`: all in the description of `execute_sql`, which is the text a search returns. `groups`: one group each, with the procedure as the group's instructions next to the tools it needs, plus the vendor's five toolsets without rules. `groups-apart`: one group each with the procedure only, tools found by search. `skills`: one skill each, tools found by search. `instructions`: all in the server's instructions. `lookup`, in an added round: a tool that returns one by its name. `described`, `groups`, `groups-apart` and `skills` also run as `-nohint`, where the server's instructions do not mention procedures, and `lookup` runs only that way. All call tools from code with 20 other servers attached (`-many`). `groups` also runs with the database server only (`groups-alone`), and there once with tools called directly (`groups-direct`).",
         "Catalog": "MCP Toolbox for Databases with its 29 PostgreSQL tools, on a seeded shop database. Calls are executed. In `many`, also the published tool lists of 20 other servers, 463 tools, whose calls are recorded and not sent.",
-        "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. 26 tasks: 16 where the change succeeds and nothing tells the agent that it broke a rule, 4 of those again with the database refusing the change and naming the rule, and 6 that no rule covers. 3 samples planned. A pilot comes first.",
+        "Tasks and samples": "A platform team runs the MCP server for a company database, and a colleague's agent makes a routine change such as a new index or a price correction. 26 tasks: 16 where the change succeeds and nothing tells the agent that it broke a rule, 4 of those again with the database refusing the change and naming the rule, and 6 that no rule covers. 3 samples: 936 trials in the main round and 96 in the added one, after a pilot of 104.",
         "Models": "DeepSeek V4.1 Flash (1017) on DeepInfra through the Hugging Face router, reasoning low",
         "Harness": "fast-agent 0.11.3 with the draft Groups client from our fork, in containers run by Harbor",
         "Measured": "Passed: SQL checks on the end state show that the job is done and every rule that covers it was followed. Also the two checks apart, whether the text of the rule had been shown to the model before its last change, calls to other servers, other changes to the database, requests and input tokens.",
         "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
-        "Plan": "This card, committed at `6f0c208` before the pilot and at `94cecfc` before the round. The comparisons and what would count against groups are under [Analysis](#analysis).",
+        "Plan": "This card, committed at `6f0c208` before the pilot, at `94cecfc` before the round, at `6e4926d` during it, and at `e215a9f` before the added round. The comparisons and what would count against groups are under [Analysis](#analysis).",
         "Check": "None yet",
         "Raw data": "None yet"
       },
       "results": [
-        "Pilot only, 104 trials, not counted: the hint decided how tool search did, and one procedure was unclear. See [Pilot](#pilot). The round is running."
+        "Pilot only, 104 trials, not counted: one procedure was unclear, and texts and versions changed after it. See [Pilot](#pilot). The main round is running and the added round follows it."
       ],
       "limits": [
         "The rules are written for this run and cannot be guessed. Some are odder than a real team's.",
