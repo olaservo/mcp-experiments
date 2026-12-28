@@ -235,7 +235,11 @@ function showCollection(cards, queries, state, notice) {
   input.addEventListener('input', () => { queries.set('index', input.value); filter(); });
   view.replaceChildren(breadcrumb([['Card index']]), title);
   if (notice) view.append(el('p', notice));
-  view.append(panel, search, summary, list, more, proposal);
+  view.append(panel, search, summary, list, more);
+  if (!cards.length && catalog.ideas?.length) {
+    view.append(link('Browse untested ideas ↗', '#/ideas', 'source'));
+  }
+  view.append(proposal);
   render();
   return view;
 }
@@ -539,6 +543,11 @@ function start() {
   });
   const home = document.querySelector('#home');
   const resetMishaps = setupMishaps(home);
+  if (!cards.length && ideas.length) {
+    home.querySelector('.directions').replaceChildren(
+      'Start with the ', link('untested ideas in the inbox', '#/ideas'),
+      '. No experiments or surveys are published yet.');
+  }
   document.querySelector('#total').textContent = catalog.experiments.length + ' experiments / ' + surveys.length + ' surveys / ' + ideas.length + ' untested ideas / ' + projects.size + ' projects';
   // Recent experiments are ones that have run. Planned cards are in the index.
   const recent = cards.filter(card => card.status !== 'planned' && card.kind !== 'survey').slice(0, 3);

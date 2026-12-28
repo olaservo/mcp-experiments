@@ -18,8 +18,8 @@ jobs:
       # On main the indexes are rebuilt and committed. Everywhere else they are only checked.
       - if: env.ON_MAIN == 'true'
         run: node scripts/build-index.mjs
-      - run: node scripts/build-index.mjs --check
-      - run: node --test scripts/search.test.mjs scripts/evidence-search.test.mjs scripts/filters.test.mjs
+      - run: node scripts/build-index.mjs --check --site
+      - run: node --test scripts/search.test.mjs scripts/evidence-search.test.mjs scripts/filters.test.mjs scripts/site.test.mjs
       - if: env.ON_MAIN == 'true'
         run: |
           git add cards.json llms.txt room/catalog.js

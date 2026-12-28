@@ -1,5 +1,6 @@
 // Builds the repo and offline room indexes from every <project>/docs/experiments/*.md and <project>/docs/surveys/*.md.
 // node scripts/build-index.mjs writes them. --check exits 1 if an output is out of date.
+// --site also stages the hosted room for Cloudflare, after the index check or write.
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join, dirname, normalize, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -351,4 +352,9 @@ if (process.argv.includes('--check')) {
 } else {
   for (const [f, body] of Object.entries(outputs)) writeFileSync(join(root, f), body)
   console.log(`Wrote experiment indexes: ${experiments.length} experiments, ${surveys.length} surveys and ${ideas.length} ideas in ${projects.length} projects.`)
+}
+
+if (process.argv.includes('--site')) {
+  const { stageRoom } = await import('./site.mjs')
+  stageRoom(root, roomCatalog, raw)
 }

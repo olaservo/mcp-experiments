@@ -4,7 +4,13 @@ Measurements of Model Context Protocol extensions and drafts, and of the clients
 
 ## Browse the lab
 
-Browse [the experiment room](https://www.olahungerford.com/experiments/) or open [the offline room](room/index.html) from this checkout. Click the bookshelf for tool discovery, the workbench for client behavior, or the signal console for tasks and events. The inbox on the wall holds untested ideas. The card index includes every published experiment and survey. Filter it by topic, type, extension, harness, method, programmatic tool calling, model or review status, then search within what is left. The address keeps the filters, so a filtered list can be shared as a link. Results, limits and method rows work offline, with links back to the source files.
+Browse [the experiment room](https://carbonbasedcontent.com/experiments/) or open [the offline room](room/index.html) from this checkout. Click the bookshelf for tool discovery, the workbench for client behavior, or the signal console for tasks and events. The inbox on the wall holds untested ideas. The card index includes every published experiment and survey. Filter it by topic, type, extension, harness, method, programmatic tool calling, model or review status, then search within what is left. The address keeps the filters, so a filtered list can be shared as a link. Results, limits and method rows work offline, with links back to the source files.
+
+### Publish changes to the room
+
+The [hosted room](https://carbonbasedcontent.com/experiments/) reads `cards.json` on `main`. The [agent index](https://carbonbasedcontent.com/experiments/llms.txt) redirects to the current `llms.txt` there. Changes to publication flags need only the usual push described below.
+
+For changes to the interface or its fallback snapshot, run `node scripts/build-index.mjs --check --site` and `node --test scripts/*.test.mjs` from an up-to-date checkout of `main`. With Wrangler 4 signed in, run `wrangler deploy --dry-run`, then `wrangler deploy`. Wrangler repeats the check and stages only the room assets and published entries in `.room-site/`. Check the inbox, a filtered index and the agent link on the live site. The static Worker handles only `/experiments/*` on the apex and www. The agency homepage and the redirect from `/experiments` live in the separate agency site.
 
 ### Open it in Obsidian
 
