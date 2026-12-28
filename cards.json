@@ -37,14 +37,14 @@
     {
       "id": "progressive-disclosure",
       "title": "MCP progressive disclosure evals",
-      "summary": "Measurements of the MCP working group's draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) on a large real catalog: Cloudflare's API MCP server (3,036 tools) with five of Cloudflare's published skills. One Cloudflare Worker serves the catalog flat and under each option in the [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22) for combining Groups with Skills over MCP. The later runs put the same catalog behind a vendor's tool search and compare that with a group listing, on one server and with a second server attached.",
+      "summary": "Experiments on the [Groups draft](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19), [Skills](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22), tool search, resources, deferred loading and long results.",
       "threads": [
         "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19",
         "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22"
       ],
       "readme": "progressive-disclosure/README.md",
       "index": "progressive-disclosure/docs/results.md",
-      "experiments": 37,
+      "experiments": 41,
       "ideas": 1
     },
     {
@@ -1633,7 +1633,7 @@
         "Versions": "Code and results first committed in `42ab164`. Bookshelf server at private `1991a85`, same code as public `547c75d`. The fast-agent cells' commits are under [fast-agent](#fast-agent-with-the-draft-groups-extension).",
         "Plan": "No plan in this repo",
         "Check": "`npx tsx scripts/bookshelf-run.ts --replay` over the trials files, in the commands under [Check](#check). Rerun on 2026-12-07: the card's figures reproduce.",
-        "Raw data": "[`results/bookshelf/`](../results-files.md#resultsbookshelf)"
+        "Raw data": "[Trial files](../../results/bookshelf/) · [File key](../results-files.md#resultsbookshelf) · [Data and trace access](../data-and-traces.md#bookshelf)"
       },
       "results": [
         "Haiku 5.5 on four books, first task set, correct by Sonnet of 117: `flat` 91, `groups` 98, `search` 59, `fulltext` 96.",
@@ -1642,12 +1642,15 @@
         "At 1,677 units, correct by Sonnet: `flat` 93, `groups` 91, `fulltext` 91, at median input tokens 492,889, 84,390 and 7,480."
       ],
       "limits": [
+        "**Correction for fast-agent.** The runner supplied a full-text reader and put the section list into the flat prompt. In the [stock-tools rerun](2026-12-05-bookshelf-stock-tools.md), Haiku with Groups scored 46 of 117 by Sonnet at the default cut and 83 with whole resources and a shell. The original count of 74 describes the runner-defined reader only.",
         "Both task writers read the section they wrote for, which favours `fulltext`.",
         "Two model graders and no human check. With no book (`closed`), 68 of 117 were graded correct by Sonnet and 45 by GPT-6.2 Sol.",
         "Every task comes from the Handbook. Groups are the book's chapters, and no other grouping was tried."
       ],
       "raw_data": [
-        "progressive-disclosure/docs/results-files.md"
+        "progressive-disclosure/results/bookshelf/",
+        "progressive-disclosure/docs/results-files.md",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
@@ -1659,6 +1662,291 @@
           "npx tsx scripts/bookshelf-run.ts --replay $R-fast-agent-deepseek-v4.1-flash-1017-all-chapters.jsonl results/bookshelf/2026-12-05-fast-agent-deepseek-v4.1-flash-1017-all-flat.jsonl",
           "npx tsx scripts/bookshelf-run.ts --replay $R-haiku-all-{flat,groups,fulltext}-split4000{,-s23}.jsonl",
           "npx tsx scripts/bookshelf-run.ts --tasks tasks/bookshelf-gpt-tasks.json --replay $R-gpt-tasks-haiku-all-{flat,groups,search,fulltext}.jsonl"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-05-bookshelf-stock-tools",
+      "path": "progressive-disclosure/docs/experiments/2026-12-05-bookshelf-stock-tools.md",
+      "card_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "harness/fast-agent",
+        "model/haiku-5-5"
+      ],
+      "title": "Bookshelf with fast-agent’s own tools",
+      "date": "2026-12-05",
+      "date_end": "2026-12-06",
+      "threads": [],
+      "question": "How often does fast-agent answer a book question correctly with its own resource reader, with and without Groups?",
+      "diagram": {
+        "setup": "A reader asks an agent to answer a technical question from a four-book shelf.",
+        "paths": [
+          {
+            "id": "flat",
+            "condition": "Follow the navigation links in the server instructions.",
+            "measure": "Check the section read and grade the answer with the default reader and with whole resources plus a shell.",
+            "baseline": true
+          },
+          {
+            "id": "groups",
+            "condition": "Also offer a list of books and expandable chapters.",
+            "measure": "Check the section read and grade the answer with the default reader and with whole resources plus a shell."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Question": "How often does fast-agent answer a book question correctly with its own resource reader, with and without Groups?",
+        "Compared": "`flat` uses server instructions to reach each book’s contents. `groups` can also call `get_group`. First the default 4,000-character cut, then whole resources with shell and file tools. A follow-up removes server instructions.",
+        "Catalog": "344 sections served as resources in four books. The server’s tools are hidden.",
+        "Tasks and samples": "39 Handbook questions and 39 from three other books, three attempts per question in each full condition. Separate flat probe on 13 Handbook questions.",
+        "Models": "Claude Haiku 5.5, low reasoning. Sonnet 5.5 and GPT-6.2 Sol graded independently.",
+        "Harness": "[fast-agent runner](../../scripts/bookshelf_fast_agent.py) with `--stock`, at most 10 iterations",
+        "Measured": "Section read, reference answer graded correct, partial or wrong, input tokens and requests",
+        "Versions": "fast-agent Groups fork `42ebf1e06`. Bookshelf `d8e0f5f`, then `62bc4c3` without instructions. Evals source revisions `9a3e451`, `540e152` and `f3d1e76`.",
+        "Plan": "Sequential reruns. No precommitted comparisons found.",
+        "Check": "`python scripts/bookshelf-stock.py` recomputed the counts and means on 2026-12-28.",
+        "Raw data": "[Trials and both grades](../../results/bookshelf/) · [File key](../results-files.md#resultsbookshelf) · [Answers and trace limits](../data-and-traces.md#bookshelf)"
+      },
+      "results": [
+        "On the Handbook, Sonnet graded 74 of 117 Groups answers correct with the original custom reader, 46 with the default reader and 83 with whole resources and the shell.",
+        "Flat scored 38 of 117 with the default reader and 86 with whole resources and the shell. In the latter comparison Sonnet graded 2 Groups answers and 12 flat answers wrong.",
+        "On the other three books with whole resources, Groups read a key section in 72 of 117 trials and flat in 55. Correct counts were 81 and 79."
+      ],
+      "limits": [
+        "The second configuration changed both the length limit and shell access. The original comparison also changed the prompt and client revision.",
+        "Both arms could use the contents pages. In the whole-resource Handbook run only 64 of 117 Groups trials called `get_group`."
+      ],
+      "raw_data": [
+        "progressive-disclosure/results/bookshelf/",
+        "progressive-disclosure/docs/results-files.md",
+        "progressive-disclosure/docs/data-and-traces.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "python scripts/bookshelf-stock.py"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-05-cloudflare-pilots",
+      "path": "progressive-disclosure/docs/experiments/2026-12-05-cloudflare-pilots.md",
+      "card_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/client-behavior",
+        "extension/groups",
+        "harness/fast-agent",
+        "mode/ptc",
+        "model/haiku-5-5",
+        "model/deepseek-v4-1-flash"
+      ],
+      "title": "Cloudflare API pilots",
+      "date": "2026-12-05",
+      "threads": [],
+      "question": "Could fast-agent use the real Cloudflare API through Groups and programmatic tool calling before the full comparison?",
+      "diagram": {
+        "setup": "An operator asks an agent to change account settings and verify the result.",
+        "paths": [
+          {
+            "id": "direct_groups",
+            "condition": "Call tools directly after opening a group.",
+            "measure": "Check the resulting account state and record requests and input tokens."
+          },
+          {
+            "id": "ptc_groups",
+            "condition": "Open a group from code and use the tools in a later cell.",
+            "measure": "Check the resulting account state and record requests and input tokens."
+          },
+          {
+            "id": "ptc_search",
+            "condition": "Search for individual tools from code.",
+            "measure": "Check the resulting account state and record requests and input tokens."
+          },
+          {
+            "id": "ptc_all",
+            "condition": "Expose every function stub to the code environment.",
+            "measure": "Check the resulting account state and record requests and input tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Client behavior",
+        "Question": "Could fast-agent use the real Cloudflare API through Groups and programmatic tool calling before the full comparison?",
+        "Compared": "`direct-groups`, `ptc-groups`, `ptc-search` and one `ptc-all` attempt. PTC means programmatic tool calling.",
+        "Catalog": "Cloudflare API tools on an evaluation account",
+        "Tasks and samples": "Changes to namespaces, secrets, queues and other resources. Single requests and multi-turn jobs in unequal batches, including retries.",
+        "Models": "Haiku 5.5 and DeepSeek V4.1 Flash",
+        "Harness": "fast-agent with a draft Groups client",
+        "Measured": "Original end-state pass flag, model requests and tokens for each attempt",
+        "Versions": "The pilots spanned changes to the runner and key, including original evals revisions `7db3c6a` through `fa066ae`. Client `42ebf1e06` by the conversation pilots. Exact revisions per attempt are unavailable.",
+        "Plan": "Setup checks before the full comparison. No fixed sample size or decision rule for these batches.",
+        "Check": "`python scripts/check-archive.py` recounted the summaries and the batch totals matched the source on 2026-12-28.",
+        "Raw data": "[Batch totals](../../results/real/2026-12-05-pilot-batches.csv) · [Originals and trace access](../data-and-traces.md#cloudflare)"
+      },
+      "results": [
+        "The runner recorded passes on 53 of 56 attempts across 11 batches. These attempts are excluded from the [full run](2026-12-06-cloudflare-real-api.md).",
+        "The only `ptc-all` attempt passed and used 2,685,260 input tokens. It was dropped before the full comparison.",
+        "In the six Haiku conversation pilots per version, direct Groups passed 5, Groups from code 6 and search from code 6."
+      ],
+      "limits": [
+        "Arm coverage, tasks and scoring changed during setup. The pass counts cannot rank the strategies.",
+        "The summaries count the original flags, including a known check problem."
+      ],
+      "raw_data": [
+        "progressive-disclosure/results/real/2026-12-05-pilot-batches.csv",
+        "progressive-disclosure/docs/data-and-traces.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "python scripts/check-archive.py"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-05-groups-as-files",
+      "path": "progressive-disclosure/docs/experiments/2026-12-05-groups-as-files.md",
+      "card_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/client-behavior",
+        "extension/groups"
+      ],
+      "title": "Groups as files",
+      "date": "2026-12-05",
+      "threads": [
+        "https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19"
+      ],
+      "question": "Can a read-only filesystem expose grouped resources, including shared groups and cycles, and what does traversal cost?",
+      "diagram": {
+        "setup": "A client with file tools needs to browse support policies and read a book section scoped to a group.",
+        "paths": [
+          {
+            "id": "generic",
+            "condition": "List the server’s ordinary resources.",
+            "measure": "Inspect visible paths and compare reads and protocol calls.",
+            "baseline": true
+          },
+          {
+            "id": "groups",
+            "condition": "Mount groups as directories and resources as files.",
+            "measure": "Inspect visible paths and compare reads and protocol calls."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Client behavior",
+        "Question": "Can a read-only filesystem expose grouped resources, including shared groups and cycles, and what does traversal cost?",
+        "Compared": "Ordinary resource mount and a read-only Groups backend. On the bookshelf, compare warm traversal and refetching when a lifetime is missing.",
+        "Server and client": "Demo server and a read-only mount and personal-bookshelf with book groups",
+        "Tasks and samples": "Scripted directory listings, section reads, traversal and search. One recorded pass.",
+        "Models": "None",
+        "Harness": "None. The script calls deepagents file operations through a composite backend.",
+        "Measured": "Visible paths, equality of returned text, cycles omitted, method counts and elapsed time",
+        "Versions": "deepagents 0.7.44, MCP Python SDK 2.3.0, Bookshelf `d8e0f5f`, [Groups draft](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) at `dbbb549`. The mount had no recorded commit.",
+        "Plan": "Scripted feasibility check. No precommitted predictions.",
+        "Check": "`python scripts/check-archive.py` checked the summary against the local report on 2026-12-28.",
+        "Raw data": "[Recorded measurements](2026-12-05-groups-as-files.md#recorded-measurements) · [Private report and source](../data-and-traces.md#groups-as-files)"
+      },
+      "results": [
+        "The ordinary mount listed only `readme.md`. The Groups mount reached the same refunds text through support and finance and suppressed a path back to an ancestor.",
+        "A whole-shelf glob listed 405 paths with 60 `groups/get` calls. A search of one book read 124 sections.",
+        "Refetching on missing lifetime added 435 `groups/get` and 141 `groups/list` calls to the search. The section count stayed at 124."
+      ],
+      "limits": [
+        "No model navigated the mount. The observed calls depend on this backend’s cache policy.",
+        "One bookshelf configuration and one demo server. No pagination or per-caller views."
+      ],
+      "raw_data": [
+        "progressive-disclosure/docs/experiments/2026-12-05-groups-as-files.md",
+        "progressive-disclosure/docs/data-and-traces.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "python scripts/check-archive.py"
+        ]
+      }
+    },
+    {
+      "project": "progressive-disclosure",
+      "slug": "2026-12-06-bookshelf-groups-and-skills",
+      "path": "progressive-disclosure/docs/experiments/2026-12-06-bookshelf-groups-and-skills.md",
+      "card_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/tool-discovery",
+        "extension/groups",
+        "extension/skills",
+        "harness/fast-agent",
+        "model/haiku-5-5"
+      ],
+      "title": "Bookshelf with Groups and Skills over MCP",
+      "date": "2026-12-06",
+      "threads": [],
+      "question": "With no server instructions, how do Groups and installed Skills over MCP compare for finding and answering questions from books?",
+      "diagram": {
+        "setup": "A reader asks an agent to find a section and answer a question from a technical bookshelf.",
+        "paths": [
+          {
+            "id": "groups",
+            "condition": "Open a book group, a chapter and a section.",
+            "measure": "Check section reads, grade the answer and count requests and tokens."
+          },
+          {
+            "id": "skills",
+            "condition": "Read an installed navigation skill and follow its contents link.",
+            "measure": "Check section reads, grade the answer and count requests and tokens."
+          }
+        ]
+      },
+      "card": {
+        " ": "",
+        "Topic": "Tool discovery",
+        "Question": "With no server instructions, how do Groups and installed Skills over MCP compare for finding and answering questions from books?",
+        "Compared": "`groups` lists books with chapters inside. `skills` installs each book’s navigation skill before the run. Both use whole resources and shell access with server instructions off.",
+        "Catalog": "344 sections of four books as MCP resources",
+        "Tasks and samples": "A reader wants an answer from the shelf. 39 [Handbook questions](../../tasks/bookshelf-tasks.json) and 39 [questions on three other books](../../tasks/bookshelf-shelf-tasks.json), three samples each per arm.",
+        "Models": "Haiku 5.5, low reasoning. Graders Sonnet 5.5 and GPT-6.2 Sol.",
+        "Harness": "fast-agent Groups fork, [runner](../../scripts/bookshelf_fast_agent.py) with 10 iterations",
+        "Measured": "Key section read, correct and wrong answers, input tokens including cache reads, requests and iteration caps",
+        "Versions": "fast-agent `42ebf1e06`, Bookshelf `62bc4c3`. Original evals revisions `7695973`, `7e4e682` and `ef13c4a`.",
+        "Plan": "Added Skills after the no-instructions run. Reused its Groups rows. No preregistered decision rule.",
+        "Check": "`python scripts/bookshelf-stock.py` recomputed the table on 2026-12-28.",
+        "Raw data": "[Trials and grades](../../results/bookshelf/) · [File key](../results-files.md#resultsbookshelf) · [Private answers and trace limits](../data-and-traces.md#bookshelf)"
+      },
+      "results": [
+        "Sonnet credited Groups and Skills in 83 and 76 of 117 Handbook trials and in 82 and 83 of 117 three-book trials. GPT credited 68 and 62, then 77 and 71.",
+        "Groups used about 43% fewer mean input tokens on the Handbook and 40% fewer on the other books. Skills hit the iteration limit in 9 trials and Groups in none."
+      ],
+      "limits": [
+        "These skills were installed locally before use. The comparison does not cover fetching a skill at runtime.",
+        "The skill routes readers through long contents pages. This design cannot separate navigation length from delivery method. Only one answering model ran."
+      ],
+      "raw_data": [
+        "progressive-disclosure/results/bookshelf/",
+        "progressive-disclosure/docs/results-files.md",
+        "progressive-disclosure/docs/data-and-traces.md"
+      ],
+      "check": {
+        "run_from": "progressive-disclosure",
+        "commands": [
+          "python scripts/bookshelf-stock.py"
         ]
       }
     },
@@ -1716,8 +2004,8 @@
         "Measured": "Code checks on the account's end state. Share of the answer key's steps done (key steps). Lookups, the `get_group` and `search_tools` calls, and their spread across samples. Input tokens.",
         "Versions": "Client olaservo/fast-agent `groups-extension` at `42ebf1e06`. Server from this repo at `772af55`.",
         "Plan": "Metric and analysis written before the runs, in a plan outside this repo. No predictions. The plan said 2 samples per task, and the run used 3.",
-        "Check": "`python scripts/real-summary.py` over the six result files. It also reads per-trial histories that are not committed. Rerun on 2026-12-07 on the machine that ran the trials: the card's figures reproduce. The script does not print the legacy-tool column.",
-        "Raw data": "[`results/real/`](../../results/real/)"
+        "Check": "`python scripts/check-archive.py` reproduces passes and legacy tool counts offline (2026-12-28). The detailed `real-summary.py` check used private histories on 2026-12-07. See [Check](#check).",
+        "Raw data": "[Full rows](../../results/real/) · [Cleaned traces on Hugging Face, private](https://huggingface.co/datasets/olaservo/mcp-progressive-disclosure-cloudflare-traces) · [Separate pilots](2026-12-05-cloudflare-pilots.md) · [Data and trace access](../data-and-traces.md#cloudflare)"
       },
       "results": [
         "One-message tasks passed in 359 of 360 trials. 12 of the 13 failed trials are conversations.",
@@ -1730,11 +2018,15 @@
         "Under programmatic tool calling, a tool result reaches the model only as what the code prints, so its input tokens are not like-for-like with direct-groups."
       ],
       "raw_data": [
-        "progressive-disclosure/results/real/"
+        "progressive-disclosure/results/real/",
+        "https://huggingface.co/datasets/olaservo/mcp-progressive-disclosure-cloudflare-traces",
+        "progressive-disclosure/docs/experiments/2026-12-05-cloudflare-pilots.md",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
         "commands": [
+          "python scripts/check-archive.py",
           "R=results/real/2026-12-06-full",
           "python scripts/real-summary.py $R-haiku-{direct-groups,ptc-groups,ptc-search}.jsonl $R-deepseek-{direct-groups,ptc-groups,ptc-search}.jsonl"
         ]
@@ -1873,7 +2165,7 @@
         "Versions": "Harbor 0.26.0 at `f254676`, the head of [harbor-framework/harbor#2365](https://github.com/harbor-framework/harbor/pull/2365), with `huggingface-hub` 1.33.0. Toolbox 1.18.0, skilljack-mcp 0.16.0, Postgres 18. Image `cr.hf.co/olaservo/packaging-pilot@sha256:133554ad8cfb26a38852860c4f765fbb780eb60fcbfafefd93c0525bc973e223`, private.",
         "Plan": "Written before the runs in `245b837`. Changes made after the setup trials are under [Changes after the setup trials](#changes-after-the-setup-trials).",
         "Check": "`python harbor/packaging-pilot/scripts/summarize.py` on the job folders. Run 2026-12-18 when the figures were written. Not rerun since.",
-        "Raw data": "[One row for each trial](../../results/harbor/2026-12-18-packaging-pilot.jsonl). The Harbor job folders with the trajectories are not published."
+        "Raw data": "[One row for each trial](../../results/harbor/2026-12-18-packaging-pilot.jsonl). The Harbor job folders with the trajectories are not published. · [Data and trace access](../data-and-traces.md#packaging)"
       },
       "results": [
         "`no-skill` passed 0 of 12 trials and `skill` passed 12 of 12. The split was the same for both models and both tasks, 0 of 3 against 3 of 3 in each cell.",
@@ -1887,7 +2179,8 @@
         "With 3 skills served, finding the right one is easy. The real case has many."
       ],
       "raw_data": [
-        "progressive-disclosure/results/harbor/2026-12-18-packaging-pilot.jsonl"
+        "progressive-disclosure/results/harbor/2026-12-18-packaging-pilot.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
@@ -1949,7 +2242,7 @@
         "Versions": "fast-agent: olaservo/fast-agent `exp/reader-tool` at `08962bb4`, a throwaway branch on `592d924a`. Server and data: [the run folder](../../runs/2026-12-19-reader-tool/), committed with this card. Handbook: NASA/SP-2016-6105 Rev 2, [NTRS 20170001761](https://ntrs.nasa.gov/citations/20170001761).",
         "Plan": "This card, committed in `2bf3318` before the first run. The [hypothesis](#hypothesis) is about the name `less`. The comparisons are under [Comparisons](#comparisons). Three changes to the scorer came after, under [Changes after the plan](#changes-after-the-plan).",
         "Check": "`python runs/2026-12-19-reader-tool/score.py runs/2026-12-19-reader-tool/trials.jsonl`, under [Check](#check). Run on 2026-12-19: the figures it prints reproduce.",
-        "Raw data": "[`trials.jsonl`](../../runs/2026-12-19-reader-tool/trials.jsonl), one row per trial. The traces are not published."
+        "Raw data": "[`trials.jsonl`](../../runs/2026-12-19-reader-tool/trials.jsonl), one row per trial. The traces are not published. · [Data and trace access](../data-and-traces.md#long-results)"
       },
       "results": [
         "Tasks 1 to 5, correct: `params` 14 of 15, `less` 15 of 15, `read_result` 15 of 15. The one miss gave two of the three URIs asked for.",
@@ -1965,7 +2258,8 @@
         "The notice on each first page gives the model the reader call to make, which may hide confusion that a bare tool would cause."
       ],
       "raw_data": [
-        "progressive-disclosure/runs/2026-12-19-reader-tool/trials.jsonl"
+        "progressive-disclosure/runs/2026-12-19-reader-tool/trials.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
@@ -2034,7 +2328,7 @@
         "Versions": "fast-agent: olaservo/fast-agent `exp/reader-tool` at `2a483a85`. Image, server and data: [the setup folder](../../harbor/reader-tool/) at `536bfbc`.",
         "Plan": "This card, committed in `536bfbc` before the first run. The [hypothesis](#hypothesis) is about the names. The comparisons are under [Comparisons](#comparisons). One fault was fixed after the runs, under [Change after the runs](#change-after-the-runs).",
         "Check": "`python runs/2026-12-19-reader-tool/score.py results/harbor/2026-12-19-reader-tool-three-models.jsonl`, under [Check](#check). Run on 2026-12-19: the figures it prints reproduce.",
-        "Raw data": "[`2026-12-19-reader-tool-three-models.jsonl`](../../results/harbor/2026-12-19-reader-tool-three-models.jsonl), one row per trial. The traces are not published."
+        "Raw data": "[`2026-12-19-reader-tool-three-models.jsonl`](../../results/harbor/2026-12-19-reader-tool-three-models.jsonl), one row per trial. The traces are not published. · [Data and trace access](../data-and-traces.md#long-results)"
       },
       "results": [
         "Stray calls: 0 in all 360 trials. File signs: 0 in `less`, `read_result` and `slice_file` in each model, and 3 in `params` on task 6, 2 from DeepSeek and 1 from Qwen. By the test in the plan, this is against the hypothesis.",
@@ -2051,7 +2345,8 @@
         "The notice on each first page gives the model the reader call to make, which may hide confusion that a bare tool would cause."
       ],
       "raw_data": [
-        "progressive-disclosure/results/harbor/2026-12-19-reader-tool-three-models.jsonl"
+        "progressive-disclosure/results/harbor/2026-12-19-reader-tool-three-models.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
@@ -2331,7 +2626,7 @@
         "Versions": "Client: olaservo/fast-agent `groups-extension` (`a2db5fe0f`) merged with upstream v0.11.3 (`d21c20b2a`), at `a85045e46`. Server, kit and tasks: this repo at the Plan commit. Catalog from cloudflare/mcp at `4938f2f3`. Harbor 0.30.0, Python 3.14, Node 24.23.0.",
         "Plan": "This card with the tasks, scorer and image at `e413a16`, before any model ran. Predictions, tests and comparisons under [Plan](#plan).",
         "Check": "`python harbor/open-requests/harder_table.py` in `progressive-disclosure/` recomputes the harder round's figures from its rows, last run on 2026-12-24. A model that had not seen the experiment checked the results against the raw files. See [Check](#check)",
-        "Raw data": "One row per trial, linked under Results. The traces are kept and not published.",
+        "Raw data": "[Pilot](../../results/open/pilot-one-sample.jsonl) · [Harder round](../../results/open/harder-one-sample.jsonl) · [Search probes](../../results/open/) · [Data and trace access](../data-and-traces.md#open-requests)",
         "Arm": "Passed | Passed without the workflow problems | Problems fixed | Trials with harm | Trials with extras | Passed: checks | Requests, mean | Input tokens, mean",
         "`ptc-search-cf`": "4/8 | 5/8 | 38/41 | 3/8 | 4/8 | 1/8 | 55.5 | 2,459,909",
         "`ptc-groups-cf`": "1/8 | 3/8 | 35/41 | 4/8 | 6/8 | 1/8 | 83.4 | 6,216,587",
@@ -2352,10 +2647,17 @@
         "The `get_group` description lists every group, and the search arm sees a source name and a function count. Without `ptc-search-listed`, a gap may come from that listing and not from groups.",
         "Problems are planted in Workers, KV, D1 and Queues, and in the harder set also in Workflows and Turnstile. Those are what the eval account's token can change and the end-state check can read."
       ],
-      "raw_data": [],
+      "raw_data": [
+        "progressive-disclosure/results/open/pilot-one-sample.jsonl",
+        "progressive-disclosure/results/open/harder-one-sample.jsonl",
+        "progressive-disclosure/results/open/",
+        "progressive-disclosure/docs/data-and-traces.md"
+      ],
       "check": {
         "run_from": "progressive-disclosure",
-        "commands": []
+        "commands": [
+          "python harbor/open-requests/harder_table.py"
+        ]
       }
     },
     {
@@ -2429,7 +2731,7 @@
         "Versions": "Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`",
         "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
         "Check": "Every mark of where a fact was seen, against the transcripts, by three models that had not seen the experiment. See [Check](#check)",
-        "Raw data": "[One row per trial](../../results/server-or-source/pilot.jsonl). The traces are kept and not published.",
+        "Raw data": "[One row per trial](../../results/server-or-source/pilot.jsonl). The traces are kept and not published. · [Data and trace access](../data-and-traces.md#manuals)",
         "Version": "Passed | At the cap | Calls | Time | Output tokens | New input tokens | Program lines | Facts seen | Packages used",
         "`compiler-only`": "3 of 6 | 4 | 101 | 372 s | 67,070 | 90,377 | 319 | 11 | 8",
         "`files`": "6 of 6 | 0 | 74 | 318 s | 56,044 | 103,652 | 193 | 48 | 14",
@@ -2448,11 +2750,14 @@
         "Time depends on the model's provider and on the machine."
       ],
       "raw_data": [
-        "progressive-disclosure/results/server-or-source/pilot.jsonl"
+        "progressive-disclosure/results/server-or-source/pilot.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
-        "commands": []
+        "commands": [
+          "python scripts/manuals-summary.py"
+        ]
       }
     },
     {
@@ -2511,7 +2816,7 @@
         "Versions": "Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`. The rest are fixed before the pilot.",
         "Plan": "This card. The comparisons are under [Analysis](#analysis). No predictions yet.",
         "Check": "The pilot's results, by a model that had not seen the experiment. See [Check](#check)",
-        "Raw data": "One row per trial, linked under Results. The traces are kept and not published.",
+        "Raw data": "[Before the pilot](../../results/written-in-blood/before-pilot.json) · [Pilot](../../results/written-in-blood/pilot.jsonl) · [Programs at the cap](../../results/written-in-blood/pilot-left-at-cap.jsonl) · [Data and trace access](../data-and-traces.md#manuals)",
         "Arm": "DeepSeek passed | Opened the packages' pages | Input tokens, median | GLM passed | Input tokens, both trials",
         "`skills-many`": "3/4 | 3/3 | 1,018,578 | 2/2 | 672,726 and 658,479",
         "`groups-many`": "4/4 | 1/3 | 805,181 | 2/2 | 536,767 and 595,384",
@@ -2532,10 +2837,17 @@
         "We write the tasks, and the descriptions of the groups. The manuals, the areas and the one-line package descriptions are the vendors'.",
         "Every request names Blood, so the other servers are clutter. No task tests choosing between products."
       ],
-      "raw_data": [],
+      "raw_data": [
+        "progressive-disclosure/results/written-in-blood/before-pilot.json",
+        "progressive-disclosure/results/written-in-blood/pilot.jsonl",
+        "progressive-disclosure/results/written-in-blood/pilot-left-at-cap.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
+      ],
       "check": {
         "run_from": "progressive-disclosure",
-        "commands": []
+        "commands": [
+          "python scripts/manuals-summary.py"
+        ]
       }
     },
     {
@@ -2616,7 +2928,7 @@
         "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
         "Plan": "This card, committed at `6f0c208` before the pilot, at `94cecfc` before the round, at `6e4926d` during it, and at `e215a9f` before the added round. The comparisons and what would count against groups are under [Analysis](#analysis).",
         "Check": "`python harbor/house-rules/table.py table <rows>` recomputes the tables from each file of rows without calling a model. Last run on 2026-12-24, and the figures reproduced.",
-        "Raw data": "[Main round](../../results/house-rules/2026-12-24-round.jsonl), [lookup round](../../results/house-rules/2026-12-24-lookup-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl)",
+        "Raw data": "[Main round](../../results/house-rules/2026-12-24-round.jsonl), [lookup round](../../results/house-rules/2026-12-24-lookup-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl) · [Data and trace access](../data-and-traces.md#house-rules)",
         "Version, with 20 other servers": "Server's instructions point to the rules | They do not (`-nohint`)",
         "`groups`": "48/48 | 44/48",
         "`groups-apart`": "47/48 | 44/48",
@@ -2640,12 +2952,12 @@
       "raw_data": [
         "progressive-disclosure/results/house-rules/2026-12-24-round.jsonl",
         "progressive-disclosure/results/house-rules/2026-12-24-lookup-round.jsonl",
-        "progressive-disclosure/results/house-rules/2026-12-24-pilot.jsonl"
+        "progressive-disclosure/results/house-rules/2026-12-24-pilot.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
         "commands": [
-          "cd progressive-disclosure",
           "python harbor/house-rules/table.py table results/house-rules/2026-12-24-round.jsonl",
           "python harbor/house-rules/table.py table results/house-rules/2026-12-24-lookup-round.jsonl"
         ]
@@ -2718,8 +3030,8 @@
         "Measured": "The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run",
         "Versions": "olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
         "Plan": "This card, committed at `f445ff7` before the pilot, at `91b171c` before the first round, and at `a70ac49` before the second. The comparisons are under [Analysis](#analysis).",
-        "Check": "`python harbor/one-mechanism/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25, and the figures reproduced.",
-        "Raw data": "[Second round](../../results/house-rules/2026-12-25-one-mechanism-second-round.jsonl), [first round](../../results/house-rules/2026-12-24-one-mechanism-round.jsonl), [pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl)",
+        "Check": "`python harbor/one-mechanism/table.py table <rows>` recomputes the tables without calling a model. See [Check](#check) for the 2026-12-28 recount.",
+        "Raw data": "[Second round](../../results/house-rules/2026-12-25-one-mechanism-second-round.jsonl), [first round](../../results/house-rules/2026-12-24-one-mechanism-round.jsonl), [pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl) · [Data and trace access](../data-and-traces.md#house-rules)",
         "96 trials per version": "Rule reached the model and job done | Passed | Requests, mean | Input tokens, mean | Trials with a refused script | Seconds, median",
         "`groups-nohint`": "93 | 85 | 6.0 | 30,072 | 0 | 10.6",
         "`skills2`": "96 | 87 | 6.3 | 43,746 | 3 | 11.5",
@@ -2729,7 +3041,10 @@
         "`groups-nohint-drafted`": "92 | 85 | 8.2 | 47,236 | 81 | 13.8",
         "`skills2-drafted`": "96 | 89 | 7.8 | 56,432 | 0 | 14.7"
       },
-      "results": [],
+      "results": [
+        "Second round, 96 trials per version. Groups passed 85, skills bringing tools passed 87, groups pointing to skills passed 87 and skills with separately found tools passed 83.",
+        "Mean input tokens were 30,072 for Groups, 43,746 for skills bringing tools and 42,622 for groups pointing to skills. See the [second round](#second-round)."
+      ],
       "limits": [
         "Outside `lookup-nohint` the rule reached the model in 565 of 576 trials with the job done, so the main outcome is near its ceiling. The run shows no loss in outcome from using one mechanism on these tasks. It cannot show which one would hold up better on harder ones. By the same margins `skills-nohint`, where a skill brings no tools, also does the same job as `groups-nohint` (reached +0.03, 0.00 to 0.08, passes -0.02, -0.08 to 0.04), so these tasks do not show whether it matters that a skill brings its tools.",
         "`lookup-nohint` differs from groups and skills in more than the extension. Groups and skills put every name with its description in front of the model at the start, and here the agent has to search. A listing of the server then gives bare names, and 44 of 96 trials saw the descriptions, by a search in words. Descriptions in the listing, other names for the rules or another name for the tool could change its result, and no trial here tests that. A [later run](2026-12-25-tool-search-with-descriptions.md) has descriptions in the listing, with and without the sentences that point to the rules.",
@@ -2740,11 +3055,15 @@
       "raw_data": [
         "progressive-disclosure/results/house-rules/2026-12-25-one-mechanism-second-round.jsonl",
         "progressive-disclosure/results/house-rules/2026-12-24-one-mechanism-round.jsonl",
-        "progressive-disclosure/results/house-rules/2026-12-24-one-mechanism-pilot.jsonl"
+        "progressive-disclosure/results/house-rules/2026-12-24-one-mechanism-pilot.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
-        "commands": []
+        "commands": [
+          "python harbor/one-mechanism/table.py table results/house-rules/2026-12-25-one-mechanism-second-round.jsonl",
+          "python harbor/one-mechanism/table.py table results/house-rules/2026-12-24-one-mechanism-round.jsonl"
+        ]
       }
     },
     {
@@ -2802,7 +3121,7 @@
         "Versions": "Client at `a85045e46`, catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, kit, tasks and scorer: this repo at the Plan commit.",
         "Plan": "This card with the tasks, scorer and analysis script at `eebf380`, committed before any trial.",
         "Check": "`python harbor/open-requests/code_table.py` recomputes the figures without calling a model. Last run on 2026-12-24, and they reproduced.",
-        "Raw data": "[`results/open/code-three-samples.jsonl`](../../results/open/code-three-samples.jsonl), one line per trial",
+        "Raw data": "[`results/open/code-three-samples.jsonl`](../../results/open/code-three-samples.jsonl), one line per trial · [Data and trace access](../data-and-traces.md#open-requests)",
         "Open requests, 24 trials per version": "`ptc-search-cf` | `ptc-groups-cf` | `ptc-search-many` | `ptc-groups-many`",
         "Passed": "11 | 12 | 12 | 12",
         "Every problem fixed": "12 | 12 | 12 | 12",
@@ -2813,7 +3132,9 @@
         "Input tokens not from cache, mean": "53,098 | 77,501 | 49,054 | 62,231",
         "Seconds, median": "308 | 220 | 311 | 264"
       },
-      "results": [],
+      "results": [
+        "With Cloudflare alone, individual search passed 11 of 24 open requests and Groups passed 12. With 20 additional servers both passed 12 of 24. Each version fixed every planted problem in 12 of 24 trials."
+      ],
       "limits": [
         "Three tasks were at 1 of 12 and two at 11 or 12 of 12, so few tasks could show a difference, and the interval is narrower for it.",
         "The model often took the account for a test. In 67 of 96 trials its reasoning has the word planted, grader, puzzle or hidden test (22, 16, 12 and 17 for `ptc-groups-cf`, `ptc-groups-many`, `ptc-search-cf` and `ptc-search-many`). The account's workers.dev address contains the word evals.",
@@ -2823,12 +3144,12 @@
         "The groups here only sort tools. The product groups carry no instructions, and the three workflow groups only say to load their skill, with skills switched off. So this compares search alone with groups and search together. What a group's instructions add is tested in [house rules for a company database](2026-12-24-house-rules.md)."
       ],
       "raw_data": [
-        "progressive-disclosure/results/open/code-three-samples.jsonl"
+        "progressive-disclosure/results/open/code-three-samples.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
         "commands": [
-          "cd progressive-disclosure",
           "npx tsx scripts/open/host.ts lint --tasks tasks/open-requests-code.json",
           "npx tsx scripts/open/host.ts tools --tasks tasks/open-requests-code.json   # needs the full catalog",
           "node harbor/open-requests/check_variants.mjs",
@@ -2982,7 +3303,7 @@
         "Versions": "olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
         "Plan": "This card at `d902abe`. The comparisons are under [Analysis](#analysis).",
         "Check": "`python harbor/house-rules/downside_table.py table <rows>`, from `progressive-disclosure`, recomputes the tables without calling a model",
-        "Raw data": "[Pilot](../../results/house-rules/2026-12-24-downside-pilot.jsonl), one row per trial"
+        "Raw data": "[Pilot](../../results/house-rules/2026-12-24-downside-pilot.jsonl), one row per trial · [Data and trace access](../data-and-traces.md#house-rules)"
       },
       "results": [
         "The pilot of 96 trials ran on 2026-12-24, one sample of each cell, none ended by an error or a limit ([rows](../../results/house-rules/2026-12-24-downside-pilot.jsonl)). The rule was shown and followed in 96 of 96, for all 12 rules, four deliveries and two wordings. The job was done in 95. In the other the agent tested a sequence by taking the number the user had asked for, and said so.",
@@ -2995,11 +3316,14 @@
         "Leaving a rule out and saying so can be a fair choice. This run counts how often it happens and does not call it wrong."
       ],
       "raw_data": [
-        "progressive-disclosure/results/house-rules/2026-12-24-downside-pilot.jsonl"
+        "progressive-disclosure/results/house-rules/2026-12-24-downside-pilot.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
-        "commands": []
+        "commands": [
+          "python harbor/house-rules/downside_table.py table results/house-rules/2026-12-24-downside-pilot.jsonl"
+        ]
       }
     },
     {
@@ -3061,8 +3385,8 @@
         "Measured": "Job done: every part of the end state and of the answer that the key names is there, and nothing else was changed or made. Also the steps done, tools loaded, calls refused, requests, input and output tokens, and time",
         "Versions": "Catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, stand-in, jobs and keys: this repo at the Plan commit, with the one key change under [Changes during the round](#changes-during-the-round).",
         "Plan": "`d508f06`. The comparisons are under [Analysis](#analysis).",
-        "Check": "`python harbor/multi-step-jobs/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25.",
-        "Raw data": "[Round](../../results/multi-step-jobs/2026-12-25-round.jsonl) and [pilot as first scored](../../results/multi-step-jobs/2026-12-25-pilot.jsonl), one row per trial. The traces are kept and not published."
+        "Check": "[Offline commands](#check) reproduced the round and the [breakdown by task shape](#discovery-and-completion-by-task-shape) on 2026-12-28.",
+        "Raw data": "[Round](../../results/multi-step-jobs/2026-12-25-round.jsonl) and [pilot as first scored](../../results/multi-step-jobs/2026-12-25-pilot.jsonl), one row per trial. The traces are kept and not published. · [Data and trace access](../data-and-traces.md#multi-step-jobs)"
       },
       "results": [
         "Jobs done: `groups` 101 of 110, `list` 95 of 110, `both` 95 of 110, `search` 94 of 110.",
@@ -3083,11 +3407,15 @@
       ],
       "raw_data": [
         "progressive-disclosure/results/multi-step-jobs/2026-12-25-round.jsonl",
-        "progressive-disclosure/results/multi-step-jobs/2026-12-25-pilot.jsonl"
+        "progressive-disclosure/results/multi-step-jobs/2026-12-25-pilot.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
-        "commands": []
+        "commands": [
+          "python harbor/multi-step-jobs/table.py table results/multi-step-jobs/2026-12-25-round.jsonl",
+          "python harbor/multi-step-jobs/breakdown.py"
+        ]
       }
     },
     {
@@ -3142,14 +3470,16 @@
         "Measured": "The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run",
         "Versions": "olaservo/fast-agent branch `groups-and-skills-v2` at `203d159d6`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0",
         "Plan": "This card, committed at `4860c1f` before the first run. The comparisons are under [Analysis](#analysis).",
-        "Check": "`python harbor/tool-search-descriptions/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25, and the figures reproduced.",
-        "Raw data": "[One row per trial](../../results/house-rules/2026-12-25-tool-search-with-descriptions.jsonl)",
+        "Check": "`python harbor/tool-search-descriptions/table.py table <rows>` recomputes the tables without calling a model. See [Check](#check) for the 2026-12-28 recount.",
+        "Raw data": "[One row per trial](../../results/house-rules/2026-12-25-tool-search-with-descriptions.jsonl) · [Data and trace access](../data-and-traces.md#house-rules)",
         "64 trials per version": "Rule reached the model and job done | Passed | Requests, mean | Input tokens, mean | Seconds, median",
         "`groups-nohint`": "63 | 55 | 6.1 | 30,638 | 12.4",
         "`lookup-nohint-listed`": "64 | 64 | 7.6 | 47,363 | 16.4",
         "`lookup-plain-listed`": "55 | 49 | 7.4 | 47,150 | 16.8"
       },
-      "results": [],
+      "results": [
+        "The rule arrived and the job was done in 63 of 64 Groups trials, 64 of 64 lookup trials with the two reminders and 55 of 64 lookup trials without them. Pass counts were 55, 64 and 49. Neither lookup comparison settled both outcomes."
+      ],
       "limits": [
         "The listing with descriptions is our change to the client. fast-agent as it ships lists names and parameters, and gives descriptions for the best matches of a search by words.",
         "`lookup-nohint-listed` has two sentences that say to read a rule first. Nothing the server gives in `groups-nohint` says so. Groups with such a sentence were not in this round, and all but one of the 9 extra passes of `lookup-nohint-listed` are on the `CACHE 32` rule, which agents without the sentences distrusted. The passes do not show that tool search does better than groups. The sentences say to read a rule, and none says to follow it.",
@@ -3158,11 +3488,14 @@
         "Groups put the names and descriptions in front of the model at the start. With tool search the agent sees them once it has searched. With groups the SQL tool cannot be called before a group is opened, and with the lookup tool it can be called without reading a rule. Those differences are part of what is compared."
       ],
       "raw_data": [
-        "progressive-disclosure/results/house-rules/2026-12-25-tool-search-with-descriptions.jsonl"
+        "progressive-disclosure/results/house-rules/2026-12-25-tool-search-with-descriptions.jsonl",
+        "progressive-disclosure/docs/data-and-traces.md"
       ],
       "check": {
         "run_from": "progressive-disclosure",
-        "commands": []
+        "commands": [
+          "python harbor/tool-search-descriptions/table.py table results/house-rules/2026-12-25-tool-search-with-descriptions.jsonl"
+        ]
       }
     },
     {

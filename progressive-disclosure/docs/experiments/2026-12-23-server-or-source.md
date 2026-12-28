@@ -48,7 +48,7 @@ flowchart TD
 | Versions | Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46` |
 | Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
 | Check | Every mark of where a fact was seen, against the transcripts, by three models that had not seen the experiment. See [Check](#check) |
-| Raw data | [One row per trial](../../results/server-or-source/pilot.jsonl). The traces are kept and not published. |
+| Raw data | [One row per trial](../../results/server-or-source/pilot.jsonl). The traces are kept and not published. · [Data and trace access](../data-and-traces.md#manuals) |
 
 Results:
 
@@ -185,6 +185,12 @@ If every version with documentation passes nearly everything, the comparison is 
 - The documentation server runs in the same container, so its answers take no network time.
 
 ## Check
+
+```bash
+python scripts/manuals-summary.py
+```
+
+This recomputed the pass counts from the counted pilot rows on 2026-12-28. Rechecking which pages an agent saw requires the original histories.
 
 Three fresh models read the 36 transcripts on 2026-12-23, two tasks each, and checked every mark. They found the errors listed under [Changes](#changes-since-the-plan-was-written). After the change the script agrees with their corrections, except for facts an agent worked out from its own test runs, which still count as never seen.
 

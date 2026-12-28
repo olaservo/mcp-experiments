@@ -17,7 +17,7 @@ question: Does a chapter listing reach the right book section among many, agains
 
 # Book sections as resources, 2026-12-02
 
-[All experiments](../results.md) · [Terms](../terms.md)
+[All experiments](../results.md) · [Terms](../terms.md) · [Correction with stock tools](2026-12-05-bookshelf-stock-tools.md) · [Groups versus Skills](2026-12-06-bookshelf-groups-and-skills.md)
 
 ## What was tested
 
@@ -43,7 +43,7 @@ flowchart TD
 | Versions | Code and results first committed in `42ab164`. Bookshelf server at private `1991a85`, same code as public `547c75d`. The fast-agent cells' commits are under [fast-agent](#fast-agent-with-the-draft-groups-extension). |
 | Plan | No plan in this repo |
 | Check | `npx tsx scripts/bookshelf-run.ts --replay` over the trials files, in the commands under [Check](#check). Rerun on 2026-12-07: the card's figures reproduce. |
-| Raw data | [`results/bookshelf/`](../results-files.md#resultsbookshelf) |
+| Raw data | [Trial files](../../results/bookshelf/) · [File key](../results-files.md#resultsbookshelf) · [Data and trace access](../data-and-traces.md#bookshelf) |
 
 Results:
 
@@ -54,6 +54,7 @@ Results:
 
 Main limits:
 
+- **Correction for fast-agent.** The runner supplied a full-text reader and put the section list into the flat prompt. In the [stock-tools rerun](2026-12-05-bookshelf-stock-tools.md), Haiku with Groups scored 46 of 117 by Sonnet at the default cut and 83 with whole resources and a shell. The original count of 74 describes the runner-defined reader only.
 - Both task writers read the section they wrote for, which favours `fulltext`.
 - Two model graders and no human check. With no book (`closed`), 68 of 117 were graded correct by Sonnet and 45 by GPT-6.2 Sol.
 - Every task comes from the Handbook. Groups are the book's chapters, and no other grouping was tried.
@@ -140,6 +141,8 @@ Where the trials that read no key section missed:
 - A trial that read a key section cited one in every row, so the runner's "Cited one" column repeats "Read a key section" and is left out here. 24 Haiku `search` trials cited units they had not read, taken from search results.
 
 ## fast-agent with the draft Groups extension
+
+These tables describe the original runner. The [December 5–6 correction](2026-12-05-bookshelf-stock-tools.md) covers the harness reader, the separate three-book tasks and turning off server instructions. The [Groups and Skills comparison](2026-12-06-bookshelf-groups-and-skills.md) reuses the no-instructions Groups rows.
 
 Haiku 5.5 on the four-book shelf, 39 tasks with 3 samples each.
 

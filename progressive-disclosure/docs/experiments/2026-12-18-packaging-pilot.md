@@ -43,7 +43,7 @@ flowchart TD
 | Versions | Harbor 0.26.0 at `f254676`, the head of [harbor-framework/harbor#2365](https://github.com/harbor-framework/harbor/pull/2365), with `huggingface-hub` 1.33.0. Toolbox 1.18.0, skilljack-mcp 0.16.0, Postgres 18. Image `cr.hf.co/olaservo/packaging-pilot@sha256:133554ad8cfb26a38852860c4f765fbb780eb60fcbfafefd93c0525bc973e223`, private. |
 | Plan | Written before the runs in `245b837`. Changes made after the setup trials are under [Changes after the setup trials](#changes-after-the-setup-trials). |
 | Check | `python harbor/packaging-pilot/scripts/summarize.py` on the job folders. Run 2026-12-18 when the figures were written. Not rerun since. |
-| Raw data | [One row for each trial](../../results/harbor/2026-12-18-packaging-pilot.jsonl). The Harbor job folders with the trajectories are not published. |
+| Raw data | [One row for each trial](../../results/harbor/2026-12-18-packaging-pilot.jsonl). The Harbor job folders with the trajectories are not published. · [Data and trace access](../data-and-traces.md#packaging) |
 
 Results:
 

@@ -43,8 +43,8 @@ flowchart TD
 | Measured | Code checks on the account's end state. Share of the answer key's steps done (key steps). Lookups, the `get_group` and `search_tools` calls, and their spread across samples. Input tokens. |
 | Versions | Client olaservo/fast-agent `groups-extension` at `42ebf1e06`. Server from this repo at `772af55`. |
 | Plan | Metric and analysis written before the runs, in a plan outside this repo. No predictions. The plan said 2 samples per task, and the run used 3. |
-| Check | `python scripts/real-summary.py` over the six result files. It also reads per-trial histories that are not committed. Rerun on 2026-12-07 on the machine that ran the trials: the card's figures reproduce. The script does not print the legacy-tool column. |
-| Raw data | [`results/real/`](../../results/real/) |
+| Check | `python scripts/check-archive.py` reproduces passes and legacy tool counts offline (2026-12-28). The detailed `real-summary.py` check used private histories on 2026-12-07. See [Check](#check). |
+| Raw data | [Full rows](../../results/real/) · [Cleaned traces on Hugging Face, private](https://huggingface.co/datasets/olaservo/mcp-progressive-disclosure-cloudflare-traces) · [Separate pilots](2026-12-05-cloudflare-pilots.md) · [Data and trace access](../data-and-traces.md#cloudflare) |
 
 Results:
 
@@ -161,7 +161,13 @@ Earlier Cloudflare runs used this repo's own loop with made-up tool results. In 
 
 ## Check
 
-No model is called. The summary reads the result files and the per-trial histories in the `.local` folders beside them. The histories are not committed, and the script stops without them, so it runs only on the machine that ran the trials. The script does not print the table's "Trials calling a `legacy` tool" column.
+The [setup pilots](2026-12-05-cloudflare-pilots.md) are excluded. To count passes and use of legacy tools in the full run from public rows alone, run the following command (checked 2026-12-28).
+
+```bash
+python scripts/check-archive.py
+```
+
+No model is called. The summary reads the result files and the per-trial histories in the `.local` folders beside them. The histories are not committed, and the script stops without them, so it requires a checkout with those original histories. The script does not print the table's "Trials calling a `legacy` tool" column.
 
 ```bash
 R=results/real/2026-12-06-full

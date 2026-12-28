@@ -42,7 +42,7 @@ flowchart TD
 | Versions | fast-agent: olaservo/fast-agent `exp/reader-tool` at `08962bb4`, a throwaway branch on `592d924a`. Server and data: [the run folder](../../runs/2026-12-19-reader-tool/), committed with this card. Handbook: NASA/SP-2016-6105 Rev 2, [NTRS 20170001761](https://ntrs.nasa.gov/citations/20170001761). |
 | Plan | This card, committed in `2bf3318` before the first run. The [hypothesis](#hypothesis) is about the name `less`. The comparisons are under [Comparisons](#comparisons). Three changes to the scorer came after, under [Changes after the plan](#changes-after-the-plan). |
 | Check | `python runs/2026-12-19-reader-tool/score.py runs/2026-12-19-reader-tool/trials.jsonl`, under [Check](#check). Run on 2026-12-19: the figures it prints reproduce. |
-| Raw data | [`trials.jsonl`](../../runs/2026-12-19-reader-tool/trials.jsonl), one row per trial. The traces are not published. |
+| Raw data | [`trials.jsonl`](../../runs/2026-12-19-reader-tool/trials.jsonl), one row per trial. The traces are not published. · [Data and trace access](../data-and-traces.md#long-results) |
 
 Results:
 

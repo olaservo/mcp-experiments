@@ -43,8 +43,8 @@ flowchart TD
 | Measured | Job done: every part of the end state and of the answer that the key names is there, and nothing else was changed or made. Also the steps done, tools loaded, calls refused, requests, input and output tokens, and time |
 | Versions | Catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, stand-in, jobs and keys: this repo at the Plan commit, with the one key change under [Changes during the round](#changes-during-the-round). |
 | Plan | `d508f06`. The comparisons are under [Analysis](#analysis). |
-| Check | `python harbor/multi-step-jobs/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25. |
-| Raw data | [Round](../../results/multi-step-jobs/2026-12-25-round.jsonl) and [pilot as first scored](../../results/multi-step-jobs/2026-12-25-pilot.jsonl), one row per trial. The traces are kept and not published. |
+| Check | [Offline commands](#check) reproduced the round and the [breakdown by task shape](#discovery-and-completion-by-task-shape) on 2026-12-28. |
+| Raw data | [Round](../../results/multi-step-jobs/2026-12-25-round.jsonl) and [pilot as first scored](../../results/multi-step-jobs/2026-12-25-pilot.jsonl), one row per trial. The traces are kept and not published. · [Data and trace access](../data-and-traces.md#multi-step-jobs) |
 
 Results:
 
@@ -227,6 +227,28 @@ From reading all 55 failed trials. The grouping was made after the round. A tria
 | unblock-contractor: said it had no tool to delete the block, which was loaded | 1 | 0 | 0 | 0 |
 | All | 6 | 8 | 4 | 8 |
 
+### Discovery and completion by task shape
+
+This breakdown was added on 2026-12-28 after the round. The [single-product](../../harbor/multi-step-jobs/written-single.json) and [cross-product](../../harbor/multi-step-jobs/written-cross.json) tasks are the writers’ original categories, restricted to jobs in the [round](../../results/multi-step-jobs/2026-12-25-round.jsonl). The split is descriptive. It does not test a difference between categories.
+
+| Version | Completed, one product | Completed, across products | Failed with a needed tool never loaded, one / across | Other failures, one / across |
+| :-- | --: | --: | --: | --: |
+| `search` | 49/60 | 45/50 | 6 / 4 | 5 / 1 |
+| `groups` | 54/60 | 47/50 | 4 / 1 | 2 / 2 |
+| `both` | 51/60 | 44/50 | 4 / 3 | 5 / 5 |
+| `list` | 55/60 | 40/50 | 0 / 7 | 5 / 3 |
+
+| Per trial, all jobs | Mean searches or group opens | Mean calls to catalog tools | Mean model requests | Median seconds |
+| :-- | --: | --: | --: | --: |
+| `search` | 4.25 | 5.12 | 4.89 | 29.8 |
+| `groups` | 2.32 | 5.16 | 6.04 | 30.2 |
+| `both` | 2.43 | 5.24 | 5.95 | 28.3 |
+| `list` | 4.49 | 4.75 | 4.64 | 27.5 |
+
+Search or group-open counts use `finds`. Catalog calls use `called` and include calls the stand-in refused. The [trial loop](../../harbor/multi-step-jobs/trial.ts) counts a model request separately. A provider search can take place within a request. Opening a group sends a result back for another turn.
+
+The [breakdown script](../../harbor/multi-step-jobs/breakdown.py) uses the [manual review](#why-trials-failed) for missing tools. Other failures include 14 arithmetic errors on one bill. A missing tool and the underlying cause of failure are not always the same. Four of five Groups misses were on one log export whose placement in the stand-in is uncertain.
+
 ### All measures
 
 | 110 trials per version | Job done | Steps done, of 445 | Tools loaded, mean | Requests, mean | Input tokens, median | Input tokens, mean | Seconds, median |
@@ -279,4 +301,11 @@ The jobs and the stand-in stayed as committed. One key changed, during the fourt
 
 ## Check
 
-None yet. The commands that build and check the experiment without a model are in [its folder](../../harbor/multi-step-jobs/README.md).
+From `progressive-disclosure/`, without a model or credentials, checked on 2026-12-28.
+
+```bash
+python harbor/multi-step-jobs/table.py table results/multi-step-jobs/2026-12-25-round.jsonl
+python harbor/multi-step-jobs/breakdown.py
+```
+
+The first command recomputes the scores and intervals. The second splits the round by product coverage and checks that the published manual categories fit the failed trials. See [the runner](../../harbor/multi-step-jobs/README.md) for the separate setup checks.

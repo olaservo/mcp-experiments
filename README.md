@@ -34,7 +34,7 @@ To propose a follow-up, read the closest runs and their limits. Supply JSON on s
 
 ## Projects
 
-- [progressive-disclosure](progressive-disclosure/): the working group's draft Groups extension against flat tool lists, host tool search and Skills over MCP, mostly on Cloudflare's API MCP server. Index: [`docs/results.md`](progressive-disclosure/docs/results.md).
+- [Groups and progressive disclosure](progressive-disclosure/docs/results.md) — the complete experiment index, including plans and stopped pilots. [Data and traces](progressive-disclosure/docs/data-and-traces.md) links the supporting records and states access limits.
 - [tasks-and-events](tasks-and-events/): the Tasks extension and the Events drafts on real Hugging Face Jobs, with fast-agent and a fork of the Hugging Face MCP server: what code written by the model does with a call that returns a task. Index: [`docs/results.md`](tasks-and-events/docs/results.md).
 - [filesystems](filesystems/): agents reading files and large content that a server exposes as MCP Resources. The first run compares code mode with direct tool calls in pi. Index: [`docs/results.md`](filesystems/docs/results.md).
 - [interceptors](interceptors/): clients that implement the draft Interceptors extension. The first run tests whether naming the failed citation in a block message stops the model blaming the wrong source. Index: [`docs/results.md`](interceptors/docs/results.md).

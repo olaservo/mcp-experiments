@@ -44,7 +44,7 @@ flowchart TD
 | Versions | Blood v0.0.20 (`aca318d`) and fast-agent `a85045e46`. The rest are fixed before the pilot. |
 | Plan | This card. The comparisons are under [Analysis](#analysis). No predictions yet. |
 | Check | The pilot's results, by a model that had not seen the experiment. See [Check](#check) |
-| Raw data | One row per trial, linked under Results. The traces are kept and not published. |
+| Raw data | [Before the pilot](../../results/written-in-blood/before-pilot.json) · [Pilot](../../results/written-in-blood/pilot.jsonl) · [Programs at the cap](../../results/written-in-blood/pilot-left-at-cap.jsonl) · [Data and trace access](../data-and-traces.md#manuals) |
 
 Results:
 
@@ -198,5 +198,11 @@ A decision model such as [Jev](https://docs.typesafe.ai/concepts/system-one) rea
 - Blood is pre-alpha and changes daily. The run holds for v0.0.20.
 
 ## Check
+
+```bash
+python scripts/manuals-summary.py
+```
+
+This recomputed the pass counts from the counted pilot rows on 2026-12-28. Rechecking which pages an agent saw requires the original histories.
 
 A fresh model tried to refute the results against the raw rows and histories on 2026-12-23. The table held. It corrected the medians, the account of the call cap, and how many agents avoided the packages because they thought them unavailable.

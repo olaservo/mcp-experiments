@@ -48,7 +48,7 @@ flowchart TD
 | Versions | olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
 | Plan | This card, committed at `6f0c208` before the pilot, at `94cecfc` before the round, at `6e4926d` during it, and at `e215a9f` before the added round. The comparisons and what would count against groups are under [Analysis](#analysis). |
 | Check | `python harbor/house-rules/table.py table <rows>` recomputes the tables from each file of rows without calling a model. Last run on 2026-12-24, and the figures reproduced. |
-| Raw data | [Main round](../../results/house-rules/2026-12-24-round.jsonl), [lookup round](../../results/house-rules/2026-12-24-lookup-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl) |
+| Raw data | [Main round](../../results/house-rules/2026-12-24-round.jsonl), [lookup round](../../results/house-rules/2026-12-24-lookup-round.jsonl), [pilot](../../results/house-rules/2026-12-24-pilot.jsonl) · [Data and trace access](../data-and-traces.md#house-rules) |
 
 Results:
 
@@ -294,7 +294,6 @@ The limits that apply to every run are in [the index](../results.md#limits).
 ## Check
 
 ```bash
-cd progressive-disclosure
 python harbor/house-rules/table.py table results/house-rules/2026-12-24-round.jsonl
 python harbor/house-rules/table.py table results/house-rules/2026-12-24-lookup-round.jsonl
 ```

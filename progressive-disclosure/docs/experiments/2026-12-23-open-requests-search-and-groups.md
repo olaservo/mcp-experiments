@@ -44,7 +44,7 @@ flowchart TD
 | Versions | Client: olaservo/fast-agent `groups-extension` (`a2db5fe0f`) merged with upstream v0.11.3 (`d21c20b2a`), at `a85045e46`. Server, kit and tasks: this repo at the Plan commit. Catalog from cloudflare/mcp at `4938f2f3`. Harbor 0.30.0, Python 3.14, Node 24.23.0. |
 | Plan | This card with the tasks, scorer and image at `e413a16`, before any model ran. Predictions, tests and comparisons under [Plan](#plan). |
 | Check | `python harbor/open-requests/harder_table.py` in `progressive-disclosure/` recomputes the harder round's figures from its rows, last run on 2026-12-24. A model that had not seen the experiment checked the results against the raw files. See [Check](#check) |
-| Raw data | One row per trial, linked under Results. The traces are kept and not published. |
+| Raw data | [Pilot](../../results/open/pilot-one-sample.jsonl) · [Harder round](../../results/open/harder-one-sample.jsonl) · [Search probes](../../results/open/) · [Data and trace access](../data-and-traces.md#open-requests) |
 
 Results:
 
@@ -297,6 +297,12 @@ Each is weighed against the use case, an engineer asking for a check before a la
 - fast-agent's function names drop 76 of the 3,036 tools, none in the planted products.
 
 ## Check
+
+```bash
+python harbor/open-requests/harder_table.py
+```
+
+This reproduces the harder round from the saved judgments. Rechecked on 2026-12-28.
 
 A fresh model tried to refute the pilot's results against the raw rows and packets on 2026-12-23. The table held, and all 20 problems that only the readers call fixed were fixed. It corrected the statement on significance, the number of tasks with unplanted faults, and what the card said of close labels and the capped trial.
 

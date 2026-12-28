@@ -1,8 +1,22 @@
 # MCP progressive disclosure evals
 
-Measurements of the MCP working group's draft [Groups extension](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19) on a large real catalog: Cloudflare's API MCP server (3,036 tools) with five of Cloudflare's published skills. One Cloudflare Worker serves the catalog flat and under each option in the [positioning document](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22) for combining Groups with Skills over MCP. The later runs put the same catalog behind a vendor's tool search and compare that with a group listing, on one server and with a second server attached.
+Experiments on the [Groups draft](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/19), [Skills](https://github.com/modelcontextprotocol/progressive-disclosure-wg/pull/22), tool search, resources, deferred loading and long results.
 
-## Results
+Start with the [experiment index](docs/results.md). [Data and traces](docs/data-and-traces.md) links the records and explains which checks need private files.
+
+## Recent comparisons
+
+| Run | Recorded outcome |
+| :-- | :-- |
+| [Multi-step jobs](docs/experiments/2026-12-25-multi-step-jobs.md) | Haiku completed 101 of 110 with Groups and 94 with individual search. The 95% interval for the difference spans −5 to +17 percentage points. [Failures by task shape](docs/experiments/2026-12-25-multi-step-jobs.md#discovery-and-completion-by-task-shape). |
+| [Real account](docs/experiments/2026-12-23-open-requests-search-and-groups.md) and [code faults](docs/experiments/2026-12-24-open-requests-code-faults.md) | On the code-fault tasks with other servers connected, both Groups and search passed 12 of 24. |
+| [House rules](docs/experiments/2026-12-24-house-rules.md), [Groups and Skills](docs/experiments/2026-12-24-one-mechanism-for-groups-and-skills.md) and [search descriptions](docs/experiments/2026-12-25-tool-search-with-descriptions.md) | In the second Groups and Skills round, Groups passed 85 of 96, skills bringing tools 87 and groups pointing to skills 87. Plain skills passed 83. |
+| [Written in Blood](docs/experiments/2026-12-23-written-in-blood.md) and [server or source](docs/experiments/2026-12-23-server-or-source.md) | In the second pilot, agents passed 5 of 6 with Groups and 6 with Skills. One sample per task. |
+| [Bookshelf correction](docs/experiments/2026-12-05-bookshelf-stock-tools.md) and [installed Skills](docs/experiments/2026-12-06-bookshelf-groups-and-skills.md) | On Handbook questions Sonnet graded 46 of 117 Groups trials correct with the default reader and 83 with whole resources and shell access. [Groups as files](docs/experiments/2026-12-05-groups-as-files.md) tested traversal without a model. |
+
+## Earlier measurements
+
+The catalog studies used Cloudflare’s 3,036 tools with five published skills. The [pilot batches](docs/experiments/2026-12-05-cloudflare-pilots.md) are separate from the full real-account comparison. Later [reader trials](docs/experiments/2026-12-19-reader-tool-for-long-results.md) compare paging on the fetching tool with a separate reader [across three models](docs/experiments/2026-12-19-reader-tool-three-models.md).
 
 One line per run or group of runs, with measured figures only. Each linked file in `docs/experiments/` opens with a setup diagram and a card: a short table of what was compared, on which catalog and models, how it was measured, and how to check it, then the headline results and main limits. The setup, the tables, the notes and the full limits follow. The commands in the last column recompute the figures from `results/` without calling a model. The Check section of each experiment file has the full command. Shorthand is defined in [`docs/terms.md`](docs/terms.md).
 
@@ -31,7 +45,7 @@ One line per run or group of runs, with measured figures only. Each linked file 
 ## Read more
 
 - [`AGENTS.md`](AGENTS.md): notes for agents reading the repo.
-- [`docs/results.md`](docs/results.md): every experiment in run order, linked to its file in `docs/experiments/`, and the limits that apply across runs.
+- [`docs/results.md`](docs/results.md): all experiments and their status, linked to its file in `docs/experiments/`, and the limits that apply across runs.
 - [`docs/terms.md`](docs/terms.md): the shorthand, such as arm letters and variant names.
 - [`docs/results-files.md`](docs/results-files.md): what each file in `results/` holds. The redacted Claude Code traces are in [`results/traces/`](results/traces).
 - [`docs/running.md`](docs/running.md): sources, variants, how to run the servers and the trials, the open-model agent loop, the deployed Workers, the Claude Code mod.
@@ -43,7 +57,11 @@ One line per run or group of runs, with measured figures only. Each linked file 
 - `scripts/`: the runners, scorers and probes, named by experiment (`select`, `trace-`, `agent-`, `search-`, `workflow-`, `db-`, `samename-`).
 - `docs/`: the experiment index and files, terms, and how to run everything.
 - `tasks/`: the task sets and answer keys the runners read, and the database seeds in `tasks/db/`.
-- `results/`: one folder per experiment, with files named `<date>-<experiment>-<label>`. [`docs/results-files.md`](docs/results-files.md) lists them.
+- `results/`: results grouped by experiment family. [`docs/results-files.md`](docs/results-files.md) lists them.
+
+## Adding a run
+
+Follow the [card format](../docs/card-format.md). Link the card in [the run index](docs/results.md) under the right status, list the data and trace access in [the register](docs/data-and-traces.md), and link both from the card. Record shared trials and missing histories. Keep private paths in the private register. Run `python scripts/check-index.py` here and `node scripts/build-index.mjs` at the repository root.
 
 ## License
 

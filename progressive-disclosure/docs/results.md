@@ -1,8 +1,18 @@
-# Results
+# Groups and progressive disclosure experiments
 
-Every experiment, in the order the runs were made. Each row links to the file for its run, which opens with a card and then holds the setup, the tables, the notes, the limits and the command that checks its figures. A file can cover several rows. The [README](../README.md#results) has one line per run, [terms.md](terms.md) the shorthand, and [results-files.md](results-files.md) what each file in `results/` holds.
+[Project overview](../README.md) · [Data and traces](data-and-traces.md) · [File key](results-files.md) · [Plans](#planned) · [Stopped and superseded work](#stopped-and-superseded-work)
 
-Numbers were re-derived from the files in `results/` on 2026-11-23, and the later runs when they were written up.
+This is the canonical index for these experiments. Each row links to the experiment card, setup, limits, data and checks. Some cards cover several comparisons. Row identifiers stay stable when earlier work is recovered. A finished run can still be awaiting review. The hosted experiment room shows only entries selected for the site.
+
+## Find a comparison
+
+| Question | Evidence |
+| :-- | :-- |
+| Does a model finish a multi-step job? | [Groups, individual search, both and a plain list](experiments/2026-12-25-multi-step-jobs.md) · [Breakdown by task shape](experiments/2026-12-25-multi-step-jobs.md#discovery-and-completion-by-task-shape) · [Earlier simulated workflows](experiments/2026-11-24-workflow-tasks.md) |
+| Does it work on a real account? | [Setup pilots](experiments/2026-12-05-cloudflare-pilots.md) · [Full comparison](experiments/2026-12-06-cloudflare-real-api.md) · [Open requests](experiments/2026-12-23-open-requests-search-and-groups.md) · [Code faults](experiments/2026-12-24-open-requests-code-faults.md) |
+| How do tools and instructions arrive together? | [Listing each workflow once](experiments/2026-11-23-listing-each-workflow-once.md) · [Packaging](experiments/2026-12-18-packaging-pilot.md) · [House rules](experiments/2026-12-24-house-rules.md) · [Groups and Skills](experiments/2026-12-24-one-mechanism-for-groups-and-skills.md) · [Search descriptions](experiments/2026-12-25-tool-search-with-descriptions.md) |
+| Can the agent find a resource or manual? | [Original Bookshelf](experiments/2026-12-02-bookshelf-resources.md) · [Stock-tools correction](experiments/2026-12-05-bookshelf-stock-tools.md) · [Groups versus installed Skills](experiments/2026-12-06-bookshelf-groups-and-skills.md) · [Groups as files](experiments/2026-12-05-groups-as-files.md) · [Written in Blood](experiments/2026-12-23-written-in-blood.md) · [Server or source](experiments/2026-12-23-server-or-source.md) |
+| What happens to context and long outputs? | [Deferred loading](experiments/2026-11-19-deferred-loading.md) · [Paging smoke checks](data-and-traces.md#long-results) · [Reader pilot](experiments/2026-12-19-reader-tool-for-long-results.md) · [Three models](experiments/2026-12-19-reader-tool-three-models.md) · [Code mode over resources](../../filesystems/docs/experiments/2026-12-19-code-mode-over-resources.md) |
 
 ## What was tested and how
 
@@ -35,6 +45,10 @@ Numbers were re-derived from the files in `results/` on 2026-11-23, and the late
 | 25 | [How many tools a search returns](experiments/2026-11-26-search-limit.md), 2026-11-26 | How much does the number of tools a search returns change what it finds? | Full, flat | Row 19's third Haiku run's queries at limit 20, and the Opus run's queries at 5 and 10 | Haiku 5.5 passes each query word for word | 537 requests | Required steps with a fitting tool returned |
 | 26 | [Three servers with the same tools](experiments/2026-11-26-three-servers.md), 2026-11-26 | Does either arm call the right server's copy when three servers serve the same tools? | Three MCP Toolbox for Databases servers on three Postgres databases, 84 tools, no Cloudflare | Search arm against groups arm, tools named `mcp__<server>__<tool>`, calls executed | Haiku 5.5 | 24 lookups, 2 samples each, 48 trials per arm | Answer for the named database, calls by server, input tokens |
 | 27 | [Book sections as resources](experiments/2026-12-02-bookshelf-resources.md), 2026-12-02 | Does a chapter listing reach the right resource among many, against a flat listing and a search? | 124 sections of one book, 344 of four, and 1,677 parts of those, served by a local bookshelf server | `flat`, `groups`, `search`, `fulltext`, `closed` and `given` on the Messages API, and fast-agent with the draft Groups extension | Haiku 5.5, Opus 5.5, DeepSeek V4.1 Flash | 39 questions written by Sonnet 5.5 and 39 by GPT-6.2 Sol, 3 samples (Opus 1) | Key section read, answer graded by Sonnet 5.5 and GPT-6.2 Sol, input tokens, time |
+| 27a | [Stock Bookshelf tools](experiments/2026-12-05-bookshelf-stock-tools.md), 2026-12-05 | What changes with the harness reader? | Four books | Groups and flat, default and whole resources with shell | Haiku 5.5 | Two sets of 39 questions, three samples, plus a probe | Section read, grades, requests and tokens |
+| 27b | [Groups as files](experiments/2026-12-05-groups-as-files.md), 2026-12-05 | Can a mount expose shared and nested resources? | Demo and bookshelf | Ordinary and group-aware mounts | None | Scripted traversal and search | Paths, reads, protocol calls and time |
+| 27c | [Cloudflare pilots](experiments/2026-12-05-cloudflare-pilots.md), 2026-12-05 | Can the client run the tasks? | Real API | Direct Groups and calls from code | Haiku and DeepSeek | Unequal setup batches | Original pass flags, separate from row 28 |
+| 27d | [Bookshelf Groups versus Skills](experiments/2026-12-06-bookshelf-groups-and-skills.md), 2026-12-06 | How does each route reach a section without server instructions? | Four books | Groups and installed navigation skills | Haiku 5.5 | 78 questions, three samples. Reuses Groups rows from 27a | Reads, grades, tokens and requests |
 | 28 | [Real Cloudflare API calls through a #19 client](experiments/2026-12-06-cloudflare-real-api.md), 2026-12-06 | With a real #19 client and real API calls, do direct groups, groups under programmatic tool calling, and search under programmatic tool calling differ? | Full, `opt2-rec` and flat, calls executed in an eval account | `direct-groups`, `ptc-groups` and `ptc-search` in fast-agent with the draft Groups extension | Haiku 5.5, DeepSeek V4.1 Flash | 20 one-message tasks and 6 three-turn conversations, 3 samples, 78 trials per arm and model | End-state checks, key steps, lookups and their spread across samples, input tokens |
 | 29 | [Packaging pilot on Hugging Face sandboxes](experiments/2026-12-18-packaging-pilot.md), 2026-12-18 | Does a database repair with a house rule pass only when the agent is given the rule's skill? Can Harbor run these trials in Hugging Face sandboxes from one published image? | The 29 tools of Google's MCP Toolbox for Databases on Postgres, calls executed. The skill arm adds 3 skills served by skilljack-mcp | `no-skill` against `skill` in fast-agent with direct tool calls | DeepSeek V4.1 Flash, GLM-5.3 Flash | 2 repairs with a house rule each, 3 samples, 24 trials | End-state checks for the repair and the rule, skill loads, requests, input tokens, phase times |
 | 30 | [A reader tool for long results](experiments/2026-12-19-reader-tool-for-long-results.md), 2026-12-19 | Do models read on better with paging arguments on the tool that fetched a long result, or with one separate reader tool? Does the name `less` cause confusion? | One small server: a handbook as resources, logs and deployments from tools | `params`, `less`, `read_result` in a fast-agent branch, no shell | DeepSeek V4.1 Flash | 6 tasks, 3 samples, a pilot | Correct, stray calls, rereads, tool calls, tokens |
@@ -46,22 +60,27 @@ Numbers were re-derived from the files in `results/` on 2026-11-23, and the late
 | 36 | [Written in Blood](experiments/2026-12-23-written-in-blood.md), 2026-12-23 | With many servers connected, does an agent writing a program in a language it has never seen find the manual pages it needs as well through skills or search tools as through groups? | 12 documentation servers and the tool lists of 20 other servers, or Blood's documentation server alone | `skills`, `groups`, `search` and `compiler` (no documentation servers), and the needed pages or none in the prompt | DeepSeek V4.1 Flash, GLM 5.4 | A pilot of 4 tasks on DeepSeek and 2 on GLM, 1 sample | The program compiles and passes hidden tests, pages read, requests, input tokens |
 | 37 | [Learning from a server or from the source](experiments/2026-12-23-server-or-source.md), 2026-12-23 | What does it cost to learn something new from a documentation server, from the same pages as files, or from a clone of the source? | One documentation server | `compiler-only`, `files`, `repo`, `skills`, `groups`, `both` | DeepSeek V4.1 Flash | A pilot of 6 tasks, 1 sample, 36 trials | Hidden tests, calls, time, tokens, where each needed fact was first seen |
 | 38 | [Tool search with descriptions](experiments/2026-12-25-tool-search-with-descriptions.md), 2026-12-25 | When a search for a server's tools shows their descriptions, does an agent find a house rule behind a lookup tool, and finish the change, as often as with a group that holds the rule and its tools? | As row 35 | `groups-nohint`, `lookup-nohint-listed` (the tools say to read a rule first) and `lookup-plain-listed` (they do not) | DeepSeek V4.1 Flash | The 16 silent tasks of row 33, 4 samples, 192 trials | As row 35 |
+| 39 | [Multi-step jobs](experiments/2026-12-25-multi-step-jobs.md), 2026-12-25 | Does a job finish when a request leaves steps implicit? | 3,036 Cloudflare tools and a stateful stand-in | Individual search, Groups, both, search with a plain list | Haiku 5.5 | 22 jobs, 5 samples, 440 trials after the pilot | End state, answer, failures, calls, latency and tokens |
 
 ## Planned
 
 Cards written before any run. Each moves to the table above when its runs are finished.
 
-- [Multi-step jobs with groups and with tool search](experiments/2026-12-25-multi-step-jobs.md): on a job that takes several related tools, does an agent finish more often with groups than with tool search, and does a plain list of the groups do as much?
 - [Groups for a memory server](experiments/2026-12-23-memory-groups.md): does an agent find the right memory more often with memories in groups by type and topic than with a search over all of them, and does it follow a memory's link to the original conversation?
 - [Decks and cards in Forge](experiments/2026-12-23-forge-decks.md): when a server has both tools and skills for the same jobs, does an agent do better when each group holds a skill together with its tools?
 - [A tool catalog in another language](experiments/2026-12-23-catalog-in-another-language.md): when a request is in English and a server's tool names and descriptions are in another language, do tool search and groups still lead to the right tools?
 - [House rules in other clients](experiments/2026-12-24-rules-in-other-clients.md): does the way a server delivers its rules change how often an agent follows them in Claude Code, Codex and OpenCode, as those clients ship?
 
+## Stopped and superseded work
+
+- [Rules with a downside](experiments/2026-12-24-rules-with-a-downside.md) stopped after the pilot. It has [pilot data](../results/house-rules/2026-12-24-downside-pilot.jsonl).
+- [Many skills](experiments/2026-12-14-many-skills.md) was superseded by [Written in Blood](experiments/2026-12-23-written-in-blood.md).
+
 ## Limits
 
-Each run's own limits are at the end of its file. These apply across runs.
+Use each card’s limits for that run. The restrictions below concern the November catalog studies.
 
-### Every run
+### November catalog studies
 
 - One vendor's API catalog, Cloudflare's, with three of its workflows. The database runs add Google's MCP Toolbox for Databases. Models are pinned by name, and the runs span 2026-11-07 to 2026-11-26.
 - Toolset group names and descriptions are this demo's, not Cloudflare's. The `-api` suffix and the templated sentences are a naming choice, and so is the overlap between `durable-objects` and `durable-objects-api`.

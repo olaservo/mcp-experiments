@@ -45,7 +45,7 @@ flowchart TD
 | Versions | olaservo/fast-agent at `a85045e46`, MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
 | Plan | This card at `d902abe`. The comparisons are under [Analysis](#analysis). |
 | Check | `python harbor/house-rules/downside_table.py table <rows>`, from `progressive-disclosure`, recomputes the tables without calling a model |
-| Raw data | [Pilot](../../results/house-rules/2026-12-24-downside-pilot.jsonl), one row per trial |
+| Raw data | [Pilot](../../results/house-rules/2026-12-24-downside-pilot.jsonl), one row per trial · [Data and trace access](../data-and-traces.md#house-rules) |
 
 Results:
 
@@ -159,4 +159,8 @@ The limits that apply to every run are in [the index](../results.md#limits).
 
 ## Check
 
-None yet.
+```bash
+python harbor/house-rules/downside_table.py table results/house-rules/2026-12-24-downside-pilot.jsonl
+```
+
+Only the pilot ran. Recounted on 2026-12-28.

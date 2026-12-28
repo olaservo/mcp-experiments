@@ -1,8 +1,8 @@
 # Results files
 
-[All experiments](results.md)
+[All experiments](results.md) · [Data and traces, including December runs](data-and-traces.md)
 
-`results/` has one folder per experiment, and each file keeps the experiment in its name. The task definitions the runners read are in the top-level `tasks/`, with the database seeds in `tasks/db/`. Paths below are relative to each heading's folder.
+`results/` groups files by experiment family. Some runs keep rows under `runs/`. The card links the exact inputs for each check. The task definitions the runners read are in the top-level `tasks/`, with the database seeds in `tasks/db/`. Paths below are relative to each heading's folder.
 
 ## results/tokens/
 
@@ -67,7 +67,9 @@ The `npm run compare` output.
 
 - `2026-12-02-{haiku,opus}-{handbook,all}-{flat,groups,search}.jsonl`: one row per trial after a header, with the groups opened or queries sent, the units listed to the model, the units read and cited, and tokens. No answer text. `-judge.jsonl` beside each holds Sonnet 5.5's grade of each answer. `npx tsx scripts/bookshelf-run.ts --replay` prints the tables.
 - `2026-12-02-pilot-*`: five-task pilots of each arm, not in the write-up.
-- The model answers are in `.local.jsonl` files beside each trials file, which git ignores, since some quote the book at length. The reference answers are in `tasks/bookshelf-references.json` and the catalog's hashes in `tasks/bookshelf-catalog.json`.
+- The stock reruns use `2026-12-05-fast-agent-haiku-all-` or `2026-12-06-fast-agent-haiku-all-` and the arm suffix. `-stock` uses the harness reader, `-shelf` selects the other three books, `-skills` installs navigation skills, `-noinstr` removes server instructions and `-full-shell` gives whole resources with file access. The flat `-probe` is a subset.
+- Each trial file starts with a header. Join `-judge.jsonl` (Sonnet) and `-judge-gpt-6.2-sol.jsonl` by task ID and sample within an arm. [Recount](../scripts/bookshelf-stock.py) both cards with `python scripts/bookshelf-stock.py`. The [Skills comparison](experiments/2026-12-06-bookshelf-groups-and-skills.md) uses the Groups rows from the [stock rerun](experiments/2026-12-05-bookshelf-stock-tools.md).
+- The original checkout retains private `.answers.local.jsonl` files because some answers quote books at length. The reference answers are in `tasks/bookshelf-references.json` and the catalog's hashes in `tasks/bookshelf-catalog.json`.
 
 ## results/tasks/
 

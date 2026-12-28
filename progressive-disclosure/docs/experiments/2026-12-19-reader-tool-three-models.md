@@ -45,7 +45,7 @@ flowchart TD
 | Versions | fast-agent: olaservo/fast-agent `exp/reader-tool` at `2a483a85`. Image, server and data: [the setup folder](../../harbor/reader-tool/) at `536bfbc`. |
 | Plan | This card, committed in `536bfbc` before the first run. The [hypothesis](#hypothesis) is about the names. The comparisons are under [Comparisons](#comparisons). One fault was fixed after the runs, under [Change after the runs](#change-after-the-runs). |
 | Check | `python runs/2026-12-19-reader-tool/score.py results/harbor/2026-12-19-reader-tool-three-models.jsonl`, under [Check](#check). Run on 2026-12-19: the figures it prints reproduce. |
-| Raw data | [`2026-12-19-reader-tool-three-models.jsonl`](../../results/harbor/2026-12-19-reader-tool-three-models.jsonl), one row per trial. The traces are not published. |
+| Raw data | [`2026-12-19-reader-tool-three-models.jsonl`](../../results/harbor/2026-12-19-reader-tool-three-models.jsonl), one row per trial. The traces are not published. · [Data and trace access](../data-and-traces.md#long-results) |
 
 Results:
 

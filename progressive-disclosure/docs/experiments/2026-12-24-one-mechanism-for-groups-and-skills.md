@@ -45,8 +45,13 @@ flowchart TD
 | Measured | The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run |
 | Versions | olaservo/fast-agent branch `groups-and-skills-v2` at `11a1ebb40`, which merges chughtapan/fast-agent#4 at `87292e0`. The working group's `mcp-skills-v2` at `5b235ea`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
 | Plan | This card, committed at `f445ff7` before the pilot, at `91b171c` before the first round, and at `a70ac49` before the second. The comparisons are under [Analysis](#analysis). |
-| Check | `python harbor/one-mechanism/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25, and the figures reproduced. |
-| Raw data | [Second round](../../results/house-rules/2026-12-25-one-mechanism-second-round.jsonl), [first round](../../results/house-rules/2026-12-24-one-mechanism-round.jsonl), [pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl) |
+| Check | `python harbor/one-mechanism/table.py table <rows>` recomputes the tables without calling a model. See [Check](#check) for the 2026-12-28 recount. |
+| Raw data | [Second round](../../results/house-rules/2026-12-25-one-mechanism-second-round.jsonl), [first round](../../results/house-rules/2026-12-24-one-mechanism-round.jsonl), [pilot](../../results/house-rules/2026-12-24-one-mechanism-pilot.jsonl) · [Data and trace access](../data-and-traces.md#house-rules) |
+
+Results:
+
+- Second round, 96 trials per version. Groups passed 85, skills bringing tools passed 87, groups pointing to skills passed 87 and skills with separately found tools passed 83.
+- Mean input tokens were 30,072 for Groups, 43,746 for skills bringing tools and 42,622 for groups pointing to skills. See the [second round](#second-round).
 
 Results of the second round:
 
@@ -194,3 +199,17 @@ Not planned: on the two tasks with the `CACHE 32` rule, `lookup-nohint` passed 1
 - `skills2` against `skills-nohint`, not used for a verdict: 1.1 fewer requests and 7,316 fewer input tokens. Passes +0.05 (0.01 to 0.10, p 0.125).
 - 51 of the 55 failed trials had read the rule and left it out. 48 of the 51 are in the two tasks that need the `CACHE 32` rule. Without those two tasks both verdicts are the same.
 - In the four other failed trials the rule did not reach the model. In three, the model opened the toolset `data`, which has the tools and no rule, and not the group with the rule. In one it opened both and printed only the toolset.
+
+
+## Limits
+
+The main limits above apply to both rounds. The first round also exposed the client name. Use the second round to compare versions without that hint.
+
+## Check
+
+```bash
+python harbor/one-mechanism/table.py table results/house-rules/2026-12-25-one-mechanism-second-round.jsonl
+python harbor/one-mechanism/table.py table results/house-rules/2026-12-24-one-mechanism-round.jsonl
+```
+
+These commands use the saved grades. The second round was recounted on 2026-12-28. Reading what an agent saw or wrote requires its private history.

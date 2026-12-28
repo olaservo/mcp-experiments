@@ -43,9 +43,11 @@ flowchart TD
 | Versions | Client at `a85045e46`, catalog from cloudflare/mcp at `4938f2f3`, Harbor 0.30.0, Python 3.14, Node 24.23.0. Server, kit, tasks and scorer: this repo at the Plan commit. |
 | Plan | This card with the tasks, scorer and analysis script at `eebf380`, committed before any trial. |
 | Check | `python harbor/open-requests/code_table.py` recomputes the figures without calling a model. Last run on 2026-12-24, and they reproduced. |
-| Raw data | [`results/open/code-three-samples.jsonl`](../../results/open/code-three-samples.jsonl), one line per trial |
+| Raw data | [`results/open/code-three-samples.jsonl`](../../results/open/code-three-samples.jsonl), one line per trial · [Data and trace access](../data-and-traces.md#open-requests) |
 
 Results:
+
+- With Cloudflare alone, individual search passed 11 of 24 open requests and Groups passed 12. With 20 additional servers both passed 12 of 24. Each version fixed every planted problem in 12 of 24 trials.
 
 | Open requests, 24 trials per version | `ptc-search-cf` | `ptc-groups-cf` | `ptc-search-many` | `ptc-groups-many` |
 | :-- | --: | --: | --: | --: |
@@ -240,7 +242,6 @@ A fresh model tried to refute the results from the raw trials. Every figure in t
 ## Check
 
 ```bash
-cd progressive-disclosure
 npx tsx scripts/open/host.ts lint --tasks tasks/open-requests-code.json
 npx tsx scripts/open/host.ts tools --tasks tasks/open-requests-code.json   # needs the full catalog
 node harbor/open-requests/check_variants.mjs

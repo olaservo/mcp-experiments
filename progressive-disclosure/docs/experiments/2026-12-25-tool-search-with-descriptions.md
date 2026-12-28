@@ -43,10 +43,12 @@ flowchart TD
 | Measured | The rule reached the model: the job was done, and the text of every rule it needed had been shown before the last change. Passed: the job was done and the rules were followed. Also requests, input tokens, and scripts that the client refused to run |
 | Versions | olaservo/fast-agent branch `groups-and-skills-v2` at `203d159d6`. MCP Toolbox for Databases 1.18.0, PostgreSQL 18, Harbor 0.30.0 |
 | Plan | This card, committed at `4860c1f` before the first run. The comparisons are under [Analysis](#analysis). |
-| Check | `python harbor/tool-search-descriptions/table.py table <rows>` recomputes the tables without calling a model. Last run on 2026-12-25, and the figures reproduced. |
-| Raw data | [One row per trial](../../results/house-rules/2026-12-25-tool-search-with-descriptions.jsonl) |
+| Check | `python harbor/tool-search-descriptions/table.py table <rows>` recomputes the tables without calling a model. See [Check](#check) for the 2026-12-28 recount. |
+| Raw data | [One row per trial](../../results/house-rules/2026-12-25-tool-search-with-descriptions.jsonl) · [Data and trace access](../data-and-traces.md#house-rules) |
 
 Results:
+
+- The rule arrived and the job was done in 63 of 64 Groups trials, 64 of 64 lookup trials with the two reminders and 55 of 64 lookup trials without them. Pass counts were 55, 64 and 49. Neither lookup comparison settled both outcomes.
 
 | 64 trials per version | Rule reached the model and job done | Passed | Requests, mean | Input tokens, mean | Seconds, median |
 | :-- | --: | --: | --: | --: | --: |
@@ -127,3 +129,12 @@ Not planned. `lookup-nohint` is from the round before, with the same server as `
 
 - The main limits above.
 - The result holds for a listing in which the lookup tool's description fits. In a larger server it could be one of those left out.
+
+
+## Check
+
+```bash
+python harbor/tool-search-descriptions/table.py table results/house-rules/2026-12-25-tool-search-with-descriptions.jsonl
+```
+
+Recounted on 2026-12-28. The script reads the round rows. Rechecking the reasoning quotes requires private histories.
