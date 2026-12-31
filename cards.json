@@ -6,12 +6,12 @@
     {
       "id": "client-surveys",
       "title": "Client surveys",
-      "summary": "What MCP clients do where the specification leaves the choice to them, read from their source code, documentation or observed sessions. Each survey asks one question of a sample of clients and is a dated snapshot.",
+      "summary": "What MCP clients do where the specification leaves the choice to them, read from their source code, documentation or observed sessions. The ACP survey observes these clients in their role as ACP agent servers. Each survey asks one question of a sample of clients and is a dated snapshot.",
       "threads": [],
       "readme": "client-surveys/README.md",
       "index": "client-surveys/README.md",
       "experiments": 0,
-      "surveys": 2,
+      "surveys": 3,
       "ideas": 1
     },
     {
@@ -4291,6 +4291,94 @@
         "Read from source, not run. No row shows what a model was offered in a live session, except Claude Code's.",
         "The reading is from 2026-12-22 and these projects change weekly.",
         "The sample is the clients we keep clones of. It leaves out closed clients such as Cursor, ChatGPT and Claude.ai."
+      ]
+    },
+    {
+      "kind": "survey",
+      "unit": "server",
+      "project": "client-surveys",
+      "slug": "2026-12-31-acp-version-negotiation",
+      "path": "client-surveys/docs/surveys/2026-12-31-acp-version-negotiation.md",
+      "survey_format": 1,
+      "status": "not-reviewed",
+      "published": false,
+      "tags": [
+        "topic/client-behavior",
+        "method/observed",
+        "method/run"
+      ],
+      "title": "ACP v2 negotiation across four agents",
+      "date": "2026-12-31",
+      "threads": [],
+      "question": "Which ACP agent servers return a valid v2 initialization response when a client requests v2?",
+      "card": {
+        " ": "",
+        "Topic": "Client behavior",
+        "Context": "The [Agent Client Protocol v2 Preview](https://agentclientprotocol.com/protocol/v2/initialization) lets an agent select a lower version. A client needs to parse the reply using the version the agent selected.",
+        "Question": "Which ACP agent servers return a valid v2 initialization response when a client requests v2?",
+        "Sample": "A developer building a voice bridge needs to know when to switch to the v2 response format and when to keep a v1 path. The sample covers two agents used for voice delegation and two coding adapters available on the test machine.",
+        "Method": "A [Python probe](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/pilot.py) sent one v1 and one v2 initialize request to each endpoint in separate stdio processes. The ACP test kit supplied the requests and checked replies against the selected schema. No model turn was requested.",
+        "Answers": "`Valid v2`: selected 2 and passed the v2 check. `Valid v1 fallback`: selected 1 and passed the v1 check. `Invalid v2`: selected 2 and failed the v2 check.",
+        "Versions": "Tested on Windows on 2026-12-31. Each row gives the agent or adapter version. [ACP test kit 0.6.0](https://github.com/agentclientprotocol/acp-tck/tree/9ac481c8f418471fe53cc3305990cba219f8345c) supplied [these schemas](https://github.com/agentclientprotocol/agent-client-protocol/tree/6cfd016aa671d049c7ae35a0354f09b68168050c/schema).",
+        "Kept current": "Snapshot",
+        "Check": "Each evidence file pairs the offer with the response. Compare protocolVersion in each pair, then run [the offline check](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/README.md#reproduce) to validate the response.",
+        "Sources": "[CanIMCP captures, code and release pins](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/README.md)"
+      },
+      "answers": [
+        {
+          "name": "Valid v2",
+          "meaning": "selected 2 and passed the v2 check."
+        },
+        {
+          "name": "Valid v1 fallback",
+          "meaning": "selected 1 and passed the v1 check."
+        },
+        {
+          "name": "Invalid v2",
+          "meaning": "selected 2 and failed the v2 check."
+        }
+      ],
+      "clients": [
+        {
+          "client": "Claude Agent ACP",
+          "answer": "Valid v2",
+          "does": "Selects 1 for v1 and 2 for v2. The v2 reply includes `info` and `capabilities.session.mcp`.",
+          "evidence": "[Exchanges](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/claude-agent-acp.json)",
+          "read_at": "[0.120.1](https://www.npmjs.com/package/@agentclientprotocol/claude-agent-acp/v/0.120.1)"
+        },
+        {
+          "client": "Codex ACP",
+          "answer": "Valid v2",
+          "does": "Selects 1 for v1 and 2 for v2. The v2 reply includes `info` and `capabilities.session.mcp`.",
+          "evidence": "[Exchanges](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/codex-acp.json)",
+          "read_at": "[2.18.0](https://www.npmjs.com/package/@agentclientprotocol/codex-acp/v/2.18.0)"
+        },
+        {
+          "client": "goose",
+          "answer": "Valid v1 fallback",
+          "does": "Selects 1 for both requests and replies with v1 fields.",
+          "evidence": "[Exchanges](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/goose.json)",
+          "read_at": "[1.64.0](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/goose.json)"
+        },
+        {
+          "client": "fast-agent",
+          "answer": "Invalid v2",
+          "does": "Selects 1 for v1. For v2 it returns 2 with `agentInfo` and `agentCapabilities`. The required `info` is missing and the first authentication method fails validation.",
+          "evidence": "[First run](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/fast-agent.json) · [Retest](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/fast-agent-0.11.10.json)",
+          "read_at": "[0.11.5](https://pypi.org/project/fast-agent-mcp/0.11.5/) and [0.11.10](https://pypi.org/project/fast-agent-mcp/0.11.10/)"
+        }
+      ],
+      "findings": [
+        "2 of 4 returned valid v2 replies, Claude Agent ACP and Codex ACP.",
+        "1 of 4 selected v1 and returned a valid v1 reply, goose.",
+        "1 of 4 selected v2 but failed the v2 schema check, fast-agent. Both tested releases omitted the required `info` field.",
+        "All four returned valid v1 replies when asked for v1.",
+        "Both valid v2 replies advertised stdio, HTTP and ACP for MCP connections."
+      ],
+      "limits": [
+        "This checks initialization only. Session handling, tools, MCP connections and cancellation were untested.",
+        "These results cover the listed Windows stdio builds. A WebSocket connection or a different adapter version may behave differently.",
+        "The v2 schema is a preview. The checks apply to the pinned revision."
       ]
     },
     {

@@ -1,7 +1,8 @@
 # Client surveys
 
-What MCP clients do where the specification leaves the choice to them, read from their source code, documentation or observed sessions. Each survey asks one question of a sample of clients and is a dated snapshot.
+What MCP clients do where the specification leaves the choice to them, read from their source code, documentation or observed sessions. The ACP survey observes these clients in their role as ACP agent servers. Each survey asks one question of a sample of clients and is a dated snapshot.
 
+- [ACP v2 negotiation across four agents, 2026-12-31](docs/surveys/2026-12-31-acp-version-negotiation.md)
 - [Which clients give the model a tool for reading MCP resources, 2026-12-22](docs/surveys/2026-12-22-resource-read-tools.md)
 - [How clients limit their skills catalog, 2026-12-13](docs/surveys/2026-12-13-skill-catalog-limits.md)
 
