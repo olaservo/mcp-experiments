@@ -4301,7 +4301,7 @@
       "path": "client-surveys/docs/surveys/2026-12-31-acp-version-negotiation.md",
       "survey_format": 1,
       "status": "not-reviewed",
-      "published": false,
+      "published": true,
       "tags": [
         "topic/client-behavior",
         "method/observed",
@@ -4317,12 +4317,12 @@
         "Context": "The [Agent Client Protocol v2 Preview](https://agentclientprotocol.com/protocol/v2/initialization) lets an agent select a lower version. A client needs to parse the reply using the version the agent selected.",
         "Question": "Which ACP agent servers return a valid v2 initialization response when a client requests v2?",
         "Sample": "A developer building a voice bridge needs to know when to switch to the v2 response format and when to keep a v1 path. The sample covers two agents used for voice delegation and two coding adapters available on the test machine.",
-        "Method": "A [Python probe](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/pilot.py) sent one v1 and one v2 initialize request to each endpoint in separate stdio processes. The ACP test kit supplied the requests and checked replies against the selected schema. No model turn was requested.",
+        "Method": "A [Python probe](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/pilot.py) sent one v1 and one v2 initialize request to each endpoint in separate stdio processes. The ACP test kit supplied the requests and checked replies against the selected schema. No model turn was requested.",
         "Answers": "`Valid v2`: selected 2 and passed the v2 check. `Valid v1 fallback`: selected 1 and passed the v1 check. `Invalid v2`: selected 2 and failed the v2 check.",
         "Versions": "Tested on Windows on 2026-12-31. Each row gives the agent or adapter version. [ACP test kit 0.6.0](https://github.com/agentclientprotocol/acp-tck/tree/9ac481c8f418471fe53cc3305990cba219f8345c) supplied [these schemas](https://github.com/agentclientprotocol/agent-client-protocol/tree/6cfd016aa671d049c7ae35a0354f09b68168050c/schema).",
         "Kept current": "Snapshot",
-        "Check": "Each evidence file pairs the offer with the response. Compare protocolVersion in each pair, then run [the offline check](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/README.md#reproduce) to validate the response.",
-        "Sources": "[CanIMCP captures, code and release pins](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/README.md)"
+        "Check": "Each evidence file pairs the offer with the response. Compare protocolVersion in each pair, then run [the offline check](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/README.md#reproduce) to validate the response.",
+        "Sources": "[CanIMCP captures, code and release pins](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/README.md)"
       },
       "answers": [
         {
@@ -4343,28 +4343,28 @@
           "client": "Claude Agent ACP",
           "answer": "Valid v2",
           "does": "Selects 1 for v1 and 2 for v2. The v2 reply includes `info` and `capabilities.session.mcp`.",
-          "evidence": "[Exchanges](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/claude-agent-acp.json)",
+          "evidence": "[Exchanges](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/claude-agent-acp.json)",
           "read_at": "[0.120.1](https://www.npmjs.com/package/@agentclientprotocol/claude-agent-acp/v/0.120.1)"
         },
         {
           "client": "Codex ACP",
           "answer": "Valid v2",
           "does": "Selects 1 for v1 and 2 for v2. The v2 reply includes `info` and `capabilities.session.mcp`.",
-          "evidence": "[Exchanges](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/codex-acp.json)",
+          "evidence": "[Exchanges](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/codex-acp.json)",
           "read_at": "[2.18.0](https://www.npmjs.com/package/@agentclientprotocol/codex-acp/v/2.18.0)"
         },
         {
           "client": "goose",
           "answer": "Valid v1 fallback",
           "does": "Selects 1 for both requests and replies with v1 fields.",
-          "evidence": "[Exchanges](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/goose.json)",
-          "read_at": "[1.64.0](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/goose.json)"
+          "evidence": "[Exchanges](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/goose.json)",
+          "read_at": "[1.64.0](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/goose.json)"
         },
         {
           "client": "fast-agent",
           "answer": "Invalid v2",
           "does": "Selects 1 for v1. For v2 it returns 2 with `agentInfo` and `agentCapabilities`. The required `info` is missing and the first authentication method fails validation.",
-          "evidence": "[First run](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/fast-agent.json) · [Retest](https://github.com/olaservo/canimcp/blob/cb64b6418347ca3416e422e9e6a283bb83f8ba8c/research/acp/2026-12-31/fast-agent-0.11.10.json)",
+          "evidence": "[First run](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/fast-agent.json) · [Retest](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/fast-agent-0.11.10.json)",
           "read_at": "[0.11.5](https://pypi.org/project/fast-agent-mcp/0.11.5/) and [0.11.10](https://pypi.org/project/fast-agent-mcp/0.11.10/)"
         }
       ],
