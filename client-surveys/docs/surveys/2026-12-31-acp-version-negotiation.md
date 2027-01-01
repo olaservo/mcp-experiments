@@ -34,7 +34,7 @@ Findings:
 
 - 2 of 4 returned valid v2 replies, Claude Agent ACP and Codex ACP.
 - 1 of 4 selected v1 and returned a valid v1 reply, goose.
-- 1 of 4 selected v2 but failed the v2 schema check, fast-agent. Both tested releases omitted the required `info` field.
+- 1 of 4 selected v2 but failed the v2 schema check. Both fast-agent releases omitted the required `info` field. See [fast-agent issue #1273](https://github.com/evalstate/fast-agent/issues/1273).
 - All four returned valid v1 replies when asked for v1.
 - Both valid v2 replies advertised stdio, HTTP and ACP for MCP connections.
 
@@ -51,7 +51,7 @@ Main limits:
 | Claude Agent ACP | Valid v2 | Selects 1 for v1 and 2 for v2. The v2 reply includes `info` and `capabilities.session.mcp`. | [Exchanges](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/claude-agent-acp.json) | [0.120.1](https://www.npmjs.com/package/@agentclientprotocol/claude-agent-acp/v/0.120.1) |
 | Codex ACP | Valid v2 | Selects 1 for v1 and 2 for v2. The v2 reply includes `info` and `capabilities.session.mcp`. | [Exchanges](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/codex-acp.json) | [2.18.0](https://www.npmjs.com/package/@agentclientprotocol/codex-acp/v/2.18.0) |
 | goose | Valid v1 fallback | Selects 1 for both requests and replies with v1 fields. | [Exchanges](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/goose.json) | [1.64.0](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/goose.json) |
-| fast-agent | Invalid v2 | Selects 1 for v1. For v2 it returns 2 with `agentInfo` and `agentCapabilities`. The required `info` is missing and the first authentication method fails validation. | [First run](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/fast-agent.json) · [Retest](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/fast-agent-0.11.10.json) | [0.11.5](https://pypi.org/project/fast-agent-mcp/0.11.5/) and [0.11.10](https://pypi.org/project/fast-agent-mcp/0.11.10/) |
+| fast-agent | Invalid v2 | Selects 1 for v1. For v2 it returns 2 with `agentInfo` and `agentCapabilities`. The reply lacks `info` and its first authentication method fails validation. [ACP Registry PR #950](https://github.com/agentclientprotocol/registry/pull/950) restored registry checks for fast-agent 0.11.10 after a separate launcher fix. | [First run](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/fast-agent.json) · [Retest](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/fast-agent-0.11.10.json) | [0.11.5](https://pypi.org/project/fast-agent-mcp/0.11.5/) and [0.11.10](https://pypi.org/project/fast-agent-mcp/0.11.10/) |
 
 ## Details
 
