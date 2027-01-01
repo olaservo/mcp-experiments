@@ -4309,7 +4309,10 @@
       ],
       "title": "ACP v2 negotiation across four agents",
       "date": "2026-12-31",
-      "threads": [],
+      "threads": [
+        "https://github.com/evalstate/fast-agent/issues/1273",
+        "https://github.com/agentclientprotocol/registry/pull/950"
+      ],
       "question": "Which ACP agent servers return a valid v2 initialization response when a client requests v2?",
       "card": {
         " ": "",
@@ -4363,7 +4366,7 @@
         {
           "client": "fast-agent",
           "answer": "Invalid v2",
-          "does": "Selects 1 for v1. For v2 it returns 2 with `agentInfo` and `agentCapabilities`. The required `info` is missing and the first authentication method fails validation.",
+          "does": "Selects 1 for v1. For v2 it returns 2 with `agentInfo` and `agentCapabilities`. The reply lacks `info` and its first authentication method fails validation. [ACP Registry PR #950](https://github.com/agentclientprotocol/registry/pull/950) restored registry checks for fast-agent 0.11.10 after a separate launcher fix.",
           "evidence": "[First run](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/fast-agent.json) · [Retest](https://github.com/olaservo/canimcp/blob/5f15202783ce6c5ea70b3dcecd26711623950e00/research/acp/2026-12-31/fast-agent-0.11.10.json)",
           "read_at": "[0.11.5](https://pypi.org/project/fast-agent-mcp/0.11.5/) and [0.11.10](https://pypi.org/project/fast-agent-mcp/0.11.10/)"
         }
@@ -4371,7 +4374,7 @@
       "findings": [
         "2 of 4 returned valid v2 replies, Claude Agent ACP and Codex ACP.",
         "1 of 4 selected v1 and returned a valid v1 reply, goose.",
-        "1 of 4 selected v2 but failed the v2 schema check, fast-agent. Both tested releases omitted the required `info` field.",
+        "1 of 4 selected v2 but failed the v2 schema check. Both fast-agent releases omitted the required `info` field. See [fast-agent issue #1273](https://github.com/evalstate/fast-agent/issues/1273).",
         "All four returned valid v1 replies when asked for v1.",
         "Both valid v2 replies advertised stdio, HTTP and ACP for MCP connections."
       ],
